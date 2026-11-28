@@ -8,10 +8,15 @@
 // Erfassen (D-11). Seit 3.37.0 (AppDesign APD-83, APD-72/D-21): am iPad ändert eine Eingabe Breite und Lage nicht – iPad hoch auch
 // ‚Neues Reiselogbuch‘ (die Meldung zum überschneidenden Zeitraum erscheint). Aufruf im Repo-Ordner: node tests/ablauf-blatt.mjs
 // Seit 3.48.0 (AppDesign APD-85 Teil 5): PRUEF_BLATT=iPhone bzw. iPad prüft nur diese Ansichten (alle.mjs teilt so; ohne: alle).
+// Seit 3.60.0 (AppDesign 5.0.0, APD-151 ‚Fenster am iPhone wie am iPad‘; Testfall-Liste AppDesign arbeit/APD-151 Testfall-Liste.md APD-151/M-1 bis M-16,
+// arbeit/APD-149 0008 Testfall-Listen v5.md Abschnitt 5 M-17 bis M-19): am iPhone steht jedes Fenster wie am iPad in der Mitte – iPad und iPhone haben
+// eine Prüfung (checkSheet): Lage und Höhe, Gleiten, Ziehen, Abdunkelung (Antippen schließt nicht), Meldung darüber, Neuaufbau der Seite (render),
+// Drehen hin und zurück, Tastatur (Höhe nach dem Schließen, M-19). Gegenprobe APD-151/M-18: PRUEF_GEGENPROBE=fenster:M-18 – am iPhone wieder unten
+// angesetzt, APD-151/M-1 bzw. M-10 rot (fensterGegenprobe).
 import * as pw from 'playwright';
 import { pruefung, warteBis, navFertig, ruhe } from '../../AppDesign/fassung/5.0.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.0.0/tests/hig.mjs';
-import { checkSheet, checkGleiten, gleitenGegenprobe } from '../../AppDesign/fassung/5.0.0/tests/ablauf.mjs';
+import { checkSheet, checkGleiten, gleitenGegenprobe, fensterGegenprobe } from '../../AppDesign/fassung/5.0.0/tests/ablauf.mjs';
 // Seit 3.55.0 (AppDesign APD-127, R-1.12; Testfall-Liste AppDesign arbeit/4.57.0 Testfall-Liste.md APD-127/B-1, B-6, B-8): iPhone hoch und iPad quer
 // hell – öffnen mit der Feder (Antwortzeit 0,35 s), x ease-in-out 0,25 s (Blatt, Abdunkelung, Seite), nach dem Loslassen der Rest anteilig, Endlagen
 // wie ohne Bewegung; ‚Bewegung reduzieren‘: nichts bewegt sich über 200 ms (checkGleiten). Gegenprobe APD-127/B-10: PRUEF_V=heute – APD-127/B-1 rot.
@@ -39,6 +44,7 @@ for (const [ansicht, theme, ruhig, auswahl] of [['iPhone hoch', 'light', false, 
   ['iPad quer', 'dark', false, ['Erfassen']], ['iPad quer', 'light', true, ['Erfassen']]].filter(([a]) => !process.env.PRUEF_BLATT || a.startsWith(process.env.PRUEF_BLATT))) {
   const p = await t.seite(b, ansicht, { theme, ...(ruhig ? { reducedMotion: 'reduce' } : {}) });
   await gleitenGegenprobe(p);   // APD-127/B-10, nur mit PRUEF_V=heute
+  await fensterGegenprobe(p);   // APD-151/M-18, nur mit PRUEF_GEGENPROBE=fenster:M-18
   const where = `${t.ort}${ruhig ? ' Bewegung reduzieren' : ''}`; t.ort = where;
   await p.clock.setFixedTime(new Date('2026-09-02T10:00:00'));
   await p.goto(new URL('../index.html', import.meta.url).href);
@@ -48,12 +54,12 @@ for (const [ansicht, theme, ruhig, auswahl] of [['iPhone hoch', 'light', false, 
     await warte(p, ruht('#shareBtn'), 'Reiselogbuch offen (Seitenwechsel fertig)'); }
   for (const [name, open, field, change, ok] of FENSTER) {
     if (auswahl && !auswahl.includes(name)) continue;
-    t.liste(await checkSheet(p, { where: `${where} · ${name}`, open: () => open(p), field, ok, change: change && (() => change(p)) }));
+    t.liste(await checkSheet(p, { where: `${where} · ${name}`, open: () => open(p), field, ok, change: change && (() => change(p)), rebuild: () => p.evaluate(() => render()) }));
   }
   // APD-127/B-1, B-6, B-8 (R-1.12): Erfassen ohne Eingaben – iPhone hoch und iPad quer hell, dazu iPhone hoch mit ‚Bewegung reduzieren‘
   if (theme === 'light' && (ansicht === 'iPad quer' ? !ruhig : ansicht === 'iPhone hoch')) await t.schritt(p, 'APD-127 Gleiten', async () =>
     t.liste(await checkGleiten(p, { blatt: () => FENSTER[0][1](p), where })));
-  await t.schritt(p, 'Blatt offen', async () => { await FENSTER[0][1](p); await warte(p, ruht('dialog[open]'), 'Blatt offen und ruhig'); });
+  await t.schritt(p, 'Fenster offen', async () => { await FENSTER[0][1](p); await warte(p, ruht('dialog[open]'), 'Fenster offen und ruhig'); });
   await p.screenshot({ path: new URL(`out/blatt-${where.replace(/ /g, '-')}-${t.browserName}.png`, import.meta.url).pathname });
   await p.close();
 }
