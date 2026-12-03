@@ -37,7 +37,8 @@ const viele = (pre, name) => Array.from({ length: 14 }, (_, i) => ({ id: pre + i
   transport: ['pkw'], days: { [`${2026 - i}-06-02`]: { program: 'Stadt ' + i } } }));
 const VIELE = viele('v', 'Reise'), VIELE_GELOESCHT = viele('z', 'Gelöscht');
 const drehenGp = /^drehen:(beside|oben|springt)$/.exec(process.env.PRUEF_GEGENPROBE || '')?.[1] || '';
-const SPRUNG = ['  if (sideTurn) sideTopHold(list);\n', "  if (sideTurn) { const c = list.querySelector('.side-row.current'); if (c) sideRowInView(list, c); }\n"];
+// Stelle: sideRestore (nach dem Drehen am iPad) – statt oben denselben Eintrag zu halten, rollt die Liste zum gewählten Eintrag
+const SPRUNG = ['  sideTopHold(list);\n  sideFollowInView(list);\n', "  { const c = list.querySelector('.side-row.current'); if (c) sideRowInView(list, c); }\n  sideFollowInView(list);\n"];
 async function drehenGegenprobe(p) {
   await rotateCountercheck(p);
   if (drehenGp !== 'springt') return;
