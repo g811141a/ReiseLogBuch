@@ -8,8 +8,8 @@
 // Bewusste Abweichungen (Abschnitt 16) werden nicht gezählt. Ergebnis: Abweichungsliste, Exit-Code 1 bei Funden.
 import * as pw from 'playwright';
 import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.0.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.0.0/tests/hig.mjs';
-import { sucheAuf } from '../../AppDesign/fassung/5.0.0/tests/ablauf.mjs';
+import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.0.0/tests/hig.mjs';
+import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.0.0/tests/ablauf.mjs';
 
 const APP = new URL('../index.html', import.meta.url).href;
 const long = 'a'.repeat(100); // R-6.3: zu lange Wörter müssen im Wort umbrechen
@@ -28,6 +28,52 @@ const trips = [
 // wie der Text – sonst trifft man beim Antippen eines Tages zu leicht einen Link.
 // Links in der Vorschau gehören zum ausgegebenen Dokument (HTML/PDF), nicht zur Bedienung der App.
 // Seit 3.59.0 (RLB-126): ebenso die Links der Vorschau eines gelöschten Reiselogbuchs (#app .lockpage).
+// Seit 3.60.0 (AppDesign 5.0.0, APD-154, R-8.1): Seitenleiste am iPad mit vielen Einträgen (14 Reiselogbücher, 14 gelöschte) – measure dreht die gerollte
+// Liste (topKeep auch für die Seitenleiste: APD-154/T-6 Reiselogbücher, T-7 ‚Zuletzt gelöscht‘) sowie Kontextmenü und Sprechblase neben einer Kachel (rotate,
+// ‚beside‘: T-1 oberste Kachel, T-2 Sprechblase ‚Endgültig löschen‘, T-3 unterste Kachel, T-8 unterste sichtbare Kachel der gerollten Liste; T-4 und T-5
+// je nach Textgröße). Gegenproben: PRUEF_GEGENPROBE=drehen:beside bzw. drehen:oben (AppDesign ROTATE_COUNTERCHECKS, APD-154/T-9, T-10) und drehen:springt
+// (APD-154/T-11: keepSideScroll rollt beim Drehen wie bis 3.59.0 zum gewählten Eintrag) – dann läuft nur dieser Teil, iPad quer und hoch.
+const viele = (pre, name) => Array.from({ length: 14 }, (_, i) => ({ id: pre + i, title: `${name} ${i + 1}`, participants: 'A', start: `${2026 - i}-06-01`, end: `${2026 - i}-06-10`,
+  transport: ['pkw'], days: { [`${2026 - i}-06-02`]: { program: 'Stadt ' + i } } }));
+const VIELE = viele('v', 'Reise'), VIELE_GELOESCHT = viele('z', 'Gelöscht');
+const drehenGp = /^drehen:(beside|oben|springt)$/.exec(process.env.PRUEF_GEGENPROBE || '')?.[1] || '';
+const SPRUNG = ['  if (sideTurn) sideTopHold(list);\n', "  if (sideTurn) { const c = list.querySelector('.side-row.current'); if (c) sideRowInView(list, c); }\n"];
+async function drehenGegenprobe(p) {
+  await rotateCountercheck(p);
+  if (drehenGp !== 'springt') return;
+  const { readFileSync } = await import('node:fs');
+  await p.route(u => /\/index\.html$/.test(u.pathname), r => {
+    const text = readFileSync(decodeURIComponent(new URL(r.request().url()).pathname), 'utf8');
+    if (text.split(SPRUNG[0]).length !== 2) throw new Error('Gegenprobe drehen:springt: Stelle in index.html nicht gefunden');
+    return r.fulfill({ body: text.replace(SPRUNG[0], SPRUNG[1]), contentType: 'text/html' });
+  });
+}
+async function sideMany(p, M) {
+  await p.evaluate(([trips, del]) => { const jetzt = Date.now(); localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: jetzt, lastTrip: 'v0' }, trips,
+    deleted: del.map((x, i) => ({ id: x.id, at: jetzt - (i + 1) * 60000, on: 'iPad' })), recentlyDeleted: del.map((x, i) => ({ id: x.id, item: x, at: jetzt - (i + 1) * 60000, on: 'iPad' })) })); }, [VIELE, VIELE_GELOESCHT]);
+  await p.reload(); await p.waitForTimeout(400); await navFertig(p);
+  if (!await p.locator('#side .side-list').isVisible().catch(() => false)) { await p.click('[data-side-toggle]'); await p.waitForTimeout(400); await navFertig(p); }
+  const rolle = async y => { await p.locator('#side .side-list').evaluate((l, y) => { l.scrollTop = y; l.dispatchEvent(new Event('scroll')); }, y); await p.waitForTimeout(250); };
+  // ganz sichtbare Kacheln der Liste (zwischen Kopf und Backup-Kachel)
+  const sichtbar = () => p.evaluate(() => { const l = document.querySelector('#side .side-list'), lr = l.getBoundingClientRect(), k = document.querySelector('#side .side-foot .bhint')?.getBoundingClientRect();
+    const unten = Math.min(lr.bottom, k && k.height ? k.top : lr.bottom);
+    return [...l.querySelectorAll('[data-id]')].filter(r => { const b = r.getBoundingClientRect(); return b.height && b.top >= lr.top - 1 && b.bottom <= unten + 1; }).map(r => r.dataset.id); });
+  const kontext = async id => { const m = await langDruecken(p, `#side .side-list [data-id="${id}"]`, { offen: '.menu' }); if (m) throw new Error(m); await navFertig(p); };
+  const zu = async () => { await p.keyboard.press('Escape'); await p.waitForTimeout(300); await menueZu(p); await navFertig(p); };
+  await rolle(400);
+  await M('APD-154 Reiselogbücher gerollt');   // T-6
+  let ids = await sichtbar();
+  await kontext(ids.at(-1)); await M('APD-154 Kontextmenü an der untersten sichtbaren Kachel'); await zu();   // T-8
+  await p.click('#side .ad-recentlydeleted-entry'); await p.waitForTimeout(400); await navFertig(p);
+  await rolle(400);
+  await M('APD-154 Zuletzt gelöscht gerollt');   // T-7
+  ids = await sichtbar();
+  await kontext(ids[0]); await M('APD-154 Kontextmenü an der obersten Kachel');   // T-1
+  await p.locator('.menu:not(.zu-geist) .mi', { hasText: 'Endgültig löschen' }).first().click(); await p.waitForTimeout(400); await navFertig(p);
+  await M('APD-154 Sprechblase Endgültig löschen'); await p.locator('.pop:not(.zu-geist) button', { hasText: 'Abbrechen' }).click(); await p.waitForTimeout(300); await navFertig(p);   // T-2
+  await kontext(ids.at(-1)); await M('APD-154 Kontextmenü an der untersten Kachel'); await zu();   // T-3
+}
+
 const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a', '#app .lockpage a'] });
 const { measure, note } = hig;
 
@@ -40,6 +86,7 @@ const darstellungen = process.env.PRUEF_DARSTELLUNG ? [process.env.PRUEF_DARSTEL
 for (const scheme of darstellungen) for (const [w, h] of [[1180, 820], [820, 1180]]) {
   const tag0 = `${scheme === 'light' ? 'hell' : 'dunkel'} ${w > h ? 'quer' : 'hoch'}${hilfenTag}`;
   const p = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true, colorScheme: scheme, ...hilfen });
+  if (drehenGp) await drehenGegenprobe(p);
   // Seit 3.35.0 (AppDesign APD-43 Teil 2 P1): PRUEF_TEXT – Textgröße des Geräts nachgebildet
   const tag = tag0 + await textSeite(p);
   t.ort = tag;
@@ -54,6 +101,7 @@ for (const scheme of darstellungen) for (const [w, h] of [[1180, 820], [820, 118
   const stays = (sel, s) => hig.stays(p, sel, `${s} (${tag})`);
 
   try {
+  if (drehenGp) { await sideMany(p, M); throw new Error('Gegenprobe: nur Seitenleiste mit vielen Einträgen'); }
   await M('Start');
   if (w > h) await hig.shape(p, '#side', 'Seitenleiste / Startliste', 'iPad', ['#sideHide']);
   await p.click('#sideMore'); await p.waitForTimeout(150); await stays('#sideMore', 'Menü Seitenleiste'); await M('Menü Seitenleiste'); await away();
@@ -107,18 +155,18 @@ for (const scheme of darstellungen) for (const [w, h] of [[1180, 820], [820, 118
   await dialog(() => p.locator('#app [data-day="2026-08-24"]').first().click({ position: { x: 12, y: 12 } }), 'Fenster Tag', '#app [data-day="2026-08-24"]');
   await dialog(async () => { await p.locator('#fazit').scrollIntoViewIfNeeded(); await p.click('#fazit'); }, 'Fenster Fazit', '#fazit');
   await dialog(() => p.evaluate(() => openTripDialog(null)), 'Fenster Neues Reiselogbuch');
-  // seit 3.59.0 (RLB-126, R-7.10): ‚Reiselogbuch löschen‘ fragt nicht mehr – gemessen wird ‚Zuletzt gelöscht‘ (Liste und Vorschau). Die Sprechblase
-  // ‚Endgültig löschen‘ steht am iPad neben der Kachel (wie bis 3.58 die Lösch-Abfrage aus dem Kontextmenü); die Drehprüfung von measure erwartet sie unter
-  // ihrer Schaltfläche – gemessen wird sie deshalb am iPhone (unten) und ohne Drehen in ablauf-zuletzt-geloescht.
+  // seit 3.59.0 (RLB-126, R-7.10): ‚Reiselogbuch löschen‘ fragt nicht mehr – gemessen wird ‚Zuletzt gelöscht‘ (Liste und Vorschau). Seit 3.60.0 (APD-154)
+  // misst die Drehprüfung von measure die Sprechblase ‚Endgültig löschen‘ auch neben der Kachel am iPad (sideMany, unten).
   await p.click('#mainMore'); await p.waitForTimeout(150); await p.locator('.menu .mi', { hasText: 'löschen' }).click(); await p.waitForTimeout(400); await navFertig(p);
   if (!await p.locator('#side .ad-recentlydeleted-entry').isVisible().catch(() => false)) { await p.click('[data-side-toggle]'); await p.waitForTimeout(400); await navFertig(p); }
   await p.click('#side .ad-recentlydeleted-entry'); await p.waitForTimeout(400); await navFertig(p); await M('Zuletzt gelöscht');
-  } catch (e) { note('Ablauf', `bricht ab: ${e.message.split('\n')[0]}`, tag); }
+  await sideMany(p, M);   // seit 3.60.0 (APD-154)
+  } catch (e) { if (!/^Gegenprobe: nur/.test(e.message)) note('Ablauf', `bricht ab: ${e.message.split('\n')[0]}`, tag); }
   for (const e of errors) note('Skriptfehler', e, tag);
   await p.close();
 }
 // iPhone (AppDesign html.phone): hoch und quer, hell und dunkel.
-for (const scheme of darstellungen) for (const [w, h] of [[393, 852], [852, 393]]) {
+for (const scheme of drehenGp ? [] : darstellungen) for (const [w, h] of [[393, 852], [852, 393]]) {
   const tag0 = `iPhone ${scheme === 'light' ? 'hell' : 'dunkel'} ${w > h ? 'quer' : 'hoch'}${hilfenTag}`;
   const p = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, colorScheme: scheme, ...hilfen });
   // Seit 3.35.0 (AppDesign APD-43 Teil 2 P1): PRUEF_TEXT – Textgröße des Geräts nachgebildet
