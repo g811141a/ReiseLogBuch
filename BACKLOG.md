@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 28.11.2026** · Aktuelle Version: Reiselogbuch 3.60.0 · AppDesign 5.0.0
+**Stand 03.12.2026** · Aktuelle Version: Reiselogbuch 3.60.0 · AppDesign 5.0.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -19,7 +19,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| – | – | – | – |
+| P-130 | 1 | **Usertest P-130 (Reiselogbuch 3.60.0, AppDesign 5.0.0) – Bau `v5/`:** P-130/0 Version, P-130/1 bis P-130/3 Fenster am iPhone in der Mitte, hoch und quer, mit Tastatur (APD-151, APD-149/E-2), P-130/4 und P-130/5 Rundgang durch alle Fenster und Menüs am iPhone und iPad (APD-145), P-130/6 Drehen mit offenem Menü in ‚Zuletzt gelöscht‘ (RLB-131), P-130/7 Wiederherstellen mit zwei Geräten (APD-152) – Testfälle im CHANGELOG 3.60.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
