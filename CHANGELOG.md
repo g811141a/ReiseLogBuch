@@ -13,6 +13,97 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.60.0 – 03.12.2026
+
+Reiselogbuch 3.60.0 · AppDesign 5.0.0 (Designrichtlinie allgemein 5.0.0) · Designrichtlinie Reiselogbuch 3.60.0 · Zusammenarbeit allgemein 3.21.0
+
+**Umstellung auf AppDesign 5.0.0 (Namensraum `AD`)** (APD-145, nach Rückfrage gehoben – Bau-Frage mit Ja beantwortet 27.11.2026, Sitzung AppDesign 0008; gebaut in den Sitzungen
+AppDesign 0011 und 0012).
+
+- **`index.html` und `sw.js`** laden `../AppDesign/fassung/5.0.0/`, `AD_NEEDED` = 5.0.0. Alle Aufrufe von `ui.js` heißen jetzt `AD.<Name>` mit den englischen Namen (325 Stellen, z. B. `AD.navPush`, `AD.contentUnavailableHtml`, `AD.scrollView`; Liste alt → neu: AppDesign `arbeit/APD-145 0011 Namen.md`).
+- **Daten bleiben:** gespeicherte Daten und Backups sind unverändert; ein Backup aus 3.59.3 lädt mit denselben Daten, die Schlüssel im Speicher bleiben (APD-145/T-8 – `checkSpeicherAlt` in `start-regeln`, `checkBackupAlt` in `backup-regeln`, Vorlage `tests/alt-3.59.3.json` mit erfundenen Daten).
+- **Prüfungen** auf `AD.<Name>` umgestellt (41 Prüfdateien); neu `schnittstelle-regeln` mit dem Browser (APD-145/T-1 bis T-7), `bean-katalog` mit dem Teil `presentation` (APD-149/S-1 bis S-18), `doku-regeln` ruft `checkGegenproben` (APD-153/T-3).
+- AD-Bean: keine eigene, weil die App die Beans unverändert nutzt; neu in AppDesign `presentation` und `commands` nutzt das Reiselogbuch noch nicht (APD-149/J-9).
+
+**Fenster am iPhone in der Mitte wie am iPad** (APD-151, AppDesign 5.0.0).
+
+- **Alle Fenster am iPhone** (Tageserfassung, Reiselogbuch einstellen, Neues Reiselogbuch, Fazit, Vorschau) stehen hoch und quer in der Mitte, so hoch wie ihr Inhalt, mit Abdunkelung; Antippen der Abdunkelung schließt nicht; mit der Tastatur gleiten sie nach oben wie am iPad. Vorher lagen sie am iPhone als Blatt in voller Höhe unten an.
+- **Nach dem Schließen der Tastatur** ist das Fenster wieder so hoch wie vorher, ohne leeren Platz unter dem Inhalt (APD-151/M-19, auch am iPad).
+- **iPhone quer mit Tastatur** (APD-149/E-2): ist wenig Platz, liegt das Fenster direkt an der Tastatur und außerhalb der Aussparung.
+- **Prüfungen:** `ablauf-blatt` (APD-151/M-18: `checkSheet` mit `rebuild`, Gegenprobe `fenster:M-18`), `ablauf-fenster` (APD-151/M-20 Tageserfassung am iPhone hoch und quer), `ablauf-iphone` erwartet das Fenster in der Mitte.
+- AD-Bean: keine eigene; das Verhalten kommt aus `ui.js` (AppDesign `presentation`, gilt für alle Fenster).
+
+**Wiederherstellen aus ‚Zuletzt gelöscht‘ behält die Zeitpunkte** (APD-152, AppDesign 5.0.0).
+
+- Stellt ein Gerät ein Reiselogbuch wieder her, das ein anderes Gerät inzwischen geändert hat, gehen dessen Änderungen beim Abgleich nicht mehr verloren: die Felder und Tage behalten ihre Zeitpunkte, nur ‚geändert am‘ ist neu.
+- **Prüfung:** `ablauf-zuletzt-geloescht` neuer Teil mit zwei Geräten über ‚Backup laden‘ (APD-152/T-8, T-4); rot gegen 3.59.3.
+- AD-Bean: keine eigene; das Verhalten steckt in `createSync` (AppDesign).
+
+**RLB-131 – Korrektur: Kontextmenü in ‚Zuletzt gelöscht‘ nach dem Drehen** (R-8.1, R-3.3; gefunden von der Drehprüfung APD-154/T-3, APD-149/E-1 – im Bau berichtigen, Nutzer 03.12.2026,
+Sitzung AppDesign 0011; berichtigt in Sitzung AppDesign 0012).
+
+- **Vorher (auch 3.59.3):** drehte man am iPad mit offenem Kontextmenü an einer Kachel in ‚Zuletzt gelöscht‘ und wählte dann ‚Endgültig löschen‘, stand die Sprechblase mittig statt neben der Kachel; nach ‚Abbrechen‘ blieb die Kachel blau. Öffnete man danach das Kontextmenü an einer anderen Kachel und drehte, hielt die Seitenleiste die alte blaue Kachel im Bild: die Kachel des offenen Menüs lag außerhalb der Liste, das Menü blieb offen.
+- **Ursache und Berichtigung** in der AD-Bean `recentlydeleted` (AppDesign 5.0.0): sie hielt nach dem Neuaufbau der Liste das alte Element der Kachel; jetzt sucht sie die Kachel neu. `index.html` ist unverändert.
+- **Prüfungen:** `hig` (APD-154/T-2, T-3, alle Teile) rot vorher in Chromium und WebKit, jetzt grün; grün auch `ablauf-seitenleiste-drehen`, `ablauf-seitenleiste-kontextmenue`, `ablauf-zuletzt-geloescht`, `ablauf-wischen`; Gegenprobe drehen:springt bleibt rot.
+- **Warum die Prüfung den Fehler übersah:** bis AppDesign 4.71.1 drehte `hig` Menü und Sprechblase neben einer Kachel der Seitenleiste am iPad nicht (APD-154).
+- AD-Bean: `recentlydeleted` (berichtigt in AppDesign 5.0.0).
+
+Testfälle P-130 (Schritt für Schritt, Zusammenarbeit allgemein 3.21.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Vor P-130/1 auf beiden Geräten ein **Backup erstellen** (Sicherheit). Für P-130/7 ein Reiselogbuch ‚Test‘ mit mindestens einem Tag anlegen.
+
+**P-130/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.60.0 · erstellt am … · AppDesign 5.0.0‘. Automatisch geprüft in `version-regeln`.
+
+**P-130/1 – Fenster am iPhone hoch in der Mitte**
+1. iPhone hoch, hell; in der Startliste ein Reiselogbuch lange drücken → ‚Reiselogbuch einstellen‘.
+2. Erwartet: das Fenster steht in der Mitte (nicht unten angelegt), ist so hoch wie sein Inhalt – ist der Inhalt höher als der Bildschirm, rollt er und der Kopf bleibt stehen –, hat rundum runde Ecken; dahinter ist die Seite abgedunkelt.
+3. Neben das Fenster auf die Abdunkelung tippen. Erwartet: nichts geschieht, das Fenster bleibt offen.
+4. Oben auf x tippen. Erwartet: das Fenster schließt. Automatisch geprüft in `ablauf-blatt` (`checkSheet`, APD-151/M-1 bis M-16).
+
+**P-130/2 – Fenster am iPhone hoch mit Tastatur**
+1. iPhone hoch, hell; ‚Reiselogbuch einstellen‘ wie in P-130/1 öffnen.
+2. ‚Reiseteilnehmer‘ antippen. Erwartet: die Tastatur geht auf, das Fenster gleitet nach oben, das Feld steht ganz sichtbar über der Tastatur.
+3. Die Tastatur schließen (Häkchen bzw. ‚Fertig‘ über der Tastatur). Erwartet: das Fenster gleitet zurück in die Mitte und ist so hoch wie vor Schritt 2, ohne leeren Platz unter dem Inhalt.
+4. Oben auf x tippen. Erwartet: das Fenster schließt. Automatisch geprüft in `ablauf-fenster` und `ablauf-feld-tastatur` (APD-151/M-8, M-19).
+
+**P-130/3 – Tageserfassung am iPhone quer mit Tastatur**
+1. iPhone quer, hell; ein Reiselogbuch öffnen und einen Tag antippen (Tageserfassung).
+2. Erwartet: die Tageserfassung steht in der Mitte, nicht in der Aussparung der Kamera; ist sie höher als der Bildschirm, rollt ihr Inhalt.
+3. Ein Feld im unteren Teil antippen. Erwartet: das Fenster liegt über der Tastatur (nicht dahinter), das Feld ist ganz sichtbar, der Kopf mit x bleibt sichtbar.
+4. Ein anderes Feld antippen. Erwartet: die Tastatur bleibt offen, das Fenster springt nicht.
+5. Die Tastatur schließen und oben auf x tippen. Erwartet: das Fenster schließt. Automatisch geprüft in `ablauf-fenster` (APD-151/M-20) und `ablauf-tastatur-still`.
+
+**P-130/4 – Rundgang Fenster und Menüs am iPhone (hoch und quer)**
+1. iPhone hoch, hell; in der Startliste nacheinander öffnen und jeweils wieder schließen: ‚+‘ (Neues Reiselogbuch), ‚…‘ (Mehr-Menü), langes Drücken auf ein Reiselogbuch (Kontextmenü).
+2. Ein Reiselogbuch öffnen; nacheinander öffnen und schließen: Teilen (share), ‚…‘ (Mehr-Menü), den Kasten ‚Fazit‘, Teilen → ‚Vorschau‘.
+3. Erwartet bei jedem Schritt: Menüs stehen an ihrer Schaltfläche bzw. Kachel; Fenster stehen in der Mitte wie in P-130/1; nach dem Schließen ist alles wie vorher.
+4. Das iPhone quer drehen und Schritte 1 bis 3 wiederholen. Erwartet: wie in Schritt 3. Automatisch geprüft in `hig` und `ablauf-iphone`.
+
+**P-130/5 – Rundgang Fenster und Menüs am iPad (quer und hoch)**
+1. iPad quer, hell; in der Seitenleiste nacheinander öffnen und schließen: ‚+‘ (Neues Reiselogbuch), ‚…‘ (Mehr-Menü), langes Drücken auf ein Reiselogbuch (Kontextmenü).
+2. Im Reiselogbuch nacheinander öffnen und schließen: Teilen (share), ‚…‘ (Mehr-Menü), einen Tag (Tageserfassung), den Kasten ‚Fazit‘, Teilen → ‚Vorschau‘.
+3. Erwartet bei jedem Schritt: wie in 3.59.3 – Menüs an ihrer Schaltfläche bzw. neben ihrer Kachel, Fenster in der Mitte; in der Tageserfassung ein Feld antippen und die Tastatur schließen → das Fenster ist danach so hoch wie vorher.
+4. Das iPad hochkant drehen und Schritte 1 bis 3 wiederholen. Erwartet: wie in Schritt 3. Automatisch geprüft in `hig`, `ablauf-blatt` und `ablauf-fenster`.
+
+**P-130/6 – Drehen mit offenem Menü in ‚Zuletzt gelöscht‘ (iPad)**
+1. iPad hochkant, hell; in der Seitenleiste ganz unten ‚Zuletzt gelöscht‘ antippen (dort stehen so viele Einträge, dass die Liste rollt). Die Liste ganz nach unten rollen; merken, welcher Eintrag ganz oben steht.
+2. Die oberste ganz sichtbare Kachel lange drücken, das iPad quer und wieder hochkant drehen, dann im Menü ‚Endgültig löschen‘ antippen. Erwartet: die Sprechblase ‚‚<Titel>‘ mit allen N Einträgen endgültig löschen? Das kann nicht rückgängig gemacht werden.‘ (bzw. ‚mit 1 Eintrag‘ oder ‚ohne Einträge‘) steht neben der blauen Kachel, nicht in der Mitte.
+3. ‚Abbrechen‘ antippen. Erwartet: die Sprechblase schließt, keine Kachel ist mehr blau.
+4. Die unterste ganz sichtbare Kachel lange drücken und das iPad quer drehen. Erwartet: die Liste rückt so weit, dass diese Kachel ganz sichtbar ist (blau, über der Backup-Kachel), das Menü ‚Wiederherstellen‘ · Strich · ‚Endgültig löschen‘ steht daneben.
+5. Das iPad wieder hochkant drehen. Erwartet: das Menü bleibt neben seiner Kachel; oben steht wieder derselbe Eintrag wie in Schritt 1.
+6. Neben das Menü tippen. Erwartet: das Menü schließt, nichts wird ausgelöst. Automatisch geprüft in `hig` (APD-154/T-2, T-3).
+
+**P-130/7 – Wiederherstellen mit zwei Geräten: Änderungen des anderen Geräts bleiben**
+1. Beide Geräte auf demselben Stand: iPad ‚Backup erstellen‘ und sichern, iPhone dieses Backup laden → ‚Abgleichen‘.
+2. iPad: ‚Test‘ lange drücken → ‚Reiselogbuch löschen‘. iPhone (ohne Abgleich): ‚Test‘ öffnen, ‚Reiselogbuch einstellen‘ → bei ‚Reiseteilnehmer‘ etwas ergänzen, x.
+3. iPad: in der Seitenleiste ganz unten ‚Zuletzt gelöscht‘ → ‚Test‘ antippen → ‚Wiederherstellen‘. Dann ‚Backup erstellen‘ und sichern; ebenso auf dem iPhone ein Backup erstellen und sichern.
+4. iPhone: ‚Backup laden‘ → Backup vom iPad → ‚Abgleichen‘. Erwartet auf dem iPhone: ‚✅ Abgeglichen mit dem Backup vom iPad (…).‘ und ‚Auf diesem iPhone hat sich nichts geändert – Hinweise im Abgleichbericht.‘; ‚Test‘ hat weiter die geänderten Reiseteilnehmer.
+5. iPhone: ‚Abgleichbericht anzeigen‘. Erwartet: ‚Test‘ steht unter ‚Auf diesem iPhone neuer als im Backup – bleibt so‘ mit den geänderten Reiseteilnehmern.
+6. iPad: ‚Backup laden‘ → Backup vom iPhone → ‚Abgleichen‘. Erwartet auf dem iPad: ‚✅ Abgeglichen mit dem Backup vom iPhone (…).‘ und ‚Auf diesem iPad hat sich etwas geändert – Einzelheiten im Abgleichbericht.‘; ‚Test‘ hat die geänderten Reiseteilnehmer vom iPhone.
+7. iPad: ‚Abgleichbericht anzeigen‘. Erwartet: ‚Test‘ steht unter ‚Änderungen auf diesem iPad‘ mit den Reiseteilnehmern vom iPhone. Automatisch geprüft in `ablauf-zuletzt-geloescht` (APD-152/T-8).
+
 ## 3.59.3 – 28.11.2026
 
 Reiselogbuch 3.59.3 · AppDesign 4.71.1 (Designrichtlinie allgemein 4.71.1) · Designrichtlinie Reiselogbuch 3.59.3 · Zusammenarbeit allgemein 3.20.0
