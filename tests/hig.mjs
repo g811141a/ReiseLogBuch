@@ -55,10 +55,11 @@ async function sideMany(p, M) {
   await p.reload(); await p.waitForTimeout(400); await navFertig(p);
   if (!await p.locator('#side .side-list').isVisible().catch(() => false)) { await p.click('[data-side-toggle]'); await p.waitForTimeout(400); await navFertig(p); }
   const rolle = async y => { await p.locator('#side .side-list').evaluate((l, y) => { l.scrollTop = y; l.dispatchEvent(new Event('scroll')); }, y); await p.waitForTimeout(250); };
-  // ganz sichtbare Kacheln der Liste (zwischen Kopf und Backup-Kachel)
+  // ganz sichtbare Kacheln der Liste (zwischen Kopf und Backup-Kachel); bei großer Schrift, wenn keine ganz passt, die zum Teil sichtbaren
   const sichtbar = () => p.evaluate(() => { const l = document.querySelector('#side .side-list'), lr = l.getBoundingClientRect(), k = document.querySelector('#side .side-foot .bhint')?.getBoundingClientRect();
-    const unten = Math.min(lr.bottom, k && k.height ? k.top : lr.bottom);
-    return [...l.querySelectorAll('[data-id]')].filter(r => { const b = r.getBoundingClientRect(); return b.height && b.top >= lr.top - 1 && b.bottom <= unten + 1; }).map(r => r.dataset.id); });
+    const unten = Math.min(lr.bottom, k && k.height ? k.top : lr.bottom), rows = [...l.querySelectorAll('[data-id]')];
+    const ganz = rows.filter(r => { const b = r.getBoundingClientRect(); return b.height && b.top >= lr.top - 1 && b.bottom <= unten + 1; });
+    return (ganz.length ? ganz : rows.filter(r => { const b = r.getBoundingClientRect(); return b.height && Math.min(b.bottom, unten) - Math.max(b.top, lr.top) > 40; })).map(r => r.dataset.id); });
   const kontext = async id => { const m = await langDruecken(p, `#side .side-list [data-id="${id}"]`, { offen: '.menu' }); if (m) throw new Error(m); await navFertig(p); };
   const zu = async () => { await p.keyboard.press('Escape'); await p.waitForTimeout(300); await menueZu(p); await navFertig(p); };
   await rolle(400);
