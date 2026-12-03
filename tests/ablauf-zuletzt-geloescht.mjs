@@ -12,7 +12,7 @@
 // RLB-126/T-15 Gegenprobe: PRUEF_GEGENPROBE=zuletzt:frage (Löschen fragt erst) bzw. zuletzt:frist (Frist 31 Tage) – RLB-126/T-1 bzw. RLB-126/T-8 werden rot.
 // Seit 3.60.0 (AppDesign 5.0.0, APD-152/T-8 und T-4, 15.18 Fall 24): zwei Geräte über ‚Backup laden‘ – das iPad löscht Wien, das iPhone ändert inzwischen
 // Reiseteilnehmer und den ersten Tag, das iPad stellt Wien wieder her; jedes lädt das Backup des anderen → die Änderungen vom iPhone bleiben, mit
-// Abgleichbericht (T-8). Kannte das iPhone die Löschung schon, kommt Wien dort zurück und ‚Zuletzt gelöscht‘ ist leer (T-4). Grundregeln nach jedem Schritt.
+// Abgleichbericht (APD-152/T-8). Kannte das iPhone die Löschung schon, kommt Wien dort zurück und ‚Zuletzt gelöscht‘ ist leer (APD-152/T-4). Grundregeln nach jedem Schritt.
 // Aufruf im Repo-Ordner: node tests/ablauf-zuletzt-geloescht.mjs
 import * as pw from 'playwright';
 import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.0.0/tests/pruefe.mjs';
@@ -347,7 +347,7 @@ for (const ansicht of ['iPad hoch', 'iPhone quer']) {
     await S(p, 'APD-152 iPad: ‚Wiederherstellen‘ (Wien)', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(400); await ruhig(p); });
   };
   try {
-    // APD-152/T-8 (wie T-1): das iPhone kannte die Löschung nicht
+    // APD-152/T-8 (wie APD-152/T-1): das iPhone kannte die Löschung nicht
     await beide();
     const vorher = await stempel(ipad);
     await S(ipad, 'APD-152/T-8 iPad: Wien lange drücken → ‚Reiselogbuch löschen‘', () => loeschenKontext(ipad, 'c'));

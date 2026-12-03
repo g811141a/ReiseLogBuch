@@ -29,9 +29,9 @@ const trips = [
 // Links in der Vorschau gehören zum ausgegebenen Dokument (HTML/PDF), nicht zur Bedienung der App.
 // Seit 3.59.0 (RLB-126): ebenso die Links der Vorschau eines gelöschten Reiselogbuchs (#app .lockpage).
 // Seit 3.60.0 (AppDesign 5.0.0, APD-154, R-8.1): Seitenleiste am iPad mit vielen Einträgen (14 Reiselogbücher, 14 gelöschte) – measure dreht die gerollte
-// Liste (topKeep auch für die Seitenleiste: APD-154/T-6 Reiselogbücher, T-7 ‚Zuletzt gelöscht‘) sowie Kontextmenü und Sprechblase neben einer Kachel (rotate,
-// ‚beside‘: T-1 oberste Kachel, T-2 Sprechblase ‚Endgültig löschen‘, T-3 unterste Kachel, T-8 unterste sichtbare Kachel der gerollten Liste; T-4 und T-5
-// je nach Textgröße). Gegenproben: PRUEF_GEGENPROBE=drehen:beside bzw. drehen:oben (AppDesign ROTATE_COUNTERCHECKS, APD-154/T-9, T-10) und drehen:springt
+// Liste (topKeep auch für die Seitenleiste: APD-154/T-6 Reiselogbücher, APD-154/T-7 ‚Zuletzt gelöscht‘) sowie Kontextmenü und Sprechblase neben einer
+// Kachel (rotate, ‚beside‘: APD-154/T-1 oberste Kachel, APD-154/T-2 Sprechblase ‚Endgültig löschen‘, APD-154/T-3 unterste Kachel, APD-154/T-8 unterste
+// sichtbare Kachel der gerollten Liste; APD-154/T-4 und APD-154/T-5 je nach Textgröße). Gegenproben: PRUEF_GEGENPROBE=drehen:beside bzw. drehen:oben (AppDesign ROTATE_COUNTERCHECKS, APD-154/T-9, T-10) und drehen:springt
 // (APD-154/T-11: keepSideScroll rollt beim Drehen wie bis 3.59.0 zum gewählten Eintrag) – dann läuft nur dieser Teil, iPad quer und hoch.
 const viele = (pre, name) => Array.from({ length: 14 }, (_, i) => ({ id: pre + i, title: `${name} ${i + 1}`, participants: 'A', start: `${2026 - i}-06-01`, end: `${2026 - i}-06-10`,
   transport: ['pkw'], days: { [`${2026 - i}-06-02`]: { program: 'Stadt ' + i } } }));
@@ -62,17 +62,17 @@ async function sideMany(p, M) {
   const kontext = async id => { const m = await langDruecken(p, `#side .side-list [data-id="${id}"]`, { offen: '.menu' }); if (m) throw new Error(m); await navFertig(p); };
   const zu = async () => { await p.keyboard.press('Escape'); await p.waitForTimeout(300); await menueZu(p); await navFertig(p); };
   await rolle(400);
-  await M('APD-154 Reiselogbücher gerollt');   // T-6
+  await M('APD-154 Reiselogbücher gerollt');   // APD-154/T-6
   let ids = await sichtbar();
-  await kontext(ids.at(-1)); await M('APD-154 Kontextmenü an der untersten sichtbaren Kachel'); await zu();   // T-8
+  await kontext(ids.at(-1)); await M('APD-154 Kontextmenü an der untersten sichtbaren Kachel'); await zu();   // APD-154/T-8
   await p.click('#side .ad-recentlydeleted-entry'); await p.waitForTimeout(400); await navFertig(p);
   await rolle(400);
-  await M('APD-154 Zuletzt gelöscht gerollt');   // T-7
+  await M('APD-154 Zuletzt gelöscht gerollt');   // APD-154/T-7
   ids = await sichtbar();
-  await kontext(ids[0]); await M('APD-154 Kontextmenü an der obersten Kachel');   // T-1
+  await kontext(ids[0]); await M('APD-154 Kontextmenü an der obersten Kachel');   // APD-154/T-1
   await p.locator('.menu:not(.zu-geist) .mi', { hasText: 'Endgültig löschen' }).first().click(); await p.waitForTimeout(400); await navFertig(p);
-  await M('APD-154 Sprechblase Endgültig löschen'); await p.locator('.pop:not(.zu-geist) button', { hasText: 'Abbrechen' }).click(); await p.waitForTimeout(300); await navFertig(p);   // T-2
-  await kontext(ids.at(-1)); await M('APD-154 Kontextmenü an der untersten Kachel'); await zu();   // T-3
+  await M('APD-154 Sprechblase Endgültig löschen'); await p.locator('.pop:not(.zu-geist) button', { hasText: 'Abbrechen' }).click(); await p.waitForTimeout(300); await navFertig(p);   // APD-154/T-2
+  await kontext(ids.at(-1)); await M('APD-154 Kontextmenü an der untersten Kachel'); await zu();   // APD-154/T-3
 }
 
 const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a', '#app .lockpage a'] });
