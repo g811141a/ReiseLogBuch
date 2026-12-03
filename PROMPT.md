@@ -165,8 +165,8 @@ wie am iPad (R-1.1):
   1 Nacht · 120,00 €‘, der Preis nur, wenn eingetragen), Statistik. ‚Nach oben / Ans Ende‘ und Schnellroll-Griff wie am iPad (nicht in der Startliste).
 - **Seitenwechsel:** ein Reiselogbuch schiebt sich über die Startliste; zurück mit `chevron-left` oder Wischen nach rechts von überall
   im Reiselogbuch (R-7.5) – die Zeile ‚Reisemittel‘ behält ihr seitliches Wischen.
-- **Fenster als Blatt** (R-4.6): Tageserfassung, Reiselogbuch einstellen, Neues Reiselogbuch, Fazit und Vorschau.
-- **Tageserfassung** als Blatt, Titel kurz ‚Di, 25.08.2026‘ mit ‚Automatisch gespeichert um …‘ (7); Wetter-Symbole nach Abweichung 2.
+- **Fenster wie am iPad** (R-4.6): Tageserfassung, Reiselogbuch einstellen, Neues Reiselogbuch, Fazit und Vorschau stehen in der Mitte, so hoch wie ihr Inhalt.
+- **Tageserfassung** als Fenster, Titel kurz ‚Di, 25.08.2026‘ mit ‚Automatisch gespeichert um …‘ (7); Wetter-Symbole nach Abweichung 2.
 
 ## 6. Suche
 
