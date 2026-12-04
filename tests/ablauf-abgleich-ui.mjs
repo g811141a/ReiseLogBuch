@@ -3,8 +3,8 @@
 // Backup laden → Abgleichen, in beide Richtungen. Fälle 8, 9, 9a–9c der Tabelle (15.18).
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich-ui.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/4.71.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/4.71.1/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.0.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.0.0/tests/hig.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 const t = pruefung('ablauf-abgleich-ui', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
@@ -31,9 +31,9 @@ const day = async (p, iso, fn) => {
 const want = { 8: { iso: '2026-07-03', weather: '☀️', program: 'Golden Circle' }, 9: { iso: '2026-07-02', program: 'Vom iPhone' }, '9a': { iso: '2026-07-04', program: 'Neu iPhone' }, '9b': { iso: '2026-07-02', weather: '🌧', program: 'Alt' }, '9c': { iso: '2026-07-02', program: 'Spät iPad' } };
 for (const fall of [8, 9, '9a', '9b', '9c']) {
   const ipad = await dev(1180, 820), iphone = await dev(393, 852);
-  await at(ipad, '09:00'); await ipad.goto(APP); await ipad.evaluate(t => { if (dlg.open) dlg.close(); db.trips = normalize({ trips: t }).trips; save(); showTrip('x'); }, base);
+  await at(ipad, '09:00'); await ipad.goto(APP); await ipad.evaluate(t => { if (AD.dlg.open) AD.dlg.close(); db.trips = normalize({ trips: t }).trips; save(); showTrip('x'); }, base);
   const start = await backup(ipad);
-  await at(iphone, '09:05'); await iphone.goto(APP); await iphone.evaluate(() => { if (dlg.open) dlg.close(); });
+  await at(iphone, '09:05'); await iphone.goto(APP); await iphone.evaluate(() => { if (AD.dlg.open) AD.dlg.close(); });
   await iphone.evaluate(() => { phoneList = true; render(); });
   await iphone.click('#sideMore'); await iphone.waitForTimeout(150);
   { const [ch] = await Promise.all([iphone.waitForEvent('filechooser'), iphone.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);

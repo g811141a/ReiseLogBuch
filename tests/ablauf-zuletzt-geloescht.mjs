@@ -10,12 +10,15 @@
 // RLB-126/T-14 langer Titel, 20 gelöschte: die Liste rollt, der Kopf steht (iPad quer dunkel). Stichproben iPad hoch hell und iPhone quer hell. Grundregeln nach
 // jedem Schritt; Laufzeit gut 2 min je Browser.
 // RLB-126/T-15 Gegenprobe: PRUEF_GEGENPROBE=zuletzt:frage (Löschen fragt erst) bzw. zuletzt:frist (Frist 31 Tage) – RLB-126/T-1 bzw. RLB-126/T-8 werden rot.
+// Seit 3.60.0 (AppDesign 5.0.0, APD-152/T-8 und T-4, 15.18 Fall 24): zwei Geräte über ‚Backup laden‘ – das iPad löscht Wien, das iPhone ändert inzwischen
+// Reiseteilnehmer und den ersten Tag, das iPad stellt Wien wieder her; jedes lädt das Backup des anderen → die Änderungen vom iPhone bleiben, mit
+// Abgleichbericht (APD-152/T-8). Kannte das iPhone die Löschung schon, kommt Wien dort zurück und ‚Zuletzt gelöscht‘ ist leer (APD-152/T-4). Grundregeln nach jedem Schritt.
 // Aufruf im Repo-Ordner: node tests/ablauf-zuletzt-geloescht.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/4.71.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/4.71.1/tests/hig.mjs';
-import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/4.71.1/tests/ablauf.mjs';
-import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/4.71.1/tests/safari.mjs';
+import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.0.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.0.0/tests/hig.mjs';
+import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.0.0/tests/ablauf.mjs';
+import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.0.0/tests/safari.mjs';
 const t = pruefung('ablauf-zuletzt-geloescht', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const KEY = 'reiselogbuch.v1', NOUNS = ['Reiselogbuch', 'Reiselogbücher'];
@@ -37,7 +40,7 @@ const lade = async (p, trips = TRIPS, settings = {}) => {
 const daten = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
 const papierkorb = async p => ((await daten(p)).recentlyDeleted || []).map(x => x.id);
 const popDa = p => p.evaluate(() => !!document.querySelector('.pop:not(.zu-geist)'));
-const zu = async p => { for (let n = 0; n < 4 && await p.evaluate(() => !!document.querySelector('.menu, .pop') || msg.open || dlg.open); n++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); } await menueZu(p); await ruhig(p); };
+const zu = async p => { for (let n = 0; n < 4 && await p.evaluate(() => !!document.querySelector('.menu, .pop') || AD.msg.open || AD.dlg.open); n++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); } await menueZu(p); await ruhig(p); };
 const lang = async (p, sel) => { const m = await langDruecken(p, sel); if (m) throw new Error(m); };
 const menuePunkt = async (p, text) => { await p.locator('.menu:not(.zu-geist) .mi', { hasText: text }).first().click(); await p.waitForTimeout(400); await ruhig(p); };
 const menueTexte = p => p.evaluate(() => [...document.querySelectorAll('.menu:not(.zu-geist):not(.submenu) .mi')].map(m => m.textContent.trim()));
@@ -209,7 +212,7 @@ const b = await t.browser();
       await chooser.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(inhalt) });
       await p.waitForSelector('.pop', { timeout: 4000 }); await p.waitForTimeout(400);
       await p.locator('.pop button', { hasText: wahl }).click(); await p.waitForTimeout(500);
-      if (await p.evaluate(() => msg.open || dlg.open)) await zu(p);
+      if (await p.evaluate(() => AD.msg.open || AD.dlg.open)) await zu(p);
       await ruhig(p);
     };
     await t.schritt(p, 'RLB-126/T-10 Backup laden → Abgleichen', () => datei('Abgleichen', 'Neuseeland'));
@@ -292,7 +295,7 @@ for (const ansicht of ['iPad hoch', 'iPhone quer']) {
   const p = await t.seite(b, ansicht, { theme: 'light' });
   try {
     await lade(p);
-    const phone = await p.evaluate(() => isPhone());
+    const phone = await p.evaluate(() => AD.isPhone());
     if (!phone && await p.evaluate(() => side.hidden || !side.getClientRects().length)) { await p.click('[data-side-toggle]'); await p.waitForTimeout(500); await ruhig(p); }
     await t.schritt(p, 'RLB-126/T-1 Wien lange drücken → ‚Reiselogbuch löschen‘', () => loeschenKontext(p, 'c'));
     await geloescht(p, 'c', 'aus dem Kontextmenü');
@@ -312,5 +315,81 @@ for (const ansicht of ['iPad hoch', 'iPhone quer']) {
     t.ist('RLB-126/T-5 Wien offen, noch 1 gelöscht', await p.evaluate(() => [currentTripId, recentlyDeleted.items.map(x => x.id).join()]), ['c', 'b'], 'R-7.10');
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
   await p.close();
+}
+// ---------- APD-152/T-8 und T-4: zwei Geräte über ‚Backup laden‘ (iPad quer hell, iPhone hoch dunkel) ----------
+{
+  const ipad = await t.seite(b, 'iPad quer', { theme: 'light' }), iphone = await t.seite(b, 'iPhone hoch', { theme: 'dark' });
+  const wo = p => { t.ort = p === ipad ? 'iPad quer hell' : 'iPhone hoch dunkel'; };
+  const S = (p, name, fn) => { wo(p); return t.schritt(p, name, fn); };
+  // gemeinsamer Ausgangsstand wie nach ‚Ersetzen‘: jedes Feld und jeder Tag mit Zeitpunkt (vor einer Stunde, iPad)
+  const t0 = Date.now() - 3600000, NEBEN = ['id', 'days', 'dayAt', 'metaAt', 'changedAt', 'changedOn', 'outputCounter'];
+  const START = TRIPS.map(x => ({ ...structuredClone(x), metaAt: Object.fromEntries(Object.keys(x).filter(k => !NEBEN.includes(k)).map(k => [k, t0])),
+    dayAt: Object.fromEntries(Object.entries(x.days).map(([d, v]) => [d, Object.fromEntries(Object.keys(v).map(k => [k, t0]))])), changedAt: t0, changedOn: 'iPad' }));
+  const startliste = async p => { for (let n = 0; n < 3 && await p.locator('#back').isVisible().catch(() => false); n++) { await p.click('#back'); await p.waitForTimeout(500); await ruhig(p); }
+    if (await p.locator('.ad-recentlydeleted-back').isVisible().catch(() => false)) { await p.click('.ad-recentlydeleted-back'); await p.waitForTimeout(500); await ruhig(p); } };
+  const beide = async () => { await lade(ipad, START); await lade(iphone, START); await startliste(iphone); };
+  const backup = p => p.evaluate(() => backupFile().content);
+  const backupLaden = async (p, inhalt) => {
+    await p.click('#sideMore'); await p.waitForSelector('.menu .mi', { timeout: 4000 }); await p.waitForTimeout(300);
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
+    await chooser.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(inhalt) });
+    await p.waitForSelector('.pop', { timeout: 4000 }); await p.waitForTimeout(400);
+    await p.locator('.pop button', { hasText: 'Abgleichen' }).click(); await p.waitForTimeout(500); await ruhig(p);
+  };
+  const meldung = p => p.evaluate(() => document.querySelector('#msg[open] .ad-alert-message')?.textContent.replace(/\s+/g, ' ').trim() || '');
+  const bericht = async p => { await p.click('#msg [data-act]'); await p.waitForTimeout(400); await ruhig(p); };
+  const berichtHtml = p => p.evaluate(() => document.querySelector('#dlg .sync-report')?.innerHTML || '');
+  const wien = p => p.evaluate(() => { const x = getTrip('c'); return x ? [x.participants, x.days['2026-03-12']?.program] : null; });
+  const stempel = p => p.evaluate(() => { const x = getTrip('c'); return x ? structuredClone({ metaAt: x.metaAt, dayAt: x.dayAt, changedAt: x.changedAt, changedOn: x.changedOn }) : null; });
+  const wiederherstellen = async p => {
+    await S(p, 'APD-152 iPad: ‚Zuletzt gelöscht‘ antippen', () => oeffneZl(p));
+    await S(p, 'APD-152 iPad: Wien antippen', async () => { await p.click(zeile('c')); await p.waitForTimeout(400); await ruhig(p); });
+    await S(p, 'APD-152 iPad: ‚Wiederherstellen‘ (Wien)', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(400); await ruhig(p); });
+  };
+  try {
+    // APD-152/T-8 (wie APD-152/T-1): das iPhone kannte die Löschung nicht
+    await beide();
+    const vorher = await stempel(ipad);
+    await S(ipad, 'APD-152/T-8 iPad: Wien lange drücken → ‚Reiselogbuch löschen‘', () => loeschenKontext(ipad, 'c'));
+    await ipad.waitForTimeout(20);
+    await S(iphone, 'APD-152/T-8 iPhone: Reiseteilnehmer und ersten Tag von Wien ändern (ohne Abgleich)', async () => {
+      await iphone.evaluate(() => { const x = getTrip('c'); x.participants = 'G und K'; x.days['2026-03-12'].program = 'Stephansdom'; save(); render(); }); await ruhig(iphone); });
+    await iphone.waitForTimeout(20);
+    await wiederherstellen(ipad);
+    const nachher = await stempel(ipad);
+    t.ist('APD-152/T-8 iPad nach ‚Wiederherstellen‘: Zeitpunkte der Felder und Tage wie vor dem Löschen, ‚geändert am‘ neu',
+      [JSON.stringify(nachher?.metaAt) === JSON.stringify(vorher.metaAt), JSON.stringify(nachher?.dayAt) === JSON.stringify(vorher.dayAt), nachher?.changedAt > vorher.changedAt, nachher?.changedOn], [true, true, true, 'iPad'], 'R-7.10');
+    const vomIpad = await backup(ipad), vomIphone = await backup(iphone);
+    await S(iphone, 'APD-152/T-8 iPhone: Backup vom iPad laden → Abgleichen', () => backupLaden(iphone, vomIpad));
+    t.ist('APD-152/T-8 iPhone lädt das Backup vom iPad: die Änderungen vom iPhone bleiben', await wien(iphone), ['G und K', 'Stephansdom'], 'R-9.3');
+    t.ist('APD-152/T-8 iPhone: Meldung nach dem Abgleichen', await meldung(iphone), /Auf diesem iPhone hat sich nichts geändert – Hinweise im Abgleichbericht\./, 'R-9.4');
+    await S(iphone, 'APD-152/T-8 iPhone: ‚Abgleichbericht anzeigen‘', () => bericht(iphone));
+    { const h = await berichtHtml(iphone);
+      t.ist('APD-152/T-8 iPhone: Abgleichbericht – Wien unter ‚Auf diesem iPhone neuer als im Backup – bleibt so‘ mit den Änderungen vom iPhone, keine Änderung hier',
+        [h.includes('<tbody data-kind="newer" data-title="Wien"'), h.includes('G und K') && h.includes('Stephansdom'), h.includes('data-kind="updated"')], [true, true, false], 'R-9.4'); }
+    await S(iphone, 'APD-152/T-8 iPhone: Abgleichbericht schließen', async () => { await iphone.click('#dlgX'); await iphone.waitForTimeout(400); await zu(iphone); });
+    await S(ipad, 'APD-152/T-8 iPad: Backup vom iPhone laden → Abgleichen', () => backupLaden(ipad, vomIphone));
+    t.ist('APD-152/T-8 iPad lädt das Backup vom iPhone: übernimmt die Änderungen vom iPhone', await wien(ipad), ['G und K', 'Stephansdom'], 'R-9.3');
+    await S(ipad, 'APD-152/T-8 iPad: ‚Abgleichbericht anzeigen‘', () => bericht(ipad));
+    { const h = await berichtHtml(ipad);
+      t.ist('APD-152/T-8 iPad: Abgleichbericht – Wien unter ‚Änderungen auf diesem iPad‘ mit den Änderungen vom iPhone',
+        [h.includes('<tbody data-kind="updated" data-title="Wien"'), h.includes('G und K') && h.includes('Stephansdom')], [true, true], 'R-9.4'); }
+    await S(ipad, 'APD-152/T-8 iPad: Abgleichbericht schließen', async () => { await ipad.click('#dlgX'); await ipad.waitForTimeout(400); await zu(ipad); });
+    // APD-152/T-4: das iPhone kennt die Löschung (hat das Backup vom iPad geladen), dann stellt das iPad wieder her
+    await beide();
+    await S(ipad, 'APD-152/T-4 iPad: Wien lange drücken → ‚Reiselogbuch löschen‘', () => loeschenKontext(ipad, 'c'));
+    const geloescht = await backup(ipad);
+    await S(iphone, 'APD-152/T-4 iPhone: Backup vom iPad laden → Abgleichen (Wien gelöscht)', async () => { await backupLaden(iphone, geloescht); await zu(iphone); });
+    t.ist('APD-152/T-4 iPhone kennt die Löschung: Wien in ‚Zuletzt gelöscht‘', [await wien(iphone), await papierkorb(iphone)], [null, ['c']], 'R-7.10');
+    await ipad.waitForTimeout(20);
+    await wiederherstellen(ipad);
+    const zurueck = await backup(ipad), vomIphone2 = await backup(iphone);
+    await S(iphone, 'APD-152/T-4 iPhone: Backup vom iPad laden → Abgleichen (Wien wiederhergestellt)', () => backupLaden(iphone, zurueck));
+    t.ist('APD-152/T-4 iPhone: Wien ist zurück, ‚Zuletzt gelöscht‘ leer, keine Kachel ‚Zuletzt gelöscht‘', [await wien(iphone), await papierkorb(iphone), await kachelZl(iphone)], [['G', 'Programm 1'], [], null], 'R-7.10');
+    await S(iphone, 'APD-152/T-4 iPhone: Meldung schließen', () => zu(iphone));
+    await S(ipad, 'APD-152/T-4 iPad: Backup vom iPhone laden → Abgleichen', async () => { await backupLaden(ipad, vomIphone2); await zu(ipad); });
+    t.ist('APD-152/T-4 iPad: Wien bleibt, ‚Zuletzt gelöscht‘ leer', [await wien(ipad), await papierkorb(ipad)], [['G', 'Programm 1'], []], 'R-7.10');
+  } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+  await ipad.close(); await iphone.close();
 }
 await t.ende(b);

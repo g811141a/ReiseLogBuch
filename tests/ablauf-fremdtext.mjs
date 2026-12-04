@@ -6,9 +6,9 @@
 // jeder Ansicht (Liste, Reiselogbuch, Tag, Einstellen, Fazit, Suche, Vorschau). iPad quer und iPhone hoch. Gegenprobe APD-54/T-9: gegen 3.56.2
 // mit PRUEF_APP=../_alt.html werden APD-54/T-1, APD-54/T-2 und APD-54/T-4 rot. Aufruf im Repo-Ordner: node tests/ablauf-fremdtext.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/4.71.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/4.71.1/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/4.71.1/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.0.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.0.0/tests/hig.mjs';
+import { langDruecken } from '../../AppDesign/fassung/5.0.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-fremdtext', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
@@ -27,7 +27,7 @@ const lade = async p => {
 // Zahl der Elemente .fremd in der Seite und in allen Rahmen (Vorschau)
 const fremd = async p => { let n = 0; for (const f of p.frames()) n += await f.evaluate(() => document.querySelectorAll('.fremd').length).catch(() => 0); return n; };
 const zu = async p => { for (let i = 0; i < 3; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
-  await p.evaluate(() => { if (dlg.open) dlg.close(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); }); await p.waitForTimeout(300); await navFertig(p); };
+  await p.evaluate(() => { if (AD.dlg.open) AD.dlg.close(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); }); await p.waitForTimeout(300); await navFertig(p); };
 
 const b = await t.browser();
 for (const ansicht of ['iPad quer', 'iPhone hoch']) {

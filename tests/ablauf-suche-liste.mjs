@@ -4,9 +4,9 @@
 // (AppDesign arbeit/RLB-92 Testfall-Liste.md): RLB-92/F-3 ausgeblendete Spalte, RLB-92/F-9 Groß/klein, RLB-92/F-10 ohne Reiselogbuch, RLB-92/F-11 viele,
 // RLB-92/F-15 Drehen, RLB-92/F-16 Eingabetaste, RLB-92/F-19 Neuladen. Aufruf im Repo-Ordner: node tests/ablauf-suche-liste.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/4.71.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/4.71.1/tests/hig.mjs';
-import { checkListSearch, sucheAuf } from '../../AppDesign/fassung/4.71.1/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.0.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.0.0/tests/hig.mjs';
+import { checkListSearch, sucheAuf } from '../../AppDesign/fassung/5.0.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-suche-liste', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const mk = (id, start, n, f, extra = {}) => { const days = {}; for (let i = 0; i < n; i++) days[new Date(Date.parse(start) + i * 864e5).toISOString().slice(0, 10)] = f(i);
   return { id, title: id, participants: 'G & A', start, end: Object.keys(days).at(-1), transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days, ...extra }; };
@@ -55,7 +55,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad quer', 'dark'], [
     await p.reload(); await p.waitForTimeout(400);
     t.ist('RLB-92/F-19 Neuladen: Suchzeile zu', await p.locator('#lsearch').count(), 0);
     // RLB-92/F-10, APD-91/S-12: ohne Reiselogbuch kein ‚Suchen‘ im Mehr-Menü der Seitenleiste.
-    await start(p, []); await p.evaluate(() => dlg.open && dlg.close()); await p.waitForTimeout(200);
+    await start(p, []); await p.evaluate(() => AD.dlg.open && AD.dlg.close()); await p.waitForTimeout(200);
     await p.click('#sideMore'); await p.waitForTimeout(200);
     t.ist('RLB-92/F-10 ohne Reiselogbuch kein ‚Suchen‘', await p.locator('.menu .mi', { hasText: /^Suchen$/ }).count(), 0);
     await p.keyboard.press('Escape'); await p.waitForTimeout(150);

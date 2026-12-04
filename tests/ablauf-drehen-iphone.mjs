@@ -10,9 +10,9 @@
 // M-14 = M-4; M-15 quer kein eigener Rand; M-16 Safari (nicht Home-Bildschirm) kein eigener Rand. Gegenprobe M-18: gegen 4.59.1 rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-drehen-iphone.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, rolle } from '../../AppDesign/fassung/4.71.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/4.71.1/tests/hig.mjs';
-import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/4.71.1/tests/safari.mjs';
+import { pruefung, navFertig, rolle } from '../../AppDesign/fassung/5.0.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.0.0/tests/hig.mjs';
+import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.0.0/tests/safari.mjs';
 const t = pruefung('ablauf-drehen-iphone', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
@@ -99,7 +99,7 @@ try {
   // M-3 Blatt offen (Tag bearbeiten), ohne Fokus in einem Feld
   await p.click('#app [data-day]'); await p.waitForTimeout(600); await navFertig(p);
   await p.evaluate(() => document.activeElement?.blur?.());
-  const blatt = () => p.evaluate(() => Math.round(dlg.getBoundingClientRect().top));
+  const blatt = () => p.evaluate(() => Math.round(AD.dlg.getBoundingClientRect().top));
   const vor3 = await lage(p, '#dlg .dlg-head, dialog[open] header', '#dlgX'), blatt3 = await blatt();
   let bilder3;
   await t.schritt(p, 'M-3 Blatt offen, hoch → quer → hoch', async () => { bilder3 = await safariDrehenHoch(p, { bilder: bilderVon('#dlg .dlg-head, dialog[open] header') }); });
