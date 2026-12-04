@@ -1485,7 +1485,18 @@ function sideRowInView(list, row) {
   else if (r.bottom > bottom - 6) list.scrollTop += r.bottom - bottom + 6;
 }
 // RLB-128 (seit 3.59.1): Kachel der Seitenleiste, an der ein Menü bzw. eine Sprechblase offen ist
-const sideMenuRow = () => document.querySelector('.menu, .pop') ? side.querySelector('.side-list [data-id].on') : null;
+// seit 3.61.0 (RLB-132): die zuletzt gehaltene Quelle der AD-Bean sourcehighlight (heldItems), die eine Kachel der Seitenleiste ist – bis 3.60.0 die erste
+// blaue Kachel; eine zweite, früher gehaltene Kachel stört nicht mehr. Ist das Element nach einem Neuaufbau nicht mehr im Dokument, gilt die Kachel
+// mit derselben data-id (wie die Bean selbst, refresh).
+const sideMenuRow = () => {
+  if (!document.querySelector('.menu, .pop')) return null;
+  for (const item of AD.sourcehighlight.heldItems.reverse()) {
+    let el = typeof item === 'string' ? document.querySelector(item) : item;
+    if (el instanceof Element && !el.isConnected) el = el.dataset.id ? side.querySelector(`.side-list [data-id="${CSS.escape(el.dataset.id)}"]`) : null;
+    if (el instanceof Element && side.contains(el) && el.matches('.side-list [data-id]')) return el;
+  }
+  return null;
+};
 
 
 // Menü der Seitenleiste (iPhone: der Startliste): Suchen (nur mit Reiselogbüchern, APD-91), Backup, Darstellung (seit 3.41.0, RLB-108,

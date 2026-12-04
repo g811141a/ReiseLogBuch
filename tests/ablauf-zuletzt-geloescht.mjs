@@ -13,6 +13,10 @@
 // Seit 3.60.0 (AppDesign 5.0.0, APD-152/T-8 und T-4, 15.18 Fall 24): zwei Geräte über ‚Backup laden‘ – das iPad löscht Wien, das iPhone ändert inzwischen
 // Reiseteilnehmer und den ersten Tag, das iPad stellt Wien wieder her; jedes lädt das Backup des anderen → die Änderungen vom iPhone bleiben, mit
 // Abgleichbericht (APD-152/T-8). Kannte das iPhone die Löschung schon, kommt Wien dort zurück und ‚Zuletzt gelöscht‘ ist leer (APD-152/T-4). Grundregeln nach jedem Schritt.
+// Seit 3.61.0 (RLB-133, AppDesign arbeit/RLB-132 0018 Klärung.md): RLB-133/T-1 nach Esc, ‚Abbrechen‘ und ⌘. in der Abfrage ‚Endgültig löschen‘ und nach
+// ‚Abbrechen‘ nach dem Wischen ist keine Kachel der Liste blau (.side-row.on, R-3.3; die gewählte trägt current) – iPad quer hell und iPhone hoch dunkel ·
+// RLB-133/T-2 Kontextmenü an einer Kachel, drehen, ‚Endgültig löschen‘: Sprechblase neben der Kachel, nach ‚Abbrechen‘ keine Kachel blau, auch nach dem
+// Zurückdrehen nicht (iPad quer hell). Gegen Reiselogbuch 3.59.3 mit AppDesign 4.71.1 rot (RLB-133/T-2): PRUEF_APP=../<Datei mit 3.59.3>.
 // Aufruf im Repo-Ordner: node tests/ablauf-zuletzt-geloescht.mjs
 import * as pw from 'playwright';
 import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.2.0/tests/pruefe.mjs';
@@ -50,6 +54,9 @@ const reihen = p => p.evaluate(() => [...side.querySelectorAll('.side-list [data
 const titel = p => p.evaluate(() => document.querySelector('#app .nb-title, #app .pnav-title')?.textContent.trim() || '');
 const kachelZl = p => p.evaluate(() => { const e = side.querySelector('.ad-recentlydeleted-entry'); if (!e) return null;
   return { letzte: e.parentElement.lastElementChild === e, zahl: e.querySelector('.ad-recentlydeleted-count')?.textContent.trim() }; });
+// RLB-133 (seit 3.61.0): keine Kachel der Liste blau (Klasse on, R-3.3) – die gewählte in ‚Zuletzt gelöscht‘ trägt current, nicht on
+const blaue = p => p.evaluate(() => [...document.querySelectorAll('#side .side-row.on')].map(r => r.dataset.id || r.className));
+const keineBlau = async (p, nr, wie) => t.ist(`${nr} ${wie}: danach ist keine Kachel der Liste blau`, await blaue(p), [], 'R-3.3');
 const oeffneZl = async p => { await p.click('#side .ad-recentlydeleted-entry'); await p.waitForTimeout(400); await ruhig(p); };
 // Wischen wie mit dem Finger (Zeiger-Ereignisse, wie ablauf-wischen) und die Kapseln der offenen Kachel
 const zug = (p, sel, dx) => p.evaluate(async ([s, dx]) => {
@@ -125,6 +132,7 @@ const b = await t.browser();
       if (weg === 'Abbrechen') await p.locator('.pop:not(.zu-geist) button', { hasText: /^Abbrechen$/ }).click(); else await p.keyboard.press(weg);
       await p.waitForTimeout(400); await ruhig(p);
       t.ist(`RLB-126/T-12 ${weg} schließt die Sprechblase, nichts gelöscht`, [await popDa(p), (await papierkorb(p)).includes(id)], [false, true], 'R-4.12');
+      await keineBlau(p, 'RLB-133/T-1', `iPad quer hell, Abfrage ‚Endgültig löschen‘ mit ${weg === 'Meta+Period' ? '⌘.' : weg === 'Escape' ? 'Esc' : `‚${weg}‘`} geschlossen`);
       return r; };
     const ENDE = 'endgültig löschen? Das kann nicht rückgängig gemacht werden.', KNOEPFE = ['Endgültig löschen', 'Abbrechen'];
     t.ist('RLB-126/T-7 viele Einträge (ohne ‚Erst Backup erstellen‘)', await frage('a', 'Escape'), [`‚Australien‘ mit allen 3 Einträgen ${ENDE}`, KNOEPFE], 'R-4.12');
@@ -138,6 +146,7 @@ const b = await t.browser();
     t.ist('RLB-126/T-7 Wischen: Sprechblase, die Kachel bleibt offen', [await popDa(p), await p.evaluate(() => swipe.openRow?.dataset.id || null)], [true, 'a'], 'R-7.8');
     await t.schritt(p, 'RLB-126/T-7 Abbrechen', async () => { await p.locator('.pop:not(.zu-geist) button', { hasText: /^Abbrechen$/ }).click(); await p.waitForTimeout(400); await ruhig(p); });
     t.ist('RLB-126/T-7 nach ‚Abbrechen‘ nichts gelöscht, Kachel zu', [(await papierkorb(p)).length, await p.evaluate(() => swipe.openRow)], [3, null], 'R-4.12');
+    await keineBlau(p, 'RLB-133/T-1', 'iPad quer hell, ‚Abbrechen‘ nach dem Wischen');
     // RLB-126/T-12 ⌘F wirkt in ‚Zuletzt gelöscht‘ nicht
     await t.schritt(p, 'RLB-126/T-12 ⌘F', async () => { await p.keyboard.press('Meta+f'); await p.waitForTimeout(400); await ruhig(p); });
     t.ist('RLB-126/T-12 ⌘F öffnet keine Suche, ‚Zuletzt gelöscht‘ bleibt', [await p.evaluate(() => !!document.querySelector('#search, #lsearch')), (await kopf(p))[0]], [false, 'Zuletzt gelöscht'], 'R-4.7');
@@ -156,6 +165,22 @@ const b = await t.browser();
     await t.schritt(p, 'RLB-126/T-11 Textgröße AX3', () => textGroesseSetzen(p, 'ax3'));
     await bleibt('Textgröße AX3');
     await t.schritt(p, 'RLB-126/T-11 Textgröße zurück', () => textGroesseSetzen(p, null));
+    // RLB-133/T-2 (seit 3.61.0): Kontextmenü an Australien, drehen (hoch), ‚Endgültig löschen‘ – Sprechblase neben der Kachel; ‚Abbrechen‘, zurückdrehen
+    await t.schritt(p, 'RLB-133/T-2 Australien lange drücken (Kontextmenü)', () => lang(p, zeile('a')));
+    await t.schritt(p, 'RLB-133/T-2 drehen (hoch) mit offenem Kontextmenü', async () => { await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(700); await ruhig(p); });
+    await t.schritt(p, 'RLB-133/T-2 ‚Endgültig löschen‘', () => menuePunkt(p, 'Endgültig löschen'));
+    t.ist('RLB-133/T-2 nach dem Drehen: Sprechblase ‚Endgültig löschen‘ neben Australien, die Kachel blau', await p.evaluate(sel => {
+      const r = document.querySelector(sel), q = document.querySelector('.pop:not(.zu-geist)');
+      if (!r || !q) return { kachel: !!r, offen: !!q };
+      const a = r.getBoundingClientRect(), b = q.getBoundingClientRect();
+      return { kachel: true, offen: true, blau: r.classList.contains('on'), daneben: b.left >= a.left + 20 && b.top < a.bottom && b.bottom > a.top };
+    }, zeile('a')), { kachel: true, offen: true, blau: true, daneben: true }, 'R-8.1');
+    await t.schritt(p, 'RLB-133/T-2 ‚Abbrechen‘', async () => { await p.locator('.pop:not(.zu-geist) button', { hasText: /^Abbrechen$/ }).click(); await p.waitForTimeout(400); await ruhig(p); });
+    t.ist('RLB-133/T-2 nach ‚Abbrechen‘ nichts gelöscht', [await popDa(p), (await papierkorb(p)).includes('a')], [false, true], 'R-4.12');
+    await keineBlau(p, 'RLB-133/T-2', 'iPad hoch, ‚Abbrechen‘ nach dem Drehen');
+    await t.schritt(p, 'RLB-133/T-2 zurückdrehen (quer)', async () => { await p.setViewportSize(vp); await p.waitForTimeout(700); await ruhig(p); });
+    await keineBlau(p, 'RLB-133/T-2', 'iPad quer, nach dem erneuten Drehen');
+    await bleibt('RLB-133/T-2 nach dem Zurückdrehen');
     // RLB-126/T-5 Wiederherstellen aus der Vorschau: öffnet, an seinem Platz, ‚geändert am …‘ neu
     const t0 = await p.evaluate(() => Date.now());
     await t.schritt(p, 'RLB-126/T-5 ‚Wiederherstellen‘ (Toskana)', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(400); await ruhig(p); });
@@ -280,8 +305,23 @@ const b = await t.browser();
     t.ist('RLB-126/T-4 iPhone: Zurückwischen führt zur Liste ‚Zuletzt gelöscht‘', [(await kopf(p))[0], await p.evaluate(() => side.classList.contains('page'))], ['Zuletzt gelöscht', true], 'R-7.5');
     await t.schritt(p, 'RLB-126/T-3 iPhone: ‹ der Liste', async () => { await p.click('.ad-recentlydeleted-back'); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-3 iPhone: ‹ der Liste führt zu ‚Reiselogbücher‘', (await kopf(p))[0], 'Reiselogbücher', 'R-7.5');
-    // RLB-126/T-5 iPhone: Wiederherstellen aus der Vorschau öffnet das Reiselogbuch
-    await oeffneZl(p);
+    // RLB-133/T-1 iPhone (seit 3.61.0): Abfrage ‚Endgültig löschen‘ mit Esc, ‚Abbrechen‘ und ⌘. schließen, ‚Abbrechen‘ nach dem Wischen – keine Kachel blau
+    await t.schritt(p, 'RLB-133/T-1 iPhone: ‚Zuletzt gelöscht‘ antippen', () => oeffneZl(p));
+    for (const [weg, wie] of [['Escape', 'Esc'], ['Abbrechen', '‚Abbrechen‘'], ['Meta+Period', '⌘.']]) {
+      await t.schritt(p, `RLB-133/T-1 iPhone: Australien lange drücken → ‚Endgültig löschen‘ (${wie})`, async () => { await lang(p, zeile('a')); await menuePunkt(p, 'Endgültig löschen'); });
+      t.ist(`RLB-133/T-1 iPhone: Sprechblase ‚Endgültig löschen‘ offen (${wie})`, await popDa(p), true, 'R-4.12');
+      await t.schritt(p, `RLB-133/T-1 iPhone: Sprechblase mit ${wie} schließen`, async () => {
+        if (weg === 'Abbrechen') await p.locator('.pop:not(.zu-geist) button', { hasText: /^Abbrechen$/ }).click(); else await p.keyboard.press(weg);
+        await p.waitForTimeout(400); await ruhig(p); });
+      t.ist(`RLB-133/T-1 iPhone: ${wie} schließt die Sprechblase, nichts gelöscht`, [await popDa(p), (await papierkorb(p)).includes('a')], [false, true], 'R-4.12');
+      await keineBlau(p, 'RLB-133/T-1', `iPhone hoch dunkel, Abfrage ‚Endgültig löschen‘ mit ${wie} geschlossen`);
+    }
+    await t.schritt(p, 'RLB-133/T-1 iPhone: Australien wischen → ‚Löschen‘', async () => { await zug(p, zeile('a'), -150); await p.click('.ad-swipeactions-button.destructive', { timeout: 5000 }); await p.waitForTimeout(400); await ruhig(p); });
+    t.ist('RLB-133/T-1 iPhone: Wischen → Sprechblase ‚Endgültig löschen‘', await popDa(p), true, 'R-4.12');
+    await t.schritt(p, 'RLB-133/T-1 iPhone: ‚Abbrechen‘ nach dem Wischen', async () => { await p.locator('.pop:not(.zu-geist) button', { hasText: /^Abbrechen$/ }).click(); await p.waitForTimeout(400); await ruhig(p); });
+    t.ist('RLB-133/T-1 iPhone: nach ‚Abbrechen‘ nichts gelöscht, Kachel zu', [(await papierkorb(p)).includes('a'), await p.evaluate(() => swipe.openRow)], [true, null], 'R-4.12');
+    await keineBlau(p, 'RLB-133/T-1', 'iPhone hoch dunkel, ‚Abbrechen‘ nach dem Wischen');
+    // RLB-126/T-5 iPhone: Wiederherstellen aus der Vorschau öffnet das Reiselogbuch (die Liste ‚Zuletzt gelöscht‘ ist schon offen, RLB-133/T-1)
     await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p);
     await t.schritt(p, 'RLB-126/T-5 iPhone: ‚Wiederherstellen‘', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-5 iPhone: Australien offen (Kästen), nicht mehr gelöscht', await p.evaluate(() => [phoneList, currentTripId, document.querySelector('#app .pnav-title')?.textContent.trim(), !!document.querySelector('#app #pdays'), recentlyDeleted.items.length]),

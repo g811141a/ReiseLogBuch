@@ -11,6 +11,8 @@
 // Seit 3.59.3 (RLB-130, Korrektur zu RLB-129, Usertest P-128 fehlgeschlagen, Messung am iPad 28.11.2026): am iPad wird gedreht wie gemessen – Fenster
 // quer 1194 × 802, hoch 834 × 1162, und die Seitenleiste bekommt ihre neue Höhe erst nach resize (Safari-Modell festNachResize, AppDesign 4.71.1,
 // Designrichtlinie 13). Keine neuen Testfälle: RLB-129/T-2, T-3, T-4 und T-5 sind damit gegen 3.59.2 rot. Gegen 3.59.2 rot: PRUEF_APP=../<Datei mit 3.59.2>.
+// Seit 3.61.0 (RLB-132, AppDesign arbeit/RLB-132 0018 Klärung.md): RLB-132/T-1 Kontextmenü und RLB-132/T-2 Sprechblase ‚Endgültig löschen‘ wie RLB-128/T-4
+// und RLB-128/T-5, eine Kachel weiter oben zusätzlich gehalten (AD.sourcehighlight.hold); iPad quer → hoch → quer. Gegen 3.60.0 rot: PRUEF_APP=../<Datei mit 3.60.0>.
 // Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-drehen.mjs
 import * as pw from 'playwright';
 import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.2.0/tests/pruefe.mjs';
@@ -55,6 +57,7 @@ const sichtbareIds = p => p.evaluate(() => {
   const unten = Math.min(lr.bottom, k ? k.top : lr.bottom);
   return [...l.querySelectorAll('[data-id]')].filter(r => { const b = r.getBoundingClientRect(); return b.top >= lr.top - 1 && b.bottom <= unten + 1; }).map(r => r.dataset.id);
 });
+const alleIds = p => p.evaluate(() => [...document.querySelectorAll('#side .side-list [data-id]')].map(r => r.dataset.id));
 // RLB-130 (seit 3.59.3): iPad wie gemessen (Fenstergröße vom Home-Bildschirm, Seitenleiste nach resize – festNachResize); iPhone: Breite und Höhe tauschen
 const IPAD = { quer: { width: 1194, height: 802 }, hoch: { width: 834, height: 1162 } };
 const istIPad = v => [IPAD.quer, IPAD.hoch].some(g => g.width === v.width && g.height === v.height);
@@ -98,16 +101,33 @@ for (const f of faelle) for (const start of ['quer', 'hoch']) {
 }
 
 // RLB-128/T-4: ‚Zuletzt gelöscht‘ gerollt, Kontextmenü an der untersten sichtbaren Kachel; RLB-128/T-5: Sprechblase ‚Endgültig löschen‘ an einer Kachel in der Mitte
-for (const nr of ['RLB-128/T-4', 'RLB-128/T-5']) for (const start of ['quer', 'hoch']) {
+// Seit 3.61.0 (RLB-132, AppDesign arbeit/RLB-132 0018 Klärung.md): RLB-132/T-1 wie RLB-128/T-4 und RLB-132/T-2 wie RLB-128/T-5, aber eine Kachel weiter oben
+// (die oberste der Liste, weggerollt) ist zusätzlich gehalten (AD.sourcehighlight.hold – stellt die zweite blaue Kachel aus den Sitzungen 0012/0013 nach);
+// quer → hoch → quer; die Liste ist weiter gerollt (600 px), damit die zusätzlich gehaltene Kachel und die Kachel des Menüs nicht zugleich ins Bild passen
+// (mit 400 px passte die mittlere Kachel noch knapp, die Gegenprobe zu RLB-132/T-2 blieb grün). Erwartet: die Kachel des Menüs bzw. der Sprechblase bleibt
+// ganz sichtbar, Menü bzw. Sprechblase daneben (R-8.1). Gegen 3.60.0 rot (sideMenuRow nahm die erste blaue Kachel der Liste – die zusätzlich gehaltene).
+const FAELLE_MENUE = [
+  { nr: 'RLB-128/T-4', menue: true, starts: ['quer', 'hoch'], rolle: 400 },
+  { nr: 'RLB-128/T-5', menue: false, starts: ['quer', 'hoch'], rolle: 400 },
+  { nr: 'RLB-132/T-1', menue: true, starts: ['quer'], rolle: 600, extra: true },
+  { nr: 'RLB-132/T-2', menue: false, starts: ['quer'], rolle: 600, extra: true }];
+for (const { nr, menue, starts, rolle, extra } of FAELLE_MENUE) for (const start of starts) {
   const p = await seite(`iPad ${start}`);
   await lade(p, { deleted: GELOESCHT });
   await p.click('#side .ad-recentlydeleted-entry'); await p.waitForTimeout(400); await ruhig(p);
-  await rolleListe(p, 400);
-  const ids = await sichtbareIds(p), id = nr === 'RLB-128/T-4' ? ids[ids.length - 1] : ids[Math.floor(ids.length / 2)];
+  await rolleListe(p, rolle);
+  const ids = await sichtbareIds(p), id = menue ? ids[ids.length - 1] : ids[Math.floor(ids.length / 2)];
+  if (extra) {
+    // die oberste Kachel der Liste (weggerollt, weiter oben als die Kachel des Menüs) zusätzlich halten – vor dem Öffnen, also früher gehalten
+    const oben = (await alleIds(p))[0];
+    t.ist(`${nr} ${start}: die zusätzlich gehaltene Kachel (${oben}) liegt weiter oben und ist weggerollt`, [oben !== id, ids.includes(oben)], [true, false]);
+    await t.schritt(p, `${nr} ${start}: Kachel ${oben} zusätzlich halten (zweite blaue Kachel)`, async () => {
+      await p.evaluate(oben => AD.sourcehighlight.hold(document.querySelector(`#side .side-list [data-id="${oben}"]`)), oben); await ruhig(p); });
+  }
   const m = await langDruecken(p, `#side .side-list [data-id="${id}"]`, { offen: '.menu' });
   if (m) t.fehler('R-4.2', m, `${nr} ${start}: Kontextmenü`);
-  if (nr === 'RLB-128/T-5') { await p.locator('.menu:not(.zu-geist) .mi', { hasText: 'Endgültig löschen' }).first().click(); await p.waitForTimeout(400); await ruhig(p); }
-  const sel = nr === 'RLB-128/T-4' ? '.menu:not(.zu-geist)' : '.pop:not(.zu-geist)', was = nr === 'RLB-128/T-4' ? 'Kontextmenü' : 'Sprechblase ‚Endgültig löschen‘';
+  if (!menue) { await p.locator('.menu:not(.zu-geist) .mi', { hasText: 'Endgültig löschen' }).first().click(); await p.waitForTimeout(400); await ruhig(p); }
+  const sel = menue ? '.menu:not(.zu-geist)' : '.pop:not(.zu-geist)', was = menue ? 'Kontextmenü' : 'Sprechblase ‚Endgültig löschen‘';
   const vor0 = await lage(p);
   for (const [i, lageName] of [[1, start === 'quer' ? 'hoch' : 'quer'], [2, start]]) {
     await t.schritt(p, `${nr} ${name(start)}: ${i}. Drehen (${lageName})`, () => drehe(p));
@@ -122,8 +142,9 @@ for (const nr of ['RLB-128/T-4', 'RLB-128/T-5']) for (const start of ['quer', 'h
     }, [id, sel]);
     const kachelSichtbar = await sichtbar(p, id);
     const { luecke, ...gg } = g;
-    t.ist(`${nr} ${name(start)}, ${i}. Drehen: ${was} offen, daneben an seiner sichtbaren Kachel, Kachel blau`, { ...gg, sichtbar: kachelSichtbar },
-      { kachel: true, offen: true, blau: true, daneben: true, sichtbar: true }, 'R-8.1');
+    t.ist(`${nr} ${name(start)}, ${i}. Drehen: ${was} offen, daneben an seiner sichtbaren Kachel, Kachel blau${extra ? ' (eine Kachel weiter oben zusätzlich gehalten)' : ''}`,
+      { ...gg, sichtbar: kachelSichtbar }, { kachel: true, offen: true, blau: true, daneben: true, sichtbar: true }, 'R-8.1');
+    if (extra) continue;   // RLB-132: erwartet ist nur die sichtbare Kachel mit Menü bzw. Sprechblase daneben
     // Die Liste steht wie vor dem ersten Drehen – außer die Kachel des Menüs läge dort außerhalb: dann rückt sie nur so weit, dass die Kachel sichtbar ist
     const vs = await sichtbar(p, vor0.oben);
     t.ist(`${nr} ${name(start)}, ${i}. Drehen: Liste steht (wie vor dem ersten Drehen) oder rückt nur bis zur Kachel – vor dem ersten Drehen ${vor0.top}/${vor0.oben}`, nach,
@@ -171,7 +192,6 @@ for (const nr of ['RLB-128/T-4', 'RLB-128/T-5']) for (const start of ['quer', 'h
 // 9 Reiselogbücher rollen quer (Rollweg 310 px) und passen hoch; 11 gelöschte rollen quer und passen hoch; bei AX5 rollen 2 quer (Chromium 51 px, WebKit 44 px) und passen hoch;
 // am iPhone rollen 6 quer (376 px) und passen hoch. 14 Reiselogbücher: hoch weniger Rollweg (iPad quer 876, hoch 516 px; iPhone quer 1283, hoch 824 px).
 const PASST = TRIPS.slice(0, 9), GELOESCHT_PASST = GELOESCHT.slice(0, 11);
-const alleIds = p => p.evaluate(() => [...document.querySelectorAll('#side .side-list [data-id]')].map(r => r.dataset.id));
 // Erwartung nach jedem Drehen: in der Ausgangslage (quer) oben derselbe Eintrag wie vor dem ersten Drehen; hoch je nach Fall
 async function pruefeHoch(p, f, vor0, nach, i) {
   const vs = await sichtbar(p, vor0.oben);
