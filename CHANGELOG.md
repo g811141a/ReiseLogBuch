@@ -13,6 +13,48 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.61.0 – 04.12.2026
+
+Reiselogbuch 3.61.0 · AppDesign 5.2.0 (Designrichtlinie allgemein 5.2.0) · Designrichtlinie Reiselogbuch 3.61.0 · Zusammenarbeit allgemein 3.22.0
+
+**Fassung 5.0.0 → 5.2.0** (nach Rückfrage gehoben – Startfrage 04.12.2026, Sitzung AppDesign 0018, im Fenster; Bau-Frage mit Ja beantwortet 04.12.2026, Sitzung AppDesign 0018; gebaut in Sitzung AppDesign 0019).
+
+- **`index.html`, `sw.js` und alle Prüfdateien** laden `../AppDesign/fassung/5.2.0/`, `AD_NEEDED` = 5.2.0. In `ui.js` und `design.css` hat sich zwischen 5.0.0 und 5.2.0 nur die Versionsnummer geändert; neu läuft in der App `checkBacklogHeads` (Teil von `doku-regeln`, seit AppDesign 5.1.0).
+- AD-Bean: keine eigene, weil die App die Beans unverändert nutzt.
+
+**RLB-132 – Robusteres `sideMenuRow()`** (Möglichkeit a, freigegeben 04.12.2026, Sitzung AppDesign 0018 – AppDesign `arbeit/RLB-132 0018 Klärung.md`).
+
+- **Vorher:** Bei offenem Menü oder offener Sprechblase nahm die Seitenleiste beim Drehen die erste blaue Kachel (`.side-list [data-id].on`) als Kachel des Menüs. War durch einen Fehler noch eine zweite Kachel blau (wie in RLB-131), hielt sie die falsche Kachel im Bild.
+- **Jetzt:** `sideMenuRow()` nimmt die zuletzt gehaltene Quelle aus `AD.sourcehighlight.heldItems`, die eine Kachel der Seitenleiste ist; nach einem Neuaufbau findet sie die Kachel über `data-id` wieder. Sichtbar ändert sich im normalen Ablauf nichts.
+- **Prüfungen:** `ablauf-seitenleiste-drehen` – RLB-132/T-1 (Kontextmenü an der untersten sichtbaren Kachel, eine Kachel weiter oben zusätzlich gehalten, quer → hoch → quer: die Kachel des Menüs bleibt ganz sichtbar, das Menü daneben) und RLB-132/T-2 (dasselbe mit der Sprechblase ‚Endgültig löschen‘ an einer Kachel in der Mitte), grün in Chromium und WebKit; Gegenprobe mit der alten Zeile rot in beiden Browsern (je 3 Fehler: Kachel nicht sichtbar, Menü bzw. Sprechblase nicht daneben).
+- AD-Bean: keine, weil die App nur die Schnittstelle `heldItems` der AD-Bean `sourcehighlight` nutzt (seit AppDesign 4.67.0).
+
+**RLB-133 – Prüfung ‚nach Abbrechen ist keine Kachel blau‘** (Testfall-Liste freigegeben 04.12.2026, Sitzung AppDesign 0018).
+
+- **Prüfungen:** `ablauf-zuletzt-geloescht` – RLB-133/T-1 (Abfrage ‚Endgültig löschen‘ mit Esc, ‚Abbrechen‘ und ⌘. geschlossen, dazu ‚Abbrechen‘ nach dem Wischen; iPad quer hell und iPhone hoch dunkel: danach keine Kachel `.side-row.on`, R-3.3) und RLB-133/T-2 (Kontextmenü offen, drehen, ‚Endgültig löschen‘: Sprechblase neben der Kachel; nach ‚Abbrechen‘ und erneutem Drehen keine Kachel blau), grün in Chromium und WebKit. RLB-133/T-1 war schon vorher grün. Gegenprobe RLB-133/T-2 gegen 3.59.3 mit AppDesign 4.71.1: rot in beiden Browsern (die Kachel war bei offener Sprechblase nicht blau) – mit einem einmaligen Skript mit denselben Schritten, weil die Prüfdatei den Namensraum `AD` braucht, den es erst seit AppDesign 5.0.0 gibt.
+- AD-Bean: keine (nur Prüfungen).
+
+Testfälle P-131 (Schritt für Schritt, Zusammenarbeit allgemein 3.22.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Für P-131/1 und P-131/2 müssen in ‚Zuletzt gelöscht‘ mindestens zwei Reiselogbücher liegen (ein Test-Reiselogbuch anlegen und löschen genügt; vorher ein **Backup erstellen**).
+
+**P-131/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.61.0 · erstellt am … · AppDesign 5.2.0‘. Automatisch geprüft in `version-regeln`.
+
+**P-131/1 – Abbrechen nach dem Drehen (iPad)**
+1. iPad quer, hell; in der Seitenleiste ‚Zuletzt gelöscht‘ öffnen.
+2. Eine Kachel lange drücken. Erwartet: das Kontextmenü geht neben der Kachel auf.
+3. Das iPad hoch drehen, dann im Kontextmenü auf ‚Endgültig löschen‘ tippen. Erwartet: die Sprechblase steht neben der Kachel.
+4. In der Sprechblase auf ‚Abbrechen‘ tippen. Erwartet: die Sprechblase schließt, keine Kachel ist blau.
+5. Das iPad zurück auf quer drehen. Erwartet: keine Kachel ist blau. Automatisch geprüft in `ablauf-zuletzt-geloescht` (RLB-133/T-2).
+
+**P-131/2 – Kontextmenü beim Drehen (iPad)**
+1. iPad quer, hell; in der Seitenleiste ‚Zuletzt gelöscht‘ öffnen.
+2. Die unterste sichtbare Kachel lange drücken. Erwartet: das Kontextmenü geht neben der Kachel auf.
+3. Das iPad hoch und wieder quer drehen. Erwartet: nach jedem Drehen ist die Kachel ganz sichtbar und das Kontextmenü steht daneben.
+4. Neben das Menü tippen. Erwartet: das Menü schließt, keine Kachel ist blau. Automatisch geprüft in `ablauf-seitenleiste-drehen` (RLB-132/T-1).
+
 ## 3.60.0 – 03.12.2026
 
 Reiselogbuch 3.60.0 · AppDesign 5.0.0 (Designrichtlinie allgemein 5.0.0) · Designrichtlinie Reiselogbuch 3.60.0 · Zusammenarbeit allgemein 3.21.0
