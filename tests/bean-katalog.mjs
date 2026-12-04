@@ -5,5 +5,5 @@
 // Vorführung im Katalog (AppDesign tests/presentation.mjs, APD-149/S-1 bis S-18, L-1 bis L-4); Gegenprobe: node tests/alle.mjs --gegenprobe presentation.
 // Aufruf im Repo-Ordner: [PRUEF_TEIL=presentation] node tests/bean-katalog.mjs (PRUEF_BROWSER=webkit für WebKit). Meldet Fehler mit Rückgabewert (pruefe.mjs).
 import * as pw from 'playwright';
-import { katalog } from '../../AppDesign/fassung/5.0.0/tests/katalog.mjs';
+import { katalog } from '../../AppDesign/fassung/5.2.0/tests/katalog.mjs';
 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL || '' });

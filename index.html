@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.0.0/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.2.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -160,18 +160,18 @@
 <dialog id="msg"></dialog>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
-<script src="../AppDesign/fassung/5.0.0/ui.js"></script>
+<script src="../AppDesign/fassung/5.2.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.60.0';
-const APP_BUILT = '28.11.2026 um 13:21';
+const APP_VERSION = '3.61.0';
+const APP_BUILT = '04.12.2026 um 21:42';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.0.0';
+const AD_NEEDED = '5.2.0';
 const adLoaded = () => ({ js: typeof AD === 'object' && typeof AD.AD_VERSION === 'string' ? AD.AD_VERSION : 'älter',
   css: getComputedStyle(document.documentElement).getPropertyValue('--ad-version').trim().replace(/"/g, '') || 'älter' });
 setTimeout(() => {
@@ -1485,7 +1485,18 @@ function sideRowInView(list, row) {
   else if (r.bottom > bottom - 6) list.scrollTop += r.bottom - bottom + 6;
 }
 // RLB-128 (seit 3.59.1): Kachel der Seitenleiste, an der ein Menü bzw. eine Sprechblase offen ist
-const sideMenuRow = () => document.querySelector('.menu, .pop') ? side.querySelector('.side-list [data-id].on') : null;
+// seit 3.61.0 (RLB-132): die zuletzt gehaltene Quelle der AD-Bean sourcehighlight (heldItems), die eine Kachel der Seitenleiste ist – bis 3.60.0 die erste
+// blaue Kachel; eine zweite, früher gehaltene Kachel stört nicht mehr. Ist das Element nach einem Neuaufbau nicht mehr im Dokument, gilt die Kachel
+// mit derselben data-id (wie die Bean selbst, refresh).
+const sideMenuRow = () => {
+  if (!document.querySelector('.menu, .pop')) return null;
+  for (const item of AD.sourcehighlight.heldItems.reverse()) {
+    let el = typeof item === 'string' ? document.querySelector(item) : item;
+    if (el instanceof Element && !el.isConnected) el = el.dataset.id ? side.querySelector(`.side-list [data-id="${CSS.escape(el.dataset.id)}"]`) : null;
+    if (el instanceof Element && side.contains(el) && el.matches('.side-list [data-id]')) return el;
+  }
+  return null;
+};
 
 
 // Menü der Seitenleiste (iPhone: der Startliste): Suchen (nur mit Reiselogbüchern, APD-91), Backup, Darstellung (seit 3.41.0, RLB-108,

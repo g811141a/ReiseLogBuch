@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 04.12.2026** · Aktuelle Version: Reiselogbuch 3.60.0 · AppDesign 5.0.0
+**Stand 04.12.2026** · Aktuelle Version: Reiselogbuch 3.61.0 · AppDesign 5.2.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -11,15 +11,15 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Gilt | bereit seit |
 |---|---|---|---|---|
-| RLB-132 | 2 | **Robusteres `sideMenuRow()` (übernommen Nutzer 04.12.2026, Sitzung AppDesign 0014; Möglichkeit a und Testfall-Liste freigegeben 04.12.2026, Sitzung AppDesign 0018, im Fenster – AppDesign `arbeit/RLB-132 0018 Klärung.md`):** `sideMenuRow()` nimmt die zuletzt gehaltene Quelle aus `AD.sourcehighlight.heldItems`, die eine Kachel der Seitenleiste ist (nach Neuaufbau über `data-id` wiedergefunden), statt der ersten blauen Kachel; `AD.presentation.top?.source` geht nicht, weil `AD.openMenu`/`AD.confirmPop` nicht über den Stapel laufen. Testfälle (automatisch) RLB-132/T-1, T-2 in `ablauf-seitenleiste-drehen` (zweite Kachel zusätzlich gehalten, Kachel des Menüs bzw. der Sprechblase bleibt nach dem Drehen ganz sichtbar; rot gegen 3.60.0); AD-Bean: keine (Schnittstelle `heldItems` seit 4.67.0) | App | 04.12.2026 |
-| RLB-133 | 2 | **Prüfung ‚nach Abbrechen ist keine Kachel blau‘ (übernommen Nutzer 04.12.2026, Sitzung AppDesign 0014; Testfall-Liste freigegeben 04.12.2026, Sitzung AppDesign 0018, im Fenster – AppDesign `arbeit/RLB-132 0018 Klärung.md`):** `ablauf-zuletzt-geloescht` erweitert – RLB-133/T-1 nach Esc, ‚Abbrechen‘, ⌘. und ‚Abbrechen‘ nach dem Wischen keine Kachel `.side-row.on`; RLB-133/T-2 Kontextmenü offen, drehen, ‚Endgültig löschen‘ (Sprechblase neben der Kachel), ‚Abbrechen‘, erneut drehen – keine Kachel blau; rot gegen 3.59.3 mit 4.71.1 (`tests/alt-3.59.3.json`) | App | 04.12.2026 |
+| – | – | – | – | – |
 
-2 Punkte bereit (RLB-132, RLB-133) – Reiselogbuch 3.61.0 mit Fassung 5.2.0 (gehoben nach Rückfrage, Startfrage 04.12.2026, Sitzung AppDesign 0018, im Fenster; der Probe-Prüflauf 0017 war mit 3.60.0 und Fassung 5.2.0 grün). Prüflauf Stufe voll.
+Keine Punkte bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-131 | 1 | **Usertest P-131 (Reiselogbuch 3.61.0, AppDesign 5.2.0):** P-131/0 Version, P-131/1 Abbrechen nach dem Drehen in ‚Zuletzt gelöscht‘ – keine Kachel blau (RLB-133), P-131/2 Kontextmenü beim Drehen – Kachel bleibt sichtbar (RLB-132) – Testfälle im CHANGELOG 3.61.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -39,6 +39,9 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| RLB-132 | **Robusteres `sideMenuRow()`:** nimmt die zuletzt gehaltene Kachel der Seitenleiste aus `AD.sourcehighlight.heldItems` statt der ersten blauen; Prüfungen RLB-132/T-1, T-2 in `ablauf-seitenleiste-drehen` (rot gegen 3.60.0); Usertest P-131 | Reiselogbuch 3.61.0 | 04.12.2026 |
+| RLB-133 | **Prüfung ‚nach Abbrechen ist keine Kachel blau‘:** RLB-133/T-1, T-2 in `ablauf-zuletzt-geloescht` (T-2 rot gegen 3.59.3 mit 4.71.1); Usertest P-131 | Reiselogbuch 3.61.0 | 04.12.2026 |
+| 3.61.0 | **Fassung 5.0.0 → 5.2.0** (nach Rückfrage, Startfrage 04.12.2026, Sitzung AppDesign 0018); Usertest P-131 | Reiselogbuch 3.61.0 | 04.12.2026 |
 | P-130 | Geprüft: P-130 alles in Ordnung (Nutzer 04.12.2026, Sitzung AppDesign 0013, im Fenster) – Bau `v5/`: Fenster am iPhone in der Mitte mit Tastatur (APD-151), Rundgang Fenster und Menüs (APD-145), Drehen in ‚Zuletzt gelöscht‘ (RLB-131), Wiederherstellen mit zwei Geräten (APD-152) | Reiselogbuch 3.60.0 | 04.12.2026 |
 | RLB-131 | **Korrektur: Kontextmenü in ‚Zuletzt gelöscht‘ nach dem Drehen (APD-149/E-1, gefunden von APD-154/T-3):** nach einem gedrehten Kontextmenü stand die Sprechblase ‚Endgültig löschen‘ mittig, die Kachel blieb blau, und beim nächsten Drehen lag die Kachel des offenen Menüs außerhalb der Liste (R-8.1, R-3.3); berichtigt in der AD-Bean `recentlydeleted` (AppDesign 5.0.0), `index.html` unverändert; Usertest P-130 | Reiselogbuch 3.60.0 | 03.12.2026 |
 | APD-145, APD-151, APD-152 | **Umstellung auf AppDesign 5.0.0:** Namensraum `AD` (325 Stellen in `index.html`, 41 Prüfdateien), Fenster am iPhone in der Mitte wie am iPad, Wiederherstellen behält die Zeitpunkte; Usertest P-130 | Reiselogbuch 3.60.0 | 03.12.2026 |
