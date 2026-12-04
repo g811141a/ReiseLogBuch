@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 03.12.2026** · Aktuelle Version: Reiselogbuch 3.60.0 · AppDesign 5.0.0
+**Stand 04.12.2026** · Aktuelle Version: Reiselogbuch 3.60.0 · AppDesign 5.0.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -19,7 +19,6 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-130 | 1 | **Usertest P-130 (Reiselogbuch 3.60.0, AppDesign 5.0.0) – Bau `v5/`:** P-130/0 Version, P-130/1 bis P-130/3 Fenster am iPhone in der Mitte, hoch und quer, mit Tastatur (APD-151, APD-149/E-2), P-130/4 und P-130/5 Rundgang durch alle Fenster und Menüs am iPhone und iPad (APD-145), P-130/6 Drehen mit offenem Menü in ‚Zuletzt gelöscht‘ (RLB-131), P-130/7 Wiederherstellen mit zwei Geräten (APD-152) – Testfälle im CHANGELOG 3.60.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -39,6 +38,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-130 | Geprüft: P-130 alles in Ordnung (Nutzer 04.12.2026, Sitzung AppDesign 0013, im Fenster) – Bau `v5/`: Fenster am iPhone in der Mitte mit Tastatur (APD-151), Rundgang Fenster und Menüs (APD-145), Drehen in ‚Zuletzt gelöscht‘ (RLB-131), Wiederherstellen mit zwei Geräten (APD-152) | Reiselogbuch 3.60.0 | 04.12.2026 |
 | RLB-131 | **Korrektur: Kontextmenü in ‚Zuletzt gelöscht‘ nach dem Drehen (APD-149/E-1, gefunden von APD-154/T-3):** nach einem gedrehten Kontextmenü stand die Sprechblase ‚Endgültig löschen‘ mittig, die Kachel blieb blau, und beim nächsten Drehen lag die Kachel des offenen Menüs außerhalb der Liste (R-8.1, R-3.3); berichtigt in der AD-Bean `recentlydeleted` (AppDesign 5.0.0), `index.html` unverändert; Usertest P-130 | Reiselogbuch 3.60.0 | 03.12.2026 |
 | APD-145, APD-151, APD-152 | **Umstellung auf AppDesign 5.0.0:** Namensraum `AD` (325 Stellen in `index.html`, 41 Prüfdateien), Fenster am iPhone in der Mitte wie am iPad, Wiederherstellen behält die Zeitpunkte; Usertest P-130 | Reiselogbuch 3.60.0 | 03.12.2026 |
 | P-129, P-128, P-127 | Geprüft: P-129 alles in Ordnung (Nutzer 28.11.2026, Sitzung AppDesign 0010, im Fenster) – Seitenleiste nach dem Drehen am iPad (RLB-130); ersetzt die fehlgeschlagenen P-128 (3.59.2) und P-127 (3.59.1) | Reiselogbuch 3.59.3 | 28.11.2026 |
