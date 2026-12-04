@@ -19,7 +19,6 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-131 | 1 | **Usertest P-131 (Reiselogbuch 3.61.0, AppDesign 5.2.0):** P-131/0 Version, P-131/1 Abbrechen nach dem Drehen in ‚Zuletzt gelöscht‘ – keine Kachel blau (RLB-133), P-131/2 Kontextmenü beim Drehen – Kachel bleibt sichtbar (RLB-132) – Testfälle im CHANGELOG 3.61.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -39,6 +38,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-131 | Geprüft: P-131 alles in Ordnung (Nutzer 04.12.2026, Sitzung AppDesign 0020, im Fenster) – Abbrechen nach dem Drehen in ‚Zuletzt gelöscht‘, keine Kachel blau (RLB-133), Kontextmenü beim Drehen, Kachel bleibt sichtbar (RLB-132) | Reiselogbuch 3.61.0 | 04.12.2026 |
 | RLB-132 | **Robusteres `sideMenuRow()`:** nimmt die zuletzt gehaltene Kachel der Seitenleiste aus `AD.sourcehighlight.heldItems` statt der ersten blauen; Prüfungen RLB-132/T-1, T-2 in `ablauf-seitenleiste-drehen` (rot gegen 3.60.0); Usertest P-131 | Reiselogbuch 3.61.0 | 04.12.2026 |
 | RLB-133 | **Prüfung ‚nach Abbrechen ist keine Kachel blau‘:** RLB-133/T-1, T-2 in `ablauf-zuletzt-geloescht` (T-2 rot gegen 3.59.3 mit 4.71.1); Usertest P-131 | Reiselogbuch 3.61.0 | 04.12.2026 |
 | 3.61.0 | **Fassung 5.0.0 → 5.2.0** (nach Rückfrage, Startfrage 04.12.2026, Sitzung AppDesign 0018); Usertest P-131 | Reiselogbuch 3.61.0 | 04.12.2026 |
