@@ -11,9 +11,10 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Gilt | bereit seit |
 |---|---|---|---|---|
-| – | – | – | – | – |
+| RLB-132 | 2 | **Robusteres `sideMenuRow()` (übernommen Nutzer 04.12.2026, Sitzung AppDesign 0014; Möglichkeit a und Testfall-Liste freigegeben 04.12.2026, Sitzung AppDesign 0018, im Fenster – AppDesign `arbeit/RLB-132 0018 Klärung.md`):** `sideMenuRow()` nimmt die zuletzt gehaltene Quelle aus `AD.sourcehighlight.heldItems`, die eine Kachel der Seitenleiste ist (nach Neuaufbau über `data-id` wiedergefunden), statt der ersten blauen Kachel; `AD.presentation.top?.source` geht nicht, weil `AD.openMenu`/`AD.confirmPop` nicht über den Stapel laufen. Testfälle (automatisch) RLB-132/T-1, T-2 in `ablauf-seitenleiste-drehen` (zweite Kachel zusätzlich gehalten, Kachel des Menüs bzw. der Sprechblase bleibt nach dem Drehen ganz sichtbar; rot gegen 3.60.0); AD-Bean: keine (Schnittstelle `heldItems` seit 4.67.0) | App | 04.12.2026 |
+| RLB-133 | 2 | **Prüfung ‚nach Abbrechen ist keine Kachel blau‘ (übernommen Nutzer 04.12.2026, Sitzung AppDesign 0014; Testfall-Liste freigegeben 04.12.2026, Sitzung AppDesign 0018, im Fenster – AppDesign `arbeit/RLB-132 0018 Klärung.md`):** `ablauf-zuletzt-geloescht` erweitert – RLB-133/T-1 nach Esc, ‚Abbrechen‘, ⌘. und ‚Abbrechen‘ nach dem Wischen keine Kachel `.side-row.on`; RLB-133/T-2 Kontextmenü offen, drehen, ‚Endgültig löschen‘ (Sprechblase neben der Kachel), ‚Abbrechen‘, erneut drehen – keine Kachel blau; rot gegen 3.59.3 mit 4.71.1 (`tests/alt-3.59.3.json`) | App | 04.12.2026 |
 
-Keine Punkte bereit.
+2 Punkte bereit (RLB-132, RLB-133) – Reiselogbuch 3.61.0 mit Fassung 5.2.0 (gehoben nach Rückfrage, Startfrage 04.12.2026, Sitzung AppDesign 0018, im Fenster; der Probe-Prüflauf 0017 war mit 3.60.0 und Fassung 5.2.0 grün). Prüflauf Stufe voll.
 
 ## 1. Auf iPad und iPhone prüfen
 
@@ -24,8 +25,6 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Gilt | Status |
 |---|---|---|---|---|
-| RLB-132 | 2 | **Robusteres `sideMenuRow()` (Vorschlag aus dem Bericht in AppDesign `arbeit/APD-149 0011 Berichte Hilfsagenten.md`, ‚Offen‘; übernommen Nutzer 04.12.2026, Sitzung AppDesign 0014, im Fenster):** heute nimmt `sideMenuRow()` (`index.html`, RLB-128) bei offenem Menü bzw. offener Sprechblase die erste blaue Kachel der Seitenleiste; sind zwei blau (Fehler der Bean `recentlydeleted` bis AppDesign 4.71.1), hält die App beim Drehen die falsche Kachel im Bild. Vorschlag: die Kachel über die Bean `presentation` bestimmen (`AD.presentation.top?.source`, nur wenn sie in der Seitenleiste steht); sichtbares Verhalten unverändert, voraussichtlich keine neue Prüfung (`hig`, `ablauf-seitenleiste-drehen`) – `arbeit/APD-158 0014 Vorschläge Backlog.md` (AppDesign) | App | offen |
-| RLB-133 | 2 | **Prüfung ‚nach Abbrechen ist keine Kachel blau‘ (Vorschlag aus dem Bericht in AppDesign `arbeit/APD-149 0011 Berichte Hilfsagenten.md`, ‚Offen‘; übernommen Nutzer 04.12.2026, Sitzung AppDesign 0014, im Fenster):** bis AppDesign 4.71.1 blieb in ‚Zuletzt gelöscht‘ eine Kachel blau und gehalten (Kontextmenü offen → drehen → ‚Endgültig löschen‘ → ‚Abbrechen‘, R-3.3); behoben in 5.0.0, bisher nur indirekt über `hig` geprüft. Vorschlag: `ablauf-zuletzt-geloescht` erweitern – nach jedem ‚Abbrechen‘, Esc und ⌘. der Abfrage keine Kachel blau; neuer Schritt bei RLB-126/T-11 mit offenem Kontextmenü drehen, Sprechblase neben der Kachel, nach ‚Abbrechen‘ und erneutem Drehen keine Kachel blau; rot gegen 3.59.3 mit 4.71.1 (`tests/alt-3.59.3.json`); 2–3 Testfälle (automatisch); zusammen mit RLB-132 – `arbeit/APD-158 0014 Vorschläge Backlog.md` (AppDesign) | App | offen |
 | RLB-6 | 3 | Ausschreibungstexte (Reiseveranstalter) in Reiselogbücher umwandeln – für erledigte **und** geplante Reisen: Titel, Zeitraum, Reisemittel; je Tag das Programm („1. Tag“ → echtes Datum, Text wie in der Ausschreibung); Quartiere mit Ort, falls genannt; übrige Felder bleiben leer | Reiselogbuch | offen |
 
 ## 3. Später
