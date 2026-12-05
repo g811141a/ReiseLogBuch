@@ -58,7 +58,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
     // V9: Ansagen der Suche
     await sucheAuf(p); await warte(p, 200);
     await p.locator('#search').pressSequentially('Programm', { delay: 30 });
-    const n = await p.evaluate(() => hitMarks().length);
+    const n = await p.evaluate(() => tripSearch.resultCount);
     const a1 = await ansage(p, 1100);
     if (a1 !== `${n} Treffer`) t.fehler('R-1.8', `Suche: Ansage ‚${a1}‘ statt ‚${n} Treffer‘ (nach der Tipp-Pause)`);
     t.wahr(`Suche findet mehrere Treffer (${n})`, n > 1);

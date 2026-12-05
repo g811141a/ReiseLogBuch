@@ -63,7 +63,7 @@ for (const [ansicht, theme, ruhig] of [['iPad quer', 'light', false], ['iPad que
       if (await p.evaluate(() => AD.dlg.open)) { await p.evaluate(() => { AD.dlgDirty = () => false; AD.dlg.close(); }); await navFertig(p); }
     });
     // gesperrte Schaltfläche: Suche ohne Text – ‚Voriger Treffer‘ ist gesperrt
-    await p.evaluate(() => openTripSearch()); await p.waitForTimeout(400);
+    await p.evaluate(() => tripSearch.present()); await p.waitForTimeout(400);
     await t.schritt(p, 'gesperrte Schaltfläche', async () => t.liste(await checkBeruehren(p, { gesperrt: '#sprev', where: 'Suche' })));
     await p.locator('#sclose').click(); await p.waitForTimeout(400); await navFertig(p);
     // Fenster eines Tages: Kapsel ‚Wetter‘ (Rollbereich), Fenster-Kopfzeile (sofort); Smiley-Leiste: Anheben (B-5, B-6, B-8)

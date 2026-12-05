@@ -95,7 +95,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch'].filter(a => !geraet || a.star
     geladen: async () => { if (await p.locator('#back').isVisible().catch(() => false)) { await p.click('#back'); await navFertig(p); await ruhig(p); } }, where: `${t.ort} W-21` }));
   await p.keyboard.press('Escape'); await ruhig(p);
   // W-45: Suchbegriff ändern bei offener Kachel – alle zu; W-44: Treffer-Kachel wischen und löschen – ‚N von M Reiselogbüchern‘
-  await p.evaluate(() => openListSearch()); await ruhig(p);
+  await p.evaluate(() => listSearch.present()); await ruhig(p);
   await p.fill('#lsearch', 'wand'); await ruhig(p); await p.waitForTimeout(200);
   await p.evaluate(() => document.activeElement?.blur()); await ruhig(p);
   await zug(p, `${W}[data-id="b"]`, -150);

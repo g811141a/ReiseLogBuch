@@ -101,7 +101,7 @@ for (const [ansicht, theme, opts] of [['iPad quer', 'light', {}], ['iPad quer', 
     // L-6 bis L-8: Suche in der Liste ohne Treffer (3 Reiselogbücher)
     await lade(p, DREI, 'a');
     if (phone && !(await p.locator('#side.page').isVisible())) { await p.locator('#back').click(); await navFertig(p); }
-    const liste = async begriff => { await p.evaluate(b => { listOpen = true; listTerm = b; renderSide(); }, begriff); await p.waitForTimeout(300); };
+    const liste = async begriff => { await p.evaluate(b => { listSearch.active = true; listSearch.text = b; renderSide(); }, begriff); await p.waitForTimeout(300); };
     await t.schritt(p, 'L-6 Suche in der Liste ohne Treffer', () => liste('xyzzy'));
     let l = await leer(p, '#side');
     t.ist(`P-92/${phone ? '5 Schritt 3: Suche in der Startliste' : '4 Schritt 5: Suche in der Seitenleiste'} – Symbol 36, Titel 17 halbfett`, l.map(x => x.masse), [MASSE], 'R-7.7');
@@ -123,7 +123,7 @@ for (const [ansicht, theme, opts] of [['iPad quer', 'light', {}], ['iPad quer', 
     t.ist('L-8 mit Treffern: kein leerer Zustand, Kachel da', [(await leer(p, '#side')).length, await p.locator('#side .side-row').count()], [0, 1], 'R-7.7');
     await t.schritt(p, 'L-8 und zurück ohne Treffer', () => liste('xyzzy'));
     t.ist('L-8 zurück: S-3 wieder da', (await leer(p, '#side')).length, 1, 'R-7.7');
-    await p.evaluate(() => { listOpen = false; listTerm = ''; renderSide(); });
+    await p.evaluate(() => { listSearch.active = false; listSearch.text = ''; renderSide(); });
 
     // L-9, L-10: ‚Nur erfasste Tage‘ ohne erfassten Tag (Toskana, 0 von 15)
     await p.evaluate(() => showTrip('b')); await p.waitForTimeout(500); await navFertig(p);
@@ -137,10 +137,10 @@ for (const [ansicht, theme, opts] of [['iPad quer', 'light', {}], ['iPad quer', 
     // L-11: Suche im Reiselogbuch ohne Treffer – Tabelle (iPad) bzw. Kästen (iPhone, AX)
     for (const ax of phone ? [false] : [false, true]) {
       await t.schritt(p, `L-11 Suche ohne Treffer${ax ? ' (Kästen, AX1)' : ''}`, async () => {
-        await p.evaluate(ax => { if (ax) document.documentElement.dataset.ts = 'ax1'; searchTerm = 'Paella'; searchOpen = true; render(); }, ax); await p.waitForTimeout(400); });
+        await p.evaluate(ax => { if (ax) document.documentElement.dataset.ts = 'ax1'; tripSearch.text = 'Paella'; tripSearch.active = true; render(); }, ax); await p.waitForTimeout(400); });
       t.ist(`L-11 S-5 mit dem Begriff${ax ? ' (Kästen)' : ''}`, (await leer(p, '#app')).map(x => [x.titel, x.satz, x.knopf]), [['Keine Treffer für ‚Paella‘', SUCHSATZ, null]], 'R-7.7');
       if (!ax) t.ist(`P-92/${phone ? 5 : 4} Schritt 4: Suche ohne Treffer – Symbol, Titel, Gewicht wie die Suche in der Seitenleiste`, (await leer(p, '#app')).map(x => x.masse), [MASSE], 'R-7.7');
-      await p.evaluate(() => { delete document.documentElement.dataset.ts; searchTerm = ''; searchOpen = false; render(); }); await p.waitForTimeout(200);
+      await p.evaluate(() => { delete document.documentElement.dataset.ts; tripSearch.text = ''; tripSearch.active = false; render(); }); await p.waitForTimeout(200);
     }
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
   if (ansicht === 'iPad quer' && theme === 'light' && !opts.contrast) await p.screenshot({ path: new URL(`out/APD-30-leer-${t.browserName}.png`, import.meta.url).pathname });
