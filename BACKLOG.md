@@ -11,14 +11,15 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Gilt | bereit seit |
 |---|---|---|---|---|
-| APD-142 | 1 | Suche im Reiselogbuch und in allen über die AD-Bean `searchfield` (AppDesign 5.6.0), Aussehen und Verhalten unverändert | allgemein | 05.12.2026 |
+| – | – | – | – | – |
 
-1 Punkt bereit.
+Keine Punkte bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-134 | 1 | **Reiselogbuch 3.64.0 mit AppDesign 5.6.0 – AD-Bean `searchfield`** (AppDesign APD-142 Schritt 2): P-134/0 Version prüfen · P-134/1 Suche im Reiselogbuch beim Tippen (iPhone) · P-134/2 beide Suchfelder offen (iPad quer) · P-134/3 ⌘F und Suche beenden mit Hardware-Tastatur (iPad); Schritte im CHANGELOG 3.64.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -39,6 +40,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| 3.64.0 | **Fassung 5.5.0 → 5.6.0 mit der AD-Bean `searchfield`** (AppDesign APD-142 Schritt 2, APD-142/J-7): Suche im Reiselogbuch und in allen über zwei Exemplare der Bean, 2441 → 2315 Zeilen; Usertest P-134 | Reiselogbuch 3.64.0 | 05.12.2026 |
 | P-133 | Geprüft: P-133 alles in Ordnung (Nutzer 05.12.2026, Sitzung AppDesign 0027, im Fenster; /2 und /4 am iPad erst nach dem Wiederholen mit WLAN aus – im Flugmodus war WLAN noch an) – AD-Bean `serviceworker`: Version prüfen, Update von 3.62.0, Start ohne Netz (iPad und iPhone), Netz kommt zurück | Reiselogbuch 3.63.0 | 05.12.2026 |
 | 3.63.0 | **Fassung 5.4.0 → 5.5.0 mit der AD-Bean `serviceworker`** (AppDesign APD-142, `sw.js`-Basis, APD-142/J-6): `sw.js` 69 → 5 Zeilen; Usertest P-133 | Reiselogbuch 3.63.0 | 05.12.2026 |
 | P-132 | Geprüft: P-132 alles in Ordnung (Nutzer 05.12.2026, Sitzung AppDesign 0024, im Fenster) – AD-Bean `application`: Version prüfen, Versionszeile schaltet den Messmodus frei, Start ohne Netz | Reiselogbuch 3.62.0 | 05.12.2026 |
