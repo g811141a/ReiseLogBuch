@@ -19,7 +19,6 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-133 | 1 | **Reiselogbuch 3.63.0 mit AppDesign 5.5.0 (AD-Bean `serviceworker`, APD-142):** P-133/0 Version prüfen · /1 Update von 3.62.0: alles noch da · /2 Start ohne Netz (iPad) · /3 Start ohne Netz (iPhone) · /4 Netz kommt zurück – Testfälle im CHANGELOG | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -39,6 +38,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-133 | Geprüft: P-133 alles in Ordnung (Nutzer 05.12.2026, Sitzung AppDesign 0027, im Fenster; /2 und /4 am iPad erst nach dem Wiederholen mit WLAN aus – im Flugmodus war WLAN noch an) – AD-Bean `serviceworker`: Version prüfen, Update von 3.62.0, Start ohne Netz (iPad und iPhone), Netz kommt zurück | Reiselogbuch 3.63.0 | 05.12.2026 |
 | 3.63.0 | **Fassung 5.4.0 → 5.5.0 mit der AD-Bean `serviceworker`** (AppDesign APD-142, `sw.js`-Basis, APD-142/J-6): `sw.js` 69 → 5 Zeilen; Usertest P-133 | Reiselogbuch 3.63.0 | 05.12.2026 |
 | P-132 | Geprüft: P-132 alles in Ordnung (Nutzer 05.12.2026, Sitzung AppDesign 0024, im Fenster) – AD-Bean `application`: Version prüfen, Versionszeile schaltet den Messmodus frei, Start ohne Netz | Reiselogbuch 3.62.0 | 05.12.2026 |
 | 3.62.0 | **Fassung 5.2.0 → 5.4.0 mit der AD-Bean `application`** (AppDesign APD-142 Schritt 1, APD-142/J-4); Usertest P-132 | Reiselogbuch 3.62.0 | 05.12.2026 |
