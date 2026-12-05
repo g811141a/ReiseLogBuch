@@ -13,6 +13,37 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.62.0 – 05.12.2026
+
+Reiselogbuch 3.62.0 · AppDesign 5.4.0 (Designrichtlinie allgemein 5.4.0) · Designrichtlinie Reiselogbuch 3.62.0 · Zusammenarbeit allgemein 3.22.0
+
+**Fassung 5.2.0 → 5.4.0 mit der AD-Bean `application`** (AppDesign APD-142 Schritt 1; nach Rückfrage gehoben, Bau-Frage mit Ja beantwortet 05.12.2026, Sitzung AppDesign 0023,
+APD-142/J-4; gebaut in Sitzung AppDesign 0023).
+
+- **`index.html`, `sw.js` und alle Prüfdateien** laden `../AppDesign/fassung/5.4.0/`, `AD_NEEDED` = 5.4.0.
+- **`index.html`:** Versionsprüfung (`adLoaded`, Fenster ‚Neue Version wird geladen‘), Versionszeile des Mehr-Menüs, Darstellung beim Start, `scrollRestoration` und die
+  Anmeldung des Service Workers kommen jetzt aus der AD-Bean `application` (`AD.createApplication(…)` direkt nach `AD_NEEDED`, `versionItem()`, `launch()`); 2449 → 2441
+  Zeilen. `navigator.storage.persist` bleibt in der App. Sichtbar ändert sich nichts; der Text zum Schließen ist derselbe wie bisher.
+- AD-Bean: `application` (neu, AppDesign 5.4.0).
+
+Testfälle P-132 (Schritt für Schritt, Zusammenarbeit allgemein 3.22.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-132/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.62.0 · erstellt am … · AppDesign 5.4.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `version-regeln` und `ablauf-markierung-menues`.
+
+**P-132/1 – Versionszeile schaltet den Messmodus frei (iPad)**
+1. iPad quer, hell; in der Seitenleiste ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+2. Die Versionszeile ‚Reiselogbuch · Version 3.62.0 · …‘ lange drücken.
+3. Erwartet: im Mehr-Menü erscheint der Eintrag zum Messmodus. Automatisch geprüft in `ablauf-markierung-menues`.
+
+**P-132/2 – Start ohne Netz (iPhone)**
+1. Auf dem iPhone die App einmal mit Netz öffnen und ganz schließen.
+2. Flugmodus ein, die App vom Home-Bildschirm öffnen.
+3. Erwartet: die App startet aus dem Speicher mit der Startliste; unten ‚Offline – alles bleibt auf diesem Gerät‘. Danach Flugmodus aus. Automatisch geprüft in `offline-regeln`.
+
 ## 3.61.0 – 04.12.2026
 
 Reiselogbuch 3.61.0 · AppDesign 5.2.0 (Designrichtlinie allgemein 5.2.0) · Designrichtlinie Reiselogbuch 3.61.0 · Zusammenarbeit allgemein 3.22.0
