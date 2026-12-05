@@ -125,9 +125,9 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
     ['APD-122/S-7 ‚👍‘ mit Hautton', '👍', { n: '1 von 1', marks: ['👍🏽'] }],
   ];
   for (const [fall, term, soll] of sm) { const r = await suche(term); t.ist(fall, { n: r.n, marks: r.marks }, soll, 'R-2.3'); }
-  // APD-122/S-5 ⌄ springt zum nächsten Smiley-Treffer, der aktuelle ist hellorange (.cur)
+  // APD-122/S-5 ⌄ springt zum nächsten Smiley-Treffer, der aktuelle ist hellorange (.ad-searchfield-current)
   await suche('😀');
-  const cur = () => p.evaluate(item => { const m = [...document.querySelectorAll(`${item} mark`)]; return [m.findIndex(x => x.classList.contains('cur')), document.querySelector('#scount')?.textContent.trim()]; }, item);
+  const cur = () => p.evaluate(item => { const m = [...document.querySelectorAll(`${item} mark`)]; return [m.findIndex(x => x.classList.contains('ad-searchfield-current')), document.querySelector('#scount')?.textContent.trim()]; }, item);
   t.ist('APD-122/S-5 erster Treffer aktuell', await cur(), [0, '1 von 4'], 'R-2.3');
   await p.click('#snext', { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(300);
   t.ist('APD-122/S-5 ⌄ zum zweiten Smiley', await cur(), [1, '2 von 4'], 'R-2.3');

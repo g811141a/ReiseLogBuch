@@ -158,7 +158,7 @@ await ablauf('iPad quer', { theme: 'light' }, async p => {
     }
     await p.evaluate(() => document.querySelectorAll('[data-pruef-gross]').forEach(k => delete k.dataset.pruefGross));
   };
-  await t.schritt(p, 'Kopfzeile und Seitenleiste', () => jeder('.nb, .pnav, .side-head, .side-search', 'Kopfzeile und Seitenleiste'));
+  await t.schritt(p, 'Kopfzeile und Seitenleiste', () => jeder('.nb, .pnav, .side-head, #side .ad-searchfield', 'Kopfzeile und Seitenleiste'));
   await t.schritt(p, 'Mehr echt auslösen', async () => {
     await finger(p, '#mainMore', [['warte', 700]], { fangen: false }); await p.waitForTimeout(300);
     t.ist('L-8 Loslassen über ‚Mehr‘ öffnet das Menü der Reise', await p.locator('.menu .mi', { hasText: 'Reiselogbuch löschen' }).count(), 1, 'R-2.6');

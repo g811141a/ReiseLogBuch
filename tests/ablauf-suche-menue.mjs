@@ -33,7 +33,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
   t.liste(await checkSearchPlace(p, { mehr: '#sideMore', kapsel: '#side .grp', where: `${where} Liste` }));                  // S-1, S-3
   await t.schritt(p, 'Mehr der Liste offen', async () => { await p.click('#sideMore'); await p.waitForTimeout(200); });   // S-14 Grundregeln
   await p.keyboard.press('Escape'); await p.waitForTimeout(150);
-  t.liste(await checkSucheBeenden(p, { mehr: '#sideMore', input: '#lsearch', close: '#lsclose', row: '#side .side-search', item: '#side .side-row',
+  t.liste(await checkSucheBeenden(p, { mehr: '#sideMore', input: '#lsearch', close: '#lsclose', row: '#side .ad-searchfield', item: '#side .side-row',
     scroll: '#side .side-list', term: 'Sydney', where: `${where} Liste` }));                                                // S-4, S-6, S-15, S-18
   // S-9: ⌘F ohne offenes Reiselogbuch (iPhone-Startliste) – Suche in allen
   if (phone || over) t.liste(await checkCmdF(p, { input: '#lsearch', close: '#lsclose', mehr: '#sideMore', where: `${where} Liste` }));
@@ -47,7 +47,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
   await t.schritt(p, 'Suche offen', async () => {});
   const lage = () => p.evaluate(item => ({ wert: document.querySelector('#search')?.value ?? null, n: document.querySelector('#scount')?.textContent.trim() || '',
     tage: [...document.querySelectorAll(item)].filter(e => e.getClientRects().length).length,
-    oben: (() => { const r = document.querySelector('#bar .nb2')?.getBoundingClientRect(), b = document.querySelector('#bar').getBoundingClientRect(); return r ? r.bottom <= b.bottom + 1 && r.top < innerHeight / 2 : false; })() }), item);
+    oben: (() => { const r = document.querySelector('#bar .ad-searchfield')?.getBoundingClientRect(), b = document.querySelector('#bar').getBoundingClientRect(); return r ? r.bottom <= b.bottom + 1 && r.top < innerHeight / 2 : false; })() }), item);
   const vor = await lage();
   t.ist('APD-91/S-7 Suchzeile oben in der Kopfzeile', vor.oben, true, 'R-2.3');
   t.ist('Vorbereitung: ‚Sydney‘ findet einen Tag', [vor.n, vor.tage], ['1 von 1', 1]);
