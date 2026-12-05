@@ -29,6 +29,7 @@
 // seit 3.59.1 ablauf-seitenleiste-drehen (RLB-128, R-8.1): beim Drehen bleibt die Liste der Seitenleiste stehen (Testfall-Liste RLB-128/T-1 bis T-9).
 // seit 3.58.2 in bausteine-pruefseite der Teil ‚felder‘ (AppDesign APD-135/B-3.3 Schritt 2: ⓧ, Cursor am Ende, Feldfehler, Großschreibung, Leerzeichen,
 // Textfeld wächst mit, Eingabetaste an den Feldern der Vorlage); in der App fällt nichts weg (Nutzer 22.11.2026).
+// seit 3.64.0 in bausteine-pruefseite der Teil ‚suche‘ (AppDesign 5.6.0, APD-142/Q-9: die Suche der Vorlage mit der AD-Bean searchfield).
 import * as pw from 'playwright';
 import { lauf } from '../../AppDesign/fassung/5.6.0/tests/lauf.mjs';
 const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-suche-menue', 'ablauf-preis-km', 'ablauf-liste-still', 'version-regeln', 'offline-regeln', 'start-regeln', 'abgleich-regeln', 'ablauf-suche-tabelle', 'ablauf-suche-woerter', 'ablauf-suche-iphone', 'tastatur',
@@ -58,7 +59,7 @@ const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-suche-menue', 'abl
   // 5 Abläufe, die bis 3.57.6 eigene Prüfdateien hatten (ablauf-messung, -titel-blase, -titel-oben, -schicht-oben, -grossanzeige)
   // Seit 3.60.0 (AppDesign 5.0.0, APD-149): bean-katalog mit dem Teil ‚presentation‘ – die AD-Beans presentation und commands an ihrer Vorführung im Katalog
   { name: 'bean-katalog', teile: { '': {}, presentation: {} } },
-  { name: 'bausteine-pruefseite', teile: { grossanzeige: {}, menue: {}, 'titel-oben': {}, fenster: {}, 'schicht-oben': {}, messung: {}, 'titel-blase': {}, sprechblase: {}, felder: {}, werte: {} } }];
+  { name: 'bausteine-pruefseite', teile: { grossanzeige: {}, menue: {}, 'titel-oben': {}, fenster: {}, 'schicht-oben': {}, messung: {}, 'titel-blase': {}, sprechblase: {}, felder: {}, suche: {}, werte: {} } }];
 // Seit 3.35.0: Zeitgrenze je Test 600 s statt 300 – ablauf-blatt braucht allein schon 288 s (auch mit AppDesign 4.36.0 gemessen) und lief
 // unter Volllast in WebKit über die Grenze
 const argv = process.argv.slice(2), zeit = argv.includes('--zeit') ? [] : ['--zeit', '600'];
