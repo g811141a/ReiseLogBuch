@@ -19,10 +19,10 @@
 // Zurückdrehen nicht (iPad quer hell). Gegen Reiselogbuch 3.59.3 mit AppDesign 4.71.1 rot (RLB-133/T-2): PRUEF_APP=../<Datei mit 3.59.3>.
 // Aufruf im Repo-Ordner: node tests/ablauf-zuletzt-geloescht.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.4.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.4.0/tests/hig.mjs';
-import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.4.0/tests/ablauf.mjs';
-import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.4.0/tests/safari.mjs';
+import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.5.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.5.0/tests/hig.mjs';
+import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.5.0/tests/ablauf.mjs';
+import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.5.0/tests/safari.mjs';
 const t = pruefung('ablauf-zuletzt-geloescht', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const KEY = 'reiselogbuch.v1', NOUNS = ['Reiselogbuch', 'Reiselogbücher'];

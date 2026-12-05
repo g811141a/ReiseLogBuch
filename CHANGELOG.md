@@ -13,6 +13,50 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.63.0 – 05.12.2026
+
+Reiselogbuch 3.63.0 · AppDesign 5.5.0 (Designrichtlinie allgemein 5.5.0) · Designrichtlinie Reiselogbuch 3.63.0 · Zusammenarbeit allgemein 3.22.0
+
+**Fassung 5.4.0 → 5.5.0 mit der AD-Bean `serviceworker`** (AppDesign APD-142, `sw.js`-Basis; Muster bestätigt APD-142/J-6, Bau-Frage mit Ja beantwortet 05.12.2026,
+Sitzung AppDesign 0025, im Fenster; gebaut in Sitzung AppDesign 0026 mit einem Hilfsagenten – AppDesign `arbeit/APD-142 0026 Stand Hilfsagenten.md`).
+
+- **`index.html`, `sw.js` und alle Prüfdateien** laden `../AppDesign/fassung/5.5.0/`, `AD_NEEDED` = 5.5.0.
+- **`sw.js`:** der gemeinsame Teil kommt aus der festen Fassung – `importScripts(AD_FASSUNG + 'serviceworker.js')` und `AD.createServiceWorker({ cache, fassung, files })`;
+  69 → 5 Zeilen. Die App nennt nur `CACHE`, `AD_FASSUNG` und ihre eigenen Dateien; `ui.js` und `design.css` nimmt die Bean selbst in den Speicher. Das Verhalten
+  bleibt gleich (Frist 3 s, Start ohne Netz, Meldungen ‚Du bist offline‘ und ‚Wieder online‘); neu bleibt nach einem Update kein alter Speicher stehen.
+- AD-Bean: `serviceworker` (neu, AppDesign 5.5.0).
+
+Testfälle P-133 (Schritt für Schritt, Zusammenarbeit allgemein 3.22.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-133/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.63.0 · erstellt am … · AppDesign 5.5.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `version-regeln` und `ablauf-markierung-menues`.
+
+**P-133/1 – Update von 3.62.0: alles noch da (iPad und iPhone)**
+1. Nach P-133/0 auf iPad und iPhone die Liste ‚Reiselogbücher‘ ansehen.
+2. Ein Reiselogbuch öffnen, das schon vor dem Update da war.
+3. Erwartet auf beiden Geräten: alle Reiselogbücher und ihre Einträge sind unverändert da; kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `offline-regeln` (Update auf eine neue Fassung, APD-142/S-5).
+
+**P-133/2 – Start ohne Netz (iPad)**
+1. iPad quer, hell: die App mit Netz einmal öffnen (Version 3.63.0 wie in P-133/0) und ganz schließen.
+2. Flugmodus ein, die App vom Home-Bildschirm öffnen.
+3. Erwartet: die App startet nach höchstens etwa 3 s aus dem Speicher mit der Seitenleiste; unten weiß die Meldung ‚Du bist offline‘ mit ‚Die App arbeitet weiter; alles
+   bleibt auf diesem Gerät.‘ und unten in der Seitenleiste grau ‚Offline – alles bleibt auf diesem Gerät‘. Flugmodus bleibt für P-133/4 an. Automatisch geprüft in `offline-regeln`.
+
+**P-133/3 – Start ohne Netz (iPhone)**
+1. iPhone hoch, hell: die App mit Netz einmal öffnen (Version 3.63.0 wie in P-133/0) und ganz schließen.
+2. Flugmodus ein, die App vom Home-Bildschirm öffnen.
+3. Erwartet: die App startet nach höchstens etwa 3 s aus dem Speicher mit der Startliste; unten weiß die Meldung ‚Du bist offline‘ mit ‚Die App arbeitet weiter; alles
+   bleibt auf diesem Gerät.‘ und unten in der Startliste grau ‚Offline – alles bleibt auf diesem Gerät‘. Automatisch geprüft in `offline-regeln`.
+
+**P-133/4 – Netz kommt zurück (iPad)**
+1. Nach P-133/2 die App auf dem iPad offen lassen (Zeile ‚Offline – alles bleibt auf diesem Gerät‘ sichtbar).
+2. Flugmodus aus und bis zu etwa 10 s warten.
+3. Erwartet: unten die Meldung ‚Wieder online‘; die Zeile ‚Offline – alles bleibt auf diesem Gerät‘ verschwindet. Automatisch geprüft in `offline-regeln`.
+
 ## 3.62.0 – 05.12.2026
 
 Reiselogbuch 3.62.0 · AppDesign 5.4.0 (Designrichtlinie allgemein 5.4.0) · Designrichtlinie Reiselogbuch 3.62.0 · Zusammenarbeit allgemein 3.22.0

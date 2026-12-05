@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 05.12.2026** · Aktuelle Version: Reiselogbuch 3.62.0 · AppDesign 5.4.0
+**Stand 05.12.2026** · Aktuelle Version: Reiselogbuch 3.63.0 · AppDesign 5.5.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -19,6 +19,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-133 | 1 | **Reiselogbuch 3.63.0 mit AppDesign 5.5.0 (AD-Bean `serviceworker`, APD-142):** P-133/0 Version prüfen · /1 Update von 3.62.0: alles noch da · /2 Start ohne Netz (iPad) · /3 Start ohne Netz (iPhone) · /4 Netz kommt zurück – Testfälle im CHANGELOG | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -38,6 +39,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| 3.63.0 | **Fassung 5.4.0 → 5.5.0 mit der AD-Bean `serviceworker`** (AppDesign APD-142, `sw.js`-Basis, APD-142/J-6): `sw.js` 69 → 5 Zeilen; Usertest P-133 | Reiselogbuch 3.63.0 | 05.12.2026 |
 | P-132 | Geprüft: P-132 alles in Ordnung (Nutzer 05.12.2026, Sitzung AppDesign 0024, im Fenster) – AD-Bean `application`: Version prüfen, Versionszeile schaltet den Messmodus frei, Start ohne Netz | Reiselogbuch 3.62.0 | 05.12.2026 |
 | 3.62.0 | **Fassung 5.2.0 → 5.4.0 mit der AD-Bean `application`** (AppDesign APD-142 Schritt 1, APD-142/J-4); Usertest P-132 | Reiselogbuch 3.62.0 | 05.12.2026 |
 | P-131 | Geprüft: P-131 alles in Ordnung (Nutzer 04.12.2026, Sitzung AppDesign 0020, im Fenster) – Abbrechen nach dem Drehen in ‚Zuletzt gelöscht‘, keine Kachel blau (RLB-133), Kontextmenü beim Drehen, Kachel bleibt sichtbar (RLB-132) | Reiselogbuch 3.61.0 | 04.12.2026 |

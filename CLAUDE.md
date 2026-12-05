@@ -1,6 +1,6 @@
 # Reiselogbuch – Hinweise für Claude
 
-**Version 3.10.0** · Stand 18.11.2026
+**Version 3.11.0** · Stand 05.12.2026
 
 ## Zuerst lesen (gezielt, Zusammenarbeit 0 Nr. 15)
 
@@ -23,7 +23,7 @@ Wiederholung.
 - App: Reiselogbuch, Web-App (PWA) für iPad und iPhone: `index.html` plus `sw.js`, `manifest.json`, Icons. Was sie tut:
   `PROMPT.md`.
 - Gemeinsame Bausteine aus der festen AppDesign-Fassung (R-10.3): `../AppDesign/fassung/X.Y.Z/design.css` und `ui.js` (in
-  `index.html` und in der Dateiliste von `sw.js`), `AD_NEEDED` = X.Y.Z; die Prüfskripte binden
+  `index.html`; in `sw.js` über `AD_FASSUNG` und die AD-Bean `serviceworker`), `AD_NEEDED` = X.Y.Z; die Prüfskripte binden
   `../../AppDesign/fassung/X.Y.Z/tests/…` ein. `index.html` enthält nur, was zum Reiselogbuch gehört – Gemeinsames wird in
   AppDesign geändert.
 - Repo `g811141a/ReiseLogBuch`, Branch `main`, GitHub Pages: https://g811141a.github.io/ReiseLogBuch/
