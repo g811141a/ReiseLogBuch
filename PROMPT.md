@@ -1,6 +1,6 @@
-# Reiselogbuch – Funktionsbeschreibung (Stand 05.12.2026, Version 3.63.0)
+# Reiselogbuch – Funktionsbeschreibung (Stand 05.12.2026, Version 3.64.0)
 
-Reiselogbuch 3.63.0 · AppDesign 5.5.0 (Designrichtlinie allgemein 5.5.0) · Designrichtlinie Reiselogbuch 3.63.0 · Zusammenarbeit allgemein 3.22.0
+Reiselogbuch 3.64.0 · AppDesign 5.6.0 (Designrichtlinie allgemein 5.6.0) · Designrichtlinie Reiselogbuch 3.64.0 · Zusammenarbeit allgemein 3.22.0
 
 Was das Reiselogbuch tut und wie es aussieht – **nur Reiselogbuch-Eigenes**. Es gelten die Designrichtlinie allgemein und ihr
 Regelkatalog (AppDesign, Abschnitt 17); sie werden hier nur genannt, nie wiederholt. Was das Reiselogbuch bewusst anders macht,
