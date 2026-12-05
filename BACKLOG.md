@@ -19,6 +19,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-132 | 1 | **Reiselogbuch 3.62.0 mit AppDesign 5.4.0 (AD-Bean `application`, APD-142 Schritt 1):** P-132/0 Version prüfen · /1 Versionszeile schaltet den Messmodus frei · /2 Start ohne Netz – Testfälle im CHANGELOG | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -38,6 +39,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| 3.62.0 | **Fassung 5.2.0 → 5.4.0 mit der AD-Bean `application`** (AppDesign APD-142 Schritt 1, APD-142/J-4); Usertest P-132 | Reiselogbuch 3.62.0 | 05.12.2026 |
 | P-131 | Geprüft: P-131 alles in Ordnung (Nutzer 04.12.2026, Sitzung AppDesign 0020, im Fenster) – Abbrechen nach dem Drehen in ‚Zuletzt gelöscht‘, keine Kachel blau (RLB-133), Kontextmenü beim Drehen, Kachel bleibt sichtbar (RLB-132) | Reiselogbuch 3.61.0 | 04.12.2026 |
 | RLB-132 | **Robusteres `sideMenuRow()`:** nimmt die zuletzt gehaltene Kachel der Seitenleiste aus `AD.sourcehighlight.heldItems` statt der ersten blauen; Prüfungen RLB-132/T-1, T-2 in `ablauf-seitenleiste-drehen` (rot gegen 3.60.0); Usertest P-131 | Reiselogbuch 3.61.0 | 04.12.2026 |
 | RLB-133 | **Prüfung ‚nach Abbrechen ist keine Kachel blau‘:** RLB-133/T-1, T-2 in `ablauf-zuletzt-geloescht` (T-2 rot gegen 3.59.3 mit 4.71.1); Usertest P-131 | Reiselogbuch 3.61.0 | 04.12.2026 |
