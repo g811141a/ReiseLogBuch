@@ -24,6 +24,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Gilt | Status |
 |---|---|---|---|---|
+| RLB-134 | 2 | **Quartierliste: nur so breit wie die breiteste Zeile, Linien wie in der Tageskachel (rechts nicht bis zum Rahmen)** – Wunsch des Nutzers im Usertest P-133/1 (05.12.2026, Sitzung AppDesign 0027), gesehen auf iPhone und iPad. Heute: Liste `.ilist` (iPhone, iPad ab AX1) in ganzer Breite, Linie links 16 px eingerückt, rechts bis zum Rahmen; Tageskachel `.box` links und rechts 16 px; iPad mit normaler Schrift als Tabelle (`table-wrap fit`). Vor dem Muster klären: allgemein (Linien von `.ilist` gelten für alle Listen) oder App, Apple-Abgleich; Notiz `AppDesign/arbeit/APD-142 0027 Quartierliste.md` | Reiselogbuch (allgemein prüfen) | offen |
 | RLB-6 | 3 | Ausschreibungstexte (Reiseveranstalter) in Reiselogbücher umwandeln – für erledigte **und** geplante Reisen: Titel, Zeitraum, Reisemittel; je Tag das Programm („1. Tag“ → echtes Datum, Text wie in der Ausschreibung); Quartiere mit Ort, falls genannt; übrige Felder bleiben leer | Reiselogbuch | offen |
 
 ## 3. Später
