@@ -11,9 +11,9 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Gilt | bereit seit |
 |---|---|---|---|---|
-| – | – | – | – | – |
+| APD-142 | 1 | Suche im Reiselogbuch und in allen über die AD-Bean `searchfield` (AppDesign 5.6.0), Aussehen und Verhalten unverändert | allgemein | 05.12.2026 |
 
-Keine Punkte bereit.
+1 Punkt bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
