@@ -5,10 +5,10 @@
 // (M-1 bis M-19 wie ablauf-blatt).
 // Aufruf im Repo-Ordner: node tests/ablauf-fenster.mjs (Bildschirmfotos in tests/out/). Meldet Fehler (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.7.0/tests/hig.mjs';
-import { checkSheet, checkFieldVisible, checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.7.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.7.0/tests/safari.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.8.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.8.0/tests/hig.mjs';
+import { checkSheet, checkFieldVisible, checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.8.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.8.0/tests/safari.mjs';
 const t = pruefung('ablauf-fenster', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const trips = [{ id: 'a', title: 'Australien', participants: 'G', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], days: {} },
   { id: 'b', title: 'Toskana', participants: 'G', start: '2027-05-03', end: '2027-05-17', transport: ['pkw'], days: {} }];

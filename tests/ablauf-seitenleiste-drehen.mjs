@@ -15,10 +15,10 @@
 // und RLB-128/T-5, eine Kachel weiter oben zusätzlich gehalten (AD.sourcehighlight.hold); iPad quer → hoch → quer. Gegen 3.60.0 rot: PRUEF_APP=../<Datei mit 3.60.0>.
 // Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-drehen.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.7.0/tests/hig.mjs';
-import { langDruecken, menueZu, sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.7.0/tests/ablauf.mjs';
-import { festNachResize } from '../../AppDesign/fassung/5.7.0/tests/safari.mjs';
+import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.8.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.8.0/tests/hig.mjs';
+import { langDruecken, menueZu, sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.8.0/tests/ablauf.mjs';
+import { festNachResize } from '../../AppDesign/fassung/5.8.0/tests/safari.mjs';
 const t = pruefung('ablauf-seitenleiste-drehen', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const KEY = 'reiselogbuch.v1';
