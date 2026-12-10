@@ -19,6 +19,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-135 | 1 | **Reiselogbuch 3.65.0 mit AppDesign 5.7.0 – Prüfungen warten auf den Zustand** (AppDesign APD-157, APD-147): P-135/0 Version prüfen; Schritte im CHANGELOG 3.65.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -39,6 +40,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| 3.65.0 | **Fassung 5.6.0 → 5.7.0 – Prüfungen warten auf den Zustand** (AppDesign APD-157, APD-147/W-1 bis W-5): `ablauf-markierung-menues` und `ablauf-drehen-iphone` ohne feste Pausen vor Messungen; Usertest P-135 | Reiselogbuch 3.65.0 | 10.12.2026 |
 | P-134 | Geprüft: P-134 alles in Ordnung (Nutzer 10.12.2026, Sitzung AppDesign 0032, im Fenster) – AD-Bean `searchfield`: Version prüfen, Suche beim Tippen (iPhone), beide Suchfelder offen (iPad quer), ⌘F und Suche beenden mit Hardware-Tastatur (iPad) | Reiselogbuch 3.64.0 | 10.12.2026 |
 | 3.64.0 | **Fassung 5.5.0 → 5.6.0 mit der AD-Bean `searchfield`** (AppDesign APD-142 Schritt 2, APD-142/J-7): Suche im Reiselogbuch und in allen über zwei Exemplare der Bean, 2441 → 2315 Zeilen; Usertest P-134 | Reiselogbuch 3.64.0 | 05.12.2026 |
 | P-133 | Geprüft: P-133 alles in Ordnung (Nutzer 05.12.2026, Sitzung AppDesign 0027, im Fenster; /2 und /4 am iPad erst nach dem Wiederholen mit WLAN aus – im Flugmodus war WLAN noch an) – AD-Bean `serviceworker`: Version prüfen, Update von 3.62.0, Start ohne Netz (iPad und iPhone), Netz kommt zurück | Reiselogbuch 3.63.0 | 05.12.2026 |
