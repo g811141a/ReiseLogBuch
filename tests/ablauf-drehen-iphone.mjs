@@ -8,21 +8,32 @@
 // Testfall-Liste.md): der obere sichere Rand hinkt nach (Safari-Modell safeOben); jedes Bild ab der Meldung der Fensterhöhe wird aufgenommen –
 // M-10 Startliste, M-11 Reiselogbuch (Kopfzeile und oberster Tag), M-12 Blatt, M-13 zweimal gedreht: Kopf in jedem Bild ± 1 px wie vor dem Drehen;
 // M-14 = M-4; M-15 quer kein eigener Rand; M-16 Safari (nicht Home-Bildschirm) kein eigener Rand. Gegenprobe M-18: gegen 4.59.1 rot.
+// Seit 3.65.0 (AppDesign 5.7.0, APD-157/T-7, APD-147/W-3): vor jeder Messung Warten auf den Zustand statt fester 400–600 ms – nach dem Drehen neue Größe
+// angekommen und Lage über zwei Bilder gleich (rotateTo), App bzw. Reiselogbuch aufgebaut, Blatt offen, Rollen fertig (rollRuht). Die Bilder ab der
+// Meldung der Fensterhöhe (M-10 bis M-13) messen weiter während der Bewegung; Gegenprobe APD-157/T-8: lauf.mjs --gegenprobe masse, Fall drehsprung (der
+// Kopf springt nach jedem resize 250 ms lang um 30 px – M-10 bis M-13 rot).
 // Aufruf im Repo-Ordner: node tests/ablauf-drehen-iphone.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, rolle } from '../../AppDesign/fassung/5.6.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.6.0/tests/hig.mjs';
-import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.6.0/tests/safari.mjs';
+import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.7.0/tests/hig.mjs';
+import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.7.0/tests/safari.mjs';
 const t = pruefung('ablauf-drehen-iphone', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
 const tage = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [iso(2026, 8, 24 + i), { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' }]));
 const TRIPS = [{ id: 'a', title: 'Australien', participants: 'G & A', start: iso(2026, 8, 24), end: iso(2026, 9, 7), transport: ['flug'], days: tage(15) }];
+// Zustände, auf die gewartet wird (höchstens 10 s – es geht weiter, sobald der Zustand da ist)
+const RUHIG = `!(${ANIMATION_ACTIVE})`;   // auch eine beendete Animation, deren Endmaß WebKit unter Last noch nicht gezeichnet hat (APD-157)
+const wait = async (p, condition, what) => { const m = await warteBis(p, condition, { was: what, max: 10000 }); if (m) throw new Error(m); };
+const rotate = async (p, size) => { const m = await rotateTo(p, size, { max: 10000 }); if (m) throw new Error(m); };
+// Safaris Werte (scrollY, Verschiebung des sichtbaren Bereichs, --vv-top) in zwei aufeinanderfolgenden Bildern gleich
+const SAFARI_STILL = `(() => { const l = [scrollY, visualViewport.offsetTop, visualViewport.height, getComputedStyle(document.documentElement).getPropertyValue('--vv-top')].join();
+  const gleich = window.__safariStill === l; window.__safariStill = l; return gleich && ${RUHIG}; })()`;
 const lade = async p => {
   await p.clock.setFixedTime(new Date('2026-11-02T10:00:00'));
   await p.goto(APP);
   await p.evaluate(x => { localStorage.clear(); localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now() }, trips: x })); }, TRIPS);
-  await p.reload(); await p.waitForTimeout(500); await navFertig(p);
+  await p.reload(); await wait(p, `!!document.querySelector('#side .side-head') && ${RUHIG}`, 'Startliste aufgebaut'); await navFertig(p); await ruhe(p);
   await safariModell(p, 'iPhone hoch');
 };
 // Lage nach dem Drehen: Safaris Werte, --vv-top, Oberkante des Kopfs im Bild und was Antippen in der Mitte der Schaltfläche trifft (Safari-Modell trifft)
@@ -74,20 +85,21 @@ try {
   t.ist('M-5 Startliste nach zweimal Drehen wie vorher', await lage(p, '#side .side-head', '#sideMore'), ohneRest(vor1), 'R-8.1');
   // M-6 Drehen ohne Rest (Safari, nicht Home-Bildschirm): nichts ändert sich
   await t.schritt(p, 'M-6 Drehen ohne Verschiebung', async () => { const v = p.viewportSize();
-    await p.setViewportSize({ width: v.height, height: v.width }); await p.waitForTimeout(500); await p.setViewportSize(v); await p.waitForTimeout(500); });
+    await rotate(p, { width: v.height, height: v.width }); await rotate(p, v); });
   t.ist('M-6 ohne Verschiebung wie vorher', await lage(p, '#side .side-head', '#sideMore'), ohneRest(vor1), 'R-8.1');
   // M-15 quer: kein eigener oberer Rand (es gilt env(…)); M-16 Safari ohne Home-Bildschirm: ebenso
-  { const v = p.viewportSize(); await p.setViewportSize({ width: v.height, height: v.width }); await p.waitForTimeout(400);
+  { const v = p.viewportSize(); await rotate(p, { width: v.height, height: v.width });
     t.ist('M-15 quer: kein eigener oberer Rand', await eigenerRand(p), '', 'R-8.1');
-    await p.setViewportSize(v); await p.waitForTimeout(400); }
+    await rotate(p, v); }
   t.ist('M-10 hoch vom Home-Bildschirm: oberer Rand 0 (Statusleiste außerhalb des Fensters)', await eigenerRand(p), '0px', 'R-8.1');
   await p.evaluate(() => { Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => false }); dispatchEvent(new Event('resize')); });
   t.ist('M-16 Safari (nicht Home-Bildschirm): kein eigener oberer Rand', await eigenerRand(p), '', 'R-8.1');
   await p.evaluate(() => { Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => true }); dispatchEvent(new Event('resize')); });
 
   // M-2 Reiselogbuch offen und gerollt
-  await p.click('#side .side-row'); await p.waitForTimeout(400); await navFertig(p);
-  await rolle(p, 600); await p.waitForTimeout(300);
+  await p.click('#side .side-row'); await navFertig(p); await wait(p, `!!document.querySelector('#back')?.getClientRects().length && !!document.querySelector('#app [data-day]') && ${RUHIG}`, 'Reiselogbuch offen');
+  await navFertig(p); await ruhe(p);
+  await rolle(p, 600); await rollRuht(p);
   const vor2 = await lage(p, '.nb, .pnav', '#back'), tag2 = await obersterTag(p);
   const tagOben2 = await p.evaluate(d => Math.round(document.querySelector(`[data-day="${d}"]`).getBoundingClientRect().top), tag2);
   let bilder2;
@@ -97,7 +109,7 @@ try {
   t.ist('M-2 oben bleibt derselbe Tag', await obersterTag(p), tag2, 'R-8.1');
 
   // M-3 Blatt offen (Tag bearbeiten), ohne Fokus in einem Feld
-  await p.click('#app [data-day]'); await p.waitForTimeout(600); await navFertig(p);
+  await p.click('#app [data-day]'); await wait(p, `!!document.querySelector('dialog[open]') && ${RUHIG}`, 'Blatt offen'); await navFertig(p); await ruhe(p);
   await p.evaluate(() => document.activeElement?.blur?.());
   const blatt = () => p.evaluate(() => Math.round(AD.dlg.getBoundingClientRect().top));
   const vor3 = await lage(p, '#dlg .dlg-head, dialog[open] header', '#dlgX'), blatt3 = await blatt();
@@ -111,10 +123,12 @@ try {
   const feld = await p.$('dialog[open] textarea, dialog[open] input[type=text]');
   if (!feld) t.wahr('M-4 Feld im Blatt gefunden', false, 'R-4.5');
   else {
-    await feld.focus(); await p.evaluate(() => __safari.tastatur(true)); await p.waitForTimeout(500);
+    await feld.focus(); await p.evaluate(() => __safari.tastatur(true)); await wait(p, SAFARI_STILL, 'Tastatur offen (Safaris Werte über zwei Bilder gleich)');
     const vor4 = await p.evaluate(() => ({ sy: Math.round(scrollY), vvtop: getComputedStyle(document.documentElement).getPropertyValue('--vv-top').trim() }));
-    // ohne Grundregeln: das Feld steht hier absichtlich teils unter der Tastatur (Safari hat verschoben) – geprüft wird nur, dass die Verschiebung bleibt
+    // ohne Grundregeln: das Feld steht hier absichtlich teils unter der Tastatur (Safari hat verschoben) – geprüft wird nur, dass die Verschiebung bleibt.
+    // Die 400 ms sind hier Beobachtungszeit (die Verschiebung darf sich in dieser Zeit nicht ändern), danach zusätzlich zwei gleiche Bilder (APD-157)
     await p.evaluate(() => { dispatchEvent(new Event('resize')); visualViewport.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(400);
+    await wait(p, SAFARI_STILL, 'nach resize und scroll Safaris Werte über zwei Bilder gleich');
     t.ist('M-4 Tastatur offen: Verschiebung durch Safari bleibt', await p.evaluate(() => ({ sy: Math.round(scrollY), vvtop: getComputedStyle(document.documentElement).getPropertyValue('--vv-top').trim() })), vor4, 'R-4.5');
   }
   t.wahr(`Safari-Modell: Verschiebung nach dem Drehen ${DREH_REST} px nachgebildet`, DREH_REST === 62, 'R-8.1');

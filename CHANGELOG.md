@@ -13,6 +13,29 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.65.0 – 10.12.2026
+
+Reiselogbuch 3.65.0 · AppDesign 5.7.0 (Designrichtlinie allgemein 5.7.0) · Designrichtlinie Reiselogbuch 3.65.0 · Zusammenarbeit allgemein 3.23.0
+
+**Fassung 5.6.0 → 5.7.0 – Prüfungen warten auf den Zustand** (AppDesign APD-157 und APD-147/W-1 bis W-5; Möglichkeit a und Bau-Frage mit Ja beantwortet 10.12.2026,
+Sitzung AppDesign 0032, im Fenster; gebaut mit einem Hilfsagenten – AppDesign `arbeit/APD-157 0032 Stand Hilfsagenten.md`).
+
+- **`index.html`, `sw.js` und alle Prüfdateien** laden `../AppDesign/fassung/5.7.0/`, `AD_NEEDED` = 5.7.0. Die App selbst ändert sich nicht.
+- **`tests/ablauf-markierung-menues.mjs`:** alle 16 festen Pausen durch Warten auf den Zustand ersetzt (Menü da und ausgewachsen, alles zu, Fenster offen bzw. zu, `rotateTo`).
+- **`tests/ablauf-drehen-iphone.mjs`:** 8 von 9 festen Pausen ersetzt (`rotateTo`, App aufgebaut, Blatt offen, Rollen ruht, Safari-Werte über zwei Bilder gleich); die
+  400 ms bei APD-151/M-4 bleiben als Beobachtungszeit; die Bilder während der Bewegung messen weiter.
+- Zentral aus der Fassung 5.7.0: `measure()` misst im selben Bild, `ruhe()` erkennt die unter Last als beendet gemeldete Animation, `lauf.mjs` höchstens Kerne − 1 gleichzeitig.
+- AD-Bean: keine (nur Prüfungen).
+
+Testfälle P-135 (Schritt für Schritt, Zusammenarbeit allgemein 3.23.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Am Gerät ändert sich sonst nichts.
+
+**P-135/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.65.0 · erstellt am … · AppDesign 5.7.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `version-regeln` und `ablauf-markierung-menues`.
+
 ## 3.64.0 – 05.12.2026
 
 Reiselogbuch 3.64.0 · AppDesign 5.6.0 (Designrichtlinie allgemein 5.6.0) · Designrichtlinie Reiselogbuch 3.64.0 · Zusammenarbeit allgemein 3.22.0
