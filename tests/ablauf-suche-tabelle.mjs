@@ -1,10 +1,12 @@
 // Reiselogbuch-Test: ablauf-suche-tabelle – Kostenfeld, Suche springt erst nach der Pause, Treffer direkt unter dem Tabellenkopf,
 // Ausgabe-Zelle, Druck ohne Seitenleisten-Abstand, Reisemittel und Wetter wählen.
 // Aufruf im Repo-Ordner: node tests/ablauf-suche-tabelle.mjs. Meldet Fehler (seit 3.12.0, pruefe.mjs).
+// Seit 3.64.0 (AppDesign 5.6.0, APD-142/Q-13) Gegenprobe: PRUEF_GEGENPROBE=suche:sprung (die AD-Bean searchfield springt ohne Tipp-Pause) – ‚Inhalt bleibt
+// während des Tippens stehen‘ wird rot.
 import * as pw from 'playwright';
-import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.5.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.5.0/tests/hig.mjs';
-import { sucheAuf } from '../../AppDesign/fassung/5.5.0/tests/ablauf.mjs';
+import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.6.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.6.0/tests/hig.mjs';
+import { sucheAuf, searchfieldGegenprobe } from '../../AppDesign/fassung/5.6.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-suche-tabelle', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 30 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok', quarter: 'Hotel', place: 'Ort' }; }
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, days, kosten: 4850 }];
@@ -12,18 +14,21 @@ const b = await t.browser();
 for (const theme of ['light', 'dark']) {
   const p = await t.seite(b, 'iPad quer', { theme });
   await p.clock.install({ time: new Date('2026-08-27T14:32:00') });
+  await searchfieldGegenprobe(p);   // APD-142/Q-13 (nur mit PRUEF_GEGENPROBE=suche:sprung)
   await p.goto(new URL('../index.html', import.meta.url).href);
   await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now() }, trips: x })), trips);
   await t.schritt(p, 'Start', async () => { await p.reload(); await p.waitForTimeout(300); });
   t.ist('Kostenfeld so breit wie der Betrag (px)', await p.evaluate(() => document.getElementById('kosten').offsetWidth), w => w >= 100 && w <= 150, 'R-5.1');
   await rolle(p, 0);
   // Hier ohne Grundregeln direkt nach dem Tippen: deren Messung wartet, und die Pause der Suche (R-2.3) wäre schon vorbei.
-  await sucheAuf(p); await p.locator('#search').pressSequentially('Sydney');
+  // Seit 3.64.0 (APD-142/Q-13): beim Tippen steht die Uhr (pauseAt) – die Zeitgeber laufen nur mit runFor; sonst sprang eine Bean ohne Pause schon vor
+  // der ersten Messung und die Gegenprobe suche:sprung blieb grün
+  await sucheAuf(p); await p.clock.pauseAt(await p.evaluate(() => Date.now() + 50)); await p.locator('#search').pressSequentially('Sydney');
   const y0 = (await rollstand(p)).y;
   await p.clock.runFor(200);
   t.ist('Inhalt bleibt während des Tippens stehen', (await rollstand(p)).y === y0, true, 'R-2.3');
-  await p.clock.runFor(600); await p.waitForTimeout(100);
-  const lage = await p.evaluate(() => ({ row: Math.round(document.querySelector('mark.cur').closest('tr').getBoundingClientRect().top), th: Math.round(document.querySelector('table.days thead').getBoundingClientRect().bottom) }));
+  await p.clock.runFor(600); await p.clock.resume(); await p.waitForTimeout(100);
+  const lage = await p.evaluate(() => ({ row: Math.round(document.querySelector('mark.ad-searchfield-current').closest('tr').getBoundingClientRect().top), th: Math.round(document.querySelector('table.days thead').getBoundingClientRect().bottom) }));
   t.ist('Treffer nach der Pause direkt unter dem Tabellenkopf', Math.abs(lage.row - lage.th) <= 1, true, 'R-2.3');
   await t.schritt(p, 'Suche Sydney – Treffer', async () => {});
   t.ist('Tag in der Ausgabe (Datum und Wetter in einer Zelle)', await p.evaluate(() => outputBody(db.trips[0], 1, nowStamp()).match(/<td class="nw">[^<]*<br>[^<]*<\/td>/)?.[0]), '<td class="nw">Mo, 24.08.<br>☀️</td>');

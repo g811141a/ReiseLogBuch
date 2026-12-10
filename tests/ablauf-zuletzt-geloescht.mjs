@@ -19,10 +19,10 @@
 // Zurückdrehen nicht (iPad quer hell). Gegen Reiselogbuch 3.59.3 mit AppDesign 4.71.1 rot (RLB-133/T-2): PRUEF_APP=../<Datei mit 3.59.3>.
 // Aufruf im Repo-Ordner: node tests/ablauf-zuletzt-geloescht.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.5.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.5.0/tests/hig.mjs';
-import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.5.0/tests/ablauf.mjs';
-import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.5.0/tests/safari.mjs';
+import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.6.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.6.0/tests/hig.mjs';
+import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.6.0/tests/ablauf.mjs';
+import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.6.0/tests/safari.mjs';
 const t = pruefung('ablauf-zuletzt-geloescht', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const KEY = 'reiselogbuch.v1', NOUNS = ['Reiselogbuch', 'Reiselogbücher'];
@@ -108,7 +108,7 @@ const b = await t.browser();
     t.ist('RLB-126/T-1 mit Wischen: das aktive bleibt, keine Kachel offen', [await p.evaluate(() => currentTripId), await titel(p), await p.evaluate(() => swipe.openRow)], [aktiv, aktivTitel, null], 'R-7.8');
     // RLB-126/T-2 Kachel: letzte der Liste, Anzahl; bei der Suche in allen ausgeblendet
     t.ist('RLB-126/T-2 Kachel ‚Zuletzt gelöscht‘ als letzte der Liste mit ‚3‘', await kachelZl(p), { letzte: true, zahl: '3' }, 'R-7.10');
-    await t.schritt(p, 'RLB-126/T-2 Suche in allen', async () => { await p.evaluate(() => openListSearch()); await p.fill('#lsearch', 'Wien'); await p.waitForTimeout(400); await p.evaluate(() => document.activeElement?.blur()); await ruhig(p); });
+    await t.schritt(p, 'RLB-126/T-2 Suche in allen', async () => { await p.evaluate(() => listSearch.present()); await p.fill('#lsearch', 'Wien'); await p.waitForTimeout(400); await p.evaluate(() => document.activeElement?.blur()); await ruhig(p); });
     t.ist('RLB-126/T-2 bei der Suche in allen ist die Kachel ausgeblendet', await kachelZl(p), null, 'R-7.10');
     await t.schritt(p, 'RLB-126/T-2 Suche beenden', async () => { await p.click('#lsclose'); await ruhig(p); });
     // RLB-126/T-3 Liste

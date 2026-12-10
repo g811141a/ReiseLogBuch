@@ -17,9 +17,9 @@
 // Vorschlag ‚Weiterfahrt nach …‘ im Fenster eines Tages (Textschaltfläche, Faktor aus der Breite). Rot gegen 3.57.11.
 // Aufruf im Repo-Ordner: node tests/ablauf-beruehren.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.5.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.5.0/tests/hig.mjs';
-import { checkBeruehren, checkAnheben, wischKlick } from '../../AppDesign/fassung/5.5.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.6.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.6.0/tests/hig.mjs';
+import { checkBeruehren, checkAnheben, wischKlick } from '../../AppDesign/fassung/5.6.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-beruehren', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
@@ -63,7 +63,7 @@ for (const [ansicht, theme, ruhig] of [['iPad quer', 'light', false], ['iPad que
       if (await p.evaluate(() => AD.dlg.open)) { await p.evaluate(() => { AD.dlgDirty = () => false; AD.dlg.close(); }); await navFertig(p); }
     });
     // gesperrte Schaltfläche: Suche ohne Text – ‚Voriger Treffer‘ ist gesperrt
-    await p.evaluate(() => openTripSearch()); await p.waitForTimeout(400);
+    await p.evaluate(() => tripSearch.present()); await p.waitForTimeout(400);
     await t.schritt(p, 'gesperrte Schaltfläche', async () => t.liste(await checkBeruehren(p, { gesperrt: '#sprev', where: 'Suche' })));
     await p.locator('#sclose').click(); await p.waitForTimeout(400); await navFertig(p);
     // Fenster eines Tages: Kapsel ‚Wetter‘ (Rollbereich), Fenster-Kopfzeile (sofort); Smiley-Leiste: Anheben (B-5, B-6, B-8)

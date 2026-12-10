@@ -4,8 +4,8 @@
 // Leistenüberschrift (Variante A2). Y-1 bis Y-11; Y-12 (Gegenprobe) mit PRUEF_GEGENPROBE=jahre:oben|ende|halbfett.
 // Aufruf im Repo-Ordner: node tests/ablauf-jahre.mjs (PRUEF_APP=../_alt.html prüft eine andere Fassung der App, z. B. die veröffentlichte).
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.5.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.5.0/tests/hig.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.6.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.6.0/tests/hig.mjs';
 // seit 3.48.1 (AppDesign APD-85 Teil 5): keine festen Pausen mehr – jede Stelle wartet mit warteBis auf den Zustand danach (Ruhe = keine
 // laufende Bewegung; nach dem Drehen zusätzlich drei Bilder für resize und Platzieren); fest bleiben nur das Halten beim langen Drücken (die Handlung) und die Ruhe-Prüfungen (‚danach geschieht nichts‘)
 const RUHE = '!document.getAnimations().some(a => a.playState === "running")';
@@ -97,7 +97,7 @@ for (const ansicht of ['iPad hoch', 'iPhone hoch']) {
 for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   const p = await t.seite(b, ansicht, { theme: 'light' });
   await start(p, SIEBEN, { last: 'a' });
-  const suche = async wort => { await p.fill('#lsearch', wort); await bis(p, w => listTerm === w && !document.getAnimations().some(a => a.playState === 'running'), 'Suche übernommen', wort); };
+  const suche = async wort => { await p.fill('#lsearch', wort); await bis(p, w => listSearch.text === w && !document.getAnimations().some(a => a.playState === 'running'), 'Suche übernommen', wort); };
   await t.schritt(p, 'Y-4 Suche öffnen', async () => { await p.click('#sideMore'); await bis(p, `!!document.querySelector('.menu') && ${RUHE}`, 'Menü offen'); await p.locator('.menu .mi', { hasText: 'Suchen' }).click(); await bis(p, `!!document.querySelector('#lsearch') && !document.querySelector('.menu') && ${RUHE}`, 'Suche offen'); });
   await t.schritt(p, 'Y-4 Treffer in einem Jahr', () => suche('Kolosseum'));
   t.ist('RLB-114/Y-4 Treffer in einem Jahr: nur dieser Kopf', await folge(p), ['2025', 'Rom'], 'R-7.6');
@@ -105,9 +105,9 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   t.ist('RLB-114/Y-4 Treffer in zwei Jahren: nur diese Köpfe', await folge(p), ['2026', 'Australien', 'Wien Kurztrip', '2024', 'Dolomiten'], 'R-7.6');
   await t.schritt(p, 'Y-4 keine Treffer', () => suche('xyzzy'));
   t.ist('RLB-114/Y-4 keine Treffer: kein Kopf, ‚Keine Treffer für ‚xyzzy‘‘ (seit 3.48.0, R-7.7)', [await koepfe(p), await p.evaluate(() => document.querySelector('#side .leer h3')?.textContent)], [[], 'Keine Treffer für ‚xyzzy‘'], 'R-7.6');
-  await t.schritt(p, 'Y-4 Suche leeren', async () => { await p.click('#lsclear'); await bis(p, `listTerm === '' && ${RUHE}`, 'Suche geleert'); });
+  await t.schritt(p, 'Y-4 Suche leeren', async () => { await p.click('#lsclear'); await bis(p, `listSearch.text === '' && ${RUHE}`, 'Suche geleert'); });
   t.ist('RLB-114/Y-4 nach dem Leeren wieder alle Köpfe', await koepfe(p), ['2027', '2026', '2025', '2024'], 'R-7.6');
-  await t.schritt(p, 'Y-4 Suche beenden', async () => { await p.click('#lsclose'); await bis(p, `!listOpen && ${RUHE}`, 'Suche beendet'); });
+  await t.schritt(p, 'Y-4 Suche beenden', async () => { await p.click('#lsclose'); await bis(p, `!listSearch.active && ${RUHE}`, 'Suche beendet'); });
   // Y-9: Kopf antippen und lange drücken – nichts geschieht; die Kachel zeigt weiter das Kontextmenü
   const offen = () => p.evaluate(() => [document.querySelector('.nb-title')?.textContent ?? null, !document.querySelector('#side').hidden, document.querySelectorAll('.menu').length, AD.dlg.open]);
   const vorher = await offen();

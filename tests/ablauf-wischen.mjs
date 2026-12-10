@@ -7,9 +7,9 @@
 // Aufruf im Repo-Ordner: node tests/ablauf-wischen.mjs. Teilbar: PRUEF_GERAET=iPad, iPhone oder (seit 3.59.0) Zuletzt.
 // Gegenprobe W-68: PRUEF_GEGENPROBE=wischen:W-68 (Schwelle ‚Durchwischen‘ in der Prüfkopie von ui.js auf 20 %) – W-1 wird rot.
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.5.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.5.0/tests/hig.mjs';
-import { checkWischen, wischenGegenprobe, checkErstFragen, textGroesseSetzen } from '../../AppDesign/fassung/5.5.0/tests/ablauf.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.6.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.6.0/tests/hig.mjs';
+import { checkWischen, wischenGegenprobe, checkErstFragen, textGroesseSetzen } from '../../AppDesign/fassung/5.6.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-wischen', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const reise = (id, title, jahr, mehr = {}) => ({ id, title, participants: 'G', start: `${jahr}-05-03`, end: `${jahr}-05-17`, transport: ['pkw'], days: {}, ...mehr });
@@ -95,7 +95,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch'].filter(a => !geraet || a.star
     geladen: async () => { if (await p.locator('#back').isVisible().catch(() => false)) { await p.click('#back'); await navFertig(p); await ruhig(p); } }, where: `${t.ort} W-21` }));
   await p.keyboard.press('Escape'); await ruhig(p);
   // W-45: Suchbegriff ändern bei offener Kachel – alle zu; W-44: Treffer-Kachel wischen und löschen – ‚N von M Reiselogbüchern‘
-  await p.evaluate(() => openListSearch()); await ruhig(p);
+  await p.evaluate(() => listSearch.present()); await ruhig(p);
   await p.fill('#lsearch', 'wand'); await ruhig(p); await p.waitForTimeout(200);
   await p.evaluate(() => document.activeElement?.blur()); await ruhig(p);
   await zug(p, `${W}[data-id="b"]`, -150);

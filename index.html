@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.5.0/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.6.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -52,8 +52,6 @@
   table.days .ln .t { overflow-wrap: break-word; }
   /* Spaltenköpfe (Smileys) bleiben in einer Zeile – die Spalte wird mindestens so breit. */
   table.days th { white-space: nowrap; }
-  mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
-  mark.cur { background: var(--mark-cur); color: var(--mark-cur-ink); }
 
   .fazit-box { display: inline-block; width: auto; max-width: 100%; text-align: left; padding: 12px 14px; min-height: 60px; border-radius: 14px; background: var(--card); }
   .kosten { display: flex; align-items: center; gap: 10px; }
@@ -160,18 +158,18 @@
 <dialog id="msg"></dialog>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
-<script src="../AppDesign/fassung/5.5.0/ui.js"></script>
+<script src="../AppDesign/fassung/5.6.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.63.0';
-const APP_BUILT = '05.12.2026 um 12:43';
+const APP_VERSION = '3.64.0';
+const APP_BUILT = '05.12.2026 um 20:53';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.5.0';
+const AD_NEEDED = '5.6.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -340,15 +338,32 @@ recentlyDeleted.on('restore', ({ id, origin }) => {
 });
 recentlyDeleted.on('purge', ({ id }) => afterDeletedChange(id));
 let currentTripId = null;
-let searchTerm = '';
-let searchIndex = 0;
 let autosaveTimer = null;
-let searchOpen = false;
-// RLB-92 (AppDesign APD-19, R-2.3): Suche in der Startliste bzw. Seitenleiste – seit 3.41.0 (AppDesign APD-91) über ‚Suchen‘ im
-// Mehr-Menü, ein Begriff für beide Suchen.
-let listOpen = false;
-let listTerm = '';
-let searchJump = null;     // Zeitgeber für den Sprung zum ersten Treffer    // Suchzeile unter der Kopfzeile eingeblendet
+// Seit 3.64.0 (AppDesign 5.6.0, APD-142/J-7, R-2.3): Suche im Reiselogbuch und in allen – AD-Bean searchfield, zwei Exemplare. Suchzeile unter der
+// Kopfzeile mit ‚3 von 57‘, ⓧ und ⌃ ⌄, rechts x ‚Suche beenden‘ (seit 3.41.0, AppDesign APD-91); gezeigt werden nur passende Tage, die Treffer sind gelb,
+// der aktuelle hellorange. In der Startliste bzw. Seitenleiste ohne Pfeile (RLB-92, AppDesign APD-19) – die Liste rollt die App selbst (sideScroll).
+const tripSearch = AD.createSearchfield(app, {
+  hits: () => [...app.querySelectorAll('table.days:not(.static) mark, #pdays mark')],
+  row: 'tr, .kv',
+  offset: () => app.querySelector('table.days:not(.static) thead')?.offsetHeight || 0,
+  sourceItem: '#mainMore',
+});
+const listSearch = AD.createSearchfield(side, {
+  placeholder: 'In allen suchen', navigator: false, prefix: 'l', sourceItem: '#sideMore', scrollView: null,
+  announcement: () => side.querySelector('.side-row') ? side.querySelector('.side-head small').textContent : 'Keine Treffer',
+});
+// RLB-92: ein Begriff für beide Suchen – ist die andere offen, wird jede Eingabe (auch ⓧ) 1:1 übernommen (Zusatz 17.10.2026); ist im offenen
+// Reiselogbuch die Suche zu, bleibt es, wie es ist (RLB-92, Frage 1). Markierung sofort, Sprung zum ersten Treffer nach der Tipp-Pause.
+const both = () => tripSearch.active && !AD.isPhone() && getTrip(currentTripId);
+tripSearch.on('present', () => render());
+tripSearch.on('dismiss', () => render());
+tripSearch.on('input', ({ text }) => { if (listSearch.active) listSearch.text = text; render(); });
+listSearch.on('present', () => { sideScroll = 0; renderSide(); });
+listSearch.on('dismiss', () => { sideScroll = 0; renderSide(); });
+listSearch.on('input', ({ text }) => {
+  sideScroll = 0;
+  if (both()) { tripSearch.text = text; render(); tripSearch.scrollToResult({ pause: true }); } else renderSide();
+});
 // R-8.1 (seit 3.11.0): ein einziger Zustand für quer und hoch – sichtbar bleibt beim Drehen sichtbar (quer fest links,
 // hoch über den Inhalt gelegt), ausgeblendet bleibt ausgeblendet. Nur Tippen ändert ihn, nie das Drehen.
 let sideOpen = true;
@@ -742,7 +757,7 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
   const today = todayISO();
   const days = tripDays(trip);
   const { top: startTop, mark: gap } = startDay(trip, today);
-  const term = searchTerm.trim().toLocaleLowerCase('de');
+  const term = tripSearch.text.trim().toLocaleLowerCase('de');
   const nr = dayNumbers(days);
 
   const whole = Boolean(term) && tripFinds(trip, term);
@@ -791,7 +806,7 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
           <button type="button" id="mainMore" aria-label="Mehr">${AD.ic('ellipsis')}</button>
         </span></span>
       </div>
-      ${searchOpen ? searchRowHtml(term) : ''}
+      ${tripSearch.html()}
     </div>
     <div class="rolle" id="rolle">
     <dl class="meta trip">
@@ -843,7 +858,7 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
 
   app.querySelector('#shareBtn').onclick = e => openShareMenu(e.currentTarget, trip);
   app.querySelector('#mainMore').onclick = e => openMainMenu(e.currentTarget, trip);
-  bindSearch(term);
+  tripSearch.refresh();
   AD.sourcehighlight.refresh();
   app.querySelectorAll('tbody tr, #pdays [data-day]').forEach(tr => tr.onclick = () => openDayDialog(trip, tr.dataset.day));
   bindTripEnd(trip);
@@ -863,65 +878,10 @@ function progressText(trip) {
   return progress + ` · ${recorded} erfasst`;
 }
 
-// Suche (iPad und iPhone gleich): Suchzeile unter der Kopfzeile mit Trefferanzeige ‚3 von 57‘, ⓧ und ⌃ ⌄, rechts x ‚Suche beenden‘
-// (seit 3.41.0, AppDesign APD-91); gezeigt werden nur passende Tage, die Treffer sind gelb, der aktuelle hellorange.
-const searchRowHtml = term => `<div class="nb2">
-    <span class="searchbox active">${AD.ic('search')}<input type="search" id="search" placeholder="Suchen" value="${AD.esc(searchTerm)}" autocomplete="off" autocapitalize="off" enterkeyhint="search">${term ? `
-      <span class="smeta"><span class="scount" id="scount"></span><button type="button" class="sclear" id="sclear" aria-label="Suche löschen">${AD.FX_SVG}</button></span>` : ''}</span>
-    <span class="navgrp"><button type="button" id="sprev" aria-label="Voriger Treffer" ${term ? '' : 'disabled'}>${AD.ic('chevron-up')}</button><button type="button" id="snext" aria-label="Nächster Treffer" ${term ? '' : 'disabled'}>${AD.ic('chevron-down')}</button></span>
-    ${AD.searchCancelHtml('sclose')}
-  </div>`;
-
-// Seit 3.41.0 (AppDesign APD-91, R-2.3): ‚Suchen‘ im Mehr-Menü bzw. ⌘F öffnet die Suche im Reiselogbuch; ist sie offen, kommt nur der
-// Cursor ins Feld. APD-29 (seit 3.25.0): Suche öffnen rollt den Inhalt ganz nach oben.
-function openTripSearch() {
-  if (!searchOpen) { searchOpen = true; render(); AD.scrollView.to(0); }
-  app.querySelector('#search')?.focus();
-}
-// x ‚Suche beenden‘: Suchzeile zu, Filter und Markierung weg, der Inhalt steht ganz oben; der Fokus geht auf ‚Mehr‘ (R-4.7).
-function closeTripSearch() {
-  clearTimeout(searchJump);
-  searchOpen = false; searchTerm = ''; searchIndex = 0;
-  render(); AD.scrollView.to(0);
-  AD.focus(app.querySelector('#mainMore'));
-}
-
-function bindSearch(term) {
-  const close = app.querySelector('#sclose'); if (close) close.onclick = closeTripSearch;
-  const search = app.querySelector('#search');
-  const refocus = () => {
-    const s = app.querySelector('#search');
-    s.focus();
-    s.selectionStart = s.selectionEnd = s.value.length;
-  };
-  if (search) {
-    // Markiert wird sofort; zum ersten Treffer gesprungen wird erst nach einer kurzen Tipp-Pause.
-    search.oninput = () => {
-      searchTerm = search.value;
-      searchIndex = 0;
-      if (listOpen) listTerm = searchTerm;   // RLB-92: ein Begriff für beide Suchen
-      render();
-      refocus();
-      clearTimeout(searchJump);
-      searchJump = setTimeout(() => showHit(true), 500);
-      ansageTreffer();
-    };
-    // Eingabetaste springt zum nächsten Treffer (wie in Safari).
-    search.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); stepHit(1); } };
-  }
-  if (term) {
-    // APD-29: ⓧ leert die Suche und rollt den Inhalt ganz nach oben; der Fokus bleibt im Feld.
-    app.querySelector('#sclear').onclick = () => { clearTimeout(searchJump); searchTerm = ''; searchIndex = 0; if (listOpen) listTerm = ''; render(); AD.scrollView.to(0); refocus(); };
-    app.querySelector('#sprev').onclick = () => stepHit(-1);
-    app.querySelector('#snext').onclick = () => stepHit(1);
-    showHit(false);
-  }
-}
-
 // Fazit und Gesamtausgaben (iPad und iPhone).
 // Seit 3.48.0 (AppDesign APD-30, R-7.7, 15.23): leerer Zustand im Reiselogbuch – Suche ohne Treffer (S-5) bzw. ‚Nur erfasste Tage‘ ohne
 // erfassten Tag (S-4) mit ‚Alle Tage zeigen‘ (wie Menü ‚Alle Tage‘)
-const leerTage = () => searchTerm.trim() ? AD.searchUnavailableHtml(searchTerm.trim())
+const leerTage = () => tripSearch.text.trim() ? AD.searchUnavailableHtml(tripSearch.text.trim())
   : AD.contentUnavailableHtml({ icon: 'calendar', title: 'Noch keine Tage erfasst', description: 'Es werden nur erfasste Tage gezeigt.', actions: { id: 'leerAlle', label: 'Alle Tage zeigen' } });
 function bindTripEnd(trip) {
   const alle = app.querySelector('#leerAlle'); if (alle) alle.onclick = () => { db.settings.hideEmpty = false; save(); render(); };
@@ -975,7 +935,7 @@ function setLockFromList(trip, on) {
   activateFromList(trip);
 }
 function activateFromList(trip) {
-  if (!AD.isPhone()) return showTrip(trip.id, listOpen && listTerm.trim() ? listTerm : '');
+  if (!AD.isPhone()) return showTrip(trip.id, listSearch.active && listSearch.text.trim() ? listSearch.text : '');
   currentTripId = trip.id;
   if (db.settings.lastTrip !== trip.id) { db.settings.lastTrip = trip.id; save(); }
   render();
@@ -986,7 +946,7 @@ function activateFromList(trip) {
 function renderLocked(trip) {
   const phone = AD.isPhone();
   emptyPrompted = false;
-  searchOpen = false; searchTerm = '';
+  tripSearch.active = false; tripSearch.text = '';
   if (phone) { side.hidden = true; side.classList.remove('page'); } else renderSide();
   const version = (trip.outputCounter || 0) + 1;
   const hint = lockHintHidden !== trip.id;
@@ -1037,7 +997,7 @@ function renderLocked(trip) {
 function renderDeleted(x) {
   const phone = AD.isPhone(), trip = x.item;
   emptyPrompted = false;
-  searchOpen = false; searchTerm = '';
+  tripSearch.active = false; tripSearch.text = '';
   if (phone) { side.hidden = true; side.classList.remove('page'); } else renderSide();
   const version = (trip.outputCounter || 0) + 1;
   const title = AD.esc(trip.title);
@@ -1074,7 +1034,7 @@ function afterDeletedChange(id) {
   sideHold = true; try { render(); } finally { sideHold = false; }
 }
 function openDeletedView() {
-  deletedView = true; listOpen = false; listTerm = ''; sideScroll = 0;
+  deletedView = true; listSearch.active = false; listSearch.text = ''; sideScroll = 0;
   deletedOpen = AD.isPhone() ? null : recentlyDeleted.items[0]?.id || null;   // iPad: das zuletzt gelöschte steht gleich in der Vorschau (wie ein Ordner in Notizen)
   render();
 }
@@ -1112,7 +1072,7 @@ function renderPhone({ scrollToGap = false } = {}) {
   fab.hidden = phoneList || !trip;
   // Startliste = Seitenleiste als ganze Seite (derselbe Baustein wie am iPad, R-1.1)
   if (phoneList || !trip) {
-    searchOpen = false;
+    tripSearch.active = false;
     app.innerHTML = '';
     renderSide();
     if (!db.trips.length && !emptyPrompted && !AD.dlg.open) { emptyPrompted = true; openTripDialog(null); }
@@ -1124,7 +1084,7 @@ function renderPhone({ scrollToGap = false } = {}) {
   emptyPrompted = false;
   const today = todayISO();
   const { top: startTop, mark: gap } = startDay(trip, today);
-  const term = searchTerm.trim().toLocaleLowerCase('de');
+  const term = tripSearch.text.trim().toLocaleLowerCase('de');
   const c = cols(trip);
   const whole = Boolean(term) && tripFinds(trip, term);
   const all = tripDays(trip), nr = dayNumbers(all);
@@ -1139,7 +1099,7 @@ function renderPhone({ scrollToGap = false } = {}) {
         <button type="button" id="shareBtn" aria-label="Ausgabe">${AD.ic('share')}</button>
         <button type="button" id="mainMore" aria-label="Mehr">${AD.ic('ellipsis')}</button>
       </span></span>
-      ${searchOpen ? searchRowHtml(term) : ''}
+      ${tripSearch.html()}
     </div>
     <div class="rolle" id="rolle">
     <dl class="meta trip">
@@ -1158,7 +1118,7 @@ function renderPhone({ scrollToGap = false } = {}) {
   app.querySelector('#back').onclick = AD.navPop;   // seit 3.28.0 (AppDesign APD-61): der Inhalt schiebt sich hinaus
   app.querySelector('#shareBtn').onclick = e => openShareMenu(e.currentTarget, trip);
   app.querySelector('#mainMore').onclick = e => openMainMenu(e.currentTarget, trip);
-  bindSearch(term);
+  tripSearch.refresh();
   bindTripEnd(trip);
   app.querySelectorAll('#pdays [data-day]').forEach(b => b.onclick = () => openDayDialog(trip, b.dataset.day));
   AD.sourcehighlight.refresh();
@@ -1198,50 +1158,13 @@ function phoneStaysHtml(trip) {
 }
 
 
-// Treffer-Navigation der Suche: jeder markierte Begriff in der Tabelle ist ein Treffer; der aktuelle ist hellorange.
-const hitMarks = () => [...app.querySelectorAll('table.days:not(.static) mark, #pdays mark')];
-function showHit(scroll) {
-  const marks = hitMarks();
-  const n = marks.length;
-  if (searchIndex >= n) searchIndex = Math.max(0, n - 1);
-  marks.forEach((m, i) => m.classList.toggle('cur', i === searchIndex));
-  const count = app.querySelector('#scount');
-  if (!count) return;
-  count.textContent = n ? `${searchIndex + 1} von ${n}` : '0';
-  const input = app.querySelector('#search');
-  input.style.paddingRight = (app.querySelector('.smeta').offsetWidth + 14) + 'px';
-  app.querySelector('#sprev').disabled = !n || searchIndex <= 0;
-  app.querySelector('#snext').disabled = !n || searchIndex >= n - 1;
-  if (scroll && n) scrollUnderBar(marks[searchIndex]);
-}
-
-// Treffer direkt unter die Suchzeile (und den Tabellenkopf) rollen, mit einer halben Zeile Abstand.
-// Seit 3.25.0 (AppDesign APD-28): nur der Rollbereich rollt – gemessen ab seiner Oberkante (= Unterkante der Leiste), ohne offsetTop.
-function scrollUnderBar(el) {
-  const row = el.closest('tr, .kv') || el;
-  const head = app.querySelector('table.days:not(.static) thead');
-  const box = AD.scrollView.el?.getBoundingClientRect().top ?? document.getElementById('bar')?.getBoundingClientRect().bottom ?? 0;
-  AD.scrollView.to(AD.scrollView.y + row.getBoundingClientRect().top - box - (head?.offsetHeight || 0) - 12);
-}
-
-function stepHit(dir) {
-  const n = hitMarks().length;
-  const next = searchIndex + dir;
-  if (next < 0 || next >= n) return;
-  searchIndex = next;
-  showHit(true);
-  AD.announce(`Treffer ${searchIndex + 1} von ${n}`);   // RLB-100 (R-1.8, V9)
-}
-// RLB-100 (AppDesign R-1.8, V9): nach einer Tipp-Pause von 0,7 s die Zahl der Treffer ansagen (höflich, VoiceOver)
-const ansageTreffer = () => { if (!searchTerm.trim()) return; const n = hitMarks().length; AD.announce(n ? `${n} Treffer` : 'Keine Treffer', { delay: 700 }); };
-
 // Ohne Reiselogbuch: leere Seite mit dem leeren Zustand (seit 3.48.0 AppDesign APD-30, R-7.7, S-1); "Neues Reiselogbuch" öffnet sich einmal von selbst.
 const leerKeinBuch = id => AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', description: 'Ein neues mit ‚plus‘ in der Seitenleiste anlegen.',
   actions: { id, label: 'Neues Reiselogbuch' } });
 const bindLeerNeu = (wo, id) => { const b = wo.querySelector('#' + id); if (b) b.onclick = () => { AD.sourcehighlight.sourceItem = '#' + id; openTripDialog(null); }; };
 function renderEmpty() {
   fab.hidden = true;
-  searchOpen = false;
+  tripSearch.active = false;
   renderSide();
   app.innerHTML = `
     <div class="nb" id="bar"><div class="nb1"><span>${sideToggleHtml()}</span><span></span><span></span></div></div>
@@ -1263,11 +1186,10 @@ function showTrip(id, term = '') {
   // Beim Öffnen eines Reiselogbuchs (und beim Start) immer alle Tage zeigen.
   db.settings.hideEmpty = false;
   // RLB-92: aus der gefilterten Liste geöffnet – Suche gefüllt, erster Treffer unter der Suchzeile.
-  searchTerm = term;
-  searchIndex = 0;
-  searchOpen = Boolean(term);
+  tripSearch.active = Boolean(term);
+  tripSearch.text = term;
   render({ scrollToGap: !term });
-  if (term) showHit(true);
+  if (term) tripSearch.scrollToResult();
 }
 
 /* ---------- Seitenleiste ---------- */
@@ -1329,9 +1251,9 @@ function renderSide() {
   if (deletedView && recentlyDeleted.items.length) return renderDeletedSide(page);   // RLB-126
   const today = todayISO();
   const all = [...db.trips].sort((a, b) => b.start.localeCompare(a.start));
-  if (!all.length) { listOpen = false; listTerm = ''; }
+  if (!all.length) { listSearch.active = false; listSearch.text = ''; }
   // RLB-92: Suche in der Liste – nur Reiselogbücher mit Treffer, je Kachel die Zahl statt ‚geändert am …‘.
-  const term = listOpen ? listTerm.trim().toLocaleLowerCase('de') : '';
+  const term = listSearch.active ? listSearch.text.trim().toLocaleLowerCase('de') : '';
   const hits = new Map(term ? all.map(t => [t.id, hitCount(t, term)]) : []);
   const trips = term ? all.filter(t => hits.get(t.id)) : all;
   // RLB-114 (AppDesign APD-100, R-7.6): vor dem ersten Reiselogbuch jedes Jahres das Jahr des Reisebeginns als Kopf, auch ganz oben;
@@ -1342,10 +1264,10 @@ function renderSide() {
       <span class="grp"><button type="button" id="newTrip" aria-label="Neues Reiselogbuch">${AD.ic('plus')}</button><button type="button" id="sideMore" aria-label="Mehr">${AD.ic('ellipsis')}</button></span>
       <button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>
     </div>
-    ${listOpen ? listSearchHtml() : ''}
+    ${listSearch.html()}
     <div class="side-list">${trips.length ? trips.map((t, i) => `${jahrKopf(t, i)}<button type="button" class="side-row ${t.id === currentTripId && !(page && startList) ? 'current' : ''}" data-id="${t.id}">
         <span class="t"><b>${t.locked ? `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>` : ''}${AD.esc(t.title)}</b><small>${fullDate(t.start)} - ${fullDate(t.end)} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(hits.get(t.id))}</small>` : sync.changedLine(t)}</span>${AD.ic('chevron-right')}</button>`).join('')
-      : term ? AD.searchUnavailableHtml(listTerm.trim(), !AD.isPhone()) : AD.isPhone() ? leerKeinBuch('leerNeuListe') : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', compact: true })}${term ? '' : recentlyDeleted.entryHtml()}</div>
+      : term ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone()) : AD.isPhone() ? leerKeinBuch('leerNeuListe') : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', compact: true })}${term ? '' : recentlyDeleted.entryHtml()}</div>
     ${AD.backupTileHtml(db.settings.lastBackup, !all.length)}`);
   side.querySelector('#newTrip').onclick = () => { AD.sourcehighlight.sourceItem = '#newTrip'; openTripDialog(null); };
   bindLeerNeu(side, 'leerNeuListe');
@@ -1356,58 +1278,10 @@ function renderSide() {
   // Kurz tippen öffnet; lange drücken zeigt das Kontextmenü (Reiselogbuch einstellen · Reiselogbuch löschen); die Köpfe (.side-sec) tun nichts.
   side.querySelectorAll('[data-id]').forEach(b => AD.onLongPress(b,
     () => tripContextMenu(b),
-    () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); showTrip(b.dataset.id, term ? listTerm : ''); })));
-  bindListSearch();
+    () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); showTrip(b.dataset.id, term ? listSearch.text : ''); })));
+  listSearch.refresh();
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
   keepSideScroll();
-}
-
-// RLB-92 (AppDesign APD-19): Suchzeile der Liste wie 15.2, ohne Pfeile – die Kacheln zeigen die Treffer; rechts x ‚Suche beenden‘ (APD-91).
-const listSearchHtml = () => `<div class="nb2 side-search">
-    <span class="searchbox active">${AD.ic('search')}<input type="search" id="lsearch" placeholder="In allen suchen" value="${AD.esc(listTerm)}" autocomplete="off" autocapitalize="off" enterkeyhint="search">${listTerm ? `
-      <span class="smeta"><button type="button" class="sclear" id="lsclear" aria-label="Suche löschen">${AD.FX_SVG}</button></span>` : ''}</span>
-    ${AD.searchCancelHtml('lsclose')}
-  </div>`;
-
-// Seit 3.41.0 (AppDesign APD-91): ‚Suchen‘ im Mehr-Menü der Seitenleiste bzw. Startliste (oder ⌘F ohne offenes Reiselogbuch) öffnet die
-// Suche in allen; ist sie offen, kommt nur der Cursor ins Feld. x ‚Suche beenden‘ schließt sie, die Liste steht wieder ganz oben.
-function openListSearch() {
-  if (!listOpen) { listOpen = true; listTerm = ''; sideScroll = 0; renderSide(); }
-  side.querySelector('#lsearch')?.focus();
-}
-function closeListSearch() {
-  listOpen = false; listTerm = ''; sideScroll = 0;
-  renderSide();
-  AD.focus(side.querySelector('#sideMore'));
-}
-
-function bindListSearch() {
-  const close = side.querySelector('#lsclose'); if (close) close.onclick = closeListSearch;
-  const input = side.querySelector('#lsearch');
-  if (!input) return;
-  const refocus = () => {
-    const s = side.querySelector('#lsearch');
-    s.focus();
-    s.selectionStart = s.selectionEnd = s.value.length;
-  };
-  // Ist im offenen Reiselogbuch die Suche zu, bleibt es, wie es ist (RLB-92, Frage 1); ist sie offen, wird der Begriff
-  // 1:1 übernommen (RLB-92, Zusatz 17.10.2026) – Markierung sofort, Sprung zum ersten Treffer nach der Tipp-Pause.
-  const both = () => searchOpen && !AD.isPhone() && getTrip(currentTripId);
-  const update = () => {
-    sideScroll = 0;
-    if (both()) {
-      searchTerm = listTerm; searchIndex = 0; render();
-      clearTimeout(searchJump);
-      searchJump = setTimeout(() => showHit(true), 500);
-    } else renderSide();
-    refocus();
-    // RLB-100 (R-1.8, V9): ‚2 von 5 Reiselogbüchern‘ bzw. ‚Keine Treffer‘ nach der Tipp-Pause
-    if (listTerm.trim()) AD.announce(side.querySelector('.side-row') ? side.querySelector('.side-head small').textContent : 'Keine Treffer', { delay: 700 });
-  };
-  input.oninput = () => { listTerm = input.value; update(); };
-  // Eingabetaste ‚Suchen‘ schließt nur die Tastatur (R-5.5).
-  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } };
-  const lc = side.querySelector('#lsclear'); if (lc) lc.onclick = () => { listTerm = ''; update(); };
 }
 
 // Die Liste der Seitenleiste (iPhone: Startliste) behält beim Neuaufbau ihre Position; der gewählte Eintrag
@@ -1498,7 +1372,7 @@ const sideMenuRow = () => {
 // AppDesign APD-92), Messmodus und technische Informationen.
 let importAnchor = '#sideMore'; // Schaltfläche, von der ‚Backup laden‘ kommt
 const backupMenuItems = sel => [
-  ...(db.trips.length ? AD.searchMenuItems(openListSearch) : []),
+  ...(db.trips.length ? AD.searchMenuItems(() => listSearch.present()) : []),
   ...AD.backupMenuEntries({ last: db.settings.lastBackup, disabled: !db.trips.length, onSave: () => saveBackup(sel),
     onLoad: () => { importAnchor = sel; AD.sourcehighlight.hold(sel); importFile.click(); } }),
   'sep',
@@ -1506,7 +1380,7 @@ const backupMenuItems = sel => [
   // Messmodus (seit 3.24.0, AppDesign APD-27): Kopf- und Suchzeile von Inhalt und Liste, erster Tag, Rollstand der Liste – seit 3.38.0
   // (AppDesign APD-77) versteckt, bis langes Drücken auf die Versionszeile ihn freischaltet.
   'sep',
-  ...AD.measureMenuItems({ app: `Reiselogbuch ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app .nb2', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '.side-search' },
+  ...AD.measureMenuItems({ app: `Reiselogbuch ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' },
     scrollers: { lroll: '.side-list' } }),
   'line',
   application.versionItem(),   // seit 3.38.0 (AppDesign APD-77): langes Drücken schaltet den Messmodus frei; seit 3.62.0 (AppDesign APD-142/J-3) aus der AD-Bean application
@@ -1519,7 +1393,7 @@ const backupMenuItems = sel => [
 function openMainMenu(anchor, trip) {
   const setHide = v => { db.settings.hideEmpty = v; save(); render(); };
   AD.openMenu(anchor, [
-    ...AD.searchMenuItems(openTripSearch),
+    ...AD.searchMenuItems(() => tripSearch.present()),
     { tick: !db.settings.hideEmpty, icon: 'list-chevrons-up-down', label: 'Alle Tage', act: () => setHide(false) },
     { tick: db.settings.hideEmpty, icon: 'fold-vertical', label: 'Nur erfasste Tage', act: () => setHide(true) },
     'sep',
@@ -1589,7 +1463,7 @@ AD.navRegister({
       if (an) { phoneList = true; renderSide(); phoneList = false; }
       else if (!phoneList && AD.isPhone()) { side.hidden = true; side.classList.remove('page'); }
     },
-    go: () => { phoneList = true; deletedOpen = null; searchOpen = false; searchTerm = ''; AD.scrollView.to(0); render(); },
+    go: () => { phoneList = true; deletedOpen = null; tripSearch.active = false; tripSearch.text = ''; AD.scrollView.to(0); render(); },
   },
   sidebar: { possible: sideOver, fixed: sideFest, shown: () => sideOpen, show: an => { sideOpen = an; renderSide(); }, refresh: () => render() },
 });
@@ -1601,8 +1475,8 @@ AD.searchRegister(() => {
   if (deletedView || deletedEntry(deletedOpen)) return;   // RLB-126/T-12: ⌘F wirkt in ‚Zuletzt gelöscht‘ nicht
   const trip = getTrip(currentTripId);
   const inListe = !trip || (AD.isPhone() ? phoneList : sideOver() && sideOpen);
-  if (!inListe) openTripSearch();
-  else if (db.trips.length) openListSearch();
+  if (!inListe) tripSearch.present();
+  else if (db.trips.length) listSearch.present();
 });
 
 

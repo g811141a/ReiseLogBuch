@@ -4,8 +4,8 @@
 // Aufruf im Repo-Ordner: node tests/schnittstelle-regeln.mjs. Meldet Fehler mit Rückgabewert (pruefe.mjs).
 import * as pw from 'playwright';
 import { fileURLToPath } from 'node:url';
-import { pruefung } from '../../AppDesign/fassung/5.5.0/tests/pruefe.mjs';
-import { checkSchnittstelle } from '../../AppDesign/fassung/5.5.0/tests/schnittstelle.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.6.0/tests/pruefe.mjs';
+import { checkSchnittstelle } from '../../AppDesign/fassung/5.6.0/tests/schnittstelle.mjs';
 const t = pruefung('schnittstelle-regeln', pw, { out: new URL('out/', import.meta.url) });
 // seit 3.60.0 (AppDesign 5.0.0, APD-145/T-1, T-2): mit Browser – ui.js macht global nur AD, AD hat genau die Namen der Liste
 const b = await t.browser();

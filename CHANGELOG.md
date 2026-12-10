@@ -13,6 +13,47 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.64.0 – 05.12.2026
+
+Reiselogbuch 3.64.0 · AppDesign 5.6.0 (Designrichtlinie allgemein 5.6.0) · Designrichtlinie Reiselogbuch 3.64.0 · Zusammenarbeit allgemein 3.22.0
+
+**Fassung 5.5.0 → 5.6.0 mit der AD-Bean `searchfield`** (AppDesign APD-142 Schritt 2, APD-142/J-7; Muster, F-1 a, F-2 a, Wortlaut und Bau-Frage mit Ja beantwortet
+05.12.2026, Sitzung AppDesign 0030, im Fenster; gebaut in Sitzung AppDesign 0030 mit einem Hilfsagenten – AppDesign `arbeit/APD-142 0030 Stand Hilfsagenten.md`).
+
+- **`index.html`, `sw.js` und alle Prüfdateien** laden `../AppDesign/fassung/5.6.0/`, `AD_NEEDED` = 5.6.0.
+- **`index.html`:** die Suche im Reiselogbuch (`tripSearch`) und die Suche in allen (`listSearch`, `navigator: false`) sind zwei Exemplare der AD-Bean `searchfield`;
+  RLB-92 (beide Suchfelder offen = 1:1) bleibt in der App. Die eigenen Suchfunktionen und das CSS für `mark` und `mark.cur` fallen weg (2441 → 2315 Zeilen). Aussehen und
+  Verhalten bleiben gleich (APD-142/Q-12: vier Bilder hell und dunkel, Chromium und WebKit, ohne abweichendes Pixel).
+- **Prüfungen:** neue Klassennamen in `ablauf-bausteine`, `ablauf-suche-menue`, `ablauf-suche-tabelle`, `ablauf-suche-woerter`; `ablauf-bedienung`, `ablauf-beruehren`,
+  `ablauf-jahre`, `ablauf-leer`, `ablauf-wischen`, `ablauf-zuletzt-geloescht` nutzen `tripSearch` bzw. `listSearch`; `alle.mjs` mit Teil `suche` für `bausteine-pruefseite`.
+- AD-Bean: `searchfield` (neu, AppDesign 5.6.0).
+
+Testfälle P-134 (Schritt für Schritt, Zusammenarbeit allgemein 3.22.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-134/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.64.0 · erstellt am … · AppDesign 5.6.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `version-regeln` und `ablauf-markierung-menues`.
+
+**P-134/1 – Suche im Reiselogbuch beim Tippen (iPhone)**
+1. iPhone hoch, hell: ein Reiselogbuch mit mehreren Tagen öffnen.
+2. Oben auf ‚…‘ (Mehr) tippen, ‚Suchen‘ wählen und langsam ein Wort tippen, das mehrmals vorkommt (z. B. einen Ort).
+3. Erwartet: die Tastatur bleibt beim Tippen offen, Kopf- und Suchzeile zittern nicht; rechts im Feld ‚1 von N‘; nach einer kurzen Pause steht der erste Treffer
+   hellorange direkt unter der Suchzeile. Automatisch geprüft in `ablauf-suche-iphone` und `ablauf-suche-tabelle`.
+
+**P-134/2 – Beide Suchfelder offen (iPad quer)**
+1. iPad quer, hell: ein Reiselogbuch öffnen; im Inhalt über ‚…‘ (Mehr) ‚Suchen‘ öffnen.
+2. In der Seitenleiste über ‚…‘ (Mehr) ‚Suchen‘ öffnen und im Feld ‚In allen suchen‘ ein Wort tippen, das in mehreren Reiselogbüchern vorkommt.
+3. Erwartet: die Seitenleiste zeigt unter der Überschrift ‚N von M Reiselogbüchern‘ und je Kachel ‚N Treffer‘; das Suchfeld im Inhalt zeigt denselben Begriff und ‚1 von N‘;
+   ⓧ in der Seitenleiste leert beide Felder. Automatisch geprüft in `ablauf-suche-liste`.
+
+**P-134/3 – ⌘F und Suche beenden mit Hardware-Tastatur (iPad)**
+1. iPad quer mit Hardware-Tastatur: ein Reiselogbuch öffnen.
+2. ⌘F drücken, ein Wort tippen, dann rechts in der Suchzeile auf das runde x ‚Suche beenden‘ tippen.
+3. Erwartet: ⌘F öffnet die Suchzeile mit dem Cursor im Feld; nach x ist die Suchzeile weg, der Inhalt steht ganz oben und ‚…‘ (Mehr) hat den Fokus. Automatisch geprüft in `ablauf-suche-menue`.
+
 ## 3.63.0 – 05.12.2026
 
 Reiselogbuch 3.63.0 · AppDesign 5.5.0 (Designrichtlinie allgemein 5.5.0) · Designrichtlinie Reiselogbuch 3.63.0 · Zusammenarbeit allgemein 3.22.0

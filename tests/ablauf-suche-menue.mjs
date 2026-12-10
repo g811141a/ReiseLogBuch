@@ -4,9 +4,9 @@
 // nur der Cursor, bei offenem Menü nichts), Drehen mit offener Suche. Testfall-Liste AppDesign arbeit/APD-91 Testfall-Liste.md (S-1 bis S-18).
 // Aufruf im Repo-Ordner: node tests/ablauf-suche-menue.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.5.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.5.0/tests/hig.mjs';
-import { checkSearchPlace, checkSucheBeenden, checkCmdF, sucheAuf } from '../../AppDesign/fassung/5.5.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.6.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.6.0/tests/hig.mjs';
+import { checkSearchPlace, checkSucheBeenden, checkCmdF, sucheAuf } from '../../AppDesign/fassung/5.6.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-suche-menue', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const mk = (id, start, n, f) => { const days = {}; for (let i = 0; i < n; i++) days[new Date(Date.parse(start) + i * 864e5).toISOString().slice(0, 10)] = f(i);
   return { id, title: id, participants: 'G & A', start, end: Object.keys(days).at(-1), transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days }; };
@@ -33,7 +33,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
   t.liste(await checkSearchPlace(p, { mehr: '#sideMore', kapsel: '#side .grp', where: `${where} Liste` }));                  // S-1, S-3
   await t.schritt(p, 'Mehr der Liste offen', async () => { await p.click('#sideMore'); await p.waitForTimeout(200); });   // S-14 Grundregeln
   await p.keyboard.press('Escape'); await p.waitForTimeout(150);
-  t.liste(await checkSucheBeenden(p, { mehr: '#sideMore', input: '#lsearch', close: '#lsclose', row: '#side .side-search', item: '#side .side-row',
+  t.liste(await checkSucheBeenden(p, { mehr: '#sideMore', input: '#lsearch', close: '#lsclose', row: '#side .ad-searchfield', item: '#side .side-row',
     scroll: '#side .side-list', term: 'Sydney', where: `${where} Liste` }));                                                // S-4, S-6, S-15, S-18
   // S-9: ⌘F ohne offenes Reiselogbuch (iPhone-Startliste) – Suche in allen
   if (phone || over) t.liste(await checkCmdF(p, { input: '#lsearch', close: '#lsclose', mehr: '#sideMore', where: `${where} Liste` }));
@@ -47,7 +47,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
   await t.schritt(p, 'Suche offen', async () => {});
   const lage = () => p.evaluate(item => ({ wert: document.querySelector('#search')?.value ?? null, n: document.querySelector('#scount')?.textContent.trim() || '',
     tage: [...document.querySelectorAll(item)].filter(e => e.getClientRects().length).length,
-    oben: (() => { const r = document.querySelector('#bar .nb2')?.getBoundingClientRect(), b = document.querySelector('#bar').getBoundingClientRect(); return r ? r.bottom <= b.bottom + 1 && r.top < innerHeight / 2 : false; })() }), item);
+    oben: (() => { const r = document.querySelector('#bar .ad-searchfield')?.getBoundingClientRect(), b = document.querySelector('#bar').getBoundingClientRect(); return r ? r.bottom <= b.bottom + 1 && r.top < innerHeight / 2 : false; })() }), item);
   const vor = await lage();
   t.ist('APD-91/S-7 Suchzeile oben in der Kopfzeile', vor.oben, true, 'R-2.3');
   t.ist('Vorbereitung: ‚Sydney‘ findet einen Tag', [vor.n, vor.tage], ['1 von 1', 1]);

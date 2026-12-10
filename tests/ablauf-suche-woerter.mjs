@@ -5,9 +5,9 @@
 // zentrale Liste 1:1 (checkListSearch) und ‚Suchen‘ zuerst im Mehr-Menü (checkSearchPlace, seit 3.41.0 APD-91). iPad quer und hoch, iPhone hoch
 // und quer, hell und dunkel. Seit 3.27.0 ohne Akzente (AppDesign APD-63 C2). Aufruf im Repo-Ordner: node tests/ablauf-suche-woerter.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.5.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.5.0/tests/hig.mjs';
-import { checkSearch, checkListSearch, checkSearchWords, checkSearchPlace, sucheAuf } from '../../AppDesign/fassung/5.5.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.6.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.6.0/tests/hig.mjs';
+import { checkSearch, checkListSearch, checkSearchWords, checkSearchPlace, sucheAuf } from '../../AppDesign/fassung/5.6.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-suche-woerter', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const trip = (id, start, list) => ({ id, title: id, participants: 'G & A', start, end: new Date(Date.parse(start) + (list.length - 1) * 864e5).toISOString().slice(0, 10),
   transport: ['flug'], foodColumn: true, moodColumn: false, quarterColumn: false,
@@ -125,9 +125,9 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
     ['APD-122/S-7 ‚👍‘ mit Hautton', '👍', { n: '1 von 1', marks: ['👍🏽'] }],
   ];
   for (const [fall, term, soll] of sm) { const r = await suche(term); t.ist(fall, { n: r.n, marks: r.marks }, soll, 'R-2.3'); }
-  // APD-122/S-5 ⌄ springt zum nächsten Smiley-Treffer, der aktuelle ist hellorange (.cur)
+  // APD-122/S-5 ⌄ springt zum nächsten Smiley-Treffer, der aktuelle ist hellorange (.ad-searchfield-current)
   await suche('😀');
-  const cur = () => p.evaluate(item => { const m = [...document.querySelectorAll(`${item} mark`)]; return [m.findIndex(x => x.classList.contains('cur')), document.querySelector('#scount')?.textContent.trim()]; }, item);
+  const cur = () => p.evaluate(item => { const m = [...document.querySelectorAll(`${item} mark`)]; return [m.findIndex(x => x.classList.contains('ad-searchfield-current')), document.querySelector('#scount')?.textContent.trim()]; }, item);
   t.ist('APD-122/S-5 erster Treffer aktuell', await cur(), [0, '1 von 4'], 'R-2.3');
   await p.click('#snext', { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(300);
   t.ist('APD-122/S-5 ⌄ zum zweiten Smiley', await cur(), [1, '2 von 4'], 'R-2.3');
