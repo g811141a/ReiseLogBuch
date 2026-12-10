@@ -9,12 +9,12 @@
 // M-10 Startliste, M-11 Reiselogbuch (Kopfzeile und oberster Tag), M-12 Blatt, M-13 zweimal gedreht: Kopf in jedem Bild ± 1 px wie vor dem Drehen;
 // M-14 = M-4; M-15 quer kein eigener Rand; M-16 Safari (nicht Home-Bildschirm) kein eigener Rand. Gegenprobe M-18: gegen 4.59.1 rot.
 // Seit 3.65.0 (AppDesign 5.7.0, APD-157/T-7, APD-147/W-3): vor jeder Messung Warten auf den Zustand statt fester 400–600 ms – nach dem Drehen neue Größe
-// angekommen und Lage über zwei Bilder gleich (afterRotation), App bzw. Reiselogbuch aufgebaut, Blatt offen, Rollen fertig (rollRuht). Die Bilder ab der
+// angekommen und Lage über zwei Bilder gleich (rotateTo), App bzw. Reiselogbuch aufgebaut, Blatt offen, Rollen fertig (rollRuht). Die Bilder ab der
 // Meldung der Fensterhöhe (M-10 bis M-13) messen weiter während der Bewegung; Gegenprobe APD-157/T-8: lauf.mjs --gegenprobe masse, Fall drehsprung (der
 // Kopf springt nach jedem resize 250 ms lang um 30 px – M-10 bis M-13 rot).
 // Aufruf im Repo-Ordner: node tests/ablauf-drehen-iphone.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, afterRotation } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
+import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, rotateTo } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.7.0/tests/hig.mjs';
 import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.7.0/tests/safari.mjs';
 const t = pruefung('ablauf-drehen-iphone', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
@@ -25,7 +25,7 @@ const TRIPS = [{ id: 'a', title: 'Australien', participants: 'G & A', start: iso
 // Zustände, auf die gewartet wird (höchstens 10 s – es geht weiter, sobald der Zustand da ist)
 const RUHIG = '!document.getAnimations().some(a => a.playState === "running" || a.pending)';
 const wait = async (p, condition, what) => { const m = await warteBis(p, condition, { was: what, max: 10000 }); if (m) throw new Error(m); };
-const rotated = async p => { const m = await afterRotation(p, { max: 10000 }); if (m) throw new Error(m); };
+const rotate = async (p, size) => { const m = await rotateTo(p, size, { max: 10000 }); if (m) throw new Error(m); };
 // Safaris Werte (scrollY, Verschiebung des sichtbaren Bereichs, --vv-top) in zwei aufeinanderfolgenden Bildern gleich
 const SAFARI_STILL = `(() => { const l = [scrollY, visualViewport.offsetTop, visualViewport.height, getComputedStyle(document.documentElement).getPropertyValue('--vv-top')].join();
   const gleich = window.__safariStill === l; window.__safariStill = l; return gleich && ${RUHIG}; })()`;
@@ -85,12 +85,12 @@ try {
   t.ist('M-5 Startliste nach zweimal Drehen wie vorher', await lage(p, '#side .side-head', '#sideMore'), ohneRest(vor1), 'R-8.1');
   // M-6 Drehen ohne Rest (Safari, nicht Home-Bildschirm): nichts ändert sich
   await t.schritt(p, 'M-6 Drehen ohne Verschiebung', async () => { const v = p.viewportSize();
-    await p.setViewportSize({ width: v.height, height: v.width }); await rotated(p); await p.setViewportSize(v); await rotated(p); });
+    await rotate(p, { width: v.height, height: v.width }); await rotate(p, v); });
   t.ist('M-6 ohne Verschiebung wie vorher', await lage(p, '#side .side-head', '#sideMore'), ohneRest(vor1), 'R-8.1');
   // M-15 quer: kein eigener oberer Rand (es gilt env(…)); M-16 Safari ohne Home-Bildschirm: ebenso
-  { const v = p.viewportSize(); await p.setViewportSize({ width: v.height, height: v.width }); await rotated(p);
+  { const v = p.viewportSize(); await rotate(p, { width: v.height, height: v.width });
     t.ist('M-15 quer: kein eigener oberer Rand', await eigenerRand(p), '', 'R-8.1');
-    await p.setViewportSize(v); await rotated(p); }
+    await rotate(p, v); }
   t.ist('M-10 hoch vom Home-Bildschirm: oberer Rand 0 (Statusleiste außerhalb des Fensters)', await eigenerRand(p), '0px', 'R-8.1');
   await p.evaluate(() => { Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => false }); dispatchEvent(new Event('resize')); });
   t.ist('M-16 Safari (nicht Home-Bildschirm): kein eigener oberer Rand', await eigenerRand(p), '', 'R-8.1');

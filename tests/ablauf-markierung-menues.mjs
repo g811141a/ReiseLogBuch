@@ -13,10 +13,10 @@
 // Wachsen von Menü, Untermenü, Kontextmenü und Sprechblase (checkWachsen, APD-62/M-1 bis M-8, M-11) prüft bausteine-pruefseite (Teile ‚menue‘ und
 // ‚sprechblase‘); hier bleiben die Anteile der App – Markierung, Inhalt der Menüs, Glas, APD-85/V-1 bis V-3 und Drehen mit offenem Menü (APD-87/E-7, APD-94).
 // Seit 3.65.0 (AppDesign 5.7.0, APD-157/T-1, APD-147/W-3): vor jeder Messung Warten auf den Zustand statt fester Pausen – Menü da und ausgewachsen, alles zu,
-// Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (afterRotation). Unter Volllast in WebKit maß die Prüfung
+// Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
 // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
 import * as pw from 'playwright';
-import { pruefung, warteBis, ruhe, afterRotation } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
+import { pruefung, warteBis, ruhe, rotateTo } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
 import { createCheck, checkGlas } from '../../AppDesign/fassung/5.7.0/tests/hig.mjs';
 import { langDruecken } from '../../AppDesign/fassung/5.7.0/tests/ablauf.mjs';
 import { readFileSync } from 'node:fs';
@@ -34,7 +34,7 @@ const DIALOG_OPEN = `!!document.querySelector('dialog[open]') && ${RUHIG}`;
 const DIALOG_CLOSED = `!document.querySelector('dialog[open], .blatt-geist') && ${RUHIG}`;
 const APP_READY = `!!document.querySelector('#side .side-row') && ${RUHIG}`;
 const wait = async (p, condition, what) => { const m = await warteBis(p, condition, { was: what, max: 10000 }); if (m) throw new Error(m); };
-const rotated = async p => { const m = await afterRotation(p, { max: 10000 }); if (m) throw new Error(m); };
+const rotate = async (p, size) => { const m = await rotateTo(p, size, { max: 10000 }); if (m) throw new Error(m); };
 const b = await t.browser();
 for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 'dark']) {
   const p = await t.seite(b, ansicht, { theme, deviceScaleFactor: 2 });
@@ -107,9 +107,9 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
   const waagrecht = () => p.evaluate(() => { const c = [...document.querySelectorAll('#mainMore > svg circle')]; return c.length === 3 && new Set(c.map(k => k.getAttribute('cy'))).size === 1; });
   for (const [von, nach] of [[[820, 1180], [1180, 820]], [[1180, 820], [820, 1180]]]) {
     const wie = von[0] < von[1] ? 'hoch → quer' : 'quer → hoch';
-    await p.setViewportSize({ width: von[0], height: von[1] }); await rotated(p);
+    await rotate(p, { width: von[0], height: von[1] });
     await t.schritt(p, `Mehr offen, dann drehen (${wie})`, async () => { await p.click('#mainMore'); await wait(p, MENU_OPEN, 'Mehr-Menü offen');
-      await p.setViewportSize({ width: nach[0], height: nach[1] }); await rotated(p); });
+      await rotate(p, { width: nach[0], height: nach[1] }); });
     t.ist(`APD-87 APD-87/E-7: nach dem Drehen (${wie}) mit offenem Menü noch senkrecht`, await senkrecht(), true, 'R-4.1');
     t.ist(`AppDesign APD-94: nach dem Drehen (${wie}) mit offenem Menü keine Abdunkelung`, await p.evaluate(() => !document.querySelector('.side-shade')), true, 'R-1.4');
     await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu');
