@@ -1,6 +1,6 @@
 // Alle Prüfungen des Reiselogbuchs (seit 3.12.0, APD-5) in Chromium und WebKit: nach dem Vorlauf (doku-regeln, version-regeln, rot bricht
-// sofort ab) parallel, die längsten zuerst; ab dem dritten roten Lauf werden die übrigen beendet, jeder rote Lauf läuft am Ende einmal
-// allein, die Ausgabe eines Wacklers bleibt in tests/out/wackelt-<Name>-<Browser>.txt (Zusammenarbeit 0 Nr. 2; seit 3.57.6, AppDesign APD-135
+// sofort ab) parallel, die längsten zuerst; ein roter Lauf läuft sofort allein, ab dem dritten bestätigt roten werden die übrigen
+// beendet, die Ausgabe eines Wacklers bleibt in tests/out/wackelt-<Name>-<Browser>.txt (Zusammenarbeit 0 Nr. 2; seit 3.57.6, AppDesign APD-135
 // Paket 5) – über das
 // Lauf-Werkzeug aus AppDesign (tests/lauf.mjs). AppDesign muss neben dem Repo liegen. Seit 3.57.7 (AppDesign APD-135/B-4.1, R-1.14) steht
 // schnittstelle-regeln im Vorlauf (ohne Browser, einmal).
