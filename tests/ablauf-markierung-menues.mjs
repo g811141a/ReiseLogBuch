@@ -16,9 +16,9 @@
 // Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
 // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
 import * as pw from 'playwright';
-import { pruefung, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
-import { createCheck, checkGlas } from '../../AppDesign/fassung/5.7.0/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.7.0/tests/ablauf.mjs';
+import { pruefung, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.8.0/tests/pruefe.mjs';
+import { createCheck, checkGlas } from '../../AppDesign/fassung/5.8.0/tests/hig.mjs';
+import { langDruecken } from '../../AppDesign/fassung/5.8.0/tests/ablauf.mjs';
 import { readFileSync } from 'node:fs';
 const t = pruefung('ablauf-markierung-menues', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 10.12.2026** · Aktuelle Version: Reiselogbuch 3.65.0 · AppDesign 5.7.0
+**Stand 10.12.2026** · Aktuelle Version: Reiselogbuch 3.66.0 · AppDesign 5.8.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -19,7 +19,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| – | – | – | – |
+| P-136 | 1 | **Reiselogbuch 3.66.0 mit AppDesign 5.8.0 – rote Läufe sofort allein** (AppDesign APD-147 A): P-136/0 Version prüfen; Schritte im CHANGELOG 3.66.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -40,6 +40,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| 3.66.0 | **Fassung 5.7.0 → 5.8.0 – rote Läufe sofort allein** (AppDesign APD-147 A): Texte in `tests/README.md` und `tests/alle.mjs`; Usertest P-136 | Reiselogbuch 3.66.0 | 10.12.2026 |
 | P-135 | Geprüft: P-135 alles in Ordnung (Nutzer 10.12.2026, Sitzung AppDesign 0032, im Fenster) – Prüfungen warten auf den Zustand: Version prüfen | Reiselogbuch 3.65.0 | 10.12.2026 |
 | 3.65.0 | **Fassung 5.6.0 → 5.7.0 – Prüfungen warten auf den Zustand** (AppDesign APD-157, APD-147/W-1 bis W-5): `ablauf-markierung-menues` und `ablauf-drehen-iphone` ohne feste Pausen vor Messungen; Usertest P-135 | Reiselogbuch 3.65.0 | 10.12.2026 |
 | P-134 | Geprüft: P-134 alles in Ordnung (Nutzer 10.12.2026, Sitzung AppDesign 0032, im Fenster) – AD-Bean `searchfield`: Version prüfen, Suche beim Tippen (iPhone), beide Suchfelder offen (iPad quer), ⌘F und Suche beenden mit Hardware-Tastatur (iPad) | Reiselogbuch 3.64.0 | 10.12.2026 |

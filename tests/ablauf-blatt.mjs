@@ -14,9 +14,9 @@
 // Drehen hin und zurück, Tastatur (Höhe nach dem Schließen, M-19). Gegenprobe APD-151/M-18: PRUEF_GEGENPROBE=fenster:M-18 – am iPhone wieder unten
 // angesetzt, APD-151/M-1 bzw. M-10 rot (fensterGegenprobe).
 import * as pw from 'playwright';
-import { pruefung, warteBis, navFertig, ruhe } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.7.0/tests/hig.mjs';
-import { checkSheet, checkGleiten, gleitenGegenprobe, fensterGegenprobe } from '../../AppDesign/fassung/5.7.0/tests/ablauf.mjs';
+import { pruefung, warteBis, navFertig, ruhe } from '../../AppDesign/fassung/5.8.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.8.0/tests/hig.mjs';
+import { checkSheet, checkGleiten, gleitenGegenprobe, fensterGegenprobe } from '../../AppDesign/fassung/5.8.0/tests/ablauf.mjs';
 // Seit 3.55.0 (AppDesign APD-127, R-1.12; Testfall-Liste AppDesign arbeit/4.57.0 Testfall-Liste.md APD-127/B-1, B-6, B-8): iPhone hoch und iPad quer
 // hell – öffnen mit der Feder (Antwortzeit 0,35 s), x ease-in-out 0,25 s (Blatt, Abdunkelung, Seite), nach dem Loslassen der Rest anteilig, Endlagen
 // wie ohne Bewegung; ‚Bewegung reduzieren‘: nichts bewegt sich über 200 ms (checkGleiten). Gegenprobe APD-127/B-10: PRUEF_V=heute – APD-127/B-1 rot.

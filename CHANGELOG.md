@@ -13,6 +13,28 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.66.0 – 10.12.2026
+
+Reiselogbuch 3.66.0 · AppDesign 5.8.0 (Designrichtlinie allgemein 5.8.0) · Designrichtlinie Reiselogbuch 3.66.0 · Zusammenarbeit allgemein 3.24.0
+
+**Fassung 5.7.0 → 5.8.0 – rote Läufe sofort allein** (AppDesign APD-147 A; Wortlaut und Bau-Frage mit Ja beantwortet 10.12.2026, Sitzung AppDesign 0034, im Fenster;
+gebaut mit einem Hilfsagenten – AppDesign `arbeit/APD-147 0034 Stand Hilfsagenten.md`).
+
+- **`index.html`, `sw.js` und alle Prüfdateien** laden `../AppDesign/fassung/5.8.0/`, `AD_NEEDED` = 5.8.0. Die App selbst ändert sich nicht.
+- **`tests/README.md`, `tests/alle.mjs`:** Text wie Zusammenarbeit 0 Nr. 2 – ein roter Lauf läuft sofort allein (grün = wackelt, wieder rot = bestätigt rot), Abbruch ab dem
+  dritten bestätigt roten Lauf.
+- Zentral aus der Fassung 5.8.0: `lauf.mjs` wiederholt rote Läufe sofort allein, `veroeffentlichen.mjs` mit Meldepflicht für Wackler.
+- AD-Bean: keine (nur Prüfungen).
+
+Testfälle P-136 (Schritt für Schritt, Zusammenarbeit allgemein 3.24.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Am Gerät ändert sich sonst nichts.
+
+**P-136/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.66.0 · erstellt am … · AppDesign 5.8.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `version-regeln` und `ablauf-markierung-menues`.
+
 ## 3.65.0 – 10.12.2026
 
 Reiselogbuch 3.65.0 · AppDesign 5.7.0 (Designrichtlinie allgemein 5.7.0) · Designrichtlinie Reiselogbuch 3.65.0 · Zusammenarbeit allgemein 3.23.0
