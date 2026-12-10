@@ -14,7 +14,7 @@
 // Kopf springt nach jedem resize 250 ms lang um 30 px – M-10 bis M-13 rot).
 // Aufruf im Repo-Ordner: node tests/ablauf-drehen-iphone.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, rotateTo } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
+import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.7.0/tests/hig.mjs';
 import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.7.0/tests/safari.mjs';
 const t = pruefung('ablauf-drehen-iphone', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
@@ -23,7 +23,7 @@ const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 
 const tage = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [iso(2026, 8, 24 + i), { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' }]));
 const TRIPS = [{ id: 'a', title: 'Australien', participants: 'G & A', start: iso(2026, 8, 24), end: iso(2026, 9, 7), transport: ['flug'], days: tage(15) }];
 // Zustände, auf die gewartet wird (höchstens 10 s – es geht weiter, sobald der Zustand da ist)
-const RUHIG = '!document.getAnimations().some(a => a.playState === "running" || a.pending)';
+const RUHIG = `!(${ANIMATION_ACTIVE})`;   // auch eine beendete Animation, deren Endmaß WebKit unter Last noch nicht gezeichnet hat (APD-157)
 const wait = async (p, condition, what) => { const m = await warteBis(p, condition, { was: what, max: 10000 }); if (m) throw new Error(m); };
 const rotate = async (p, size) => { const m = await rotateTo(p, size, { max: 10000 }); if (m) throw new Error(m); };
 // Safaris Werte (scrollY, Verschiebung des sichtbaren Bereichs, --vv-top) in zwei aufeinanderfolgenden Bildern gleich

@@ -16,7 +16,7 @@
 // Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
 // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
 import * as pw from 'playwright';
-import { pruefung, warteBis, ruhe, rotateTo } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
+import { pruefung, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.7.0/tests/pruefe.mjs';
 import { createCheck, checkGlas } from '../../AppDesign/fassung/5.7.0/tests/hig.mjs';
 import { langDruecken } from '../../AppDesign/fassung/5.7.0/tests/ablauf.mjs';
 import { readFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ const trips = [{ id: 'a', title: 'Australien', participants: 'G', start: '2026-0
   { id: 'b', title: 'Toskana', participants: 'G', start: '2027-05-03', end: '2027-05-17', transport: ['pkw'], days: {} },
   { id: 'c', title: 'Wien Kurztrip', participants: 'G', start: '2026-03-12', end: '2026-03-15', transport: ['zug'], days: {} }];
 // Zustände, auf die gewartet wird (höchstens 10 s – es geht weiter, sobald der Zustand da ist; die Grenze greift nur, wenn er nie kommt)
-const RUHIG = '!document.getAnimations().some(a => a.playState === "running" || a.pending)';
+const RUHIG = `!(${ANIMATION_ACTIVE})`;   // auch eine beendete Animation, deren Endmaß WebKit unter Last noch nicht gezeichnet hat (APD-157)
 const MENU_OPEN = `!!document.querySelector('.menu:not(.submenu) .mi') && !document.querySelector('.zu-geist') && ${RUHIG}`;
 const ALL_CLOSED = `!document.querySelector('.menu, .pop, .zu-geist, .layer') && ${RUHIG}`;
 const DIALOG_OPEN = `!!document.querySelector('dialog[open]') && ${RUHIG}`;
