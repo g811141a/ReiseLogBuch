@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 10.12.2026** · Aktuelle Version: Reiselogbuch 3.66.0 · AppDesign 5.8.0
+**Stand 11.12.2026** · Aktuelle Version: Reiselogbuch 3.67.0 · AppDesign 5.10.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
