@@ -15,10 +15,10 @@
 // und RLB-128/T-5, eine Kachel weiter oben zusätzlich gehalten (AD.sourcehighlight.hold); iPad quer → hoch → quer. Gegen 3.60.0 rot: PRUEF_APP=../<Datei mit 3.60.0>.
 // Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-drehen.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.8.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.8.0/tests/hig.mjs';
-import { langDruecken, menueZu, sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.8.0/tests/ablauf.mjs';
-import { festNachResize } from '../../AppDesign/fassung/5.8.0/tests/safari.mjs';
+import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.10.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.10.0/tests/hig.mjs';
+import { langDruecken, menueZu, sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.10.0/tests/ablauf.mjs';
+import { festNachResize } from '../../AppDesign/fassung/5.10.0/tests/safari.mjs';
 const t = pruefung('ablauf-seitenleiste-drehen', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const KEY = 'reiselogbuch.v1';
@@ -44,7 +44,7 @@ const lage = p => p.evaluate(() => {
   const oben = [...l.querySelectorAll('[data-id]')].find(r => r.getBoundingClientRect().bottom > lr.top + 1);
   return { top: Math.round(l.scrollTop), oben: oben?.dataset.id || null, ab: oben ? Math.round(oben.getBoundingClientRect().top - lr.top) : 0, max: Math.round(l.scrollHeight - l.clientHeight) };
 });
-// Kachel ganz sichtbar: innerhalb der Liste und über der Backup-Kachel (bei großer Schrift genügt ihr Anfang, wie keepSideScroll)
+// Kachel ganz sichtbar: innerhalb der Liste und über der Backup-Kachel (bei großer Schrift genügt ihr Anfang, wie die AD-Bean scrollanchor – bis 3.66.0 keepSideScroll)
 const sichtbar = (p, id) => p.evaluate(id => {
   const l = document.querySelector('#side .side-list'), r = l?.querySelector(id ? `[data-id="${id}"]` : '.side-row.current');
   if (!r) return false;

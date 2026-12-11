@@ -7,9 +7,9 @@
 // doppelte Anführungszeichen, Löschen am Ende von Menüs und ob die auslösende Schaltfläche blau bleibt.
 // Bewusste Abweichungen (Abschnitt 16) werden nicht gezählt. Ergebnis: Abweichungsliste, Exit-Code 1 bei Funden.
 import * as pw from 'playwright';
-import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.8.0/tests/pruefe.mjs';
-import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.8.0/tests/hig.mjs';
-import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.8.0/tests/ablauf.mjs';
+import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.10.0/tests/pruefe.mjs';
+import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.10.0/tests/hig.mjs';
+import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.10.0/tests/ablauf.mjs';
 
 const APP = new URL('../index.html', import.meta.url).href;
 const long = 'a'.repeat(100); // R-6.3: zu lange Wörter müssen im Wort umbrechen
@@ -32,23 +32,14 @@ const trips = [
 // Liste (topKeep auch für die Seitenleiste: APD-154/T-6 Reiselogbücher, APD-154/T-7 ‚Zuletzt gelöscht‘) sowie Kontextmenü und Sprechblase neben einer
 // Kachel (rotate, ‚beside‘: APD-154/T-1 oberste Kachel, APD-154/T-2 Sprechblase ‚Endgültig löschen‘, APD-154/T-3 unterste Kachel, APD-154/T-8 unterste
 // sichtbare Kachel der gerollten Liste; APD-154/T-4 und APD-154/T-5 je nach Textgröße). Gegenproben: PRUEF_GEGENPROBE=drehen:beside bzw. drehen:oben (AppDesign ROTATE_COUNTERCHECKS, APD-154/T-9, T-10) und drehen:springt
-// (APD-154/T-11: keepSideScroll rollt beim Drehen wie bis 3.59.0 zum gewählten Eintrag) – dann läuft nur dieser Teil, iPad quer und hoch.
+// (APD-154/T-11: die Liste rollt beim Drehen wie bis 3.59.0 zum gewählten Eintrag – seit 3.67.0 in der AD-Bean scrollanchor) – dann läuft nur dieser Teil, iPad quer und hoch.
 const viele = (pre, name) => Array.from({ length: 14 }, (_, i) => ({ id: pre + i, title: `${name} ${i + 1}`, participants: 'A', start: `${2026 - i}-06-01`, end: `${2026 - i}-06-10`,
   transport: ['pkw'], days: { [`${2026 - i}-06-02`]: { program: 'Stadt ' + i } } }));
 const VIELE = viele('v', 'Reise'), VIELE_GELOESCHT = viele('z', 'Gelöscht');
 const drehenGp = /^drehen:(beside|oben|springt)$/.exec(process.env.PRUEF_GEGENPROBE || '')?.[1] || '';
-// Stelle: sideRestore (nach dem Drehen am iPad) – statt oben denselben Eintrag zu halten, rollt die Liste zum gewählten Eintrag
-const SPRUNG = ['  sideTopHold(list);\n  sideFollowInView(list);\n', "  { const c = list.querySelector('.side-row.current'); if (c) sideRowInView(list, c); }\n  sideFollowInView(list);\n"];
-async function drehenGegenprobe(p) {
-  await rotateCountercheck(p);
-  if (drehenGp !== 'springt') return;
-  const { readFileSync } = await import('node:fs');
-  await p.route(u => /\/index\.html$/.test(u.pathname), r => {
-    const text = readFileSync(decodeURIComponent(new URL(r.request().url()).pathname), 'utf8');
-    if (text.split(SPRUNG[0]).length !== 2) throw new Error('Gegenprobe drehen:springt: Stelle in index.html nicht gefunden');
-    return r.fulfill({ body: text.replace(SPRUNG[0], SPRUNG[1]), contentType: 'text/html' });
-  });
-}
+// drehen:springt (APD-154/T-11): seit 3.67.0 (AppDesign 5.10.0, APD-142 Schritt 3) steht die Stelle in der AD-Bean scrollanchor (AppDesign ROTATE_COUNTERCHECKS,
+// rotateCountercheck) – bis 3.66.0 in sideRestore dieser index.html
+const drehenGegenprobe = p => rotateCountercheck(p);
 async function sideMany(p, M) {
   await p.evaluate(([trips, del]) => { const jetzt = Date.now(); localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: jetzt, lastTrip: 'v0' }, trips,
     deleted: del.map((x, i) => ({ id: x.id, at: jetzt - (i + 1) * 60000, on: 'iPad' })), recentlyDeleted: del.map((x, i) => ({ id: x.id, item: x, at: jetzt - (i + 1) * 60000, on: 'iPad' })) })); }, [VIELE, VIELE_GELOESCHT]);
