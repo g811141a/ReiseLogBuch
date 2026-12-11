@@ -13,6 +13,58 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.67.0 – 11.12.2026
+
+Reiselogbuch 3.67.0 · AppDesign 5.10.0 (Designrichtlinie allgemein 5.10.0) · Designrichtlinie Reiselogbuch 3.67.0 · Zusammenarbeit allgemein 3.26.0
+
+**APD-142 Schritt 3 – Lage der Liste über die AD-Bean `scrollanchor`** (AppDesign APD-142; Möglichkeit a APD-142/J-8, Wortlaut APD-142/J-9 und Bau-Frage mit Ja
+beantwortet 11.12.2026, Sitzung AppDesign 0038, im Fenster; gebaut in Sitzung AppDesign 0039 mit einem Hilfsagenten – AppDesign `arbeit/APD-142 0039 Stand Hilfsagenten.md`).
+
+- **`index.html`:** Der eigene Block für die Lage der Liste der Seitenleiste (`sideTop`, `sideHold`, `keepSideScroll`, `sideRestore` mit `ResizeObserver`) und die eigene
+  Erkennung des Drehens im `resize`-Hörer sind entfernt. Die App legt `sideListAnchor = AD.createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' })` an:
+  `hold(render)` an 4 Stellen (Einstellen abgebrochen, anderes Reiselogbuch gelöscht, in ‚Zuletzt gelöscht‘ wiederhergestellt bzw. endgültig gelöscht), `reset()` an 5 Stellen
+  (Suche ein/aus, Eingabe in der Suche, ‚Zuletzt gelöscht‘ hin und zurück), `restore()` nach jedem Aufbau. Das Verhalten bleibt wie in 3.66.0.
+- **`tests/hig.mjs`:** Die Gegenprobe `drehen:springt` (APD-154/T-11) kommt jetzt aus AppDesign (`rotateCountercheck`, Stelle in der Bean); `SPRUNG` und das Umleiten von
+  `index.html` sind entfernt.
+- **Fassung 5.8.0 → 5.10.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.10.0/`, `AD_NEEDED` = 5.10.0.
+- AD-Bean: `scrollanchor` (neu).
+
+**APD-170 – Sitzungen und Token** (AppDesign APD-170/J-2 bis J-5, Nutzer 11.12.2026, Sitzung AppDesign 0038, im Fenster): `PROMPT.md` und `README.md` nennen Zusammenarbeit
+allgemein 3.26.0. Die App ändert sich nicht. AD-Bean: keine, weil nur Zusammenarbeit und Werkzeuge.
+
+Testfälle P-137 (Schritt für Schritt, Zusammenarbeit allgemein 3.26.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Am Gerät soll alles so bleiben wie in 3.66.0 – die Liste wird jetzt von AppDesign gehalten.
+
+**P-137/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.67.0 · erstellt am … · AppDesign 5.10.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `version-regeln` und `ablauf-markierung-menues`.
+
+**P-137/1 – Liste der Reiselogbücher: quer rollen, hoch, wieder quer (iPad)**
+1. iPad quer, hell; die Seitenleiste ‚Reiselogbücher‘ ist eingeblendet und hat so viele Einträge, dass sie quer rollt.
+2. Die Liste etwas nach unten rollen; merken, welches Reiselogbuch jetzt ganz oben steht.
+3. Das iPad hochkant drehen. Erwartet: oben steht dasselbe Reiselogbuch, oder – wenn die Liste dafür zu kurz ist – das vorige oberste Reiselogbuch ist sichtbar
+   (passen alle, beginnt die Liste oben).
+4. Das iPad wieder quer drehen. Erwartet: oben steht wieder dasselbe Reiselogbuch wie in Schritt 2.
+5. Schritte 3 und 4 noch einmal. Erwartet: wie in Schritt 3 und 4. Automatisch geprüft in `ablauf-seitenleiste-drehen` (RLB-129/T-1, T-2, T-3, mit dem Modell `festNachResize`).
+
+**P-137/2 – dasselbe in ‚Zuletzt gelöscht‘, mit offenem Kontextmenü (iPad)**
+1. iPad quer, hell; in der Seitenleiste ganz unten die Kachel ‚Zuletzt gelöscht‘ antippen (dort stehen so viele Einträge, dass die Liste quer rollt).
+2. Die Liste etwas nach unten rollen; merken, welcher Eintrag ganz oben steht.
+3. Das iPad hochkant drehen. Erwartet: oben steht derselbe Eintrag, oder – wenn die Liste dafür zu kurz ist – der vorige oberste Eintrag ist sichtbar.
+4. Das iPad wieder quer drehen. Erwartet: oben steht wieder derselbe Eintrag wie in Schritt 2.
+5. Die unterste ganz sichtbare Kachel lange drücken. Erwartet: das Menü ‚Wiederherstellen‘ · Strich · ‚Endgültig löschen‘ (rot) steht daneben, die Kachel ist blau.
+6. Das iPad hochkant drehen, dann wieder quer. Erwartet: Nach jedem Drehen bleibt das Menü offen neben seiner Kachel, die Kachel bleibt blau und ganz sichtbar;
+   zurück quer steht oben wieder derselbe Eintrag wie in Schritt 2.
+7. Neben das Menü tippen. Erwartet: das Menü schließt, nichts wird ausgelöst. Automatisch geprüft in `ablauf-seitenleiste-drehen` (RLB-129/T-4, T-5, mit dem Modell `festNachResize`).
+
+**P-137/3 – Startliste drehen (iPhone)**
+1. iPhone hochkant, hell; die Startliste ‚Reiselogbücher‘ hat so viele Einträge, dass sie rollt.
+2. Die Liste etwas nach unten rollen; merken, welches Reiselogbuch jetzt ganz oben steht.
+3. Das iPhone quer drehen, dann wieder hochkant. Erwartet: zurück hochkant steht oben wieder dasselbe Reiselogbuch wie in Schritt 2. Automatisch geprüft in
+   `ablauf-seitenleiste-drehen` (RLB-128/T-9, RLB-129/T-8) und `ablauf-drehen-iphone`.
+
 ## 3.66.0 – 10.12.2026
 
 Reiselogbuch 3.66.0 · AppDesign 5.8.0 (Designrichtlinie allgemein 5.8.0) · Designrichtlinie Reiselogbuch 3.66.0 · Zusammenarbeit allgemein 3.24.0
