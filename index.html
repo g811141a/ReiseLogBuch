@@ -341,7 +341,7 @@ let currentTripId = null;
 let autosaveTimer = null;
 // Seit 3.64.0 (AppDesign 5.6.0, APD-142/J-7, R-2.3): Suche im Reiselogbuch und in allen – AD-Bean searchfield, zwei Exemplare. Suchzeile unter der
 // Kopfzeile mit ‚3 von 57‘, ⓧ und ⌃ ⌄, rechts x ‚Suche beenden‘ (seit 3.41.0, AppDesign APD-91); gezeigt werden nur passende Tage, die Treffer sind gelb,
-// der aktuelle hellorange. In der Startliste bzw. Seitenleiste ohne Pfeile (RLB-92, AppDesign APD-19) – die Liste rollt die App selbst (sideScroll).
+// der aktuelle hellorange. In der Startliste bzw. Seitenleiste ohne Pfeile (RLB-92, AppDesign APD-19) – die Liste rollt die App selbst (sideListAnchor).
 const tripSearch = AD.createSearchfield(app, {
   hits: () => [...app.querySelectorAll('table.days:not(.static) mark, #pdays mark')],
   row: 'tr, .kv',
@@ -358,10 +358,10 @@ const both = () => tripSearch.active && !AD.isPhone() && getTrip(currentTripId);
 tripSearch.on('present', () => render());
 tripSearch.on('dismiss', () => render());
 tripSearch.on('input', ({ text }) => { if (listSearch.active) listSearch.text = text; render(); });
-listSearch.on('present', () => { sideScroll = 0; renderSide(); });
-listSearch.on('dismiss', () => { sideScroll = 0; renderSide(); });
+listSearch.on('present', () => { sideListAnchor.reset(); renderSide(); });
+listSearch.on('dismiss', () => { sideListAnchor.reset(); renderSide(); });
 listSearch.on('input', ({ text }) => {
-  sideScroll = 0;
+  sideListAnchor.reset();
   if (both()) { tripSearch.text = text; render(); tripSearch.scrollToResult({ pause: true }); } else renderSide();
 });
 // R-8.1 (seit 3.11.0): ein einziger Zustand für quer und hoch – sichtbar bleibt beim Drehen sichtbar (quer fest links,
@@ -926,7 +926,7 @@ let lockHintHidden = null;
 // Tagen weiter unten stand (R-7.4); beim Neuaufbau (Drehen, Hinweis ausblenden) bleibt sie stehen. lockedShown = das zuletzt oben gezeigte gesperrte.
 let lockedShown = null;
 // Seit 3.58.1 (P-120/F-2): aus der Seitenleiste bzw. Startliste (Kontextmenü, Wischen) gesperrt, entsperrt oder eingestellt wird dieses Reiselogbuch
-// das aktive – am iPad wird es angezeigt, am iPhone bleibt die Startliste stehen; die Liste springt nicht (vorher blieb das alte aktiv, keepSideScroll
+// das aktive – am iPad wird es angezeigt, am iPhone bleibt die Startliste stehen; die Liste springt nicht (vorher blieb das alte aktiv, die Liste
 // rollte zu ihm).
 function setLockFromList(trip, on) {
   if (on) trip.locked = true; else delete trip.locked;
@@ -1031,15 +1031,15 @@ function afterDeletedChange(id) {
   const rest = recentlyDeleted.items;
   if (!rest.length) deletedView = false;
   if (deletedOpen === id || !deletedEntry(deletedOpen)) deletedOpen = !AD.isPhone() && deletedView && rest.length ? rest[0].id : null;
-  sideHold = true; try { render(); } finally { sideHold = false; }
+  sideListAnchor.hold(render);
 }
 function openDeletedView() {
-  deletedView = true; listSearch.active = false; listSearch.text = ''; sideScroll = 0;
+  deletedView = true; listSearch.active = false; listSearch.text = ''; sideListAnchor.reset();
   deletedOpen = AD.isPhone() ? null : recentlyDeleted.items[0]?.id || null;   // iPad: das zuletzt gelöschte steht gleich in der Vorschau (wie ein Ordner in Notizen)
   render();
 }
 function closeDeletedView() {
-  deletedView = false; deletedOpen = null; sideScroll = 0;
+  deletedView = false; deletedOpen = null; sideListAnchor.reset();
   render();
   AD.focus([...side.querySelectorAll('.side-list .side-row')].pop());   // die Kachel ‚Zuletzt gelöscht‘ ist die letzte der Liste
 }
@@ -1055,7 +1055,7 @@ function renderDeletedSide(page) {
     () => tripContextMenu(b),
     () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); deletedOpen = b.dataset.id; phoneList = false; render(); })));
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
-  keepSideScroll();
+  sideListAnchor.restore();
 }
 
 /* ---------- iPhone ---------- */
@@ -1281,91 +1281,15 @@ function renderSide() {
     () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); showTrip(b.dataset.id, term ? listSearch.text : ''); })));
   listSearch.refresh();
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
-  keepSideScroll();
+  sideListAnchor.restore();
 }
 
-// Die Liste der Seitenleiste (iPhone: Startliste) behält beim Neuaufbau ihre Position; der gewählte Eintrag
-// bleibt sichtbar – auch wenn er erst durch Wischen sichtbar wurde (nicht unter Kopf oder Backup-Kachel).
-// Seit 3.58.1 (P-120/F-2): sideHold – die Liste bleibt genau stehen, auch wenn der gewählte Eintrag außerhalb liegt (Einstellen abgebrochen,
-// ein anderes Reiselogbuch gelöscht); gilt nur für den Neuaufbau, der es setzt.
-// Seit 3.59.1 (RLB-128, R-8.1): auch beim Neuaufbau durch Drehen bzw. eine Größenänderung bleibt die Liste stehen (vorher rollte sie zum gewählten
-// Eintrag, in ‚Zuletzt gelöscht‘ fast immer); oben bleibt derselbe Eintrag im selben Abstand (sideTop – auch wenn sich bei großer Schrift mit der Breite
-// die Höhen der Kacheln ändern; Safari kennt keine Rollverankerung), sichtbar gehalten wird nur die Kachel eines offenen Menüs bzw. einer Sprechblase
-// (sideAnchor).
-// Seit 3.59.2 (RLB-129, Korrektur zu RLB-128, Usertest P-127 fehlgeschlagen): gemerkt wird nur, wohin du selbst rollst bzw. wohin die App die Liste
-// bewusst rollt (gewählter Eintrag ins Bild). Kürzt der Browser beim Drehen den Rollweg (hoch passen alle bzw. weniger Rollweg), ändert das die gemerkte
-// Lage nicht (sideKept): zurück in der alten Lage steht oben wieder derselbe Eintrag. Reicht der Rollweg nicht, steht die Liste so weit unten wie möglich
-// und der vorige oberste Eintrag bleibt sichtbar. Ein Rollen gilt während des Drehens und bis SIDE_TURN_MS nach dem letzten resize eines Drehens nicht
-// als deines (gemessen am iPhone 14.11.2026, AppDesign arbeit/APD-129/messung-2026-11-14-2137.txt: die resize eines Drehens kamen über 326 ms);
-// ebenso, solange das Fenster schon die neue Größe hat, ihr resize aber noch nicht da ist (Designrichtlinie 13, ‚Neue Fenstergröße vor resize‘).
-// Wählst du nach einem Drehen einen Eintrag, solange die Liste noch steht, wo das Drehen sie hingestellt hat (sideKept), hält das nächste Drehen
-// ihn im Bild, bis du rollst (sideFollow, RLB-129/T-6); sonst bleibt oben derselbe Eintrag, auch wenn der gewählte dann außerhalb liegt (RLB-114/Y-7).
-let sideScroll = 0, sideHold = false, sideTurn = false, sideAnchor = null, sideTop = null, sideKept = false, sideFollow = null;
-const SIDE_TURN_MS = 600;
-let sideTurnEnd = 0, sideMeldW = innerWidth, sideMeldH = innerHeight;
-const sideTurning = () => performance.now() < sideTurnEnd || innerWidth !== sideMeldW || Math.abs(innerHeight - sideMeldH) > 150;
-function keepSideScroll() {
-  const list = side.querySelector('.side-list');
-  if (!list) return;
-  list.scrollTop = sideScroll;
-  if (sideTurn) sideTopHold(list);
-  const before = list.scrollTop;
-  const cur = sideHold ? (sideAnchor ? list.querySelector(`[data-id="${CSS.escape(sideAnchor)}"]`) : null) : list.querySelector('.side-row.current');
-  if (cur) sideRowInView(list, cur);
-  if (!sideHold) sideFollow = sideKept ? list.querySelector('.side-row.current')?.dataset.id || null : null;
-  if (sideTurn) sideFollowInView(list);
-  sideScroll = list.scrollTop;
-  if (sideTurn) sideKept = true;
-  else if (!sideTurning() && (!sideKept || Math.abs(list.scrollTop - before) > 1)) { sideKept = false; sideTopNote(list); }
-  list.onscroll = () => {
-    if (Math.abs(list.scrollTop - sideScroll) < 1) return;   // eigenes Setzen bzw. keine Bewegung
-    sideScroll = list.scrollTop;
-    if (sideTurning()) return;   // beim Drehen vom Browser erzwungen: die gemerkte Lage bleibt (RLB-129)
-    sideKept = false; sideFollow = null; sideTopNote(list);
-  };
-}
-// RLB-128 (seit 3.59.1): oberster sichtbarer Eintrag der Liste und sein Abstand zur Oberkante – merken bzw. wiederherstellen
-function sideTopNote(list) {
-  if (!list.clientHeight) return;   // Seitenleiste ausgeblendet: nichts zu messen, es bleibt der letzte Stand
-  const top = list.getBoundingClientRect().top, row = [...list.querySelectorAll('[data-id]')].find(r => r.getBoundingClientRect().bottom > top + 1);
-  sideTop = row ? { id: row.dataset.id, offset: row.getBoundingClientRect().top - top } : null;
-}
-function sideTopHold(list) {
-  const row = sideTop && list.clientHeight && list.querySelector(`[data-id="${CSS.escape(sideTop.id)}"]`);
-  if (!row) return;
-  const at = () => row.getBoundingClientRect().top - list.getBoundingClientRect().top;
-  list.scrollTop += at() - sideTop.offset;
-  // seit 3.59.2 (RLB-129): reicht der Rollweg nicht (der Browser kürzt scrollTop), bleibt der Eintrag ganz sichtbar
-  if (Math.abs(at() - sideTop.offset) > 1 && at() < 0) list.scrollTop += at();
-}
-// seit 3.59.2 (RLB-129/T-6): der zuletzt gewählte Eintrag bleibt nach dem Drehen im Bild, solange du seither nicht gerollt hast
-function sideFollowInView(list) {
-  const row = sideFollow && list.querySelector(`[data-id="${CSS.escape(sideFollow)}"]`);
-  if (row && list.clientHeight) sideRowInView(list, row);
-}
-// Rollt die Liste nur so weit, dass die Kachel ganz sichtbar ist (nicht unter Kopf oder Backup-Kachel).
-function sideRowInView(list, row) {
-  const lr = list.getBoundingClientRect(), r = row.getBoundingClientRect();
-  const tile = side.querySelector('.side-foot .bhint')?.getBoundingClientRect();
-  const bottom = Math.min(lr.bottom, tile ? tile.top : lr.bottom);
-  // seit 3.35.0 (RLB-101): ist die Kachel bei großer Schrift höher als der Platz, genügt ihr Anfang – steht er im Bild, bleibt die Liste
-  if (r.height > bottom - lr.top - 12) { if (r.top < lr.top + 6 || r.top > bottom - 40) list.scrollTop += r.top - lr.top - 6; }
-  else if (r.top < lr.top + 6) list.scrollTop += r.top - lr.top - 6;
-  else if (r.bottom > bottom - 6) list.scrollTop += r.bottom - bottom + 6;
-}
-// RLB-128 (seit 3.59.1): Kachel der Seitenleiste, an der ein Menü bzw. eine Sprechblase offen ist
-// seit 3.61.0 (RLB-132): die zuletzt gehaltene Quelle der AD-Bean sourcehighlight (heldItems), die eine Kachel der Seitenleiste ist – bis 3.60.0 die erste
-// blaue Kachel; eine zweite, früher gehaltene Kachel stört nicht mehr. Ist das Element nach einem Neuaufbau nicht mehr im Dokument, gilt die Kachel
-// mit derselben data-id (wie die Bean selbst, refresh).
-const sideMenuRow = () => {
-  if (!document.querySelector('.menu, .pop')) return null;
-  for (const item of AD.sourcehighlight.heldItems.reverse()) {
-    let el = typeof item === 'string' ? document.querySelector(item) : item;
-    if (el instanceof Element && !el.isConnected) el = el.dataset.id ? side.querySelector(`.side-list [data-id="${CSS.escape(el.dataset.id)}"]`) : null;
-    if (el instanceof Element && side.contains(el) && el.matches('.side-list [data-id]')) return el;
-  }
-  return null;
-};
+// Die Liste der Seitenleiste (iPhone: Startliste) behält beim Neuaufbau ihre Position; der gewählte Eintrag bleibt sichtbar (nicht unter Kopf oder
+// Backup-Kachel), beim Drehen bleibt oben derselbe Eintrag – seit 3.67.0 (AppDesign 5.10.0, APD-142 Schritt 3) die AD-Bean scrollanchor (Designrichtlinie
+// 15.4 ‚Lage der Liste‘, 13); bis 3.66.0 stand das Verhalten hier (keepSideScroll, sideHold seit 3.58.1, RLB-128 seit 3.59.1, RLB-129 seit 3.59.2, RLB-130
+// seit 3.59.3, RLB-132 seit 3.61.0). Nach jedem Aufbau restore(); hold(render) – die Liste bleibt genau stehen (Einstellen abgebrochen, anderes
+// Reiselogbuch gelöscht, in ‚Zuletzt gelöscht‘ wiederhergestellt oder endgültig gelöscht); reset() – beim nächsten Aufbau ganz nach oben.
+const sideListAnchor = AD.createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' });
 
 
 // Menü der Seitenleiste (iPhone: der Startliste): Suchen (nur mit Reiselogbüchern, APD-91), Backup, Darstellung (seit 3.41.0, RLB-108,
@@ -1428,7 +1352,7 @@ function deleteTrip(trip) {
   if (!trip || trip.locked) return;
   recentlyDeleted.remove(trip);   // meldet change → save()
   // seit 3.58.1 (P-120/F-2): ein anderes als das aktive gelöscht (Kontextmenü, Wischen) – das aktive bleibt, die Liste steht
-  if (trip.id !== currentTripId && getTrip(currentTripId)) { sideHold = true; try { render(); } finally { sideHold = false; } return; }
+  if (trip.id !== currentTripId && getTrip(currentTripId)) { sideListAnchor.hold(render); return; }
   showTrip(pickStartTrip()?.id);
   // iPhone: nach dem Löschen zurück zur Startliste.
   if (AD.isPhone()) { phoneList = true; render(); }
@@ -1656,7 +1580,7 @@ function openTripDialog(trip, { fromList = false } = {}) {
   // x schließt; das Häkchen legt ein neues Reiselogbuch an bzw. übernimmt die Änderungen (Fenster ‚Reiselogbuch einstellen‘).
   // Seit 3.58.1 (P-120/F-2): aus der Liste eingestellt – gesichert wird es das aktive (activateFromList), abgebrochen bleibt die Liste stehen.
   AD.dlg.onclose = () => {
-    if (AD.dlg.returnValue !== 'ok' || !validate()) { if (!fromList) return render(); sideHold = true; try { return render(); } finally { sideHold = false; } }
+    if (AD.dlg.returnValue !== 'ok' || !validate()) { if (!fromList) return render(); return sideListAnchor.hold(render); }
     const target = trip || { id: uid(), days: {}, fazit: '', kosten: null, outputCounter: 0 };
     target.title = fTitle.value.trim();
     target.participants = AD.dlg.querySelector('#fPeople').value.trim();
@@ -2272,9 +2196,6 @@ if (AD.isPhone()) { phoneList = true; startList = true; AD.scrollView.to(0); ren
 let wasWide = isWide();
 let wasPhone = AD.isPhone(), wasAx = isAx();
 window.addEventListener('resize', () => {
-  // seit 3.59.2 (RLB-129): Drehen = neue Breite oder um mehr als 150 px andere Höhe (wie ui.js); bis SIDE_TURN_MS danach merkt sich die Liste nichts
-  if (innerWidth !== sideMeldW || Math.abs(innerHeight - sideMeldH) > 150) sideTurnEnd = performance.now() + SIDE_TURN_MS;
-  sideMeldW = innerWidth; sideMeldH = innerHeight;
   // R-8.1: Ist ein Menü oder eine Abfrage aus der Seitenleiste offen, bleibt sie in jedem Fall sichtbar.
   if (document.querySelector('#side .on') && document.querySelector('.menu, .pop')) sideOpen = true;
   // Wechsel fest ↔ darübergelegt bzw. iPad- ↔ iPhone-Aufbau: neu aufbauen; der Zustand sideOpen bleibt (R-8.1).
@@ -2283,31 +2204,15 @@ window.addEventListener('resize', () => {
   if (AD.isPhone() !== wasPhone || isWide() !== wasWide || isAx() !== wasAx || (!AD.isPhone() && AD.compactWidth(app) !== wasSchmal)) {
     wasPhone = AD.isPhone(); wasWide = isWide(); wasAx = isAx();
     // seit 3.59.1 (RLB-128): die Liste der Seitenleiste bleibt stehen; nur die Kachel eines offenen Menüs bzw. einer Sprechblase bleibt im Bild
-    sideAnchor = sideMenuRow()?.dataset.id || null;
-    sideHold = sideTurn = true; try { render(); } finally { sideHold = sideTurn = false; sideAnchor = null; }
+    // (seit 3.67.0 AD-Bean scrollanchor: hold, während gedreht wird – turning)
+    sideListAnchor.hold(render);
     return;
   }
   const bar = document.getElementById('bar');
   if (bar) document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
   if (!side.hidden) document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
-  // seit 3.59.1 (RLB-128): ohne Neuaufbau bleibt die Liste ebenso stehen – oben derselbe Eintrag (kürzt der Browser den Rollweg, bleibt es dabei);
-  // die Kachel eines offenen Menüs bzw. einer Sprechblase bleibt sichtbar – das Menü folgt ihr (ui.js, placeFloating)
-  // seit 3.59.2 (RLB-129): die gemerkte Lage bleibt – zurück in der alten Lage steht oben wieder derselbe Eintrag
-  sideRestore();
+  // seit 3.59.1 (RLB-128): ohne Neuaufbau bleibt die Liste ebenso stehen – seit 3.67.0 im resize-Hörer und ResizeObserver der AD-Bean scrollanchor
 });
-// seit 3.59.3 (RLB-130, Korrektur zu RLB-129, Usertest P-128 fehlgeschlagen): am iPad meldet Safari resize, bevor die Seitenleiste (position: fixed)
-// ihre neue Höhe hat – der Rollstand, den sideRestore im resize setzt, wird vom alten Rollweg gekürzt (Messung 28.11.2026, AppDesign
-// arbeit/RLB-130/; Designrichtlinie 13 ‚Feste Elemente bekommen ihre neue Größe erst nach resize‘). Darum stellt die App die Liste noch einmal
-// zurück, sobald die Seitenleiste ihre neue Größe hat (ResizeObserver), solange gedreht wird.
-function sideRestore() {
-  const list = side.querySelector('.side-list');
-  if (!list?.clientHeight) return;
-  sideTopHold(list);
-  sideFollowInView(list);
-  const row = sideMenuRow(); if (row) sideRowInView(list, row);
-  sideScroll = list.scrollTop; sideKept = true;
-}
-new ResizeObserver(() => { if (sideTurning()) sideRestore(); }).observe(side);
 // Beim Scrollen bekommt die Kopfzeile eine Haarlinie, auf dem iPhone wandert der große Titel in die Leiste (ui.js, updateBar).
 
 </script>
