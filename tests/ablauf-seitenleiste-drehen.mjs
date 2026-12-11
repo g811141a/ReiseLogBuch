@@ -44,7 +44,7 @@ const lage = p => p.evaluate(() => {
   const oben = [...l.querySelectorAll('[data-id]')].find(r => r.getBoundingClientRect().bottom > lr.top + 1);
   return { top: Math.round(l.scrollTop), oben: oben?.dataset.id || null, ab: oben ? Math.round(oben.getBoundingClientRect().top - lr.top) : 0, max: Math.round(l.scrollHeight - l.clientHeight) };
 });
-// Kachel ganz sichtbar: innerhalb der Liste und über der Backup-Kachel (bei großer Schrift genügt ihr Anfang, wie keepSideScroll)
+// Kachel ganz sichtbar: innerhalb der Liste und über der Backup-Kachel (bei großer Schrift genügt ihr Anfang, wie die AD-Bean scrollanchor – bis 3.66.0 keepSideScroll)
 const sichtbar = (p, id) => p.evaluate(id => {
   const l = document.querySelector('#side .side-list'), r = l?.querySelector(id ? `[data-id="${id}"]` : '.side-row.current');
   if (!r) return false;
