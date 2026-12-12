@@ -24,7 +24,7 @@ const at = (p, t) => p.clock.setFixedTime(new Date(`2026-10-12T${t}:00`));
 const op = (p, fn) => p.evaluate(fn);
 // Ergebnis eines Abgleichs ohne Zustand zu ändern: { trips, stats, text }
 const mergeWith = (p, backup) => p.evaluate(c => { const d = JSON.parse(c); const savedAt = d.savedAt, savedOn = d.savedOn; delete d.savedAt; delete d.savedOn;
-  const { data, stats } = mergeData(structuredClone(db), normalize(d));
+  const { data, stats } = sync.merge(structuredClone(db), normalize(d));
   // seit 3.56.0 (RLB-121/M-15): Zeilen ‚Teuerste/Günstigste Quartiere‘ der Statistik je Reiselogbuch nach dem Abgleich
   const rang = Object.fromEntries(data.trips.map(t => [t.id, tripStats(t).filter(([k]) => /^(Teuerste|Günstigste) Quartiere$/.test(k)).map(([k, v]) => `${k}: ${v.map(x => x.join(' ')).join(' · ')}`)]));
   return { trips: data.trips, stats, rang, text: sync.resultText(stats, savedAt, savedOn) + sync.reportHtml(stats, savedAt, savedOn) }; }, backup);
@@ -33,12 +33,12 @@ async function fall(nr, name, onIpad, onIphone, expect, { legacy = false } = {})
   const ipad = await device(1180, 820), iphone = await device(393, 852);
   for (const p of [ipad, iphone]) { await at(p, '09:00'); await p.goto(APP); }
   await ipad.evaluate(t => { if (AD.dlg.open) AD.dlg.close(); db.trips = normalize({ trips: t }).trips; save(); }, base);
-  const start = await ipad.evaluate(() => backupFile().content);
+  const start = await ipad.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);
   await iphone.evaluate(c => { const d = JSON.parse(c); delete d.savedAt; delete d.savedOn; localStorage.setItem('reiselogbuch.v1', JSON.stringify(d)); }, start);
   await iphone.reload(); await iphone.waitForTimeout(150); await iphone.evaluate(() => { if (AD.dlg.open) AD.dlg.close(); });
-  if (legacy) for (const p of [ipad, iphone]) await p.evaluate(() => { db.trips.forEach(t => { delete t.metaAt; delete t.dayAt; delete t.changedAt; delete t.changedOn; }); db.deleted = []; localStorage.setItem('reiselogbuch.v1', JSON.stringify(db)); lastSnap = snapshot(normalize(db)); });
+  if (legacy) for (const p of [ipad, iphone]) await p.evaluate(() => { db.trips.forEach(t => { delete t.metaAt; delete t.dayAt; delete t.changedAt; delete t.changedOn; }); db.deleted = []; store.replace(db); });
   for (const [p, ops] of [[ipad, onIpad], [iphone, onIphone]]) for (const [time, fn] of ops) { await at(p, time); await p.evaluate(fn); }
-  const fromIpad = await ipad.evaluate(() => backupFile().content), fromIphone = await iphone.evaluate(() => backupFile().content);
+  const fromIpad = await ipad.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content), fromIphone = await iphone.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);
   const res = { iphone: await mergeWith(iphone, fromIpad), ipad: await mergeWith(ipad, fromIphone) };
   for (const [dev, r] of Object.entries(res)) {
     const msg = expect[dev](r);
@@ -83,8 +83,8 @@ await fall(14, 'gleicher Name auf beiden neu angelegt', [['10:00', add('n1', 'Kr
   { iphone: r => T(r, 'n1') && T(r, 'n2') ? '' : 'nicht beide Kreta da', ipad: r => T(r, 'n1') && T(r, 'n2') ? '' : 'nicht beide Kreta da' });
 await fall(15, 'nichts geändert', [], [],
   { iphone: r => has(r, 'Alles war schon auf dem gleichen Stand') ? '' : 'Meldung falsch', ipad: r => has(r, 'Alles war schon auf dem gleichen Stand') ? '' : 'Meldung falsch' });
-await fall(16, 'ohne Zeitpunkte (vor dem Update): verschiedene Werte', [['10:00', () => { getTrip('x').days['2026-07-01'].program = 'alt iPad'; getTrip('x').days['2026-07-04'] = { program: 'nur iPad' }; localStorage.setItem('reiselogbuch.v1', JSON.stringify(db)); lastSnap = snapshot(db); }]],
-  [['10:00', () => { getTrip('x').days['2026-07-01'].program = 'alt iPhone'; localStorage.setItem('reiselogbuch.v1', JSON.stringify(db)); lastSnap = snapshot(db); }]],
+await fall(16, 'ohne Zeitpunkte (vor dem Update): verschiedene Werte', [['10:00', () => { getTrip('x').days['2026-07-01'].program = 'alt iPad'; getTrip('x').days['2026-07-04'] = { program: 'nur iPad' }; store.replace(db); }]],
+  [['10:00', () => { getTrip('x').days['2026-07-01'].program = 'alt iPhone'; store.replace(db); }]],
   { iphone: r => T(r, 'x').days['2026-07-01'].program === 'alt iPhone' && T(r, 'x').days['2026-07-04']?.program === 'nur iPad' ? '' : 'eigener Wert überschrieben oder Fehlendes nicht dazu', ipad: r => T(r, 'x').days['2026-07-01'].program === 'alt iPad' ? '' : 'eigener Wert überschrieben' }, { legacy: true });
 await fall(17, 'Exportzähler', [['10:00', () => { getTrip('x').outputCounter = 5; save(); }]], [['11:00', () => { getTrip('x').outputCounter = 3; save(); }]],
   { iphone: r => T(r, 'x').outputCounter === 5 ? '' : 'höherer Zähler nicht übernommen', ipad: r => T(r, 'x').outputCounter === 5 ? '' : 'höherer Zähler verloren' });

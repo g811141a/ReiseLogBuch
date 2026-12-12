@@ -20,9 +20,9 @@ const start = async (p, settings = {}) => {
   await p.reload(); await p.waitForTimeout(400); await navFertig(p);
 };
 const ohneGlas = p => p.evaluate(() => document.documentElement.classList.contains('ohne-glas'));
-// Backup-Datei wie die App sie schreibt (backupFile), mit glas nach Wunsch (undefined = altes Backup ohne Wert)
+// Backup-Datei wie die App sie schreibt (AD-Bean backup, backupFileOf), mit glas nach Wunsch (undefined = altes Backup ohne Wert)
 const datei = (p, glas) => p.evaluate(async g => { const alt = db.settings.glas; if (g === undefined) delete db.settings.glas; else db.settings.glas = g;
-  const f = backupFile(); if (alt === undefined) delete db.settings.glas; else db.settings.glas = alt; return { name: f.name, text: f.content }; }, glas);
+  const f = AD.backupFileOf('Reiselogbuch', db); if (alt === undefined) delete db.settings.glas; else db.settings.glas = alt; return { name: f.name, text: f.content }; }, glas);
 const fensterZu = async p => { for (let k = 0; k < 3 && await p.evaluate(() => document.getElementById('msg')?.open || document.getElementById('dlg')?.open); k++) {
   await p.evaluate(() => { for (const d of ['msg', 'dlg']) if (document.getElementById(d)?.open) document.getElementById(d).close(); }); await p.waitForTimeout(250); } };
 const laden = async (p, f, weg) => {

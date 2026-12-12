@@ -5,7 +5,7 @@
 // Zustand · RLB-126/T-3 Seitenleiste nicht breiter, Backup-Kachel unten · RLB-126/T-4 iPad: das zuletzt gelöschte gleich offen, nur die Vorschau; iPhone eigene
 // Seite, ‹ und Zurückwischen zur Liste · RLB-126/T-5 Wiederherstellen öffnet, an seinem Platz (Jahr), ‚geändert am …‘ · RLB-126/T-6 aus Kontextmenü und Wischen
 // bleibt die Liste, beim letzten zurück zu ‚Reiselogbücher‘ · RLB-126/T-7 Abfrage mit der Zahl der Einträge, Kachel bleibt bis zur Entscheidung offen ·
-// RLB-126/T-9 Abgleich (mergeData) · RLB-126/T-10 Backup und normalize, Laden (Abgleichen, Ersetzen) · RLB-126/T-11 Drehen, Seitenleiste aus und ein, Textgröße ·
+// RLB-126/T-9 Abgleich (sync.merge) · RLB-126/T-10 Backup und normalize, Laden (Abgleichen, Ersetzen) · RLB-126/T-11 Drehen, Seitenleiste aus und ein, Textgröße ·
 // RLB-126/T-12 Esc und ⌘. schließen Kontextmenü und Sprechblase, Eingabe löst nichts aus, ⌘F wirkt nicht · RLB-126/T-13 gesperrt nie nach ‚Zuletzt gelöscht‘ ·
 // RLB-126/T-14 langer Titel, 20 gelöschte: die Liste rollt, der Kopf steht (iPad quer dunkel). Stichproben iPad hoch hell und iPhone quer hell. Grundregeln nach
 // jedem Schritt; Laufzeit gut 2 min je Browser.
@@ -206,17 +206,17 @@ const b = await t.browser();
     await zu(p);
     await p.evaluate(() => deleteTrip(getTrip('e')));
     t.ist('RLB-126/T-13 gesperrt: deleteTrip verschiebt nicht nach ‚Zuletzt gelöscht‘', [await papierkorb(p), await p.evaluate(() => !!getTrip('e'))], [[], true], 'R-7.10');
-    // RLB-126/T-9 Abgleich (mergeData): gelöscht, wiederhergestellt, endgültig gelöscht, danach geändert, gesperrt
+    // RLB-126/T-9 Abgleich (sync.merge): gelöscht, wiederhergestellt, endgültig gelöscht, danach geändert, gesperrt
     t.ist('RLB-126/T-9 Abgleich', await p.evaluate(() => {
       const T = (m = {}) => ({ id: 'x', title: 'Island', participants: 'G', start: '2026-06-01', end: '2026-06-03', transport: [], days: { '2026-06-01': { program: 'Geysir' } }, changedAt: 1000, changedOn: 'iPad', ...m });
       const A = { settings: {}, trips: [], deleted: [{ id: 'x', at: 2000, on: 'iPad' }], recentlyDeleted: [{ id: 'x', item: T(), at: 2000, on: 'iPad' }] };
       const B = { settings: {}, trips: [T()], deleted: [], recentlyDeleted: [] };
-      const r1 = mergeData(structuredClone(B), structuredClone(A)).data;
-      const r2 = mergeData(structuredClone(r1), { settings: {}, trips: [T({ changedAt: 3000 })], deleted: [], recentlyDeleted: [] }).data;
-      const r3 = mergeData(structuredClone(r1), { settings: {}, trips: [], deleted: [{ id: 'x', at: 2000, on: 'iPad', purged: true }], recentlyDeleted: [] }).data;
-      const m4 = mergeData({ settings: {}, trips: [T({ changedAt: 2500 })], deleted: [], recentlyDeleted: [] }, structuredClone(A));
-      const m5 = mergeData({ settings: {}, trips: [T({ locked: true, changedAt: 1500 })], deleted: [], recentlyDeleted: [] }, structuredClone(A));
-      const m6 = mergeData(structuredClone(A), { settings: {}, trips: [T({ locked: true, changedAt: 1500 })], deleted: [], recentlyDeleted: [] });
+      const r1 = sync.merge(structuredClone(B), structuredClone(A)).data;
+      const r2 = sync.merge(structuredClone(r1), { settings: {}, trips: [T({ changedAt: 3000 })], deleted: [], recentlyDeleted: [] }).data;
+      const r3 = sync.merge(structuredClone(r1), { settings: {}, trips: [], deleted: [{ id: 'x', at: 2000, on: 'iPad', purged: true }], recentlyDeleted: [] }).data;
+      const m4 = sync.merge({ settings: {}, trips: [T({ changedAt: 2500 })], deleted: [], recentlyDeleted: [] }, structuredClone(A));
+      const m5 = sync.merge({ settings: {}, trips: [T({ locked: true, changedAt: 1500 })], deleted: [], recentlyDeleted: [] }, structuredClone(A));
+      const m6 = sync.merge(structuredClone(A), { settings: {}, trips: [T({ locked: true, changedAt: 1500 })], deleted: [], recentlyDeleted: [] });
       const ids = d => [d.trips.map(x => x.id).join(), d.recentlyDeleted.map(x => x.id).join()];
       return { geloescht: [...ids(r1), r1.recentlyDeleted[0]?.item.days['2026-06-01']?.program], wieder: ids(r2), endgueltig: ids(r3), geaendert: [...ids(m4.data), m4.stats.keptChanged.length],
         gesperrtHier: [...ids(m5.data), m5.stats.keptProtected.length], gesperrtDrueben: [...ids(m6.data), m6.stats.restored.length] }; }),
@@ -224,7 +224,7 @@ const b = await t.browser();
     // RLB-126/T-10 Backup: mit Löschdatum, altes Backup ohne das Feld → leer; Laden übernimmt es, Abgelaufenes fällt weg
     await t.schritt(p, 'RLB-126/T-10 Wien löschen', () => loeschenKontext(p, 'c'));
     t.ist('RLB-126/T-10 Backup enthält ‚Zuletzt gelöscht‘ mit Löschdatum; normalize: ohne Feld leer, Ungültiges fällt weg', await p.evaluate(() => {
-      const f = JSON.parse(backupFile().content).recentlyDeleted;
+      const f = JSON.parse(AD.backupFileOf('Reiselogbuch', db).content).recentlyDeleted;
       return [f?.map(x => x.id), Number.isFinite(f?.[0]?.at), f?.[0]?.item?.title, normalize({ trips: [] }).recentlyDeleted, normalize({ trips: [], recentlyDeleted: [{ id: 'y' }, { id: 'z', item: { title: 'Z' }, at: 5 }, 'x'] }).recentlyDeleted.map(x => x.id)]; }),
       [['c'], true, 'Wien', [], ['z']], 'R-9.2');
     const datei = async (wahl, extra) => {
@@ -368,7 +368,7 @@ for (const ansicht of ['iPad hoch', 'iPhone quer']) {
   const startliste = async p => { for (let n = 0; n < 3 && await p.locator('#back').isVisible().catch(() => false); n++) { await p.click('#back'); await p.waitForTimeout(500); await ruhig(p); }
     if (await p.locator('.ad-recentlydeleted-back').isVisible().catch(() => false)) { await p.click('.ad-recentlydeleted-back'); await p.waitForTimeout(500); await ruhig(p); } };
   const beide = async () => { await lade(ipad, START); await lade(iphone, START); await startliste(iphone); };
-  const backup = p => p.evaluate(() => backupFile().content);
+  const backup = p => p.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);
   const backupLaden = async (p, inhalt) => {
     await p.click('#sideMore'); await p.waitForSelector('.menu .mi', { timeout: 4000 }); await p.waitForTimeout(300);
     const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);

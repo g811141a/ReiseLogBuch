@@ -89,9 +89,9 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
       const roh = { trips: [], moodUsage: { [k]: 5, [q]: 1, '<img src=x onerror=alert(1)>': 5, 'abc': 2, '🙂': 2, '🚶🏽‍♂️': 4, '☹️': 3, '☹': 1, '🙂🙂': 9, '🤷🏻‍♂️': 1 },
         foodUsage: { [k]: 1, '🍷': 7, 'Wein': 2 }, hiddenMoods: [k, '😉', 'x'], hiddenFood: [q, '☕️'] };
       const d = normalize(JSON.parse(JSON.stringify(roh)));
-      // Abgleich: die Datei des anderen Geräts bringt einen fremden Schlüssel mit – nach mergeData läuft normalize über das Ergebnis
+      // Abgleich: die Datei des anderen Geräts bringt einen fremden Schlüssel mit – nach sync.merge läuft normalize über das Ergebnis
       const hier = normalize({ trips: [], moodUsage: { '🙂': 1 } }), dort = { trips: [], moodUsage: { [k]: 4, '😉': 2 }, foodUsage: {}, hiddenMoods: [k], hiddenFood: [], deleted: [], settings: {} };
-      let ab = null; try { ab = normalize(mergeData(hier, dort).data); } catch (e) { ab = { fehler: e.message }; }
+      let ab = null; try { ab = normalize(sync.merge(hier, dort).data); } catch (e) { ab = { fehler: e.message }; }
       return { mood: d.moodUsage, food: d.foodUsage, hm: d.hiddenMoods, hf: d.hiddenFood, ab: ab.fehler ? ab : { mood: Object.keys(ab.moodUsage), hm: ab.hiddenMoods } }; }, [KURZ, FREMD]);
     t.ist('APD-54/T-4 moodUsage: fremde Schlüssel weg, Emojis mit Zählern bleiben', JSON.stringify(n.mood), JSON.stringify({ '🙂': 2, '🚶🏽‍♂️': 4, '☹️': 3, '☹': 1, '🤷🏻‍♂️': 1 }));
     t.ist('APD-54/T-5 foodUsage', JSON.stringify(n.food), JSON.stringify({ '🍷': 7 }));

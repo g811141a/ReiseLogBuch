@@ -32,7 +32,7 @@ const ipad = await device(1180, 820);
 await at(ipad, '2026-10-12T10:00:00');
 await ipad.goto(APP);
 await ipad.evaluate(t => { if (AD.dlg.open) AD.dlg.close(); db.trips = t; save(); showTrip('x'); }, base);
-const start = await ipad.evaluate(() => JSON.parse(backupFile().content));
+const start = await ipad.evaluate(() => JSON.parse(AD.backupFileOf('Reiselogbuch', db).content));
 check(start.savedOn === 'iPad' && start.trips.every(t => t.changedAt && t.changedOn === 'iPad'), 'Zeitpunkt/Gerät fehlen nach dem Speichern');
 // iPhone bekommt den Ausgangsstand (wie ‚Ersetzen‘)
 const iphone = await device(393, 852);
@@ -49,7 +49,7 @@ await ipad.evaluate(() => {
   db.trips.push({ id: 'k', title: 'Kreta', participants: 'A', start: '2023-05-01', end: '2023-05-05', transport: ['schiff'], days: {} });
   save();
 });
-const fromIpad = await ipad.evaluate(() => backupFile().content);
+const fromIpad = await ipad.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);
 // iPhone 12:00: anderen Tag eintragen, Titel ändern
 await at(iphone, '2026-10-12T12:00:00');
 await iphone.evaluate(() => { normalize(db); getTrip('x').days['2026-07-02'] = { program: 'B2' }; getTrip('y').title = 'Toskana neu'; save(); });
@@ -109,7 +109,7 @@ check((await iphone.evaluate(() => db.trips.length)) === 3, 'zweiter Abgleich: A
 t.ort = 'iPhone hoch'; await G(iphone, 'Ergebnis zweiter Abgleich');
 // iPad gleicht mit dem iPhone ab → beide gleich
 await iphone.locator('#msg [data-x]').click(); await iphone.waitForTimeout(200);
-const fromIphone = await iphone.evaluate(() => backupFile().content);
+const fromIphone = await iphone.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);
 await at(ipad, '2026-10-12T12:30:00');
 await ipad.click('#sideMore'); await ipad.waitForTimeout(150);
 const [ch3] = await Promise.all([ipad.waitForEvent('filechooser'), ipad.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);

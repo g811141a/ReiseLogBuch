@@ -156,7 +156,6 @@
 <div id="printout"></div>
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
-<input type="file" id="importFile" accept="application/json,.json" hidden>
 
 <script src="../AppDesign/fassung/5.11.0/ui.js"></script>
 <script>
@@ -178,10 +177,7 @@ const app = document.getElementById('app');
 const side = document.getElementById('side');
 const fab = document.getElementById('fab');
 const printout = document.getElementById('printout');
-const importFile = document.getElementById('importFile');
 
-const STORAGE_KEY = 'reiselogbuch.v1';
-const OLD_STORAGE_KEY = 'reisetagebuch.v1'; // Name vor der Umbenennung, wird beim ersten Start übernommen
 const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const WEEKDAYS_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const WEATHER = ['☀️', '🌤', '🌦', '🌧', '☁️', '⛈', '❄️'];
@@ -237,15 +233,12 @@ const sync = AD.createSync({ list: 'trips', sub: 'days', subAt: 'dayAt', maxFiel
   // Seit 3.11.6: Werte wie in der App – Reisemittel mit Symbol und Namen statt der gespeicherten Kürzel (R-10.1).
   values: { transport: ids => TRANSPORT.filter(x => ids.includes(x.id)).map(x => `${x.icon} ${x.name}`).join(', '),
     price: AD.formatEuro, km: n => `${n} km` } });
-const snapshot = sync.snapshot, latestChange = sync.latest, mergeData = sync.merge;
-function stampChanges() { lastSnap = sync.stamp(db, lastSnap); }
 // Seit 3.50.1 (RLB-118): ‚Änderungen verwerfen‘ nach dem automatischen Sichern stellt auch die Zeitstempel des Abgleichs von vor dem
-// Öffnen wieder her – sonst gilt der alte Text beim Abgleich als neuer und überschreibt eine echte Änderung am anderen Gerät.
-const SYNC_STAMPS = ['dayAt', 'metaAt', 'changedAt', 'changedOn'];
-const syncStamps = trip => structuredClone(Object.fromEntries(SYNC_STAMPS.map(k => [k, trip[k]])));
+// Öffnen wieder her – sonst gilt der alte Text beim Abgleich als neuer und überschreibt eine echte Änderung am anderen Gerät. Seit 3.68.0
+// (AppDesign 5.11.0, APD-142 Schritt 4, 15.18) über sync.stamps(trip) beim Öffnen und sync.restoreStamps – vorher kannte die App die inneren Felder.
 function restoreStamps(trip, stamps) {
-  save();   // stempelt das Zurückschreiben, lastSnap = Stand beim Öffnen
-  for (const k of SYNC_STAMPS) if (stamps[k] === undefined) delete trip[k]; else trip[k] = structuredClone(stamps[k]);
+  save();   // stempelt das Zurückschreiben (Stand beim Öffnen)
+  sync.restoreStamps(trip, stamps);
   save();   // Inhalt unverändert → nichts Neues gestempelt, die alten Zeitstempel sind gespeichert
 }
 
@@ -298,27 +291,17 @@ function normalize(data) {
   return data;
 }
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_STORAGE_KEY);
-    if (raw) return normalize(JSON.parse(raw));
-  } catch (e) { /* leer starten */ }
-  return normalize({});
-}
-
-function save() {
-  stampChanges();
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    return true;
-  } catch (e) {
-    AD.inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.');
-    return false;
-  }
-}
-
-let db = load();
-let lastSnap = snapshot(db);
+// Seit 3.68.0 (AppDesign 5.11.0, APD-142 Schritt 4 mit APD-148): Laden und Speichern über die AD-Bean storage – Schlüssel reiselogbuch.v1, beim ersten
+// Start der Name vor der Umbenennung (reisetagebuch.v1); save() stempelt jede Änderung für den Abgleich (sync), meldet ‚Speichern fehlgeschlagen‘ und
+// gibt dann false zurück; den dauerhaften Speicher fordert die Bean beim Start an (Satz im Mehr-Menü: noteItem). db ist immer dasselbe Objekt.
+// Bis 3.67.0 standen load(), save(), lastSnap und persist() hier.
+const store = AD.createStorage({ key: 'reiselogbuch.v1', formerKeys: ['reisetagebuch.v1'], normalize, sync, title: 'das Reiselogbuch' });
+const db = store.data;
+function save() { return store.save(); }
+// Backup erstellen und laden (R-9.1, R-9.2, 15.19) – AD-Bean backup: Kachel, Mehr-Menü, Erinnerung nach der Ausgabe, Dateiauswahl, Abfrage, Abgleichen
+// oder Ersetzen mit Ergebnis. Je Gerät bleiben das letzte Backup, die Wahl ‚Glas‘ und das zuletzt verwendete Reiselogbuch (perDevice, RLB-88).
+// Bis 3.67.0 standen saveBackup, showBackupReminder und das Laden (importFile) hier. Die App baut danach nur ihre Ansicht neu (unten bei ‚Backup‘).
+const backup = AD.createBackup({ app: 'Reiselogbuch', sync, list: 'trips', perDevice: ['lastTrip'] });
 // Seit 3.59.0 (RLB-126, AppDesign 4.71.0, R-7.10): AD-Bean recentlydeleted – ‚Reiselogbuch löschen‘ verschiebt ohne Abfrage nach ‚Zuletzt gelöscht‘
 // (30 Tage, RLB-126/J-2); nur ‚Endgültig löschen‘ fragt (RLB-126/J-9: ohne ‚Erst Backup erstellen‘). Wortlaut freigegeben (RLB-126/J-10).
 const recentlyDeleted = AD.createRecentlydeleted(side, { data: () => db, list: 'trips', days: 30, nouns: ['Reiselogbuch', 'Reiselogbücher', 'Dieses Reiselogbuch'],
@@ -369,7 +352,6 @@ listSearch.on('input', ({ text }) => {
 let sideOpen = true;
 let wasSchmal = false;   // R-6.6: Breite des Inhalts beim letzten Aufbau (render)
 let emptyPrompted = false; // Ohne Reiselogbuch öffnet sich "Neues Reiselogbuch" einmal von selbst
-let storagePersistent = false; // Safari löscht dauerhaften Speicher nicht von selbst (z. B. bei knappem Speicher)
 
 /* ---------- Datum ---------- */
 
@@ -1047,8 +1029,7 @@ function closeDeletedView() {
 function renderDeletedSide(page) {
   AD.setHtml(side, `${recentlyDeleted.listHtml({ current: page ? null : deletedOpen,
     end: '<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">' + AD.ic('panel-left') + '</button>' })}
-    ${AD.backupTileHtml(db.settings.lastBackup, !db.trips.length)}`);
-  const hb = side.querySelector('#hintBackup'); if (hb) hb.onclick = () => saveBackup('#hintBackup');
+    ${backup.tileHtml()}`);
   side.querySelector('#sideHide').onclick = toggleSide;
   AD.sourcehighlight.refresh();
   side.querySelectorAll('[data-id]').forEach(b => AD.onLongPress(b,
@@ -1224,9 +1205,6 @@ function tripState(t, today) {
   return t.start <= today && today <= t.end ? 'läuft gerade' : t.end < today ? 'beendet' : 'geplant';
 }
 
-// Backup: einmal am Tag erstellen; Datum und Uhrzeit des letzten Backups.
-function backedUpToday() { return AD.backupToday(db.settings.lastBackup); }
-function lastBackupText() { return AD.backupLastText(db.settings.lastBackup); }
 // RLB-105 (AppDesign APD-74): um 0:00 und bei der Rückkehr am nächsten Tag die Liste neu zeichnen – die Backup-Kachel kommt wieder.
 AD.onDayChange(() => { if (AD.isPhone()) render(); else renderSide(); });
 
@@ -1268,12 +1246,11 @@ function renderSide() {
     <div class="side-list">${trips.length ? trips.map((t, i) => `${jahrKopf(t, i)}<button type="button" class="side-row ${t.id === currentTripId && !(page && startList) ? 'current' : ''}" data-id="${t.id}">
         <span class="t"><b>${t.locked ? `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>` : ''}${AD.esc(t.title)}</b><small>${fullDate(t.start)} - ${fullDate(t.end)} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(hits.get(t.id))}</small>` : sync.changedLine(t)}</span>${AD.ic('chevron-right')}</button>`).join('')
       : term ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone()) : AD.isPhone() ? leerKeinBuch('leerNeuListe') : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', compact: true })}${term ? '' : recentlyDeleted.entryHtml()}</div>
-    ${AD.backupTileHtml(db.settings.lastBackup, !all.length)}`);
+    ${backup.tileHtml()}`);
   side.querySelector('#newTrip').onclick = () => { AD.sourcehighlight.sourceItem = '#newTrip'; openTripDialog(null); };
   bindLeerNeu(side, 'leerNeuListe');
   side.querySelector('#sideMore').onclick = e => AD.openMenu(e.currentTarget, backupMenuItems('#sideMore'), 'left');
   side.querySelector('#sideHide').onclick = toggleSide;
-  const hb = side.querySelector('#hintBackup'); if (hb) hb.onclick = () => saveBackup('#hintBackup');   // onclick: setHtml behält das Element (APD-24)
   AD.sourcehighlight.refresh();   // seit 4.67.0 (AppDesign APD-136): AD-Bean sourcehighlight statt markHeld und markOpener
   // Kurz tippen öffnet; lange drücken zeigt das Kontextmenü (Reiselogbuch einstellen · Reiselogbuch löschen); die Köpfe (.side-sec) tun nichts.
   side.querySelectorAll('[data-id]').forEach(b => AD.onLongPress(b,
@@ -1294,11 +1271,9 @@ const sideListAnchor = AD.createScrollanchor('#side .side-list', { insetBottom: 
 
 // Menü der Seitenleiste (iPhone: der Startliste): Suchen (nur mit Reiselogbüchern, APD-91), Backup, Darstellung (seit 3.41.0, RLB-108,
 // AppDesign APD-92), Messmodus und technische Informationen.
-let importAnchor = '#sideMore'; // Schaltfläche, von der ‚Backup laden‘ kommt
 const backupMenuItems = sel => [
   ...(db.trips.length ? AD.searchMenuItems(() => listSearch.present()) : []),
-  ...AD.backupMenuEntries({ last: db.settings.lastBackup, disabled: !db.trips.length, onSave: () => saveBackup(sel),
-    onLoad: () => { importAnchor = sel; AD.sourcehighlight.hold(sel); importFile.click(); } }),
+  ...backup.menuItems(sel),
   'sep',
   AD.appearanceMenuItem(),
   // Messmodus (seit 3.24.0, AppDesign APD-27): Kopf- und Suchzeile von Inhalt und Liste, erster Tag, Rollstand der Liste – seit 3.38.0
@@ -1308,8 +1283,7 @@ const backupMenuItems = sel => [
     scrollers: { lroll: '.side-list' } }),
   'line',
   application.versionItem(),   // seit 3.38.0 (AppDesign APD-77): langes Drücken schaltet den Messmodus frei; seit 3.62.0 (AppDesign APD-142/J-3) aus der AD-Bean application
-  { note: storagePersistent ? `Die Daten bleiben in Safari gespeichert, solange das Reiselogbuch auf dem Home-Bildschirm nicht entfernt wird.`
-    : 'Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen.' },
+  store.noteItem(),   // Satz zum Speicher (seit 3.68.0 aus der AD-Bean storage)
 ];
 
 // Mehr-Menü der Hauptansicht: zuerst ‚Suchen‘ mit Strich darunter (seit 3.41.0, AppDesign APD-91); ‚Darstellung‘ steht seit 3.41.0
@@ -1608,7 +1582,7 @@ function openDayDialog(trip, iso) {
   const idx = days.indexOf(iso);
   const isFirst = idx <= 0;
   const original = trip.days[iso] ? { ...trip.days[iso] } : null;
-  const stamps = syncStamps(trip);
+  const stamps = sync.stamps(trip);
   const e = original || {};
   const weather = new Set(graphemes(e.weather));
   const knownQuarters = [...new Set(days.map(d => quarterOf(trip, d).name).filter(Boolean))];
@@ -1800,7 +1774,7 @@ function openDayDialog(trip, iso) {
 // Fazit wie "Wie war was?": Smiley-Leiste, Diktieren, automatisches Speichern.
 function openFazitDialog(trip) {
   const original = trip.fazit || '';
-  const stamps = syncStamps(trip);
+  const stamps = sync.stamps(trip);
   AD.openDialog(`
     <form method="dialog">
       ${AD.dlgHead('Fazit')}
@@ -2019,8 +1993,6 @@ function outputDocument(trip, version, stamp) {
 <body>${outputBody(trip, version, stamp)}</body></html>`;
 }
 
-function backupFile() { return AD.backupFileOf('Reiselogbuch', db); }
-
 // Vorschau der Ausgabe in der App, immer hell; zeigt die Nummer der nächsten Datei, ohne den Zähler zu erhöhen.
 function openPreview(trip) {
   const version = (trip.outputCounter || 0) + 1;
@@ -2090,7 +2062,7 @@ function outputSource(over, item) {
   document.getElementById('msg').addEventListener('close', () => AD.sourcehighlight.release(btn), { once: true });
 }
 function showOutputResult(title, name, result, { over = false } = {}) {
-  const remind = !backedUpToday() && result !== 'aborted' && result !== 'error';
+  const remind = !backup.today && result !== 'aborted' && result !== 'error';
   // Seit 3.58.3 (P-122/F-2, R-3.10): Ergebnis und Erinnerung sind Hinweis-Kästen der AD-Bean notice (AppDesign 4.70.0) – mittig, die App richtet nichts aus
   // Seit 3.58.4 (P-123/F-2): das Ergebnis steht auf jedem Weg im Hinweisfenster (AD-Bean alert) – direkt über Teilen wie aus der Vorschau,
   // so hoch wie nötig (vorher direkt im Fenster dlg, am iPhone als Blatt in voller Höhe)
@@ -2098,93 +2070,22 @@ function showOutputResult(title, name, result, { over = false } = {}) {
   const boxes = document.createDocumentFragment();
   const box = id => { const b = document.createElement('div'); b.className = 'step'; b.id = id; boxes.append(b); return b; };
   AD.createNotice(box('result'), { message: AD.shareResultText(result, name) });
-  if (remind) showBackupReminder(box('reminder'));
+  if (remind) backup.remind(box('reminder'));   // seit 3.68.0 aus der AD-Bean backup (bis 3.67.0 showBackupReminder)
   AD.inform(title, boxes);
 }
 
-// Backup-Erinnerung im Kasten box (AD-Bean notice): nach dem Backup steht dort das Ergebnis statt der Erinnerung.
-function showBackupReminder(box) {
-  const notice = AD.createNotice(box, { message: '<strong>💾 Denk daran, auch ein Backup zu erstellen.</strong>', detail: lastBackupText(),
-    buttons: [{ id: 'backupNow', label: 'Backup erstellen', icon: 'save', primary: true }] });
-  notice.on('action', async () => {
-    const name = await saveBackup(undefined, { inBox: true });
-    if (name && box.isConnected) { notice.detail = ''; notice.buttons = []; notice.message = name; }
-  });
-}
-
-// Erstellt das Backup über das Teilen-Menü; der Zeitpunkt zählt nur, wenn das Menü abgeschlossen wurde.
-// anchor: Schaltfläche, von der es kommt – sie bleibt bis zum Schließen der Meldung blau. inBox (seit 3.58.4, P-123/F-3): das Ergebnis zeigt der Aufrufer
-// selbst (Backup-Erinnerung) – sonst immer das Hinweisfenster ‚Backup‘ (vorher fragte saveBackup das evtl. geschlossene Fenster nach #reminder und schwieg).
-async function saveBackup(anchor, { inBox = false } = {}) {
-  AD.sourcehighlight.hold(anchor);
-  const file = backupFile();
-  const result = await AD.shareFiles([file]);
-  if (result === 'shared' || result === 'downloaded') {
-    db.settings.lastBackup = Date.now();
-    save();
-    if (AD.isPhone()) render(); else renderSide();
-  }
-  const text = AD.shareResultText(result, file.name);
-  if (!inBox) await AD.inform('Backup', text);
-  AD.sourcehighlight.release(anchor);
-  // RLB-105: nach dem Backup ist die Kachel weg – der Fokus geht auf ‚Mehr‘ statt ins Leere
-  if (anchor && !document.querySelector(anchor)) side.querySelector('#sideMore')?.focus({ preventScroll: true });
-  return text;
-}
-
-
-
 /* ---------- Backup ---------- */
 
-
-importFile.addEventListener('cancel', () => AD.sourcehighlight.release(importAnchor));
-importFile.onchange = async () => {
-  const file = importFile.files[0];
-  importFile.value = '';
-  if (!file) return AD.sourcehighlight.release(importAnchor);
-  try {
-    const { data, savedAt, savedOn } = await AD.readBackup(file, 'trips');
-    normalize(data);
-    // Abfrage (R-9.2): Zeitpunkt und Gerät des Backups, neuer oder älter – Abgleichen · Ersetzen · Abbrechen.
-    const choice = await sync.ask(document.querySelector(importAnchor), db, data, savedAt, savedOn);
-    if (!choice) return AD.sourcehighlight.release(importAnchor);
-    // Das letzte Backup und das zuletzt verwendete Reiselogbuch gelten je Gerät: die Werte aus der Datei werden nicht übernommen.
-    // Glas (seit 3.52.0, AppDesign APD-120): gilt je Gerät – der Wert aus der Datei nur, wenn hier noch nicht gewählt (Neuinstallation)
-    const { lastBackup, lastTrip, glas } = db.settings;
-    let stats = null;
-    if (choice === 'merge') ({ data: db, stats } = mergeData(db, data));
-    else db = data;
-    db = normalize(db);
-    db.settings.lastBackup = lastBackup;
-    if (lastTrip) db.settings.lastTrip = lastTrip; else delete db.settings.lastTrip;
-    AD.glassFromBackup(glas);
-    lastSnap = snapshot(db);   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
-    save();
-    AD.applyTheme();
-    if (AD.dlg.open) AD.dlg.close();
-    // Abgleichen bleibt in der aktuellen Ansicht; Ersetzen beginnt wie beim Start.
-    if (choice === 'merge' && getTrip(currentTripId)) render(); else showTrip(pickStartTrip()?.id);
-    // R-9.4: Ergebnis mit Tabelle der Änderungen auf diesem Gerät (breites Fenster).
-    if (stats) await sync.showResult(stats, savedAt, savedOn);
-    AD.sourcehighlight.release(importAnchor);
-  } catch (e) {
-    await AD.inform('Backup laden', '⚠️ Die Datei konnte nicht gelesen werden. ' + AD.esc(e.message));
-    AD.sourcehighlight.release(importAnchor);
-  }
-};
+// Seit 3.68.0 (AppDesign 5.11.0, AD-Bean backup, W-6): nach einem Backup die Liste neu (die Kachel ist weg, der Fokus geht auf ‚Mehr‘); nach dem Laden bleibt
+// ‚Abgleichen‘ in der aktuellen Ansicht, ‚Ersetzen‘ beginnt wie beim Start. Das offene Fenster schließt die Bean vorher, das Ergebnis zeigt sie danach.
+backup.on('change', () => AD.isPhone() ? render() : renderSide());
+backup.on('load', ({ choice }) => choice === 'merge' && getTrip(currentTripId) ? render() : showTrip(pickStartTrip()?.id));
 
 /* ---------- Start ---------- */
 
 // seit 3.62.0 (AppDesign APD-142/J-3): Darstellung, Anfang der Seite (der Sprung zum ersten offenen Tag kommt von der App, nicht von Safari) und
 // Service Worker (nur unter https) übernimmt die AD-Bean application
 application.launch();
-// Dauerhaften Speicher anfordern (einmalig, ohne Rückfrage); das Ergebnis steht im Menü der Seitenleiste.
-if (navigator.storage?.persist) {
-  navigator.storage.persisted()
-    .then(p => p || navigator.storage.persist())
-    .then(p => { storagePersistent = Boolean(p); })
-    .catch(() => {});
-}
 // Beim Start ist die Seitenleiste immer eingeblendet (im Hochformat über den Inhalt gelegt).
 sideOpen = true;
 // R-7.2 (seit 3.15.0, RLB-84): Im iPhone-Aufbau (auch iPad im schmalen Fenster) beginnt jedes Neuladen in der Startliste,

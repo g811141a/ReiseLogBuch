@@ -29,7 +29,7 @@ async function paar() {
   const ipad = await device(1180, 820), iphone = await device(393, 852);
   for (const p of [ipad, iphone]) await p.goto(APP);
   await ipad.evaluate(tr => { if (AD.dlg.open) AD.dlg.close(); db.trips = normalize({ trips: tr }).trips; db.settings.lastBackup = Date.now(); save(); }, base);
-  const start = await ipad.evaluate(() => backupFile().content);
+  const start = await ipad.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);
   for (const p of [ipad, iphone]) {
     await p.evaluate(c => { const d = JSON.parse(c); delete d.savedAt; delete d.savedOn; localStorage.setItem('reiselogbuch.v1', JSON.stringify(d)); }, start);
     await p.reload(); await p.waitForTimeout(200); await p.evaluate(() => { if (AD.dlg.open) AD.dlg.close(); });
@@ -50,7 +50,7 @@ async function verwerfen(p, open, field, { zwischen = true } = {}) {
   if (await v.count()) { await v.click(); await p.waitForTimeout(300); } else t.fehler('', 'x fragt nicht ‚Änderungen verwerfen‘');
 }
 const mergeWith = (p, backup) => p.evaluate(c => { const d = JSON.parse(c); const savedAt = d.savedAt, savedOn = d.savedOn; delete d.savedAt; delete d.savedOn;
-  const { data, stats } = mergeData(structuredClone(db), normalize(d)); return { trips: data.trips, text: sync.resultText(stats, savedAt, savedOn) }; }, backup);
+  const { data, stats } = sync.merge(structuredClone(db), normalize(d)); return { trips: data.trips, text: sync.resultText(stats, savedAt, savedOn) }; }, backup);
 const tag = () => openDayDialog(getTrip('x'), '2026-07-01'), leer = () => openDayDialog(getTrip('x'), '2026-07-03'), fazit = () => openFazitDialog(getTrip('x'));
 
 // RLB-118/V-1 und RLB-118/V-5: Speicher nach dem Verwerfen genau wie beim Öffnen
@@ -78,7 +78,7 @@ for (const [name, onIphone, open, field, wert] of [
   const { ipad, iphone } = await paar();
   await um(iphone, '10:00'); await iphone.evaluate(onIphone);
   await um(ipad, '11:00'); await verwerfen(ipad, open, field);
-  const vomIpad = await ipad.evaluate(() => backupFile().content), vomIphone = await iphone.evaluate(() => backupFile().content);
+  const vomIpad = await ipad.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content), vomIphone = await iphone.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);
   const amIphone = await mergeWith(iphone, vomIpad), amIpad = await mergeWith(ipad, vomIphone);
   if (wert(amIphone) !== 'vom iPhone') t.fehler('', `iPhone lädt das Backup vom iPad: ‚${wert(amIphone)}‘ statt ‚vom iPhone‘ – die Änderung vom iPhone geht verloren (V-${name === 'Tag' ? 2 : 3})\n      Meldung: ${amIphone.text}`);
   if (wert(amIpad) !== 'vom iPhone') t.fehler('', `iPad lädt das Backup vom iPhone: ‚${wert(amIpad)}‘ statt ‚vom iPhone‘ (V-${name === 'Tag' ? 2 : 3})\n      Meldung: ${amIpad.text}`);
@@ -91,7 +91,7 @@ for (const [name, onIphone, open, field, wert] of [
   t.ort = 'iPad verworfen, iPhone unverändert';
   const { ipad, iphone } = await paar();
   await um(ipad, '11:00'); await verwerfen(ipad, tag, '#fProgram');
-  const r = await mergeWith(iphone, await ipad.evaluate(() => backupFile().content));
+  const r = await mergeWith(iphone, await ipad.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content));
   if (!/gleichen Stand/.test(r.text)) t.fehler('', `iPhone lädt das Backup vom iPad: Meldung ‚${r.text}‘ statt ‚Alles war schon auf dem gleichen Stand.‘ (RLB-118/V-4)`);
   await ipad.context().close(); await iphone.context().close();
 }

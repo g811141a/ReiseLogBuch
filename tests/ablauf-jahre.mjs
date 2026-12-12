@@ -177,7 +177,7 @@ for (const [ansicht, quer] of [['iPad quer', 'iPad hoch'], ['iPhone hoch', 'iPho
   await start(A, [reise('a', 'Australien', '2026-08-24', '2026-11-11')], { last: 'a' });
   await start(B, [reise('k', 'Kreta', '2023-05-01', '2023-05-05')]);
   const abgleich = async (von, nach) => {
-    const datei = await von.evaluate(() => backupFile().content);
+    const datei = await von.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);
     await nach.evaluate(() => { if (AD.isPhone()) { phoneList = true; render(); } }); await ruhig(nach);
     await nach.click('#sideMore'); await bis(nach, `!!document.querySelector('.menu') && ${RUHE}`, 'Menü offen');
     const [chooser] = await Promise.all([nach.waitForEvent('filechooser'), nach.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
