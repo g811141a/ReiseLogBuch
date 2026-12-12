@@ -1,6 +1,6 @@
 # Reiselogbuch – Hinweise für Claude
 
-**Version 3.11.0** · Stand 05.12.2026
+**Version 3.12.0** · Stand 12.12.2026
 
 ## Zuerst lesen (gezielt, Zusammenarbeit 0 Nr. 15)
 
@@ -34,8 +34,8 @@ Wiederholung.
 - Ausgabe (HTML/PDF) mit eigener, immer heller Gestaltung (`.rt`, Mustertabelle `outputCss`, R-6.2).
 - Bedienung im Code: Seitenleiste `#side` (`renderSide`), Kopfzeile `.nb` mit Kapsel, Menüs `openMenu` (Untermenüs über
   `submenu`), Sprechblasen `confirmPop`, Fenster-Kopfzeile `dlgHead` (Häkchen blau über `dlgDirty`), gedrückte Schaltflächen
-  `.on`; Seitenleiste ein/aus `settings.sidebar`; Darstellung `settings.appearance`; Abgleich `createSync`; Schnittstelle zu ui.js
-  `db.settings.appearance`, `save()`, `render()`, `onDialogOpen()`.
+  `.on`; Seitenleiste ein/aus `settings.sidebar`; Darstellung `settings.appearance`; Abgleich `createSync`; Speichern und Backup über die AD-Beans
+  `storage` und `backup`; Schnittstelle zu ui.js `render()`, `onDialogOpen()` (Darstellung und Glas liest ui.js aus `storage`).
 - Prüfen: `node tests/alle.mjs` (oder `sh tests/alle.sh`) im Repo-Ordner – Ablauf und Stufen nach Zusammenarbeit 0 Nr. 2;
   Einrichten: AppDesign-`CLAUDE.md`; die Prüfungen: `tests/README.md`.
 

@@ -9,8 +9,8 @@
 // erstellen‘ (RLB-126/J-9); gesperrt bleibt unlöschbar. Grundregeln nach jedem Schritt.
 // Gegenprobe RLB-125/T-10: PRUEF_GEGENPROBE=sperre zeigt gesperrt die Tabelle – RLB-125/T-2 muss rot werden. Aufruf im Repo-Ordner: node tests/ablauf-sperre.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.10.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.10.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.11.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.11.0/tests/hig.mjs';
 const t = pruefung('ablauf-sperre', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const GP = process.env.PRUEF_GEGENPROBE === 'sperre';
@@ -116,7 +116,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad quer', 'dark'], [
       await p.locator('.menu .mi', { hasText: 'Reiselogbuch sperren' }).click(); await p.waitForTimeout(500); await navFertig(p); });
     nurVorschau(await zustand(p), 'nach ‚Reiselogbuch sperren‘');
     // RLB-125/T-9 Backup und alte Daten
-    t.ist('RLB-125/T-9 Backup enthält die Sperre; nur true sperrt (normalize)', await p.evaluate(() => [JSON.parse(backupFile().content).trips.find(x => x.id === 'a').locked,
+    t.ist('RLB-125/T-9 Backup enthält die Sperre; nur true sperrt (normalize)', await p.evaluate(() => [JSON.parse(AD.backupFileOf('Reiselogbuch', db).content).trips.find(x => x.id === 'a').locked,
       normalize({ trips: [{ id: 'x', locked: 'ja' }, { id: 'y' }] }).trips.map(x => 'locked' in x)]), [true, [false, false]], 'R-9.2');
     // RLB-125/T-2 nach dem Neustart
     await t.schritt(p, 'RLB-125/T-2 Neustart', async () => { await p.reload(); await p.waitForTimeout(500); await navFertig(p); if (phone) await oeffne(p, 'a', phone); });

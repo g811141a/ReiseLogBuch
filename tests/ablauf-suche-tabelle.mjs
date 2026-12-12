@@ -4,9 +4,9 @@
 // Seit 3.64.0 (AppDesign 5.6.0, APD-142/Q-13) Gegenprobe: PRUEF_GEGENPROBE=suche:sprung (die AD-Bean searchfield springt ohne Tipp-Pause) – ‚Inhalt bleibt
 // während des Tippens stehen‘ wird rot.
 import * as pw from 'playwright';
-import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.10.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.10.0/tests/hig.mjs';
-import { sucheAuf, searchfieldGegenprobe } from '../../AppDesign/fassung/5.10.0/tests/ablauf.mjs';
+import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.11.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.11.0/tests/hig.mjs';
+import { sucheAuf, searchfieldGegenprobe } from '../../AppDesign/fassung/5.11.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-suche-tabelle', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 30 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok', quarter: 'Hotel', place: 'Ort' }; }
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, days, kosten: 4850 }];

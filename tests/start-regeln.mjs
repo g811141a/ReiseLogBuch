@@ -5,9 +5,9 @@
 // Seit 3.17.0 (RLB-88): zuletzt verwendetes Reiselogbuch – iPad-Aufbau öffnet es, Startliste bleibt ohne Blau.
 // RLB-84/F-12 (Start ohne Netz) prüft offline-regeln.mjs, RLB-84/F-18 (Löschen → Startliste) ablauf-iphone.mjs.
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.10.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.10.0/tests/hig.mjs';
-import { checkStart, checkRueckkehr, checkSpeicherAlt } from '../../AppDesign/fassung/5.10.0/tests/start.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.11.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.11.0/tests/hig.mjs';
+import { checkStart, checkRueckkehr, checkSpeicherAlt, checkPersist } from '../../AppDesign/fassung/5.11.0/tests/start.mjs';
 const t = pruefung('start-regeln', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const reise = (id, title, start, end, days = {}) => ({ id, title, participants: 'Anna', start, end, transport: ['pkw'], days });
@@ -24,6 +24,24 @@ const b = await t.browser();
 { const p = await t.seite(b, 'iPad quer'); await p.goto(APP);
   t.liste(await checkSpeicherAlt(p, { vorlage: new URL('alt-3.59.3.json', import.meta.url), schluessel: 'reiselogbuch.v1', where: 'iPad quer' }));
   await t.schritt(p, 'Start mit dem Speicher von 3.59.3', async () => {}); await p.close(); }
+// seit 3.68.0 (AppDesign 5.11.0, AD-Bean storage): APD-142/T-33 – erster Start mit dem alten Schlüssel reisetagebuch.v1 (Name vor der Umbenennung): die Daten
+// werden übernommen und mit der ersten Änderung (Darstellung) unter reiselogbuch.v1 gespeichert; APD-142/T-34 – dauerhafter Speicher genau einmal angefordert,
+// der Satz im Mehr-Menü folgt dem Ergebnis (checkPersist)
+{ const p = await t.seite(b, 'iPad quer'); t.ort = 'iPad quer · APD-142/T-33';
+  await p.goto(APP);
+  await p.evaluate(t => { localStorage.clear(); localStorage.setItem('reisetagebuch.v1', JSON.stringify({ settings: {}, trips: t })); }, BEENDET);
+  await p.reload(); await p.waitForTimeout(400);
+  t.ist('APD-142/T-33 alter Schlüssel: Reiselogbücher in der Seitenleiste', await p.locator('#side .side-row[data-id]').evaluateAll(l => l.map(e => e.dataset.id).sort()), ['c', 'd'], 'R-9.2');
+  await t.schritt(p, 'Darstellung → Dunkel', async () => {   // bricht der Schritt ab (z. B. ohne Daten offenes Fenster), meldet t.schritt es – weiter mit APD-142/T-34
+    if (await p.locator('#dlg[open]').count()) await p.evaluate(() => AD.dlg.close());
+    await p.click('#sideMore'); await p.waitForTimeout(200); await p.locator('.menu .mi', { hasText: 'Darstellung' }).click(); await p.waitForTimeout(250);
+    await p.locator('.menu .mi', { hasText: 'Dunkel' }).last().click(); await p.waitForTimeout(250);
+    for (let i = 0; i < 2 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
+  }).catch(() => {});
+  t.ist('APD-142/T-33 danach unter reiselogbuch.v1 gespeichert (Reiselogbücher, Darstellung)', await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('reiselogbuch.v1') || 'null');
+    return d && { trips: d.trips.map(x => x.id).sort(), appearance: d.settings.appearance }; }), { trips: ['c', 'd'], appearance: 'dark' }, 'R-9.2');
+  t.liste(await checkPersist(p, { where: 'iPad quer' }));
+  await p.close(); t.ort = ''; }
 const lade = async (p, trips) => {
   await p.clock.setFixedTime(new Date('2026-08-27T14:32:00'));
   await p.goto(APP);
