@@ -13,6 +13,65 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.68.0 – 12.12.2026
+
+Reiselogbuch 3.68.0 · AppDesign 5.11.0 (Designrichtlinie allgemein 5.11.0) · Designrichtlinie Reiselogbuch 3.68.0 · Zusammenarbeit allgemein 3.26.0
+
+**APD-142 Schritt 4 mit APD-148 – Speichern und Backup über die AD-Beans `storage` und `backup`** (AppDesign APD-142, APD-148; Möglichkeit a APD-142/J-10, Wortlaut
+APD-142/J-11 und Bau-Frage mit Ja beantwortet 12.12.2026, Sitzung AppDesign 0040, im Fenster; gebaut in Sitzung AppDesign 0040 mit einem Hilfsagenten – AppDesign
+`arbeit/APD-142 0040 Stand Hilfsagenten.md`).
+
+- **`index.html`:** Laden und Speichern (`load`, `localStorage`, `lastSnap`, Meldung ‚Speichern fehlgeschlagen‘), der dauerhafte Speicher (`storagePersistent`), Backup erstellen
+  (`saveBackup`, `backupFile`), die Erinnerung (`showBackupReminder`), das Laden (`<input id="importFile">`, Abgleichen oder Ersetzen, Werte je Gerät) und die Zeitstempel
+  für ‚Änderungen verwerfen‘ (`SYNC_STAMPS`) sind entfernt. Die App legt `store = AD.createStorage({ key: 'reiselogbuch.v1', formerKeys: ['reisetagebuch.v1'], normalize,
+  sync, title: 'das Reiselogbuch' })` und `backup = AD.createBackup({ app: 'Reiselogbuch', sync, list: 'trips', perDevice: ['lastTrip'] })` an; `const db = store.data`,
+  `save()` ruft nur noch `store.save()`. Nach den Ereignissen der Bean baut die App nur ihre Ansicht neu: `change` → Liste bzw. Startliste, `load` → ‚Abgleichen‘ bleibt in der
+  Ansicht, ‚Ersetzen‘ beginnt wie beim Start. ‚Änderungen verwerfen‘ nutzt `sync.stamps` und `sync.restoreStamps`. Das Verhalten bleibt wie in 3.67.0.
+- **Prüfungen:** APD-142/T-27 und T-32 in `backup-regeln.mjs` (‚Letztes Backup‘ bleibt beim Laden, Speicher voll); APD-142/T-28 in `backup-regeln.mjs` (Ansicht nach
+  ‚Abgleichen‘ bzw. ‚Ersetzen‘); APD-142/T-33 und T-34 in `start-regeln.mjs` (erster Start mit dem alten Schlüssel `reisetagebuch.v1`, dauerhafter Speicher genau einmal).
+  Gegen den alten Stand waren APD-142/T-27, T-28, T-33 und T-34 grün (das Verhalten gab es, die Prüfung hält es fest). Prüfungen, die innere Namen der App nutzten, rufen jetzt
+  die Schnittstelle (`sync.merge`, `AD.backupFileOf('Reiselogbuch', db)`, `store.replace`).
+- **Fassung 5.10.0 → 5.11.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.11.0/`, `AD_NEEDED` = 5.11.0.
+- AD-Bean: `storage` (neu), `backup` (neu).
+
+Testfälle P-138 (Schritt für Schritt, Zusammenarbeit allgemein 3.26.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Am Gerät soll alles so bleiben wie in 3.67.0 – Speichern und Backup macht jetzt AppDesign. Reihenfolge einhalten: P-138/2
+braucht ein iPad, auf dem heute noch kein Backup erstellt wurde, P-138/3 das Backup aus P-138/1.
+
+**P-138/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.68.0 · erstellt am … · AppDesign 5.11.0‘, darunter ‚Die Daten bleiben in Safari gespeichert, solange
+   das Reiselogbuch auf dem Home-Bildschirm nicht entfernt wird.‘, und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `version-regeln`,
+   `ablauf-markierung-menues` und `ablauf-seitenleiste-kontextmenue`.
+
+**P-138/1 – Backup über die Kachel sichern (iPhone)**
+1. iPhone hochkant, hell; in der Startliste steht unten die gelbe Kachel mit ‚Letztes Backup erstellt am …‘ bzw. ‚Noch kein Backup erstellt.‘ und ‚Backup erstellen‘.
+2. ‚Backup erstellen‘ antippen. Erwartet: das Teilen-Menü öffnet sich.
+3. ‚In Dateien sichern‘ wählen, iCloud Drive als Ort, ‚Sichern‘. Erwartet: kleines Fenster ‚Backup‘ mit ‚✅ Teilen-Menü abgeschlossen für‘, darunter allein in einer Zeile der
+   Dateiname ‚Ω Backup Reiselogbuch JJJJ.MM.TT hh.mm.json‘ und grau ‚Wenn du ‚In Dateien sichern‘ gewählt hast, liegt die Datei im gewählten Ordner.‘
+4. ‚OK‘ antippen. Erwartet: die gelbe Kachel ist weg, ohne dass die Liste springt.
+5. Oben auf ‚…‘ (Mehr) tippen. Erwartet: unter ‚Backup erstellen‘ grau ‚Letztes Backup erstellt am <heute> um <jetzt>‘. Automatisch geprüft in `backup-regeln` und
+   `ablauf-backup-kachel`.
+
+**P-138/2 – Erinnerung nach einem PDF, Backup aus der Erinnerung (iPad)**
+1. iPad quer, hell; auf diesem iPad wurde heute noch kein Backup erstellt (unten in der Seitenleiste steht die gelbe Kachel). Ein Reiselogbuch ist geöffnet.
+2. Oben das PDF des Reiselogbuchs ausgeben und das Drucken-Menü schließen. Erwartet: Fenster ‚Ausgabe V…‘ mit ‚✅ Drucken-Menü geöffnet für‘ und dem Dateinamen, darunter
+   ein Kasten ‚💾 Denk daran, auch ein Backup zu erstellen.‘ mit ‚Letztes Backup …‘ und der Schaltfläche ‚Backup erstellen‘.
+3. Im Kasten ‚Backup erstellen‘ antippen, ‚In Dateien sichern‘, iCloud Drive, ‚Sichern‘. Erwartet: im Kasten steht jetzt statt der Erinnerung ‚✅ Teilen-Menü abgeschlossen für‘
+   mit dem Dateinamen, das Fenster bleibt offen.
+4. Das Fenster schließen. Erwartet: die gelbe Kachel unten in der Seitenleiste ist weg. Automatisch geprüft in `ablauf-p120`.
+
+**P-138/3 – Backup des iPhones am iPad abgleichen (iPad)**
+1. iPad quer, hell; in der Seitenleiste oben auf ‚…‘ (Mehr) tippen, ‚Backup laden‘.
+2. In iCloud Drive die Datei aus P-138/1 wählen. Erwartet: Sprechblase an ‚…‘ mit grau ‚Backup vom <Datum> um <Uhrzeit> (iPhone) mit … Reiselogbüchern.‘ und ob es neuer
+   oder älter ist; darunter die Kachel ‚Abgleichen‘ (blau) und die Kachel ‚Ersetzen‘ (rote Schrift), unten ‚Abbrechen‘.
+3. ‚Abgleichen‘ antippen. Erwartet: das Reiselogbuch bleibt geöffnet, die Seitenleiste bleibt stehen; Fenster ‚Abgleichen‘ mit ‚✅ Abgeglichen mit dem Backup vom iPhone (…)‘
+   und – je nach Stand – ‚Alles war schon auf dem gleichen Stand.‘ oder dem Hinweis auf den Abgleichbericht.
+4. Das Fenster schließen; oben auf ‚…‘ (Mehr) tippen. Erwartet: unter ‚Backup erstellen‘ steht weiter das Backup dieses iPads aus P-138/2 (das Laden zählt nicht als
+   Backup). Automatisch geprüft in `backup-regeln` (APD-142/T-27, APD-142/T-28) und `ablauf-abgleich-ui`.
+
 ## 3.67.0 – 11.12.2026
 
 Reiselogbuch 3.67.0 · AppDesign 5.10.0 (Designrichtlinie allgemein 5.10.0) · Designrichtlinie Reiselogbuch 3.67.0 · Zusammenarbeit allgemein 3.26.0

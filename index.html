@@ -2076,7 +2076,7 @@ function showOutputResult(title, name, result, { over = false } = {}) {
 
 /* ---------- Backup ---------- */
 
-// Seit 3.68.0 (AppDesign 5.11.0, AD-Bean backup, W-6): nach einem Backup die Liste neu (die Kachel ist weg, der Fokus geht auf ‚Mehr‘); nach dem Laden bleibt
+// Seit 3.68.0 (AppDesign 5.11.0, AD-Bean backup, APD-142/W-26): nach einem Backup die Liste neu (die Kachel ist weg, der Fokus geht auf ‚Mehr‘); nach dem Laden bleibt
 // ‚Abgleichen‘ in der aktuellen Ansicht, ‚Ersetzen‘ beginnt wie beim Start. Das offene Fenster schließt die Bean vorher, das Ergebnis zeigt sie danach.
 backup.on('change', () => AD.isPhone() ? render() : renderSide());
 backup.on('load', ({ choice }) => choice === 'merge' && getTrip(currentTripId) ? render() : showTrip(pickStartTrip()?.id));

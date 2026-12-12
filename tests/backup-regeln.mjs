@@ -38,7 +38,7 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
   }
   // seit 3.60.0 (AppDesign 5.0.0, APD-145/T-8): ein Backup aus Reiselogbuch 3.59.3 (AppDesign 4.71.1) lädt mit ‚Ersetzen‘ mit denselben Daten
   if (dev === 'iPad quer' && cs === 'light') t.liste(await checkBackupAlt(p, { list: 'trips', schluessel: 'reiselogbuch.v1', vorlage: new URL('alt-3.59.3.json', import.meta.url), where: t.ort }));
-  // seit 3.68.0 (AppDesign 5.11.0, APD-142/T-7, T-12; AD-Beans backup und storage): ‚Letztes Backup‘ bleibt beim Laden (Abgleichen und Ersetzen);
+  // seit 3.68.0 (AppDesign 5.11.0, APD-142/T-27, T-32; AD-Beans backup und storage): ‚Letztes Backup‘ bleibt beim Laden (Abgleichen und Ersetzen);
   // Speicher voll – ‚Speichern fehlgeschlagen‘, false, der Speicher bleibt
   if (dev === 'iPad quer' && cs === 'light') {
     t.liste(await checkBackupGeraet(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
@@ -47,14 +47,14 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
   await t.schritt(p, 'nach Backup erstellen und laden', async () => {});   // Grundregeln im Endzustand
   await ctx.close();
 }
-// seit 3.68.0 (AppDesign 5.11.0, APD-142/T-8, Ereignis load der AD-Bean backup): nach dem Laden bleibt ‚Abgleichen‘ in der Ansicht (Reiselogbuch und
+// seit 3.68.0 (AppDesign 5.11.0, APD-142/T-28, Ereignis load der AD-Bean backup): nach dem Laden bleibt ‚Abgleichen‘ in der Ansicht (Reiselogbuch und
 // Rollstand des Inhalts bleiben), ‚Ersetzen‘ beginnt wie beim Start (Rollstand wie nach dem Neuladen – Sprung zum ersten offenen Tag). iPad quer hell,
 // ein laufendes Reiselogbuch mit 61 Tagen, Inhalt ans Ende gerollt.
 {
   const lang = { id: 'l', title: 'Sommerreise', participants: 'Anna', start: '2026-07-01', end: '2026-08-30', transport: ['pkw'],
     days: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`2026-07-${String(i + 1).padStart(2, '0')}`, { program: `Tag ${i + 1}` }])) };
   const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, colorScheme: 'light', acceptDownloads: true });
-  const p = await ctx.newPage(); t.ort = 'iPad quer hell · APD-142/T-8';
+  const p = await ctx.newPage(); t.ort = 'iPad quer hell · APD-142/T-28';
   p.on('pageerror', e => t.fehler('', `Skriptfehler der Seite: ${e.message}`));
   await p.clock.setFixedTime(new Date('2026-08-27T14:32:00'));
   await p.goto(new URL('../index.html', import.meta.url).href);
@@ -64,14 +64,14 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
   const start = await lage();
   await p.evaluate(() => { const r = document.querySelector('#rolle'); r.scrollTop = r.scrollHeight; r.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(400);
   const unten = await lage();
-  t.wahr(`APD-142/T-8 Ausgang: ‚Sommerreise‘ offen und ans Ende gerollt (Start ${JSON.stringify(start)}, unten ${JSON.stringify(unten)})`, start.titel === 'Sommerreise' && unten.top - start.top > 200, 'R-9.2');
+  t.wahr(`APD-142/T-28 Ausgang: ‚Sommerreise‘ offen und ans Ende gerollt (Start ${JSON.stringify(start)}, unten ${JSON.stringify(unten)})`, start.titel === 'Sommerreise' && unten.top - start.top > 200, 'R-9.2');
   const datei = await p.evaluate(() => JSON.stringify({ ...JSON.parse(localStorage.getItem('reiselogbuch.v1')), savedAt: Date.now() - 3600e3, savedOn: 'iPhone' }));
-  t.wahr('APD-142/T-8 Abgleichen: Abfrage', await backupLaden(p, { content: datei, wahl: 'Abgleichen' }), 'R-9.2');
+  t.wahr('APD-142/T-28 Abgleichen: Abfrage', await backupLaden(p, { content: datei, wahl: 'Abgleichen' }), 'R-9.2');
   const nachAbgleich = await lage();
-  t.ist('APD-142/T-8 nach ‚Abgleichen‘ bleibt die Ansicht (Reiselogbuch, Rollstand)', nachAbgleich, x => x.titel === 'Sommerreise' && Math.abs(x.top - unten.top) <= 2, 'R-9.2');
-  t.wahr('APD-142/T-8 Ersetzen: Abfrage', await backupLaden(p, { content: datei, wahl: 'Ersetzen' }), 'R-9.2');
+  t.ist('APD-142/T-28 nach ‚Abgleichen‘ bleibt die Ansicht (Reiselogbuch, Rollstand)', nachAbgleich, x => x.titel === 'Sommerreise' && Math.abs(x.top - unten.top) <= 2, 'R-9.2');
+  t.wahr('APD-142/T-28 Ersetzen: Abfrage', await backupLaden(p, { content: datei, wahl: 'Ersetzen' }), 'R-9.2');
   const nachErsetzen = await lage();
-  t.ist(`APD-142/T-8 nach ‚Ersetzen‘ wie beim Start (Rollstand ${start.top} wie nach dem Neuladen)`, nachErsetzen, x => x.titel === 'Sommerreise' && Math.abs(x.top - start.top) <= 2, 'R-9.2');
+  t.ist(`APD-142/T-28 nach ‚Ersetzen‘ wie beim Start (Rollstand ${start.top} wie nach dem Neuladen)`, nachErsetzen, x => x.titel === 'Sommerreise' && Math.abs(x.top - start.top) <= 2, 'R-9.2');
   await t.schritt(p, 'nach Abgleichen und Ersetzen', async () => {});
   await ctx.close();
 }

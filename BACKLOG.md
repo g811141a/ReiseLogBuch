@@ -19,7 +19,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| – | – | – | – |
+| P-138 | 1 | **Reiselogbuch 3.68.0 mit AppDesign 5.11.0 – Speichern und Backup über die AD-Beans `storage` und `backup`** (AppDesign APD-142 Schritt 4, APD-148): P-138/0 Version prüfen, P-138/1 Backup über die Kachel sichern (iPhone), P-138/2 Erinnerung nach einem PDF mit Backup (iPad), P-138/3 Backup des iPhones am iPad abgleichen; Schritte im CHANGELOG 3.68.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -40,6 +40,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| 3.68.0 | **APD-142 Schritt 4 mit APD-148 – Speichern und Backup über die AD-Beans `storage` und `backup`** (AppDesign 5.11.0): eigene Blöcke für Laden, Speichern, Backup und Laden des Backups in `index.html` entfernt, `AD.createStorage(…)`, `AD.createBackup(…)`; Prüfungen APD-142/T-27, T-28, T-32 bis T-34; Usertest P-138 | Reiselogbuch 3.68.0 | 12.12.2026 |
 | P-137 | Geprüft: P-137 alles in Ordnung (Nutzer 12.12.2026, Sitzung AppDesign 0039, im Fenster) – Lage der Liste über die AD-Bean `scrollanchor`: Version prüfen, Liste der Reiselogbücher drehen (iPad), ‚Zuletzt gelöscht‘ mit Kontextmenü drehen (iPad), Startliste drehen (iPhone) | Reiselogbuch 3.67.0 | 12.12.2026 |
 | 3.67.0 | **APD-142 Schritt 3 – Lage der Liste über die AD-Bean `scrollanchor`** (AppDesign 5.10.0): eigener Block in `index.html` entfernt, `AD.createScrollanchor('#side .side-list', …)`; Gegenprobe `drehen:springt` aus AppDesign; Zusammenarbeit 3.26.0 (APD-170); Usertest P-137 | Reiselogbuch 3.67.0 | 11.12.2026 |
 | P-136 | Geprüft: P-136 alles in Ordnung (Nutzer 10.12.2026, Sitzung AppDesign 0034, im Fenster) – rote Läufe sofort allein: Version prüfen | Reiselogbuch 3.66.0 | 10.12.2026 |
