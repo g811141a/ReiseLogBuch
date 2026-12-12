@@ -19,7 +19,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-137 | 1 | **Reiselogbuch 3.67.0 mit AppDesign 5.10.0 – Lage der Liste über die AD-Bean `scrollanchor`** (AppDesign APD-142 Schritt 3, APD-170): P-137/0 Version prüfen, P-137/1 Liste der Reiselogbücher drehen (iPad), P-137/2 ‚Zuletzt gelöscht‘ mit Kontextmenü drehen (iPad), P-137/3 Startliste drehen (iPhone); Schritte im CHANGELOG 3.67.0 | prüfen |
+| – | – | – | – |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -40,6 +40,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-137 | Geprüft: P-137 alles in Ordnung (Nutzer 12.12.2026, Sitzung AppDesign 0039, im Fenster) – Lage der Liste über die AD-Bean `scrollanchor`: Version prüfen, Liste der Reiselogbücher drehen (iPad), ‚Zuletzt gelöscht‘ mit Kontextmenü drehen (iPad), Startliste drehen (iPhone) | Reiselogbuch 3.67.0 | 12.12.2026 |
 | 3.67.0 | **APD-142 Schritt 3 – Lage der Liste über die AD-Bean `scrollanchor`** (AppDesign 5.10.0): eigener Block in `index.html` entfernt, `AD.createScrollanchor('#side .side-list', …)`; Gegenprobe `drehen:springt` aus AppDesign; Zusammenarbeit 3.26.0 (APD-170); Usertest P-137 | Reiselogbuch 3.67.0 | 11.12.2026 |
 | P-136 | Geprüft: P-136 alles in Ordnung (Nutzer 10.12.2026, Sitzung AppDesign 0034, im Fenster) – rote Läufe sofort allein: Version prüfen | Reiselogbuch 3.66.0 | 10.12.2026 |
 | 3.66.0 | **Fassung 5.7.0 → 5.8.0 – rote Läufe sofort allein** (AppDesign APD-147 A): Texte in `tests/README.md` und `tests/alle.mjs`; Usertest P-136 | Reiselogbuch 3.66.0 | 10.12.2026 |
