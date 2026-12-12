@@ -32,6 +32,8 @@ APD-142/J-11 und Bau-Frage mit Ja beantwortet 12.12.2026, Sitzung AppDesign 0040
   Gegen den alten Stand waren APD-142/T-27, T-28, T-33 und T-34 grün (das Verhalten gab es, die Prüfung hält es fest). Prüfungen, die innere Namen der App nutzten, rufen jetzt
   die Schnittstelle (`sync.merge`, `AD.backupFileOf('Reiselogbuch', db)`, `store.replace`).
 - **Fassung 5.10.0 → 5.11.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.11.0/`, `AD_NEEDED` = 5.11.0.
+- **`CLAUDE.md` 3.12.0:** ‚Bedienung im Code‘ nennt die AD-Beans `storage` und `backup`; die Schnittstelle zu ui.js ist nur noch `render()` und `onDialogOpen()`
+  (Wortlaut freigegeben 12.12.2026, Sitzung AppDesign 0040, im Fenster).
 - AD-Bean: `storage` (neu), `backup` (neu).
 
 Testfälle P-138 (Schritt für Schritt, Zusammenarbeit allgemein 3.26.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
