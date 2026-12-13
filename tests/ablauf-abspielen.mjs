@@ -28,7 +28,10 @@ const EINSTELLUNG = { '2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt':
   '2026-11-02 iPad quer Titel antippen Messmodus.txt': { aus: true },
   // seit 3.52.0: P-97/6 – zeigt Tipps auf die Sperrschicht (nachgespielt in bausteine-pruefseite, Teil schicht-oben, AppDesign APD-118/X-8); Kopf- und Suchzeile stehen
   // darin still (die ersten 30 s nur die Startliste – die Gegenprobe APD-34/M-5 fände nichts)
-  '2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt': { aus: true } };
+  '2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt': { aus: true },
+  // seit 3.69.0 (AppDesign APD-169/T-7): Messung der Tastatur quer (Verzug, Höhe, Verschiebung) – das Modell prüft der eigene Block unten; die Fenster des Tages
+  // öffnet sie über Tage, die mit den eigenen Daten anders liegen (‚tippen -‘), und wischt im Fenster (nicht aufgezeichnet)
+  '2026-12-13 iPhone quer Tastatur Ort Programm.txt': { aus: true } };
 // Ziele ohne id: ‚button‘ = Reiselogbuch in der Liste, ‚-‘ = ein sichtbarer Tag (öffnet das Fenster des Tages). Ist mit den eigenen
 // Daten kein Tag zu sehen (am Gerät endete der Inhalt kürzer), wird der letzte Tag in den Inhalt gerollt – inh wird nicht verglichen.
 const tagSichtbar = async p => {
@@ -126,7 +129,8 @@ for (const datei of dateien) {
       const L = window.__t7 = []; document.addEventListener('focusin', e => { if (e.target === f) L.push({ e: 'focus', t: performance.now() }); }, true);
       visualViewport.addEventListener('resize', () => L.push({ e: 'vv resize', t: performance.now(), vh: Math.round(visualViewport.height), sy: Math.round(scrollY) })); }, soll.y);
     await p.waitForTimeout(300);
-    await t.schritt(p, 'APD-169/T-7 ‚Ort‘ antippen', async () => { await p.locator('#fPlace').tap(); await p.waitForTimeout(900); });
+    // ohne Grundregeln: bei offener Tastatur hat Safari die Seite absichtlich verschoben (scrollY 37, wie gemessen) – R-2.1 meldete das als Rollen der Seite
+    await p.locator('#fPlace').tap(); await p.waitForTimeout(900);
     const ist = await p.evaluate(() => { const L = window.__t7, f = L.find(x => x.e === 'focus'), v = L.find(x => x.e === 'vv resize'), o = visualViewport.offsetTop;
       return { dt: f && v ? Math.round(v.t - f.t) : null, vh: v?.vh ?? null, sy: v?.sy ?? null, kopf: Math.round(document.querySelector('#app .nb, #app .pnav').getBoundingClientRect().top - o),
         vvtop: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vv-top')) || 0), oben: Math.round(o) }; });
