@@ -92,7 +92,10 @@ for (const datei of readdirSync(ORDNER).filter(f => f.endsWith('.txt')).sort()) 
   const m = lies(readFileSync(new URL(encodeURIComponent(datei), ORDNER), 'utf8'));
   // seit 3.47.1 (AppDesign APD-109): die Messung ‚Titel antippen‘ hat keine Tastatur – nachgebaut in bausteine-pruefseite, Teil titel-oben
   // seit 3.53.0 (AppDesign APD-121/Y-5): die Messungen ‚Mehr-Schaltfläche oben‘ vom 07.11.2026 haben keine Tastatur – nachgespielt in bausteine-pruefseite, Teil schicht-oben
-  if (!m.app.startsWith('Reiselogbuch') || datei === '2026-11-02 iPad quer Titel antippen Messmodus.txt' || datei.startsWith('2026-11-07 iPhone quer Mehr-Knopf oben')) continue;
+  // seit 3.69.0 (AppDesign APD-169/T-7): die Messung ‚Tastatur quer‘ vom 13.12.2026 beginnt hoch und wird quer gedreht (das Modell bliebe ‚iPhone hoch‘) –
+  // ihre Werte prüft ablauf-abspielen (Block APD-169/T-7) mit dem Modell ‚iPhone quer‘
+  if (!m.app.startsWith('Reiselogbuch') || datei === '2026-11-02 iPad quer Titel antippen Messmodus.txt' || datei.startsWith('2026-11-07 iPhone quer Mehr-Knopf oben')
+    || datei === '2026-12-13 iPhone quer Tastatur Ort Programm.txt') continue;
   const p = await t.seite(b, ansicht(m));
   t.ort = `APD-36/T-8 ${datei.replace(/\.txt$/, '')}`;
   await p.goto(APP);
