@@ -9,7 +9,8 @@ import { pruefung } from '../../AppDesign/fassung/5.12.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.12.0/tests/hig.mjs';
 import { safariModell } from '../../AppDesign/fassung/5.12.0/tests/safari.mjs';
 import { lies, ansicht, spieleAb, schritte } from '../../AppDesign/fassung/5.12.0/tests/abspielen.mjs';
-import { sucheAuf } from '../../AppDesign/fassung/5.12.0/tests/ablauf.mjs';
+import { sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.12.0/tests/ablauf.mjs';
+import { navFertig, ruhe } from '../../AppDesign/fassung/5.12.0/tests/pruefe.mjs';
 // seit 3.57.6 (AppDesign APD-135/Z-14, W-54): Grundregeln nach jedem Schritt (hig) – vorher prüfte t.schritt hier keine
 const t = pruefung('ablauf-abspielen', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href, ORDNER = new URL('../../AppDesign/tests/messungen/', import.meta.url);
@@ -96,6 +97,44 @@ for (const datei of dateien) {
     }
     await p.close();
   }
+}
+// APD-169/T-7 (seit 3.69.0, AppDesign 5.12.0; Messung AppDesign arbeit/APD-169/messung-2026-12-13-0007.txt, als tests/messungen/2026-12-13 iPhone quer
+// Tastatur Ort Programm.txt, Auswertung arbeit/APD-169 0041 Auswertung Messung quer.md): das Safari-Modell iPhone quer ergibt die Werte der Messung – je
+// ‚focus fPlace‘ die erste ‚vv resize‘ danach: Verzug (gemessen 99–128 ms, Modell aufVerzug 100), sichtbare Höhe (110 = 402 − 292) und Safaris Verschiebung
+// (scrollY und offsetTop 37 px, Regel ‚bis zur Mitte‘); danach steht die Kopfzeile wie gemessen bei 0 und --vv-top gleicht die Verschiebung aus. Wie am
+// Gerät: 874 × 402, Text xl, Feld beim Antippen dort, wo der Finger aufsetzte (‚zeiger down … touch fPlace‘). ‚Programm‘ (26 px) nicht: wie hoch das Feld am
+// Gerät war, zeigt die Messung nicht.
+{ const datei = '2026-12-13 iPhone quer Tastatur Ort Programm.txt', m = lies(readFileSync(new URL(encodeURIComponent(datei), ORDNER), 'utf8'));
+  const gemessen = [];
+  m.zeilen.forEach((z, i) => { if (z.ereignis !== 'focus fPlace') return;
+    const v = m.zeilen.slice(i + 1).find(x => x.ereignis === 'vv resize'), d = m.zeilen.slice(0, i).reverse().find(x => /^zeiger down \d+ \d+ touch fPlace/.test(x.ereignis));
+    if (v && d) gemessen.push({ dt: v.t - z.t, vh: v.vh, sy: v.sy, y: +d.ereignis.split(' ')[3] }); });
+  t.wahr(`APD-169/T-7 ${datei}: Messung mit ‚focus fPlace‘ und ‚vv resize‘ gefunden`, gemessen.length >= 3, 'R-4.5');
+  const median = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+  const soll = { dt: median(gemessen.map(g => g.dt)), vh: median(gemessen.map(g => g.vh)), sy: median(gemessen.map(g => g.sy)), y: median(gemessen.map(g => g.y)) };
+  const p = await t.seite(b, { viewport: { width: Math.max(m.breite, m.hoehe), height: Math.min(m.breite, m.hoehe) }, isMobile: true, hasTouch: true });
+  t.ort = `APD-169/T-7 ${datei.replace(/\.txt$/, '')}`;
+  try {
+    await p.goto(APP);
+    await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), trips);
+    await p.reload(); await p.waitForTimeout(400);
+    await textGroesseSetzen(p, (m.zusatz || '').match(/Text (\w+)/)?.[1] || null);
+    if (await p.locator('#side .side-row[data-id="a"]').isVisible()) { await p.locator('#side .side-row[data-id="a"]').click(); await navFertig(p); }
+    await p.locator('#app [data-day]').first().click(); await p.waitForSelector('#dlg[open] #fPlace'); await p.waitForTimeout(700); await ruhe(p);
+    await safariModell(p, 'iPhone quer', { auto: true });
+    await p.evaluate(y => { const f = document.getElementById('fPlace'), c = f.closest('.dlg-body'), r = f.getBoundingClientRect(); c.scrollTop += (r.top + r.height / 2) - y;
+      const L = window.__t7 = []; document.addEventListener('focusin', e => { if (e.target === f) L.push({ e: 'focus', t: performance.now() }); }, true);
+      visualViewport.addEventListener('resize', () => L.push({ e: 'vv resize', t: performance.now(), vh: Math.round(visualViewport.height), sy: Math.round(scrollY) })); }, soll.y);
+    await p.waitForTimeout(300);
+    await t.schritt(p, 'APD-169/T-7 ‚Ort‘ antippen', async () => { await p.locator('#fPlace').tap(); await p.waitForTimeout(900); });
+    const ist = await p.evaluate(() => { const L = window.__t7, f = L.find(x => x.e === 'focus'), v = L.find(x => x.e === 'vv resize'), o = visualViewport.offsetTop;
+      return { dt: f && v ? Math.round(v.t - f.t) : null, vh: v?.vh ?? null, sy: v?.sy ?? null, kopf: Math.round(document.querySelector('#app .nb, #app .pnav').getBoundingClientRect().top - o),
+        vvtop: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vv-top')) || 0), oben: Math.round(o) }; });
+    t.ist(`APD-169/T-7 Verzug Fokus → Tastatur wie gemessen (${gemessen.map(g => g.dt).join(', ')} ms) ± 30 ms`, ist.dt != null && Math.abs(ist.dt - soll.dt) <= 30, true, 'R-4.5');
+    t.ist('APD-169/T-7 sichtbare Höhe bei offener Tastatur wie gemessen', ist.vh, soll.vh, 'R-4.5');
+    t.ist(`APD-169/T-7 Safaris Verschiebung (scrollY) wie gemessen ± 2 px (${soll.sy} px)`, ist.sy != null && Math.abs(ist.sy - soll.sy) <= 2, true, 'R-4.5');
+    t.ist('APD-169/T-7 danach Kopfzeile bei 0 und --vv-top gleich der Verschiebung (wie gemessen)', { kopf: ist.kopf, vvtop: ist.vvtop === ist.oben }, { kopf: 0, vvtop: true }, 'R-4.5');
+  } finally { await p.close(); }
 }
 t.wahr('APD-31/M-6 keine Messdatei des Reiselogbuchs gefunden', dateien.length > 0, 'APD-31');
 await t.ende(b);

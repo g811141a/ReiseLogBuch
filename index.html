@@ -1032,9 +1032,9 @@ function renderDeletedSide(page) {
     ${backup.tileHtml()}`);
   side.querySelector('#sideHide').onclick = toggleSide;
   AD.sourcehighlight.refresh();
-  side.querySelectorAll('[data-id]').forEach(b => AD.onLongPress(b,
-    () => tripContextMenu(b),
-    () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); deletedOpen = b.dataset.id; phoneList = false; render(); })));
+  side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);   // seit 3.69.0 AD-Bean longpress (AppDesign APD-135/B-3.3)
+    l.on('longpress', () => tripContextMenu(b));
+    l.on('tap', () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); deletedOpen = b.dataset.id; phoneList = false; render(); })); });
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
   sideListAnchor.restore();
 }
@@ -1253,9 +1253,9 @@ function renderSide() {
   side.querySelector('#sideHide').onclick = toggleSide;
   AD.sourcehighlight.refresh();   // seit 4.67.0 (AppDesign APD-136): AD-Bean sourcehighlight statt markHeld und markOpener
   // Kurz tippen öffnet; lange drücken zeigt das Kontextmenü (Reiselogbuch einstellen · Reiselogbuch löschen); die Köpfe (.side-sec) tun nichts.
-  side.querySelectorAll('[data-id]').forEach(b => AD.onLongPress(b,
-    () => tripContextMenu(b),
-    () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); showTrip(b.dataset.id, term ? listSearch.text : ''); })));
+  side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);   // seit 3.69.0 AD-Bean longpress (AppDesign APD-135/B-3.3)
+    l.on('longpress', () => tripContextMenu(b));
+    l.on('tap', () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); showTrip(b.dataset.id, term ? listSearch.text : ''); })); });
   listSearch.refresh();
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
   sideListAnchor.restore();
@@ -1395,15 +1395,16 @@ function mountMoodRow(row, ta, onReset, kind = 'mood') {
     const strip = row.querySelector('.scroll');
     strip.scrollLeft = keep;
     AD.mountCap(row);
-    row.querySelectorAll('[data-m]').forEach(b => AD.onLongPress(b,
-      async () => {
+    // R-3.5 (seit 3.46.1, APD-106): Entfernen erst nach 1 s; seit 3.69.0 AD-Bean longpress mit minimumPressDuration 1000 (AppDesign APD-135/B-3.3)
+    row.querySelectorAll('[data-m]').forEach(b => { const l = AD.createLongpress(b, { minimumPressDuration: 1000 });
+      l.on('longpress', async () => {
         if (!await AD.confirmPop(b, `${AD.esc(b.dataset.m)} aus der Schnellauswahl entfernen?`, { label: 'Entfernen', icon: 'trash' })) return;
         db[set.hidden].push(b.dataset.m);
         delete db[set.usage][b.dataset.m];
         save();
         draw();
-      },
-      () => insertEmoji(ta, b.dataset.m), { entfernen: true }));   // R-3.5 (seit 3.46.1, APD-106): Entfernen erst nach 1 s
+      });
+      l.on('tap', () => insertEmoji(ta, b.dataset.m)); });
     row.querySelector('.reset').onclick = async e => {
       if (!await AD.confirmPop(e.currentTarget, 'Standard-Smileys wiederherstellen und alle Zähler auf null setzen?', { label: 'Zurücksetzen', icon: 'rotate-ccw' })) return;
       db[set.usage] = {};

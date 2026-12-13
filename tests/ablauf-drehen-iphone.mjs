@@ -12,11 +12,16 @@
 // angekommen und Lage über zwei Bilder gleich (rotateTo), App bzw. Reiselogbuch aufgebaut, Blatt offen, Rollen fertig (rollRuht). Die Bilder ab der
 // Meldung der Fensterhöhe (M-10 bis M-13) messen weiter während der Bewegung; Gegenprobe APD-157/T-8: lauf.mjs --gegenprobe masse, Fall drehsprung (der
 // Kopf springt nach jedem resize 250 ms lang um 30 px – M-10 bis M-13 rot).
+// Seit 3.69.0 (AppDesign 5.12.0, APD-168, Testfall-Liste AppDesign arbeit/APD-167 0041 Ursachen Wackler.md APD-168/T-1 bis T-6): je ein zweiter Durchgang
+// mit langer Zwischenphase (safariDrehenHoch { phase: 100 }; Standard 30 ms wie gemessen) für Startliste (M-10), Reiselogbuch (M-11) und Blatt (M-12) – das
+// Fenster gleitet beim Drehen nicht (bis AppDesign 5.11.0 glitt es Richtung Zwischenlage und zurück: Kopf bis 26 px daneben). Gegenprobe:
+// PRUEF_GEGENPROBE=fenster:APD-168/T-2 node tests/ablauf-drehen-iphone.mjs – das Fenster gleitet bei jeder Meldung wie bis 5.11.0, APD-168/T-2 rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-drehen-iphone.mjs
 import * as pw from 'playwright';
 import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.12.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.12.0/tests/hig.mjs';
 import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.12.0/tests/safari.mjs';
+import { fensterGegenprobe } from '../../AppDesign/fassung/5.12.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-drehen-iphone', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
@@ -69,6 +74,7 @@ const eigenerRand = p => p.evaluate(() => document.documentElement.style.getProp
 
 const b = await t.browser();
 const p = await t.seite(b, 'iPhone hoch', { theme: 'light' });
+await fensterGegenprobe(p);   // seit 3.69.0: Gegenprobe APD-168/T-2, nur mit PRUEF_GEGENPROBE=fenster:APD-168/T-2 (Fenster gleitet beim Drehen wie bis AppDesign 5.11.0)
 try {
   // M-1 Startliste: hoch → quer → hoch
   await lade(p);
@@ -78,6 +84,10 @@ try {
   await t.schritt(p, 'M-1 Startliste hoch → quer → hoch', async () => { bilder1 = await safariDrehenHoch(p, { bilder: bilderVon('#side .side-head') }); });
   t.ist(`M-10 Startliste: kein Sprung nach dem Drehen (Rand hinkt ${RAND_NACH} ms nach)`, sprung(bilder1, hoehe, vor1.kopf), keinSprung, 'R-8.1');
   t.ist('M-1 Startliste: keine Verschiebung, Kopf wie vorher, Mehr-Schaltfläche trifft', await lage(p, '#side .side-head', '#sideMore'), ohneRest(vor1), 'R-8.1');
+  // APD-168/T-6: zweiter Durchgang mit 100 ms Zwischenphase
+  await t.schritt(p, 'APD-168/T-6 Startliste hoch → quer → hoch, Zwischenphase 100 ms', async () => { bilder1 = await safariDrehenHoch(p, { bilder: bilderVon('#side .side-head'), phase: 100 }); });
+  t.ist('APD-168/T-6 M-10 Startliste (Zwischenphase 100 ms): kein Sprung nach dem Drehen', sprung(bilder1, hoehe, vor1.kopf), keinSprung, 'R-8.1');
+  t.ist('APD-168/T-6 M-1 Startliste (Zwischenphase 100 ms): keine Verschiebung, Kopf wie vorher', await lage(p, '#side .side-head', '#sideMore'), ohneRest(vor1), 'R-8.1');
   // M-5 gleich noch einmal
   let bilder5;
   await t.schritt(p, 'M-5 Startliste ein zweites Mal hoch → quer → hoch', async () => { bilder5 = await safariDrehenHoch(p, { bilder: bilderVon('#side .side-head') }); });
@@ -107,6 +117,10 @@ try {
   t.ist('M-11 Reiselogbuch: kein Sprung von Kopfzeile und oberstem Tag', sprung(bilder2, hoehe, vor2.kopf, tagOben2), keinSprung, 'R-8.1');
   t.ist('M-2 Reiselogbuch: keine Verschiebung, Kopfzeile wie vorher, Zurück-Schaltfläche trifft', await lage(p, '.nb, .pnav', '#back'), ohneRest(vor2), 'R-8.1');
   t.ist('M-2 oben bleibt derselbe Tag', await obersterTag(p), tag2, 'R-8.1');
+  // APD-168/T-6: zweiter Durchgang mit 100 ms Zwischenphase
+  await t.schritt(p, 'APD-168/T-6 Reiselogbuch gerollt, hoch → quer → hoch, Zwischenphase 100 ms', async () => { bilder2 = await safariDrehenHoch(p, { bilder: bilderVon('.nb, .pnav', tag2), phase: 100 }); });
+  t.ist('APD-168/T-6 M-11 Reiselogbuch (Zwischenphase 100 ms): kein Sprung von Kopfzeile und oberstem Tag', sprung(bilder2, hoehe, vor2.kopf, tagOben2), keinSprung, 'R-8.1');
+  t.ist('APD-168/T-6 M-2 Reiselogbuch (Zwischenphase 100 ms): oben bleibt derselbe Tag', await obersterTag(p), tag2, 'R-8.1');
 
   // M-3 Blatt offen (Tag bearbeiten), ohne Fokus in einem Feld
   await p.click('#app [data-day]'); await wait(p, `!!document.querySelector('dialog[open]') && ${RUHIG}`, 'Blatt offen'); await navFertig(p); await ruhe(p);
@@ -118,6 +132,10 @@ try {
   t.ist('M-12 Blatt: kein Sprung nach dem Drehen', sprung(bilder3, hoehe, vor3.kopf), keinSprung, 'R-4.6');
   t.ist('M-3 Blatt: keine Verschiebung, x trifft', await lage(p, '#dlg .dlg-head, dialog[open] header', '#dlgX'), ohneRest(vor3), 'R-4.6');
   t.ist('M-3 Blatt beginnt wie vorher knapp unter der Statusleiste', await blatt(), blatt3, 'R-4.6');
+  // APD-168/T-2: zweiter Durchgang mit 100 ms Zwischenphase – das Fenster gleitet beim Drehen nicht (gegen AppDesign 5.11.0 rot)
+  await t.schritt(p, 'APD-168/T-2 Blatt offen, hoch → quer → hoch, Zwischenphase 100 ms', async () => { bilder3 = await safariDrehenHoch(p, { bilder: bilderVon('#dlg .dlg-head, dialog[open] header'), phase: 100 }); });
+  t.ist('APD-168/T-2 M-12 Blatt (Zwischenphase 100 ms): kein Sprung nach dem Drehen – das Fenster gleitet beim Drehen nicht', sprung(bilder3, hoehe, vor3.kopf), keinSprung, 'R-4.6');
+  t.ist('APD-168/T-2 M-3 Blatt (Zwischenphase 100 ms): beginnt wie vorher knapp unter der Statusleiste', await blatt(), blatt3, 'R-4.6');
 
   // M-4 Tastatur offen: die Verschiebung durch Safari bleibt (APD-36, APD-115) – Größenänderung ohne Drehen darf sie nicht wegnehmen
   const feld = await p.$('dialog[open] textarea, dialog[open] input[type=text]');
