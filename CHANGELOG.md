@@ -29,6 +29,10 @@ beantwortet 13.12.2026, Sitzung AppDesign 0041, im Fenster; gebaut mit einem Hil
 
 - `ablauf-drehen-iphone`: zweite Durchgänge mit 100 ms Zwischenphase für Startliste, Reiselogbuch und Blatt (APD-168/T-2, T-6); Gegenprobe `fenster:APD-168/T-2` rot.
 - `ablauf-abspielen`: APD-169/T-7 spielt die Messung am iPhone quer (13.12.2026) nach – Verzug, sichtbare Höhe und Verschiebung wie gemessen, Kopfzeile danach bei 0.
+- `ablauf-feld-rollen` APD-115/M-5 (nach dem 1. roten Prüflauf, Ursache AppDesign `arbeit/APD-115 0042 Ursache Prüflauf.md`, Möglichkeit a im Fenster gewählt 13.12.2026, Sitzung
+  AppDesign 0042): Mit der gemessenen Tastatur quer (292 px) passen Fokus-Schatten (25 px), Cursorzeile und halbe Zeile nicht über die Tastatur (58 px sichtbar). Dann gilt die
+  Rangfolge von `ui.js` seit 5.0.0 (APD-151): Die Cursorzeile steht ganz über der Tastatur und oben unter dem Schatten, die halbe Zeile darf darunter reichen (ℹ-Meldung).
+  Die App ist unverändert, 3.68.0 zeigt mit 292 px dieselben Zahlen. Gegenprobe `PRUEF_M5=unten` bzw. `oben` rot in Chromium und WebKit.
 - AD-Bean: keine (Prüfungen).
 
 - **Fassung 5.11.0 → 5.12.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.12.0/`, `AD_NEEDED` = 5.12.0.
