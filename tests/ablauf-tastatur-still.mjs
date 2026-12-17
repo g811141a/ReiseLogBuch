@@ -9,11 +9,11 @@
 // sichtbare Fensterinhalt (96 von 84 px), wie Safari dann verschiebt, ist nicht gemessen (Testfälle).
 // Aufruf im Repo-Ordner: node tests/ablauf-tastatur-still.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.11.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.11.0/tests/hig.mjs';
-import { checkTastaturStill, STILL_LEISTEN, STILL_LINKS, sucheAuf } from '../../AppDesign/fassung/5.11.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.11.0/tests/safari.mjs';
-import { lies, ansicht, spieleAb } from '../../AppDesign/fassung/5.11.0/tests/abspielen.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.12.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.12.0/tests/hig.mjs';
+import { checkTastaturStill, STILL_LEISTEN, STILL_LINKS, sucheAuf } from '../../AppDesign/fassung/5.12.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.12.0/tests/safari.mjs';
+import { lies, ansicht, spieleAb } from '../../AppDesign/fassung/5.12.0/tests/abspielen.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 // seit 3.57.6 (AppDesign APD-135/Z-14, W-54): Grundregeln nach jedem Schritt (hig) – vorher prüfte t.schritt hier keine
 const t = pruefung('ablauf-tastatur-still', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
@@ -92,7 +92,10 @@ for (const datei of readdirSync(ORDNER).filter(f => f.endsWith('.txt')).sort()) 
   const m = lies(readFileSync(new URL(encodeURIComponent(datei), ORDNER), 'utf8'));
   // seit 3.47.1 (AppDesign APD-109): die Messung ‚Titel antippen‘ hat keine Tastatur – nachgebaut in bausteine-pruefseite, Teil titel-oben
   // seit 3.53.0 (AppDesign APD-121/Y-5): die Messungen ‚Mehr-Schaltfläche oben‘ vom 07.11.2026 haben keine Tastatur – nachgespielt in bausteine-pruefseite, Teil schicht-oben
-  if (!m.app.startsWith('Reiselogbuch') || datei === '2026-11-02 iPad quer Titel antippen Messmodus.txt' || datei.startsWith('2026-11-07 iPhone quer Mehr-Knopf oben')) continue;
+  // seit 3.69.0 (AppDesign APD-169/T-7): die Messung ‚Tastatur quer‘ vom 13.12.2026 beginnt hoch und wird quer gedreht (das Modell bliebe ‚iPhone hoch‘) –
+  // ihre Werte prüft ablauf-abspielen (Block APD-169/T-7) mit dem Modell ‚iPhone quer‘
+  if (!m.app.startsWith('Reiselogbuch') || datei === '2026-11-02 iPad quer Titel antippen Messmodus.txt' || datei.startsWith('2026-11-07 iPhone quer Mehr-Knopf oben')
+    || datei === '2026-12-13 iPhone quer Tastatur Ort Programm.txt') continue;
   const p = await t.seite(b, ansicht(m));
   t.ort = `APD-36/T-8 ${datei.replace(/\.txt$/, '')}`;
   await p.goto(APP);

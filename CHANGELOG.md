@@ -13,6 +13,67 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.69.0 – 13.12.2026
+
+Reiselogbuch 3.69.0 · AppDesign 5.12.0 (Designrichtlinie allgemein 5.12.0) · Designrichtlinie Reiselogbuch 3.69.0 · Zusammenarbeit allgemein 3.26.0
+
+**APD-135/B-3.3 Schritt 3 – langes Drücken über die AD-Bean `longpress`** (AppDesign APD-135; Möglichkeit c, Zuschnitt c1 und Wortlaut freigegeben 12.12.2026, Bau-Frage mit Ja
+beantwortet 13.12.2026, Sitzung AppDesign 0041, im Fenster; gebaut mit einem Hilfsagenten – AppDesign `arbeit/APD-135 0041 Stand Hilfsagenten.md`).
+
+- **`index.html`:** die 3 Aufrufe von `AD.onLongPress` (2 Kacheln, Smiley-Leiste mit `minimumPressDuration: 1000`) nutzen `AD.createLongpress(…)` mit `.on('longpress')` und `.on('tap')`.
+  Das Verhalten bleibt wie in 3.68.0.
+- **Prüfungen:** `ablauf-beruehren` nutzt die Klasse `.lift-layer` (vorher `.schwebt`).
+- AD-Bean: `longpress` (neu), dazu `highlight` und `liveregion` in AppDesign.
+
+**APD-168, APD-169 – Prüfungen** (AppDesign APD-168, APD-169)
+
+- `ablauf-drehen-iphone`: zweite Durchgänge mit 100 ms Zwischenphase für Startliste, Reiselogbuch und Blatt (APD-168/T-2, T-6); Gegenprobe `fenster:APD-168/T-2` rot.
+- `ablauf-abspielen`: APD-169/T-7 spielt die Messung am iPhone quer (13.12.2026) nach – Verzug, sichtbare Höhe und Verschiebung wie gemessen, Kopfzeile danach bei 0.
+- `ablauf-abspielen` APD-169/T-7: Verzug Fokus → Tastatur jetzt ± 60 ms statt ± 30 ms (3. Start des Prüflaufs, Ursache AppDesign `arbeit/APD-169 0042 Ursache Prüflauf.md`,
+  Möglichkeit b im Fenster gewählt 17.12.2026, Sitzung AppDesign 0042): Nach dem Fokus ist der Hauptthread 30–50 ms beschäftigt, ein Zeitgeber von 100 ms feuerte erst
+  nach 137–148 ms – APD-169/T-7 wackelte an der Grenze (126–142 ms, erlaubt 131). Allein je 3 × grün in Chromium und WebKit, unter Last 2 × grün in WebKit; Gegenprobe
+  `aufVerzug` 0 (Tastatur im nächsten Bild, 28 ms) und 250 (270–277 ms) rot in beiden Browsern.
+- `ablauf-feld-rollen` APD-115/M-5 (nach dem 1. roten Prüflauf, Ursache AppDesign `arbeit/APD-115 0042 Ursache Prüflauf.md`, Möglichkeit a im Fenster gewählt 13.12.2026, Sitzung
+  AppDesign 0042): Mit der gemessenen Tastatur quer (292 px) passen Fokus-Schatten (25 px), Cursorzeile und halbe Zeile nicht über die Tastatur (58 px sichtbar). Dann gilt die
+  Rangfolge von `ui.js` seit 5.0.0 (APD-151): Die Cursorzeile steht ganz über der Tastatur und oben unter dem Schatten, die halbe Zeile darf darunter reichen (ℹ-Meldung).
+  Die App ist unverändert, 3.68.0 zeigt mit 292 px dieselben Zahlen. Gegenprobe `PRUEF_M5=unten` bzw. `oben` rot in Chromium und WebKit.
+- AD-Bean: keine (Prüfungen).
+
+- **Fassung 5.11.0 → 5.12.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.12.0/`, `AD_NEEDED` = 5.12.0.
+
+Testfälle P-139 (Schritt für Schritt, Zusammenarbeit allgemein 3.26.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Am Gerät soll alles so bleiben wie in 3.68.0 – nur das Fenster rückt beim Drehen nicht mehr.
+
+**P-139/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.69.0 · erstellt am … · AppDesign 5.12.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-139/1 – Berühren und langes Drücken einer Kachel (iPad)**
+1. iPad quer, hell; Seitenleiste ‚Reiselogbücher‘ mit mindestens einem Reiselogbuch.
+2. Eine Kachel kurz berühren und loslassen. Erwartet: Die Kachel wird beim Berühren grau, das Reiselogbuch öffnet sich.
+3. Eine Kachel gedrückt halten. Erwartet: Sie hebt sich an, nach etwa 0,6 s öffnet sich ihr Kontextmenü.
+4. Auf ‚…‘ (Mehr) oben drücken, den Finger zur Seite wegziehen und loslassen. Erwartet: Es öffnet sich nichts. Automatisch geprüft in `bean-katalog` (APD-135/T-2 bis T-7) und
+   `ablauf-beruehren`.
+
+**P-139/2 – Smiley entfernen (iPhone)**
+1. iPhone hochkant, hell; einen Tag öffnen, im Fenster des Tages die Smiley-Leiste.
+2. Einen Smiley gedrückt halten. Erwartet: Er hebt sich auf einem hellen Kreis über die Leiste, nach etwa 1 s fragt die App, ob er entfernt werden soll.
+3. Die Frage abbrechen, dann einen Smiley gedrückt halten und den Finger seitlich wegziehen. Erwartet: Er senkt sich wieder, keine Frage. Automatisch geprüft in `ablauf-smiley-leiste`.
+
+**P-139/3 – Drehen mit offenem Fenster (iPhone, App vom Home-Bildschirm)**
+1. iPhone hochkant; einen Tag öffnen (Fenster des Tages offen, keine Tastatur).
+2. iPhone quer drehen, dann wieder hochkant.
+3. Erwartet: Der Kopf des Fensters steht nach dem Zurückdrehen oben und rückt dabei nicht sichtbar nach unten und zurück. Automatisch geprüft in `ablauf-drehen-iphone`
+   (APD-129/M-12, APD-168/T-2).
+
+**P-139/4 – Feld bei offener Tastatur (iPhone quer)**
+1. iPhone quer; einen Tag öffnen.
+2. Ins Feld ‚Ort‘ tippen. Erwartet: Die Tastatur erscheint, das Feld ‚Ort‘ steht ganz sichtbar über der Tastatur, sein oberer Rand ist nicht abgeschnitten.
+3. Die Tastatur schließen und dasselbe mit ‚Programm‘. Erwartet: ebenso. Automatisch geprüft in `ablauf-fenster` (APD-151/M-8) und `ablauf-abspielen` (APD-169/T-7).
+
 ## 3.68.0 – 12.12.2026
 
 Reiselogbuch 3.68.0 · AppDesign 5.11.0 (Designrichtlinie allgemein 5.11.0) · Designrichtlinie Reiselogbuch 3.68.0 · Zusammenarbeit allgemein 3.26.0

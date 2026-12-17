@@ -8,13 +8,14 @@
 // Aufruf im Repo-Ordner: node tests/ablauf-feld-rollen.mjs
 //   PRUEF_V=alt …     Gegenprobe: ui.js der Fassung 4.55.0 – M-1 bis M-3 (rollt zu weit), M-7 und M-11 müssen rot werden
 //   PRUEF_FOKUS=alt … Gegenprobe Modell: ohne APD-115/N-16 (Safari verschiebt auch bei selbst gesetztem Fokus) – M-7/M-11 rot
+//   PRUEF_M5=unten|oben … Gegenprobe M-5 (seit 3.69.0): Cursorzeile 20 px unter die Tastatur bzw. 10 px unter den Schatten verschoben – M-5 muss rot werden
 //   PRUEF_ANSICHT='iPhone quer' …   nur eine Ansicht (während der Arbeit)
 import * as pw from 'playwright';
 import { readFileSync } from 'node:fs';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.11.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.11.0/tests/hig.mjs';
-import { checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.11.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.11.0/tests/safari.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.12.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.12.0/tests/hig.mjs';
+import { checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.12.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.12.0/tests/safari.mjs';
 const t = pruefung('ablauf-feld-rollen', pw, { out: new URL('out/', import.meta.url), hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }) });
 const heute = process.env.PRUEF_V === 'alt';
 const APP = new URL('../index.html', import.meta.url).href;
@@ -93,17 +94,31 @@ for (const ansicht of ['iPhone hoch', 'iPad quer', 'iPad hoch', 'iPhone quer'].f
       const z = await p.evaluate(() => { const f = document.querySelector('#fProgram'), r = f.getBoundingClientRect(), lh = parseFloat(getComputedStyle(f).lineHeight);
         const sicht = Math.min(f.closest('.dlg-body').getBoundingClientRect().bottom, innerHeight); return { x: r.left + 40, y: Math.min(r.bottom, sicht) - lh, lh }; });
       await p.touchscreen.tap(z.x, z.y); await p.waitForTimeout(800);
+      // Gegenprobe (Reiselogbuch 3.69.0): PRUEF_M5=unten bzw. oben verschiebt die Cursorzeile danach um 20 px unter die Tastatur bzw. 10 px unter den Schatten – M-5 muss rot werden
+      if (process.env.PRUEF_M5) await p.evaluate(d => { document.querySelector('#fProgram').closest('.dlg-body').scrollTop += d; }, process.env.PRUEF_M5 === 'oben' ? 10 : -20);
       const l = await p.evaluate(() => { const o = __safari.top(), f = document.querySelector('#fProgram'), s = getComputedStyle(f), lh = parseFloat(s.lineHeight);
+        // Fokus-Umrandung und Schatten über der Oberkante (wie fokusRand in ui.js)
+        let rand = s.outlineStyle !== 'none' ? (parseFloat(s.outlineWidth) || 0) + (parseFloat(s.outlineOffset) || 0) : 0;
+        for (const b of s.boxShadow === 'none' ? [] : s.boxShadow.replace(/\([^)]*\)/g, '').split(',')) {
+          if (/inset/.test(b)) continue;
+          const [, y = 0, blur = 0, spread = 0] = (b.match(/-?[\d.]+px/g) || []).map(parseFloat);
+          rand = Math.max(rand, blur + spread - y);
+        }
         // Cursorzeile aus dem Spiegel (wie ui.js)
         const r = f.getBoundingClientRect(), m = document.createElement('div');
         for (const k of ['boxSizing', 'width', 'fontFamily', 'fontSize', 'lineHeight', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderLeftWidth', 'borderRightWidth', 'borderStyle']) m.style[k] = s[k];
         Object.assign(m.style, { position: 'absolute', visibility: 'hidden', left: '-9999px', top: '0', whiteSpace: 'pre-wrap', overflowWrap: 'break-word' });
         m.textContent = f.value.slice(0, f.selectionEnd); const k = document.createElement('span'); k.textContent = '​'; m.append(k); document.body.append(m);
         const top = r.top + parseFloat(s.borderTopWidth) + k.offsetTop - o; m.remove();
-        return { top: Math.round(top), unten: Math.round(top + lh * 1.5), kb: __safari.hoehe(), pan: __safari.top(), fokus: document.activeElement === f, ct: Math.round(f.closest('.dlg-body').getBoundingClientRect().top - o) }; });
+        return { top: Math.round(top), zu: Math.round(top + lh), unten: Math.round(top + lh * 1.5), lh, rand: Math.ceil(rand), kb: __safari.hoehe(), pan: __safari.top(), fokus: document.activeElement === f, ct: Math.round(f.closest('.dlg-body').getBoundingClientRect().top - o) }; });
+      // seit 3.69.0: passen Schatten, Cursorzeile und halbe Zeile nicht zwischen Fensterkopf und Tastatur (iPhone quer, Tastatur 292 px, APD-169), gilt die Rangfolge
+      // von ui.js (feldZeigen, seit 5.0.0 APD-151): Cursorzeile ganz über der Tastatur, oben unter dem Schatten – die halbe Zeile darf unter die Tastatur reichen
+      const knapp = l.kb - l.ct - l.rand < l.lh * 1.5;
       if (!l.fokus) E('APD-115/M-5', 'langer Verlauf: kein Fokus');
-      else if (l.unten > l.kb + 1 || l.top < l.ct - 1) E('APD-115/M-5', `langer Verlauf: Cursorzeile ${l.top}–${l.unten} px (mit ½ Zeile) nicht zwischen Fensterkopf (${l.ct}) und Tastatur (${l.kb})${l.pan ? ` · Safari verschiebt im Modell ${l.pan} px` : ''}`);
-      else if (l.pan) console.log(`ℹ ${t.ort} APD-115/M-5: Safari verschiebt im Modell ${l.pan} px (hohes Feld, am Gerät nicht gemessen)`);
+      else if (knapp && (l.zu > l.kb + 1 || l.top < l.ct + l.rand - 1)) E('APD-115/M-5', `langer Verlauf, Platz knapp: Cursorzeile ${l.top}–${l.zu} px nicht zwischen Fensterkopf mit Schatten (${l.ct} + ${l.rand}) und Tastatur (${l.kb})${l.pan ? ` · Safari verschiebt im Modell ${l.pan} px` : ''}`);
+      else if (!knapp && (l.unten > l.kb + 1 || l.top < l.ct - 1)) E('APD-115/M-5', `langer Verlauf: Cursorzeile ${l.top}–${l.unten} px (mit ½ Zeile) nicht zwischen Fensterkopf (${l.ct}) und Tastatur (${l.kb})${l.pan ? ` · Safari verschiebt im Modell ${l.pan} px` : ''}`);
+      else { if (knapp && l.unten > l.kb) console.log(`ℹ ${t.ort} APD-115/M-5: Platz knapp (${l.kb - l.ct} px für Schatten ${l.rand} px und 1½ Zeilen) – die halbe Zeile reicht ${l.unten - l.kb} px unter die Tastatur (Rangfolge ui.js, APD-151)`);
+        if (l.pan) console.log(`ℹ ${t.ort} APD-115/M-5: Safari verschiebt im Modell ${l.pan} px (hohes Feld, am Gerät nicht gemessen)`); }
       // APD-115/M-6: am Ende zwei neue Zeilen tippen – die Cursorzeile bleibt über der Tastatur
       await p.evaluate(() => { const f = document.querySelector('#fProgram'); f.setSelectionRange(f.value.length, f.value.length); });
       for (let i = 0; i < 2; i++) { await p.keyboard.press('Enter'); await p.keyboard.type('Neue Zeile ' + (i + 1)); await p.waitForTimeout(250); }
