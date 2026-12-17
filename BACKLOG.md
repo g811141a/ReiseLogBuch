@@ -19,7 +19,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-139 | 1 | **Reiselogbuch 3.69.0 mit AppDesign 5.12.0 – AD-Beans `highlight`, `longpress`, `liveregion`; Fenster gleitet beim Drehen nicht mehr** (AppDesign APD-135/B-3.3 Schritt 3, APD-167, APD-168, APD-169): P-139/0 Version prüfen, P-139/1 Berühren und langes Drücken einer Kachel (iPad), P-139/2 Smiley entfernen (iPhone), P-139/3 Drehen mit offenem Fenster (iPhone), P-139/4 Feld bei offener Tastatur (iPhone quer); Schritte im CHANGELOG 3.69.0 | prüfen |
+| P-139 | 1 | **Reiselogbuch 3.69.0 mit AppDesign 5.12.0 – AD-Beans `highlight`, `longpress`, `liveregion`; Fenster gleitet beim Drehen nicht mehr** (AppDesign APD-135/B-3.3 Schritt 3, APD-167, APD-168, APD-169): P-139/0 Version prüfen, P-139/1 Berühren und langes Drücken einer Kachel (iPad), P-139/2 Smiley entfernen (iPhone), P-139/3 Drehen mit offenem Fenster (iPhone), P-139/4 Feld bei offener Tastatur (iPhone quer); Schritte im CHANGELOG 3.69.0 · **Rückmeldung 17.12.2026 (Sitzung AppDesign 0042):** P-139/0, /2, /3, /4 ok; **P-139/1 nicht ok** – langes Drücken auf die gewählte (blaue) Kachel: mit offenem Kontextmenü wird der kleine Text dunkelgrau und ist auf Blau unlesbar, die Schriftfarbe soll bleiben (Ursache `design.css` `#side .side-row.on small` stärker als `.side-row.current small`, schon in 3.68.0) | nicht ok (/1) |
 
 ## 2. Weitere Themen (in Klärung)
 
