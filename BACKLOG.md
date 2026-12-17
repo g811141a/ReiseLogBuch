@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 13.12.2026** · Aktuelle Version: Reiselogbuch 3.69.0 · AppDesign 5.12.0
+**Stand 17.12.2026** · Aktuelle Version: Reiselogbuch 3.69.0 · AppDesign 5.12.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -26,6 +26,7 @@ Keine Punkte bereit.
 | Nr. | Prio | Thema | Gilt | Status |
 |---|---|---|---|---|
 | RLB-134 | 2 | **Quartierliste: nur so breit wie die breiteste Zeile, Linien wie in der Tageskachel (rechts nicht bis zum Rahmen)** – Wunsch des Nutzers im Usertest P-133/1 (05.12.2026, Sitzung AppDesign 0027), gesehen auf iPhone und iPad. Heute: Liste `.ilist` (iPhone, iPad ab AX1) in ganzer Breite, Linie links 16 px eingerückt, rechts bis zum Rahmen; Tageskachel `.box` links und rechts 16 px; iPad mit normaler Schrift als Tabelle (`table-wrap fit`). Vor dem Muster klären: allgemein (Linien von `.ilist` gelten für alle Listen) oder App, Apple-Abgleich; Notiz `AppDesign/arbeit/APD-142 0027 Quartierliste.md` | Reiselogbuch (allgemein prüfen) | offen |
+| RLB-135 | 2 | **Gegenproben `PRUEF_V=alt` greifen nicht mehr** – Fund beim Prüflauf 3.69.0 (17.12.2026, Sitzung AppDesign 0042, `arbeit/APD-115 0042 Behebung und Prüflauf 2.md` in AppDesign; ins Backlog im Fenster, Priorität 2): `ablauf-feld-rollen` ersetzt nur `fassung/4.56.0/ui.js`, `ablauf-feld-cursor` und `regeln-ablauf` nur `fassung/4.57.0/ui.js` durch eine alte Fassung – die App lädt heute `fassung/5.12.0/`, der Austausch greift nicht, die Gegenprobe wird grün statt rot (`ablauf-feld-rollen` mit `PRUEF_V=alt`: ‚alles in Ordnung‘). Vorschlag: die `ui.js` jeder Fassung ersetzen und rot melden, wenn eine Gegenprobe nichts ersetzt hat | App | offen |
 | RLB-6 | 3 | Ausschreibungstexte (Reiseveranstalter) in Reiselogbücher umwandeln – für erledigte **und** geplante Reisen: Titel, Zeitraum, Reisemittel; je Tag das Programm („1. Tag“ → echtes Datum, Text wie in der Ausschreibung); Quartiere mit Ort, falls genannt; übrige Felder bleiben leer | Reiselogbuch | offen |
 
 ## 3. Später
