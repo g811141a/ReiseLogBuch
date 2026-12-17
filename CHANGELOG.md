@@ -29,6 +29,10 @@ beantwortet 13.12.2026, Sitzung AppDesign 0041, im Fenster; gebaut mit einem Hil
 
 - `ablauf-drehen-iphone`: zweite Durchgänge mit 100 ms Zwischenphase für Startliste, Reiselogbuch und Blatt (APD-168/T-2, T-6); Gegenprobe `fenster:APD-168/T-2` rot.
 - `ablauf-abspielen`: APD-169/T-7 spielt die Messung am iPhone quer (13.12.2026) nach – Verzug, sichtbare Höhe und Verschiebung wie gemessen, Kopfzeile danach bei 0.
+- `ablauf-abspielen` APD-169/T-7: Verzug Fokus → Tastatur jetzt ± 60 ms statt ± 30 ms (3. Start des Prüflaufs, Ursache AppDesign `arbeit/APD-169 0042 Ursache Prüflauf.md`,
+  Möglichkeit b im Fenster gewählt 17.12.2026, Sitzung AppDesign 0042): Nach dem Fokus ist der Hauptthread 30–50 ms beschäftigt, ein Zeitgeber von 100 ms feuerte erst
+  nach 137–148 ms – APD-169/T-7 wackelte an der Grenze (126–142 ms, erlaubt 131). Allein je 3 × grün in Chromium und WebKit, unter Last 2 × grün in WebKit; Gegenprobe
+  `aufVerzug` 0 (Tastatur im nächsten Bild, 28 ms) und 250 (270–277 ms) rot in beiden Browsern.
 - `ablauf-feld-rollen` APD-115/M-5 (nach dem 1. roten Prüflauf, Ursache AppDesign `arbeit/APD-115 0042 Ursache Prüflauf.md`, Möglichkeit a im Fenster gewählt 13.12.2026, Sitzung
   AppDesign 0042): Mit der gemessenen Tastatur quer (292 px) passen Fokus-Schatten (25 px), Cursorzeile und halbe Zeile nicht über die Tastatur (58 px sichtbar). Dann gilt die
   Rangfolge von `ui.js` seit 5.0.0 (APD-151): Die Cursorzeile steht ganz über der Tastatur und oben unter dem Schatten, die halbe Zeile darf darunter reichen (ℹ-Meldung).

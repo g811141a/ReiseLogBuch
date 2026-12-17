@@ -134,7 +134,9 @@ for (const datei of dateien) {
     const ist = await p.evaluate(() => { const L = window.__t7, f = L.find(x => x.e === 'focus'), v = L.find(x => x.e === 'vv resize'), o = visualViewport.offsetTop;
       return { dt: f && v ? Math.round(v.t - f.t) : null, vh: v?.vh ?? null, sy: v?.sy ?? null, kopf: Math.round(document.querySelector('#app .nb, #app .pnav').getBoundingClientRect().top - o),
         vvtop: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vv-top')) || 0), oben: Math.round(o) }; });
-    t.ist(`APD-169/T-7 Verzug Fokus → Tastatur wie gemessen (${gemessen.map(g => g.dt).join(', ')} ms) ± 30 ms`, ist.dt != null && Math.abs(ist.dt - soll.dt) <= 30, true, 'R-4.5');
+    // ± 60 ms (seit dem 3. Start des Prüflaufs 3.69.0, Möglichkeit b im Fenster gewählt 17.12.2026, AppDesign arbeit/APD-169 0042 Ursache Prüflauf.md): nach dem Fokus
+    // ist der Hauptthread 30–50 ms beschäftigt, jeder Zeitgeber kommt so viel später – mit ± 30 ms wackelte APD-169/T-7 an der Grenze (126–142 ms)
+    t.ist(`APD-169/T-7 Verzug Fokus → Tastatur wie gemessen (${gemessen.map(g => g.dt).join(', ')} ms) ± 60 ms (ist ${ist.dt} ms)`, ist.dt != null && Math.abs(ist.dt - soll.dt) <= 60, true, 'R-4.5');
     t.ist('APD-169/T-7 sichtbare Höhe bei offener Tastatur wie gemessen', ist.vh, soll.vh, 'R-4.5');
     t.ist(`APD-169/T-7 Safaris Verschiebung (scrollY) wie gemessen ± 2 px (${soll.sy} px)`, ist.sy != null && Math.abs(ist.sy - soll.sy) <= 2, true, 'R-4.5');
     t.ist('APD-169/T-7 danach Kopfzeile bei 0 und --vv-top gleich der Verschiebung (wie gemessen)', { kopf: ist.kopf, vvtop: ist.vvtop === ist.oben }, { kopf: 0, vvtop: true }, 'R-4.5');
