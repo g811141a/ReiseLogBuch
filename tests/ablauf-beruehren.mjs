@@ -15,11 +15,13 @@
 // antippen öffnet ihn genau einmal. Rot gegen 3.47.1 (W-5).
 // Seit 3.57.12 (AppDesign P-118/F-1, R-3.6 Variante B): jede Schaltfläche hebt sich und wird größer, auch außerhalb der Leisten – geprüft am
 // Vorschlag ‚Weiterfahrt nach …‘ im Fenster eines Tages (Textschaltfläche, Faktor aus der Breite). Rot gegen 3.57.11.
+// Seit 3.69.1 (AppDesign 5.12.1, Rückmeldung P-139/1, R-7.1): die gewählte Kachel behält mit offenem Kontextmenü ihre Farben (P-139/F-1 bis P-139/F-3, iPad hell und
+// dunkel). Rot gegen 3.69.0.
 // Aufruf im Repo-Ordner: node tests/ablauf-beruehren.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.12.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.12.0/tests/hig.mjs';
-import { checkBeruehren, checkAnheben, wischKlick } from '../../AppDesign/fassung/5.12.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.12.1/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.12.1/tests/hig.mjs';
+import { checkBeruehren, checkAnheben, wischKlick, langDruecken } from '../../AppDesign/fassung/5.12.1/tests/ablauf.mjs';
 const t = pruefung('ablauf-beruehren', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
@@ -48,6 +50,19 @@ for (const [ansicht, theme, ruhig] of [['iPad quer', 'light', false], ['iPad que
       zeile: phone ? '#pdays [data-day]:nth-child(2)' : '#app tbody tr[data-day]:nth-child(2)', rollen: '#app > .rolle', where: 'Kopfzeile und Tage' })));
     // Seitenleiste (iPad quer): Zeile ‚Toskana‘ (die aktuelle bleibt blau)
     if (!phone) await t.schritt(p, 'Seitenleiste', async () => t.liste(await checkBeruehren(p, { knopf: '#sideMore', zeile: '#side .side-row[data-id="b"]', where: 'Seitenleiste' })));
+    // P-139/F-1 bis P-139/F-3 (seit 3.69.1, AppDesign 5.12.1, R-7.1; Rückmeldung P-139/1 vom 17.12.2026): die gewählte (blaue) Kachel lange drücken – mit offenem
+    // Kontextmenü behalten Titel und kleiner Text ihre Farbe (bis 3.69.0 wurde der kleine Text grau, #side .side-row.on small), nach dem Schließen sieht sie aus wie vorher
+    if (!phone) await t.schritt(p, 'P-139 gewählte Kachel mit Kontextmenü', async () => {
+      const sel = '#side .side-row.current[data-id="a"]', farben = () => p.evaluate(s => { const e = document.querySelector(s); if (!e) return null;
+        const c = el => el ? getComputedStyle(el).color : null; return { bg: getComputedStyle(e).backgroundColor, titel: c(e.querySelector('.t')), klein: c(e.querySelector('small')) }; }, sel);
+      const vorher = await farben();
+      t.wahr('P-139/F-1 Vorbereitung: gewählte Kachel ‚Australien‘ mit Titel und kleinem Text', !!vorher?.titel && !!vorher?.klein, 'R-7.1');
+      const m = await langDruecken(p, sel); t.wahr(`P-139/F-1 Kontextmenü der gewählten Kachel offen${m ? ` (${m})` : ''}`, !m, 'R-7.1');
+      t.ist('P-139/F-1 mit offenem Kontextmenü: Hintergrund, Titel und kleiner Text wie vorher', await farben(), vorher, 'R-7.1');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(400); await navFertig(p);
+      t.wahr('P-139/F-3 Kontextmenü geschlossen', !(await p.locator('.menu.kontext').count()), 'R-7.1');
+      t.ist('P-139/F-3 nach dem Schließen: Kachel wie vorher', await farben(), vorher, 'R-7.1');
+    });
     // APD-107/S-10: schwebende Schaltfläche ‚Nach oben‘
     // (nur wo die schwebenden Schaltflächen zu sehen sind – iPad quer stehen sie still, wenn der Inhalt passt: .fab.still)
     if (await p.evaluate(() => !!document.querySelector('#toTop')?.getClientRects().length))

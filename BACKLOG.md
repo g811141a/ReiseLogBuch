@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 17.12.2026** · Aktuelle Version: Reiselogbuch 3.69.0 · AppDesign 5.12.0
+**Stand 17.12.2026** · Aktuelle Version: Reiselogbuch 3.69.1 · AppDesign 5.12.1
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -19,7 +19,7 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-139 | 1 | **Reiselogbuch 3.69.0 mit AppDesign 5.12.0 – AD-Beans `highlight`, `longpress`, `liveregion`; Fenster gleitet beim Drehen nicht mehr** (AppDesign APD-135/B-3.3 Schritt 3, APD-167, APD-168, APD-169): P-139/0 Version prüfen, P-139/1 Berühren und langes Drücken einer Kachel (iPad), P-139/2 Smiley entfernen (iPhone), P-139/3 Drehen mit offenem Fenster (iPhone), P-139/4 Feld bei offener Tastatur (iPhone quer); Schritte im CHANGELOG 3.69.0 · **Rückmeldung 17.12.2026 (Sitzung AppDesign 0042):** P-139/0, /2, /3, /4 ok; **P-139/1 nicht ok** – langes Drücken auf die gewählte (blaue) Kachel: mit offenem Kontextmenü wird der kleine Text dunkelgrau und ist auf Blau unlesbar, die Schriftfarbe soll bleiben (Ursache `design.css` `#side .side-row.on small` stärker als `.side-row.current small`, schon in 3.68.0) | nicht ok (/1) |
+| P-140 | 1 | **Reiselogbuch 3.69.1 mit AppDesign 5.12.1 – gewählte Kachel behält mit offenem Kontextmenü ihre Farben** (Rückmeldung P-139/1, AppDesign R-7.1): P-140/0 Version prüfen, P-140/1 Gewählte Kachel mit Kontextmenü (iPad); Schritte im CHANGELOG 3.69.1 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -41,6 +41,8 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| 3.69.1 | **P-139/1 – gewählte Kachel behält mit offenem Kontextmenü ihre Farben** (AppDesign 5.12.1, R-7.1): Fassung 5.12.1; Prüfung `ablauf-beruehren` P-139/F-1 bis P-139/F-3; Usertest P-140 | 3.69.1 | 17.12.2026 |
+| P-139 | Geprüft: P-139/0, /2, /3, /4 in Ordnung, **P-139/1 nicht ok** (Text der gewählten Kachel mit Kontextmenü grau – behoben in 3.69.1, Usertest P-140) (Nutzer 17.12.2026, Sitzung AppDesign 0042) | 3.69.0 | 17.12.2026 |
 | 3.69.0 | **APD-135/B-3.3 Schritt 3 – langes Drücken über die AD-Bean `longpress`** (AppDesign 5.12.0): 3 Aufrufe `AD.onLongPress` → `AD.createLongpress(…)`; Prüfungen APD-168 (100 ms) und APD-169/T-7; Usertest P-139 | Reiselogbuch 3.69.0 | 13.12.2026 |
 | 3.68.0 | **APD-142 Schritt 4 mit APD-148 – Speichern und Backup über die AD-Beans `storage` und `backup`** (AppDesign 5.11.0): eigene Blöcke für Laden, Speichern, Backup und Laden des Backups in `index.html` entfernt, `AD.createStorage(…)`, `AD.createBackup(…)`; Prüfungen APD-142/T-27, T-28, T-32 bis T-34; Usertest P-138 | Reiselogbuch 3.68.0 | 12.12.2026 |
 | P-138 | Geprüft: P-138 alles in Ordnung (Nutzer 12.12.2026, Sitzung AppDesign 0040, im Fenster) – Speichern und Backup über die AD-Beans `storage` und `backup`: Version prüfen, Backup über die Kachel sichern (iPhone), Erinnerung nach einem PDF mit Backup (iPad), Backup des iPhones am iPad abgleichen | Reiselogbuch 3.68.0 | 12.12.2026 |

@@ -13,6 +13,38 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.69.1 – 17.12.2026
+
+Reiselogbuch 3.69.1 · AppDesign 5.12.1 (Designrichtlinie allgemein 5.12.1) · Designrichtlinie Reiselogbuch 3.69.1 · Zusammenarbeit allgemein 3.27.0
+
+Korrekturversion nach der Rückmeldung P-139/1 (17.12.2026): Möglichkeit a, Vorprüfung b und Bau-Frage mit Ja beantwortet (Sitzung AppDesign 0042, im Fenster – AppDesign
+`arbeit/P-139 0042 Korrektur gewählte Kachel.md`).
+
+**P-139/1 – gewählte Kachel behält mit offenem Kontextmenü ihre Farben** (AppDesign 5.12.1, R-7.1)
+
+- In der App ändert sich nur die Fassung: `design.css` von AppDesign 5.12.1 hält den kleinen Text der blauen Kachel weiß (85 %), auch während ihr Kontextmenü offen ist – bis 3.69.0
+  wurde er grau und war auf Blau unlesbar (schon in 3.68.0 so).
+- **Prüfung:** `ablauf-beruehren` P-139/F-1 bis P-139/F-3 (iPad quer hell und dunkel): die gewählte Kachel lange drücken – mit offenem Kontextmenü Hintergrund, Titel und kleiner Text wie
+  vorher; nach dem Schließen wie vorher. Gegen 3.69.0 rot (Vorprüfung b in Chromium: kleiner Text `rgb(110, 110, 115)` bzw. dunkel `rgb(152, 152, 157)` statt `rgba(255, 255, 255, 0.85)`).
+- AD-Bean: keine (eine Farbregel der Seitenleiste in AppDesign).
+
+- **Fassung 5.12.0 → 5.12.1:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.12.1/`, `AD_NEEDED` = 5.12.1.
+
+Testfälle P-140 (Schritt für Schritt, Zusammenarbeit allgemein 3.27.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-140/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.69.1 · erstellt am … · AppDesign 5.12.1‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-140/1 – Gewählte Kachel mit Kontextmenü (iPad)**
+1. iPad quer, hell; in der Seitenleiste ‚Reiselogbücher‘ ein Reiselogbuch antippen, so dass seine Kachel blau ist.
+2. Diese blaue Kachel gedrückt halten, bis ihr Kontextmenü offen ist. Erwartet: Titel und kleiner Text der Kachel bleiben weiß und gut lesbar, die Kachel bleibt blau.
+3. Das Menü schließen (daneben tippen). Erwartet: Die Kachel sieht aus wie vorher. Dasselbe in dunkel. Automatisch geprüft in `ablauf-beruehren` (P-139/F-1 bis P-139/F-3).
+
 ## 3.69.0 – 13.12.2026
 
 Reiselogbuch 3.69.0 · AppDesign 5.12.0 (Designrichtlinie allgemein 5.12.0) · Designrichtlinie Reiselogbuch 3.69.0 · Zusammenarbeit allgemein 3.26.0
