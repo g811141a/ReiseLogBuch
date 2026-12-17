@@ -11,9 +11,9 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Gilt | bereit seit |
 |---|---|---|---|---|
-| – | – | – | – | – |
+| P-139/1 | 1 | **Korrektur: gewählte Kachel behält mit offenem Kontextmenü ihre Farben** – fertig vorbereitet als Reiselogbuch 3.69.1 mit AppDesign 5.12.1 auf `vorbereitung-3.69.1` (Fassung 5.12.1, Prüfung `ablauf-beruehren` P-139/F-1 bis P-139/F-3, CHANGELOG mit Usertest P-140). Nicht sofort veröffentlichen, sondern mit der nächsten vollen Version (Nutzer 17.12.2026, Sitzung AppDesign 0042, im Fenster) | App (AppDesign 5.12.1) | 17.12.2026 |
 
-Keine Punkte bereit.
+1 Punkt bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
