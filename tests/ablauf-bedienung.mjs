@@ -4,9 +4,9 @@
 // Gegenprobe der Bedienungshilfen (node tests/alle.mjs --gegenprobe bedienung): je eingeschleustem Fehler wird genau seine Meldung rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-bedienung.mjs
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.12.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.12.1/tests/hig.mjs';
-import { checkFokus, checkFokusZurueck, checkKontrast, checkRuhig, checkFieldErrors, ansage, sucheAuf } from '../../AppDesign/fassung/5.12.1/tests/ablauf.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.13.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.13.0/tests/hig.mjs';
+import { checkFokus, checkFokusZurueck, checkKontrast, checkRuhig, checkFieldErrors, ansage, sucheAuf } from '../../AppDesign/fassung/5.13.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-bedienung', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
 const days = {};
 for (let i = 0; i < 30; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 20 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok', place: i % 3 ? 'Hafen' : 'Sydney' }; }
@@ -33,6 +33,12 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
     // Mehr-Menü der Seitenleiste, RLB-108)
     await G(p, 'Mehr-Menü offen', async () => { await p.click('#mainMore'); await warte(p, 200); });
     await p.keyboard.press('Escape'); await warte(p, 200);
+    // RLB-136 (seit 3.70.0, Möglichkeit a): Esc muss das Menü schließen – sonst melden (Gegenprobe bedienung:esc) und über die Ebene schließen wie checkFokus,
+    // damit die folgenden Schritte laufen
+    if (await p.evaluate(() => !!document.querySelector('.menu:not(.submenu)'))) {
+      t.fehler('', 'Mehr-Menü `#mainMore`: R-4.7 Esc schließt das Menü nicht');
+      await p.evaluate(() => document.querySelector('.layer')?.click()); await warte(p, 200);
+    }
     await G(p, 'Mehr-Menü der Seitenleiste offen', async () => { await p.click('#sideMore'); await warte(p, 200); });
     await G(p, 'Untermenü Darstellung', async () => { await p.locator('.menu .mi', { hasText: 'Darstellung' }).click(); await warte(p, 200); });
     await G(p, 'Menü daneben geschlossen', async () => { await p.evaluate(() => document.querySelector('.layer')?.click()); await warte(p, 200); });

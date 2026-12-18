@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 18.12.2026** · Aktuelle Version: Reiselogbuch 3.69.1 · AppDesign 5.12.1
+**Stand 18.12.2026** · Aktuelle Version: Reiselogbuch 3.70.0 · AppDesign 5.13.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -11,14 +11,15 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Gilt | bereit seit |
 |---|---|---|---|---|
-| RLB-136 | 2 | **Gegenprobe `bedienung:esc` prüft nichts** – Fund der Gegenprobe APD-135/T-27 (Sitzung AppDesign 0043, `arbeit/APD-135 0043 Stand Hilfsagenten.md` in AppDesign; schon mit Fassung 5.12.0): `tests/ablauf-bedienung.mjs` Zeile 35 schließt das Mehr-Menü `#mainMore` mit Esc ungeprüft; mit dem eingeschleusten Fehler bleibt es offen, der Klick auf `#sideMore` läuft in den Timeout und `checkFokus` (R-4.7) wird nie erreicht. Gewählt Möglichkeit a (Nutzer 18.12.2026, Sitzung AppDesign 0044, im Fenster): nach dem Esc prüfen, ob das Menü zu ist, sonst ‚Mehr-Menü `#mainMore`: R-4.7 Esc schließt das Menü nicht‘ melden und über die Ebene schließen. Testfall-Liste RLB-136/T-1 bis T-3 (`arbeit/RLB-136 0044 Vorschlag Gegenprobe Esc.md` in AppDesign); AD-Bean: keine, weil nur eine Prüfung der App; Prüflauf voll | App | 18.12.2026 |
+| – | – | – | – | – |
 
-1 Punkt bereit.
+Keine Punkte bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-141 | 1 | **Reiselogbuch 3.70.0 mit AppDesign 5.13.0 – Darstellung und Auswahl-Kapsel über AD-Beans** (AppDesign APD-135 Schritt 4, mit RLB-136): P-141/0 Version prüfen, P-141/1 Darstellung umschalten (iPad), P-141/2 Glas aus und ein (iPhone), P-141/3 Eine Kapsel wischen (iPhone) – jeweils ‚sieht aus wie vorher‘; Schritte im CHANGELOG 3.70.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -40,6 +41,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| 3.70.0, RLB-136 | **APD-135 Schritt 4 – Darstellung und Auswahl-Kapsel über die AD-Beans `appearance` und `segmentedcontrol`** (AppDesign 5.13.0): 7 Aufrufe in `index.html`, `AD.appearance.on('change', render)`, Klasse `ad-appearance-dark`; Prüfungen umgestellt; `CLAUDE.md` 3.13.0 · **RLB-136:** `ablauf-bedienung` prüft nach dem Esc, ob das Mehr-Menü zu ist (RLB-136/T-1 bis T-3); Fassung 5.13.0; Usertest P-141 | 3.70.0 | 18.12.2026 |
 | P-140 | Geprüft: P-140/0 und P-140/1 in Ordnung (Nutzer 18.12.2026, Sitzung AppDesign 0044) | 3.69.1 | 18.12.2026 |
 | 3.69.1 | **P-139/1 – gewählte Kachel behält mit offenem Kontextmenü ihre Farben** (AppDesign 5.12.1, R-7.1): Fassung 5.12.1; Prüfung `ablauf-beruehren` P-139/F-1 bis P-139/F-3; Usertest P-140 | 3.69.1 | 17.12.2026 |
 | P-139 | Geprüft: P-139/0, /2, /3, /4 in Ordnung, **P-139/1 nicht ok** (Text der gewählten Kachel mit Kontextmenü grau – behoben in 3.69.1, Usertest P-140) (Nutzer 17.12.2026, Sitzung AppDesign 0042) | 3.69.0 | 17.12.2026 |

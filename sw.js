@@ -1,5 +1,5 @@
 // Offline-Speicher der App (R-1.5): der gemeinsame Teil kommt aus der festen Fassung – AD-Bean serviceworker (Designrichtlinie 11, 15).
-const CACHE = 'reiselogbuch-3.69.1';
-const AD_FASSUNG = '../AppDesign/fassung/5.12.1/';
+const CACHE = 'reiselogbuch-3.70.0';
+const AD_FASSUNG = '../AppDesign/fassung/5.13.0/';
 importScripts(AD_FASSUNG + 'serviceworker.js');
 AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] });

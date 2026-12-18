@@ -13,6 +13,64 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.70.0 – 18.12.2026
+
+Reiselogbuch 3.70.0 · AppDesign 5.13.0 (Designrichtlinie allgemein 5.13.0) · Designrichtlinie Reiselogbuch 3.70.0 · Zusammenarbeit allgemein 3.27.0
+
+AppDesign APD-135 Schritt 4 (Darstellung und Auswahl-Kapsel als AD-Beans) mit RLB-136. Wortlaut freigegeben und Bau-Frage mit Ja, Vorprüfungen a voll (18.12.2026, Sitzung
+AppDesign 0045, im Fenster – AppDesign `arbeit/APD-135 0045 Bau-Frage.md`); Nachtrag zum Wortlaut mit dieser `CLAUDE.md` 3.13.0 freigegeben (18.12.2026, Sitzung AppDesign 0047,
+im Fenster). Umgesetzt durch einen Hilfsagenten (Sitzung AppDesign 0046). Für dich sieht die App aus wie vorher.
+
+**APD-135 Schritt 4 – Darstellung und Auswahl-Kapsel über die AD-Beans `appearance` und `segmentedcontrol`** (AppDesign 5.13.0)
+
+- **`index.html`:** 7 Aufrufe umgestellt – `AD.appearance.menuItem()` statt `AD.appearanceMenuItem()`; Reisemittel, Wetter und Smileys mit `AD.segmentedcontrol.html(…)` statt
+  `AD.capHtml`, die Zeile Reisemittel mit `{ row: true }` statt `AD.scrollRowHtml`, zweimal `AD.segmentedcontrol.refresh(…)` statt `AD.mountCap`. Die Smiley-Leiste findet ihre
+  Rollfläche über die id `<id der Leiste>Strip` (die Klassen gehören der Bean). Neu `AD.appearance.on('change', render)` – bis 3.69.1 rief ui.js `render()` selbst. Eine CSS-Zeile:
+  `:root.ad-appearance-dark #app .lockinfo` statt `:root[data-theme="dark"] …`.
+- **Prüfungen:** `ablauf-glas`, `ablauf-kapsel-pfeile`, `ablauf-reisemittel-zeile`, `ablauf-suche-tabelle`, `ablauf-gesamt`, `ablauf-preis-km` auf die neuen Klassen bzw. die Klasse
+  `ad-appearance-dark` umgestellt (`ablauf-gesamt` und `ablauf-preis-km` lasen noch `dataset.theme` – Fund durch APD-135/T-45); `ablauf-kapsel-pfeile` meldet eine fehlende
+  Rollfläche, statt abzubrechen. Vorprüfung: gegen 3.69.1 rot (`ablauf-suche-tabelle`, `ablauf-reisemittel-zeile`, `ablauf-glas`, `ablauf-kapsel-pfeile`, `start-regeln`,
+  `schnittstelle-regeln`), danach grün in Chromium und WebKit. Testfälle APD-135/T-33 bis T-46 im CHANGELOG von AppDesign 5.13.0.
+- **`CLAUDE.md` 3.13.0:** Schnittstelle zu ui.js nur noch `onDialogOpen()`; Darstellung und Glas über die AD-Bean `appearance`.
+- AD-Bean: `appearance` (neu), `segmentedcontrol` (neu) – beide in AppDesign 5.13.0.
+
+**RLB-136 – Gegenprobe `bedienung:esc` prüft wieder etwas**
+
+- `tests/ablauf-bedienung.mjs`: nach dem Esc im Mehr-Menü `#mainMore` prüft die Prüfung, ob das Menü zu ist, sonst meldet sie ‚R-4.7 Esc schließt das Menü nicht‘ und schließt es
+  über die Ebene (bis 3.69.1 lief die Gegenprobe in einen Timeout, ohne R-4.7 zu erreichen).
+- Testfälle: RLB-136/T-1 Gegenprobe `bedienung:esc` rot in Chromium und WebKit mit ‚R-4.7 Esc schließt das Menü nicht‘ · RLB-136/T-2 ohne Fehler `ablauf-bedienung` grün (iPad quer,
+  iPad hoch, iPhone hoch) · RLB-136/T-3 die ganze Gegenprobe `bedienung` ohne Prüfung, die nichts prüft (Vorprüfung: 44 von 44 rot mit passender Meldung).
+- AD-Bean: keine, weil nur eine Prüfung der App.
+
+- **Fassung 5.12.1 → 5.13.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.13.0/`, `AD_NEEDED` = 5.13.0.
+
+Testfälle P-141 (Schritt für Schritt, Zusammenarbeit allgemein 3.27.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-141/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.70.0 · erstellt am … · AppDesign 5.13.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-141/1 – Darstellung umschalten (iPad)**
+1. iPad quer; in der Seitenleiste ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) und dann auf ‚Darstellung‘ tippen.
+2. Nacheinander ‚Dunkel‘, ‚Hell‘ und ‚Automatisch‘ antippen. Erwartet: Die App wechselt jedes Mal sofort in die gewählte Darstellung und sieht aus wie vorher; das Häkchen steht
+   beim gewählten Eintrag, das Menü bleibt offen; bei ‚Automatisch‘ folgt die App wieder der Einstellung des iPads. Automatisch geprüft in `hig` (R-1.2) und im Bean-Katalog
+   (APD-135/T-34, T-35).
+
+**P-141/2 – Glas aus und ein (iPhone)**
+1. iPhone hoch; in der Startliste oben auf ‚…‘ (Mehr) und dann auf ‚Darstellung‘ tippen.
+2. Den Schalter ‚Glas‘ ausschalten. Erwartet: Das Menü bleibt offen und ist jetzt deckend (kein durchscheinender Hintergrund).
+3. Den Schalter wieder einschalten. Erwartet: Das Menü ist wieder aus Glas (leicht durchscheinend) – wie vorher. Automatisch geprüft in `ablauf-glas`.
+
+**P-141/3 – Eine Kapsel wischen (iPhone)**
+1. iPhone hoch; ein Reiselogbuch öffnen, oben auf ‚…‘ (Mehr) und dann auf ‚Reiselogbuch einstellen‘ tippen.
+2. In der Kapsel ‚Reisemittel‘ nach links wischen, bis zum Ende, und wieder zurück. Erwartet: Am Rand, wo es weitergeht, ein Verlauf und ein kleiner Pfeil; am jeweiligen Ende
+   verschwinden beide; ein Eintrag lässt sich antippen und ist dann markiert – es sieht aus wie vorher. Das Fenster ohne Änderung schließen. Automatisch geprüft in
+   `ablauf-kapsel-pfeile`.
+
 ## 3.69.1 – 17.12.2026
 
 Reiselogbuch 3.69.1 · AppDesign 5.12.1 (Designrichtlinie allgemein 5.12.1) · Designrichtlinie Reiselogbuch 3.69.1 · Zusammenarbeit allgemein 3.27.0

@@ -7,9 +7,9 @@
 // bleiben Icon und Text jedes Reisemittels zusammen, die Zeile bricht nur nach dem Komma; ein zu langer Eintrag bricht im Text.
 // Aufruf im Repo-Ordner: node tests/ablauf-reisemittel-zeile.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.12.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.12.1/tests/hig.mjs';
-import { checkKapsel, checkIconText } from '../../AppDesign/fassung/5.12.1/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.13.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.13.0/tests/hig.mjs';
+import { checkKapsel, checkIconText } from '../../AppDesign/fassung/5.13.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-reisemittel-zeile', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
 const days = {}; for (let i = 0; i < 6; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' };
@@ -23,8 +23,8 @@ const zeile = p => p.evaluate(() => {
   const abgeschnitten = [dd, ...dd.querySelectorAll('*')].some(e => e !== roll && !roll?.contains(e) && e.scrollWidth > e.clientWidth + 2);
   if (!roll) return { wischt: false, abgeschnitten, rechts: Math.round(dd.getBoundingClientRect().right), breite: innerWidth };
   const cs = getComputedStyle(roll), mask = (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none';
-  const pf = x => roll.parentElement.querySelector(`:scope > .pf.${x}`);
-  return { wischt: true, abgeschnitten, mask, l: !!pf('l')?.classList.contains('an'), r: !!pf('r')?.classList.contains('an'), pfeile: !!pf('l') && !!pf('r'),
+  const pf = x => roll.parentElement.querySelector(`:scope > .ad-segmentedcontrol-arrow.${x}`);   // seit 3.70.0 Klassen der AD-Bean segmentedcontrol
+  return { wischt: true, abgeschnitten, mask, l: !!pf('leading')?.classList.contains('visible'), r: !!pf('trailing')?.classList.contains('visible'), pfeile: !!pf('leading') && !!pf('trailing'),
     sl: Math.round(roll.scrollLeft), max: Math.round(roll.scrollWidth - roll.clientWidth),
     sel: roll.id ? `#${roll.id}` : null };
 });

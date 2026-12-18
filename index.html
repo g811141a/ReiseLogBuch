@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.12.1/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.13.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -129,7 +129,7 @@
   #app .lockinfo .li-x { align-self: center; }   /* P-120/F-4 (Nutzer 22.11.2026): x auf derselben Mitte wie ‚Entsperren‘ */
   .nb-title .lk, .pnav-title .lk { display: inline-block; width: .76em; height: .76em; vertical-align: -.05em; margin-right: .3em; }
   .nb-title .lk svg, .pnav-title .lk svg { display: block; width: 100%; height: 100%; stroke-width: 2.4; }
-  :root[data-theme="dark"] #app .lockinfo { background: #2b2112; border-color: #5e4519; }
+  :root.ad-appearance-dark #app .lockinfo { background: #2b2112; border-color: #5e4519; }   /* seit 3.70.0 Klasse der AD-Bean appearance (AppDesign 5.13.0; vorher data-theme) */
   #app .lockinfo .li-ic { color: var(--warn); display: inline-flex; } #app .lockinfo .li-ic svg { width: 26px; height: 26px; }
   #app .lockinfo .li-t { flex: 1; }
   #app .lockinfo button { flex: none; }
@@ -157,18 +157,18 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.12.1/ui.js"></script>
+<script src="../AppDesign/fassung/5.13.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.69.1';
-const APP_BUILT = '17.12.2026 um 16:36';
+const APP_VERSION = '3.70.0';
+const APP_BUILT = '18.12.2026 um 09:57';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.12.1';
+const AD_NEEDED = '5.13.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -1086,7 +1086,7 @@ function renderPhone({ scrollToGap = false } = {}) {
     <dl class="meta trip">
       <dt>Reiseteilnehmer:</dt><dd>${AD.esc(trip.participants)}</dd>
       <dt>Reisezeitraum:</dt><dd>${fullDate(trip.start)} - ${fullDate(trip.end)}</dd>
-      ${transport ? `<dt>Reisemittel:</dt><dd>${AD.scrollRowHtml(AD.esc(transport), 'reisemittel')}</dd>` : ''}
+      ${transport ? `<dt>Reisemittel:</dt><dd>${AD.segmentedcontrol.html(AD.esc(transport), { id: 'reisemittel', row: true })}</dd>` : ''}
     </dl>
     <p class="progress">${progressText(trip)}</p>
     <div id="pdays">${boxes || leerTage()}</div>
@@ -1095,7 +1095,7 @@ function renderPhone({ scrollToGap = false } = {}) {
     <h2 data-marke="Statistik">Statistik</h2>
     <dl class="meta">${tripStats(trip).map(([k, v]) => `<dt>${k}:</dt><dd>${statHtml(v)}</dd>`).join('')}</dl>
     </div>`);
-  AD.mountCap(app);   // seit 3.38.0 (AppDesign APD-86): Verlauf und Pfeile der Zeile Reisemittel
+  AD.segmentedcontrol.refresh(app);   // seit 3.38.0 (AppDesign APD-86): Verlauf und Pfeile der Zeile Reisemittel; seit 3.70.0 AD-Bean segmentedcontrol (AppDesign 5.13.0)
   app.querySelector('#back').onclick = AD.navPop;   // seit 3.28.0 (AppDesign APD-61): der Inhalt schiebt sich hinaus
   app.querySelector('#shareBtn').onclick = e => openShareMenu(e.currentTarget, trip);
   app.querySelector('#mainMore').onclick = e => openMainMenu(e.currentTarget, trip);
@@ -1275,7 +1275,7 @@ const backupMenuItems = sel => [
   ...(db.trips.length ? AD.searchMenuItems(() => listSearch.present()) : []),
   ...backup.menuItems(sel),
   'sep',
-  AD.appearanceMenuItem(),
+  AD.appearance.menuItem(),
   // Messmodus (seit 3.24.0, AppDesign APD-27): Kopf- und Suchzeile von Inhalt und Liste, erster Tag, Rollstand der Liste – seit 3.38.0
   // (AppDesign APD-77) versteckt, bis langes Drücken auf die Versionszeile ihn freischaltet.
   'sep',
@@ -1389,12 +1389,13 @@ function mountMoodRow(row, ta, onReset, kind = 'mood') {
   // Einzeilige Leiste zum Wischen; ↺ steht fest rechts daneben. Der Verlauf am Rand zeigt, wo es weitergeht.
   row.classList.add('strip');
   const draw = () => {
-    const keep = row.querySelector('.scroll')?.scrollLeft || 0;
-    row.innerHTML = AD.capHtml(quickMoods(kind).map(m => `<button type="button" data-m="${AD.esc(m)}">${AD.esc(m)}</button>`).join(''))
+    // seit 3.70.0 (AppDesign 5.13.0, AD-Bean segmentedcontrol): die Rollfläche über ihre id (<id der Leiste>Strip) – die Klassen gehören der Bean
+    const keep = row.querySelector(`#${row.id}Strip`)?.scrollLeft || 0;
+    row.innerHTML = AD.segmentedcontrol.html(quickMoods(kind).map(m => `<button type="button" data-m="${AD.esc(m)}">${AD.esc(m)}</button>`).join(''), { id: `${row.id}Strip` })
       + `<button type="button" class="reset" aria-label="Standard-Smileys wiederherstellen">${AD.ic('rotate-ccw')}</button>`;
-    const strip = row.querySelector('.scroll');
+    const strip = row.querySelector(`#${row.id}Strip`);
     strip.scrollLeft = keep;
-    AD.mountCap(row);
+    AD.segmentedcontrol.refresh(row);
     // R-3.5 (seit 3.46.1, APD-106): Entfernen erst nach 1 s; seit 3.69.0 AD-Bean longpress mit minimumPressDuration 1000 (AppDesign APD-135/B-3.3)
     row.querySelectorAll('[data-m]').forEach(b => { const l = AD.createLongpress(b, { minimumPressDuration: 1000 });
       l.on('longpress', async () => {
@@ -1441,7 +1442,7 @@ function openTripDialog(trip, { fromList = false } = {}) {
         </div>
         <div class="step"><label>Reisemittel</label>
           <div class="chips">
-            ${AD.capHtml(TRANSPORT.map(x => `<button type="button" data-t="${x.id}" aria-pressed="${transport.has(x.id)}">${x.icon} ${x.name}</button>`).join(''), 'transport')}
+            ${AD.segmentedcontrol.html(TRANSPORT.map(x => `<button type="button" data-t="${x.id}" aria-pressed="${transport.has(x.id)}">${x.icon} ${x.name}</button>`).join(''), { id: 'transport' })}
           </div>
           <div class="warn" id="transportWarn" hidden style="margin-top:2px"></div>
         </div>
@@ -1602,7 +1603,7 @@ function openDayDialog(trip, iso) {
         <div class="step">
           <div class="step-head"><label><span class="step-num">1</span>Wetter</label></div>
           <div class="emoji-row strip">
-            ${AD.capHtml(WEATHER.map(w => `<button type="button" aria-pressed="${weather.has(w)}" data-w="${w}">${w}</button>`).join(''), 'wx')}
+            ${AD.segmentedcontrol.html(WEATHER.map(w => `<button type="button" aria-pressed="${weather.has(w)}" data-w="${w}">${w}</button>`).join(''), { id: 'wx' })}
           </div>
         </div>
         <div class="step">
@@ -2081,6 +2082,12 @@ function showOutputResult(title, name, result, { over = false } = {}) {
 // ‚Abgleichen‘ in der aktuellen Ansicht, ‚Ersetzen‘ beginnt wie beim Start. Das offene Fenster schließt die Bean vorher, das Ergebnis zeigt sie danach.
 backup.on('change', () => AD.isPhone() ? render() : renderSide());
 backup.on('load', ({ choice }) => choice === 'merge' && getTrip(currentTripId) ? render() : showTrip(pickStartTrip()?.id));
+
+/* ---------- Darstellung ---------- */
+
+// Seit 3.70.0 (AppDesign 5.13.0, AD-Bean appearance): nach dem Umschalten der Darstellung bzw. von Glas und wenn das Gerät bei ‚Automatisch‘ wechselt, baut die
+// App neu auf (bis 3.69.1 rief ui.js render() selbst)
+AD.appearance.on('change', render);
 
 /* ---------- Start ---------- */
 

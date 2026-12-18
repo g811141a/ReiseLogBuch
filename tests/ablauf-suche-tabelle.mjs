@@ -4,9 +4,9 @@
 // Seit 3.64.0 (AppDesign 5.6.0, APD-142/Q-13) Gegenprobe: PRUEF_GEGENPROBE=suche:sprung (die AD-Bean searchfield springt ohne Tipp-Pause) – ‚Inhalt bleibt
 // während des Tippens stehen‘ wird rot.
 import * as pw from 'playwright';
-import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.12.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.12.1/tests/hig.mjs';
-import { sucheAuf, searchfieldGegenprobe } from '../../AppDesign/fassung/5.12.1/tests/ablauf.mjs';
+import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.13.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.13.0/tests/hig.mjs';
+import { sucheAuf, searchfieldGegenprobe } from '../../AppDesign/fassung/5.13.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-suche-tabelle', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 30 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok', quarter: 'Hotel', place: 'Ort' }; }
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, days, kosten: 4850 }];
@@ -38,7 +38,7 @@ for (const theme of ['light', 'dark']) {
   await p.emulateMedia({ media: 'screen' });
   await t.schritt(p, 'Reiselogbuch einstellen: Reisemittel Pkw', async () => { await p.click('#mainMore'); await p.click('.menu .mi:has-text("Reiselogbuch einstellen")'); await p.click('#transport [data-t="pkw"]'); });
   t.ist('Reisemittel Pkw gewählt', await p.getAttribute('#transport [data-t="pkw"]', 'aria-pressed'), 'true', 'R-5.4');
-  t.ist('Reisemittel in einer Auswahl-Kapsel', await p.locator('#dlg .chips .cap').count(), 1, 'R-5.4');
+  t.ist('Reisemittel in einer Auswahl-Kapsel', await p.locator('#dlg .chips .ad-segmentedcontrol').count(), 1, 'R-5.4');
   t.ist('Reisemittel passen quer ohne Wischen', await p.evaluate(() => { const s = document.getElementById('transport'); return s.scrollWidth <= s.clientWidth + 1; }), true, 'R-5.4');
   await t.schritt(p, 'Änderungen verwerfen', async () => { await p.click('#dlgX'); await p.click('.pop button:has-text("Änderungen verwerfen")'); });
   await t.schritt(p, 'Tag öffnen, Wetter wählen', async () => { await p.click('#sclose'); await p.click('tr[data-day="2026-08-25"]'); await p.waitForTimeout(200); await p.click('#wx [data-w="🌧"]'); });

@@ -3,9 +3,9 @@
 // Seitenleiste ein/aus, Löschen, neues Reiselogbuch, leerer Start, hoch; dazu Kosten, Statistik, Backup aus dem Menü.
 // Aufruf im Repo-Ordner: node tests/ablauf-gesamt.mjs. Meldet Fehler (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung, warteBis } from '../../AppDesign/fassung/5.12.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.12.1/tests/hig.mjs';
-import { sucheAuf, checkDateiname, checkFilterAlle } from '../../AppDesign/fassung/5.12.1/tests/ablauf.mjs';
+import { pruefung, warteBis } from '../../AppDesign/fassung/5.13.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.13.0/tests/hig.mjs';
+import { sucheAuf, checkDateiname, checkFilterAlle } from '../../AppDesign/fassung/5.13.0/tests/ablauf.mjs';
 import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 // seit 3.48.1 (AppDesign APD-85 Teil 5): keine festen Pausen mehr – jede Stelle wartet mit warteBis auf den Zustand danach (Ruhe = keine
 // laufende Bewegung); nur das lange Drücken hält den Finger eine feste Zeit (die Handlung selbst)
@@ -82,7 +82,7 @@ for (const theme of ['light', 'dark']) {
     .filter(x => x !== 'sub' && x !== 'note' && x !== 'note halten')), ['Suchen', 'line', 'Backup erstellen', 'Backup laden', 'sep', 'DarstellungAutomatisch', 'line'], 'R-1.2');
   await p.keyboard.press('Escape');
   await S(p, 'Darstellung Dunkel', async () => { await p.click('#sideMore'); await p.click('.menu .mi:has-text("Darstellung")'); await p.click('.submenu .mi:has-text("Dunkel")'); });
-  t.ist('Darstellung dunkel', await p.evaluate(() => document.documentElement.dataset.theme), 'dark', 'R-1.2');
+  t.ist('Darstellung dunkel', await p.evaluate(() => ['light', 'dark'].find(x => document.documentElement.classList.contains('ad-appearance-' + x))), 'dark', 'R-1.2');
   await S(p, 'Untermenü Darstellung', async () => { await p.click('#sideMore'); await p.click('.menu .mi:has-text("Darstellung")'); });
   t.ist('Wert im Menü grau: Dunkel', await p.textContent('.menu:not(.submenu) .mi:has-text("Darstellung") .val'), 'Dunkel', 'R-1.2');
   t.ist('Häkchen bei Dunkel', await p.evaluate(() => [...document.querySelectorAll('.submenu .mi')].map(b => b.getAttribute('aria-checked'))), ['false', 'false', 'true', 'true'], 'R-1.2');   // seit 3.52.0 (AppDesign APD-120): dazu der Schalter ‚Glas‘ (ein)

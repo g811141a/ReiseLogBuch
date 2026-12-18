@@ -12,9 +12,9 @@
 // Seit 3.56.0 (AppDesign 4.59.0): Testfall-Liste AppDesign arbeit/RLB-121 Testfall-Liste.md – RLB-121/M-1 bis M-14, M-16 teuerste und günstigste
 // Quartiere (M-15 in ablauf-abgleich-faelle, M-17 hig nach jedem Schritt).
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.12.1/tests/pruefe.mjs';
-import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.12.1/tests/hig.mjs';
-import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.12.1/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.13.0/tests/pruefe.mjs';
+import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.13.0/tests/hig.mjs';
+import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.13.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-preis-km', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 // 24.–28.08.: Quartier A 3 Nächte (Preis 300), Quartier B 2 Nächte (Preis 200); 29.08. Quartier C ohne Preis; km an 3 Tagen, ein Tag nur km
 const days = {
@@ -67,12 +67,12 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   }
   const andere = theme === 'dark' ? 'Hell' : 'Dunkel', soll = theme === 'dark' ? 'light' : 'dark';
   await p.locator('.submenu .mi', { hasText: andere }).click(); await p.waitForTimeout(200);
-  t.ist(`APD-92/D-4 Darstellung ${andere} wechselt sofort`, await p.evaluate(() => document.documentElement.dataset.theme), soll, 'R-1.2');
+  t.ist(`APD-92/D-4 Darstellung ${andere} wechselt sofort`, await p.evaluate(() => ['light', 'dark'].find(x => document.documentElement.classList.contains('ad-appearance-' + x))), soll, 'R-1.2');
   await p.click('#sideMore'); await p.waitForTimeout(150);
   t.ist('APD-92/D-4 Wert grau im Menü', await p.textContent('.menu .mi:has-text("Darstellung") .val'), andere, 'R-1.2');
   await p.locator('.menu .mi', { hasText: 'Darstellung' }).click(); await p.waitForTimeout(150);
   await p.locator('.submenu .mi', { hasText: 'Automatisch' }).click(); await p.waitForTimeout(200);
-  t.ist('APD-92/D-4 Automatisch folgt wieder dem Gerät', await p.evaluate(() => document.documentElement.dataset.theme), theme, 'R-1.2');
+  t.ist('APD-92/D-4 Automatisch folgt wieder dem Gerät', await p.evaluate(() => ['light', 'dark'].find(x => document.documentElement.classList.contains('ad-appearance-' + x))), theme, 'R-1.2');
   // L-12, Q-8: altes Backup – kmColumn aus, unbrauchbarer Preis und km > 99 fallen weg
   t.ist('RLB-110/L-12, RLB-111/H-8, K-6 altes Reiselogbuch: kmColumn und priceOn aus, Felder bereinigt', await p.evaluate(() => { const x = db.trips.find(t => t.id === 'b'); return [x.kmColumn, x.priceOn, 'price' in x.days['2025-05-01'], 'km' in x.days['2025-05-01']]; }), [false, false, false, false]);
   await oeffne(p);

@@ -7,8 +7,8 @@
 // Gegenprobe (J-11): lauf.mjs --gegenprobe masse (Glas bleibt bei Schalter aus) bzw. gegen 3.51.0 mit PRUEF_APP=../_alt.html rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-glas.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.12.1/tests/pruefe.mjs';
-import { createCheck, checkGlas } from '../../AppDesign/fassung/5.12.1/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.13.0/tests/pruefe.mjs';
+import { createCheck, checkGlas } from '../../AppDesign/fassung/5.13.0/tests/hig.mjs';
 const t = pruefung('ablauf-glas', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const trips = [{ id: 'a', title: 'Australien', participants: 'G', start: '2026-08-24', end: '2026-09-05', transport: ['flug'], days: { '2026-08-24': { program: 'Sydney' } } }];
@@ -19,7 +19,7 @@ const start = async (p, settings = {}) => {
   await p.evaluate(([k, x, s]) => localStorage.setItem(k, JSON.stringify({ settings: { lastBackup: Date.now(), ...s }, trips: x })), [KEY, trips, settings]);
   await p.reload(); await p.waitForTimeout(400); await navFertig(p);
 };
-const ohneGlas = p => p.evaluate(() => document.documentElement.classList.contains('ohne-glas'));
+const ohneGlas = p => p.evaluate(() => document.documentElement.classList.contains('ad-appearance-reduced-transparency'));   // seit 3.70.0 Klasse der AD-Bean appearance (vorher ohne-glas)
 // Backup-Datei wie die App sie schreibt (AD-Bean backup, backupFileOf), mit glas nach Wunsch (undefined = altes Backup ohne Wert)
 const datei = (p, glas) => p.evaluate(async g => { const alt = db.settings.glas; if (g === undefined) delete db.settings.glas; else db.settings.glas = g;
   const f = AD.backupFileOf('Reiselogbuch', db); if (alt === undefined) delete db.settings.glas; else db.settings.glas = alt; return { name: f.name, text: f.content }; }, glas);
