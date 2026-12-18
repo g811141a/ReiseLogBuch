@@ -11,9 +11,9 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Gilt | bereit seit |
 |---|---|---|---|---|
-| – | – | – | – | – |
+| RLB-136 | 2 | **Gegenprobe `bedienung:esc` prüft nichts** – Fund der Gegenprobe APD-135/T-27 (Sitzung AppDesign 0043, `arbeit/APD-135 0043 Stand Hilfsagenten.md` in AppDesign; schon mit Fassung 5.12.0): `tests/ablauf-bedienung.mjs` Zeile 35 schließt das Mehr-Menü `#mainMore` mit Esc ungeprüft; mit dem eingeschleusten Fehler bleibt es offen, der Klick auf `#sideMore` läuft in den Timeout und `checkFokus` (R-4.7) wird nie erreicht. Gewählt Möglichkeit a (Nutzer 18.12.2026, Sitzung AppDesign 0044, im Fenster): nach dem Esc prüfen, ob das Menü zu ist, sonst ‚Mehr-Menü `#mainMore`: R-4.7 Esc schließt das Menü nicht‘ melden und über die Ebene schließen. Testfall-Liste RLB-136/T-1 bis T-3 (`arbeit/RLB-136 0044 Vorschlag Gegenprobe Esc.md` in AppDesign); AD-Bean: keine, weil nur eine Prüfung der App; Prüflauf voll | App | 18.12.2026 |
 
-Keine Punkte bereit.
+1 Punkt bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
