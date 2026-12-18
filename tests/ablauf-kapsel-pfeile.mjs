@@ -33,6 +33,8 @@ for (const [ansicht, theme, ruhig, drehen, schmaler] of [['iPhone hoch', 'light'
   if (await p.locator('#side.page').isVisible()) { await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await p.waitForTimeout(600); await navFertig(p); }
   for (const [name, open, sel] of KAPSELN) {
     await open(p); await p.waitForTimeout(700);
+    // seit 3.70.0: fehlt die Rollfläche (id der AD-Bean segmentedcontrol), melden und mit der nächsten Kapsel weiter statt abzubrechen
+    if (!await p.locator(sel).count()) { t.fehler('R-5.4', `${name}: Rollfläche ${sel} fehlt (AD.segmentedcontrol.html mit id)`); continue; }
     await p.evaluate(sel => document.querySelector(sel).scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300);
     await t.schritt(p, `${name} – Pfeile`, async () => t.liste(await checkKapsel(p, { sel, drehen, schmaler, where: name })));
     if (name === 'Smileys') {
