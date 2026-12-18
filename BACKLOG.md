@@ -15,11 +15,13 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 Keine Punkte bereit.
 
+Mit der nächsten Version mitnehmen (keine eigene Version, Zusammenarbeit 0 Nr. 8): im CHANGELOG ein Hinweis zu P-141/1 – die Erwartung ‚das Menü bleibt offen‘ war falsch formuliert. Eine Wahl im Untermenü ‚Darstellung‘ schließt das Menü (wie vorher und wie Apple, `UIMenuElement.Attributes` ohne `keepsMenuPresented`); offen bleibt es nur beim Schalter ‚Glas‘ (P-141/2). Möglichkeit a, Nutzer 18.12.2026, Sitzung AppDesign 0048, im Fenster – AppDesign `arbeit/P-141 0048 Rückmeldung.md`.
+
 ## 1. Auf iPad und iPhone prüfen
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-141 | 1 | **Reiselogbuch 3.70.0 mit AppDesign 5.13.0 – Darstellung und Auswahl-Kapsel über AD-Beans** (AppDesign APD-135 Schritt 4, mit RLB-136): P-141/0 Version prüfen, P-141/1 Darstellung umschalten (iPad), P-141/2 Glas aus und ein (iPhone), P-141/3 Eine Kapsel wischen (iPhone) – jeweils ‚sieht aus wie vorher‘; Schritte im CHANGELOG 3.70.0 | prüfen |
+| – | – | – | – |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -41,6 +43,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-141 | Geprüft: P-141/0, /2, /3 in Ordnung; **P-141/1 ‚nicht ok – Menü schließt sich‘**: kein Fehler der App, die Erwartung im Testfall war falsch formuliert (eine Wahl im Untermenü ‚Darstellung‘ schließt das Menü – unverändert seit 4.43.0, wie Apple); Text-Korrektur mit der nächsten Version (Möglichkeit a, Nutzer 18.12.2026, Sitzung AppDesign 0048) | 3.70.0 | 18.12.2026 |
 | 3.70.0, RLB-136 | **APD-135 Schritt 4 – Darstellung und Auswahl-Kapsel über die AD-Beans `appearance` und `segmentedcontrol`** (AppDesign 5.13.0): 7 Aufrufe in `index.html`, `AD.appearance.on('change', render)`, Klasse `ad-appearance-dark`; Prüfungen umgestellt; `CLAUDE.md` 3.13.0 · **RLB-136:** `ablauf-bedienung` prüft nach dem Esc, ob das Mehr-Menü zu ist (RLB-136/T-1 bis T-3); Fassung 5.13.0; Usertest P-141 | 3.70.0 | 18.12.2026 |
 | P-140 | Geprüft: P-140/0 und P-140/1 in Ordnung (Nutzer 18.12.2026, Sitzung AppDesign 0044) | 3.69.1 | 18.12.2026 |
 | 3.69.1 | **P-139/1 – gewählte Kachel behält mit offenem Kontextmenü ihre Farben** (AppDesign 5.12.1, R-7.1): Fassung 5.12.1; Prüfung `ablauf-beruehren` P-139/F-1 bis P-139/F-3; Usertest P-140 | 3.69.1 | 17.12.2026 |
