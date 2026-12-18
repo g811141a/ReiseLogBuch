@@ -5,6 +5,7 @@ allgemein 11). Jede neue Version bekommt hier eine Zeile.
 
 | Version | Datum | Inhalt |
 |---|---|---|
+| 3.13.0 | 18.12.2026 | Bedienung im Code: Schnittstelle zu ui.js nur noch `onDialogOpen()`; Darstellung und Glas über die AD-Bean `appearance` (`AD.appearance.on('change', render)`) (AppDesign 5.13.0, APD-135 Schritt 4) (Wortlaut freigegeben 18.12.2026, Sitzung AppDesign 0047, im Fenster). |
 | 3.12.0 | 12.12.2026 | Bedienung im Code: Speichern und Backup über die AD-Beans `storage` und `backup`; die Schnittstelle zu ui.js ist nur noch `render()` und `onDialogOpen()` (AppDesign 5.11.0, APD-142 Schritt 4) (Wortlaut freigegeben 12.12.2026, Sitzung AppDesign 0040, im Fenster). |
 | 3.11.0 | 05.12.2026 | Gemeinsame Bausteine: `sw.js` lädt sie über `AD_FASSUNG` und die AD-Bean `serviceworker` (AppDesign 5.5.0, APD-142) (Wortlaut bestätigt 05.12.2026, Sitzung AppDesign 0026, im Fenster) |
 | 3.10.0 | 18.11.2026 | APD-135 Pakete 1 und 3: Prüfablauf nur als Verweis (W-17); Versionsgeschichte in `CLAUDE Versionsgeschichte.md` (W-31) (Wortlaut bestätigt 17.11.2026, Sitzung 0124) |
