@@ -1,14 +1,17 @@
 // Ablauf-Prüfungen der allgemeinen Regeln (AppDesign/tests/ablauf.mjs): R-2.3 Suche, R-4.4 Fenster-Kopfzeile, R-5.2 Texteingabe,
 // R-5.3 Fehlermeldungen, R-5.5 Eingabetaste (seit 3.17.0), R-6.4 Vorschau, seit 3.25.0 (AppDesign APD-28/APD-29) Suche nach oben (APD-28/F-3/F-4),
 // Nach oben / Ans Ende im Rollbereich (APD-28/F-12) und Drucken der ganzen Liste (APD-28/F-16), seit 3.27.0 R-5.6 ⓧ in Feldern (AppDesign APD-63), seit 3.39.0 auch mehrzeilig (APD-81) – iPad und iPhone quer und hoch, Vorschau hell und dunkel. Aufruf im Repo-Ordner: node tests/regeln-ablauf.mjs
+// Seit 3.69.1 (AppDesign 5.12.1, APD-135/B-3.3 Möglichkeit b, Nachweis-Tabelle arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md in AppDesign): die reinen
+// Doppelungen der Bausteine laufen nur noch in iPad quer – iPhone hoch prüfen die Prüfseite von AppDesign (Teile felder, fenster) mit Gegenprobe;
+// checkFieldErrors am Titel steht nur noch in ablauf-bedienung (APD-135/T-17 bis APD-135/T-22).
 import * as pw from 'playwright';
 import { readFileSync } from 'node:fs';
-import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.12.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.12.0/tests/hig.mjs';
+import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.12.1/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.12.1/tests/hig.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 const t = pruefung('regeln-ablauf', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
-import { checkSearch, checkDialogHead, checkFieldErrors, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, sucheAuf } from '../../AppDesign/fassung/5.12.0/tests/ablauf.mjs';
+import { checkSearch, checkDialogHead, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, sucheAuf } from '../../AppDesign/fassung/5.12.1/tests/ablauf.mjs';
 const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i >= 30 && i < 34 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok ' + 'sehr schöner Tag mit viel Sonne '.repeat(i % 3 + 1), food: '😋 Restaurant Zum Hafen – Fisch', quarter: 'Hotel Bellevue am Meer', place: 'Hafenviertel' }; }
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days }];
 const b = await t.browser(); const errs = { push: (...m) => m.forEach(x => t.fehler('', x)) };
@@ -52,14 +55,21 @@ for (const [w, h, scheme, dev] of [[1180, 820, 'light', 'iPad quer'], [393, 852,
     errs.push(...await checkPrint(p, { where, print: async () => { await p.click('#shareBtn'); await p.waitForTimeout(150); await p.locator('.menu .mi', { hasText: 'PDF' }).first().click(); } }));
     // seit 3.58.4 (P-123/F-2): das Ergebnis steht im Hinweisfenster (#msg) – mit x schließen
     await p.click('#msg[open] [data-x]').catch(() => {}); await p.evaluate(() => AD.dlg.open && AD.dlg.close()); await p.waitForTimeout(200);
+    const iPq = w >= 700;   // APD-135/B-3.3: die Fälle mit ‚if (iPq)‘ prüft in iPhone hoch die Prüfseite von AppDesign mit Gegenprobe
     const settings = async () => { await p.click('#mainMore'); await p.waitForTimeout(150); await p.locator('.menu .mi', { hasText: 'Reiselogbuch einstellen' }).click(); };
-    errs.push(...await checkDialogHead(p, { where, open: settings, change: () => p.locator('#fTitle').fill('Australien 2') }));
-    errs.push(...await checkFieldErrors(p, { where, open: settings, field: '#fTitle' }));
+    // iPhone hoch: abgedeckt durch Prüfseite fenster APD-135/Q-6, Gegenprobe pruefseite:haekchenGrau (APD-135/B-3.3, APD-135/T-18)
+    if (iPq) errs.push(...await checkDialogHead(p, { where, open: settings, change: () => p.locator('#fTitle').fill('Australien 2') }));
+    // checkFieldErrors am Titel: abgedeckt durch ablauf-bedienung (dasselbe Fenster und Feld, Gegenprobe bedienung:beschreibung) und Prüfseite felder
+    // APD-135/F-4, Gegenprobe pruefseite:ohneInvalid (APD-135/B-3.3, APD-135/T-17)
     // R-5.5 (seit 3.17.0, RLB-87 / AppDesign APD-14): Eingabetaste schließt die Tastatur in einzeiligen Feldern, das Fenster bleibt offen.
-    errs.push(...await checkEnterDone(p, { where, open: settings, fields: [{ sel: '#fTitle', text: ' X' }, { sel: '#fPeople', text: ' Y' }] }));
+    // iPhone hoch: abgedeckt durch Prüfseite felder APD-135/F-8, Gegenprobe pruefseite:enterBleibt (APD-135/B-3.3, APD-135/T-19)
+    if (iPq) errs.push(...await checkEnterDone(p, { where, open: settings, fields: [{ sel: '#fTitle', text: ' X' }, { sel: '#fPeople', text: ' Y' }] }));
     // R-5.6 (seit 3.27.0, AppDesign APD-63 C3): ⓧ in einzeiligen Feldern – Titel (Pflichtfeld) und Teilnehmer
-    errs.push(...await checkClear(p, { where, open: settings, fields: [{ sel: '#fTitle', warn: true }, { sel: '#fPeople' }], ohne: ['#fStart', '#fEnd'] }));   // APD-81/C14: Datum ohne ⓧ
-    await G(p, 'nach dem ⓧ im Fenster Reiselogbuch einstellen');
+    // iPhone hoch: abgedeckt durch Prüfseite felder APD-135/F-2, Gegenprobe pruefseite:keinX (APD-135/B-3.3, APD-135/T-20)
+    if (iPq) {
+      errs.push(...await checkClear(p, { where, open: settings, fields: [{ sel: '#fTitle', warn: true }, { sel: '#fPeople' }], ohne: ['#fStart', '#fEnd'] }));   // APD-81/C14: Datum ohne ⓧ
+      await G(p, 'nach dem ⓧ im Fenster Reiselogbuch einstellen');
+    }
     await p.evaluate(() => AD.dlg.open && AD.dlg.close()); await p.waitForTimeout(200);
     // R-10.1 (RLB-83): gleiche Sache, gleiche Bezeichnung – die Feldnamen im Abgleichbericht heißen wie im Fenster ‚Reiselogbuch einstellen‘.
     await settings(); await p.waitForTimeout(300);
@@ -82,21 +92,28 @@ for (const [w, h, scheme, dev] of [[1180, 820, 'light', 'iPad quer'], [393, 852,
     await p.evaluate(() => AD.dlg.close()); await p.waitForTimeout(200);
     if (w < 700 && await p.locator('.irow', { hasText: 'Australien' }).count()) { await p.locator('.irow', { hasText: 'Australien' }).click(); await p.waitForTimeout(300); await navFertig(p); }
     if (w >= 700) { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.waitForTimeout(300); await navFertig(p); }
-    errs.push(...await checkCapital(p, { where, open: () => p.evaluate(() => openDayDialog(db.trips[0], '2026-08-25')), field: '#fProgram' }));
-    errs.push(...await checkSpaces(p, { where, open: () => p.evaluate(() => openDayDialog(db.trips[0], '2026-08-25')), field: '#fProgram',
-      search: '#search', openSearch: async () => {
-        if (!await p.locator('#mainMore').count()) { await p.locator('.irow, .side-row', { hasText: 'Australien' }).first().click(); await p.waitForTimeout(300); await navFertig(p); }
-        if (!await p.locator('#search').isVisible()) await sucheAuf(p); } }));
-    errs.push(...await checkEnterDone(p, { where, open: () => p.evaluate(() => openDayDialog(db.trips[0], '2026-08-25')),
-      fields: [{ sel: '#fQuarter', text: ' X' }, { sel: '#fPlace', text: ' Y' }], multi: '#fProgram' }));
-    errs.push(...await checkClear(p, { where, open: () => p.evaluate(() => openDayDialog(db.trips[0], '2026-08-25')), fields: [{ sel: '#fQuarter' }, { sel: '#fPlace' }] }));
-    await G(p, 'nach dem ⓧ im Fenster Tag');
-    // R-5.6 (seit 3.39.0, AppDesign APD-81/C16): ⓧ auch in den mehrzeiligen Feldern – Verlauf (Programm), ‚Wie war was?‘, Essen und Trinken, Fazit
-    errs.push(...await checkClear(p, { where, open: () => p.evaluate(() => { AD.dlg.open && AD.dlg.close(); openDayDialog(db.trips[0], '2026-08-26'); }),
-      fields: [{ sel: '#fProgram' }, { sel: '#fComment' }, { sel: '#fFoodText' }] }));
-    await G(p, 'nach dem ⓧ in den mehrzeiligen Feldern');
-    errs.push(...await checkClear(p, { where, open: () => p.evaluate(() => { AD.dlg.open && AD.dlg.close(); openFazitDialog(db.trips[0]); }), fields: [{ sel: '#fFazit' }] }));
-    await G(p, 'nach dem ⓧ im Fazit');
+    // APD-135/B-3.3: die Fälle bis ‚nach dem ⓧ im Fazit‘ nur in iPad quer – iPhone hoch abgedeckt durch die Prüfseite, Teil felder (je Aufruf genannt)
+    if (iPq) {
+      // iPhone hoch: abgedeckt durch Prüfseite felder APD-135/F-5, Gegenprobe pruefseite:kleinAmAnfang (APD-135/B-3.3, APD-135/T-21)
+      errs.push(...await checkCapital(p, { where, open: () => p.evaluate(() => openDayDialog(db.trips[0], '2026-08-25')), field: '#fProgram' }));
+      // iPhone hoch: abgedeckt durch Prüfseite felder APD-135/F-6, Gegenprobe pruefseite:doppelLeer; das Suchfeld bleibt hier in iPad quer (APD-135/B-3.3, APD-135/T-22)
+      errs.push(...await checkSpaces(p, { where, open: () => p.evaluate(() => openDayDialog(db.trips[0], '2026-08-25')), field: '#fProgram',
+        search: '#search', openSearch: async () => {
+          if (!await p.locator('#mainMore').count()) { await p.locator('.irow, .side-row', { hasText: 'Australien' }).first().click(); await p.waitForTimeout(300); await navFertig(p); }
+          if (!await p.locator('#search').isVisible()) await sucheAuf(p); } }));
+      // iPhone hoch: abgedeckt durch Prüfseite felder APD-135/F-8, Gegenprobe pruefseite:enterBleibt (APD-135/B-3.3, APD-135/T-19)
+      errs.push(...await checkEnterDone(p, { where, open: () => p.evaluate(() => openDayDialog(db.trips[0], '2026-08-25')),
+        fields: [{ sel: '#fQuarter', text: ' X' }, { sel: '#fPlace', text: ' Y' }], multi: '#fProgram' }));
+      // iPhone hoch (auch die beiden ⓧ-Fälle danach): abgedeckt durch Prüfseite felder APD-135/F-2, Gegenprobe pruefseite:keinX (APD-135/B-3.3, APD-135/T-20)
+      errs.push(...await checkClear(p, { where, open: () => p.evaluate(() => openDayDialog(db.trips[0], '2026-08-25')), fields: [{ sel: '#fQuarter' }, { sel: '#fPlace' }] }));
+      await G(p, 'nach dem ⓧ im Fenster Tag');
+      // R-5.6 (seit 3.39.0, AppDesign APD-81/C16): ⓧ auch in den mehrzeiligen Feldern – Verlauf (Programm), ‚Wie war was?‘, Essen und Trinken, Fazit
+      errs.push(...await checkClear(p, { where, open: () => p.evaluate(() => { AD.dlg.open && AD.dlg.close(); openDayDialog(db.trips[0], '2026-08-26'); }),
+        fields: [{ sel: '#fProgram' }, { sel: '#fComment' }, { sel: '#fFoodText' }] }));
+      await G(p, 'nach dem ⓧ in den mehrzeiligen Feldern');
+      errs.push(...await checkClear(p, { where, open: () => p.evaluate(() => { AD.dlg.open && AD.dlg.close(); openFazitDialog(db.trips[0]); }), fields: [{ sel: '#fFazit' }] }));
+      await G(p, 'nach dem ⓧ im Fazit');
+    }
     // E1: Gesamtausgaben – Eingabetaste schließt die Tastatur, Betrag wird formatiert und gespeichert.
     if (await p.evaluate(() => AD.dlg.open)) { await p.evaluate(() => AD.dlg.close()); await p.waitForTimeout(200); }
     if (w < 700 && await p.evaluate(() => phoneList)) { await p.locator('.irow, .side-row', { hasText: 'Australien' }).first().click(); await p.waitForTimeout(300); await navFertig(p); }
@@ -104,7 +121,8 @@ for (const [w, h, scheme, dev] of [[1180, 820, 'light', 'iPad quer'], [393, 852,
     errs.push(...await checkEnterDone(p, { where, fields: [{ sel: '#kosten', text: '4850' }] }));
     const betrag = await p.evaluate(() => ({ v: document.getElementById('kosten').value, k: db.trips[0].kosten }));
     if (betrag.v !== '4.850,00' || betrag.k !== 4850) errs.push(`${where}: R-5.5 Gesamtausgaben nach der Eingabetaste ‚${betrag.v}‘ (${betrag.k}) statt ‚4.850,00‘`);
-    errs.push(...await checkClear(p, { where, fields: [{ sel: '#kosten', text: '12' }] }));   // APD-63/X-5: rechtsbündig
+    // APD-63/X-5: rechtsbündig – iPhone hoch: abgedeckt durch Prüfseite felder APD-135/F-2, Gegenprobe pruefseite:keinX (APD-135/B-3.3, APD-135/T-20)
+    if (iPq) errs.push(...await checkClear(p, { where, fields: [{ sel: '#kosten', text: '12' }] }));
     // R-7.3 Liste steht still: seit 3.21.2 in tests/ablauf-liste-still.mjs (mit Lücke, Tastatur wie Safari, ‹ ›).
     await G(p, 'nach dem Fenster Tag');
   }
