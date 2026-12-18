@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 17.12.2026** · Aktuelle Version: Reiselogbuch 3.69.1 · AppDesign 5.12.1
+**Stand 18.12.2026** · Aktuelle Version: Reiselogbuch 3.69.1 · AppDesign 5.12.1
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -19,7 +19,6 @@ Keine Punkte bereit.
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-140 | 1 | **Reiselogbuch 3.69.1 mit AppDesign 5.12.1 – gewählte Kachel behält mit offenem Kontextmenü ihre Farben** (Rückmeldung P-139/1, AppDesign R-7.1): P-140/0 Version prüfen, P-140/1 Gewählte Kachel mit Kontextmenü (iPad); Schritte im CHANGELOG 3.69.1 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -41,6 +40,7 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-140 | Geprüft: P-140/0 und P-140/1 in Ordnung (Nutzer 18.12.2026, Sitzung AppDesign 0044) | 3.69.1 | 18.12.2026 |
 | 3.69.1 | **P-139/1 – gewählte Kachel behält mit offenem Kontextmenü ihre Farben** (AppDesign 5.12.1, R-7.1): Fassung 5.12.1; Prüfung `ablauf-beruehren` P-139/F-1 bis P-139/F-3; Usertest P-140 | 3.69.1 | 17.12.2026 |
 | P-139 | Geprüft: P-139/0, /2, /3, /4 in Ordnung, **P-139/1 nicht ok** (Text der gewählten Kachel mit Kontextmenü grau – behoben in 3.69.1, Usertest P-140) (Nutzer 17.12.2026, Sitzung AppDesign 0042) | 3.69.0 | 17.12.2026 |
 | 3.69.0 | **APD-135/B-3.3 Schritt 3 – langes Drücken über die AD-Bean `longpress`** (AppDesign 5.12.0): 3 Aufrufe `AD.onLongPress` → `AD.createLongpress(…)`; Prüfungen APD-168 (100 ms) und APD-169/T-7; Usertest P-139 | Reiselogbuch 3.69.0 | 13.12.2026 |
