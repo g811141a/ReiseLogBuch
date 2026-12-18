@@ -19,7 +19,7 @@ const start = async (p, settings = {}) => {
   await p.evaluate(([k, x, s]) => localStorage.setItem(k, JSON.stringify({ settings: { lastBackup: Date.now(), ...s }, trips: x })), [KEY, trips, settings]);
   await p.reload(); await p.waitForTimeout(400); await navFertig(p);
 };
-const ohneGlas = p => p.evaluate(() => document.documentElement.classList.contains('ohne-glas'));
+const ohneGlas = p => p.evaluate(() => document.documentElement.classList.contains('ad-appearance-reduced-transparency'));   // seit 3.70.0 Klasse der AD-Bean appearance (vorher ohne-glas)
 // Backup-Datei wie die App sie schreibt (AD-Bean backup, backupFileOf), mit glas nach Wunsch (undefined = altes Backup ohne Wert)
 const datei = (p, glas) => p.evaluate(async g => { const alt = db.settings.glas; if (g === undefined) delete db.settings.glas; else db.settings.glas = g;
   const f = AD.backupFileOf('Reiselogbuch', db); if (alt === undefined) delete db.settings.glas; else db.settings.glas = alt; return { name: f.name, text: f.content }; }, glas);

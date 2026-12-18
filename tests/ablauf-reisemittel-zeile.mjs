@@ -23,8 +23,8 @@ const zeile = p => p.evaluate(() => {
   const abgeschnitten = [dd, ...dd.querySelectorAll('*')].some(e => e !== roll && !roll?.contains(e) && e.scrollWidth > e.clientWidth + 2);
   if (!roll) return { wischt: false, abgeschnitten, rechts: Math.round(dd.getBoundingClientRect().right), breite: innerWidth };
   const cs = getComputedStyle(roll), mask = (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none';
-  const pf = x => roll.parentElement.querySelector(`:scope > .pf.${x}`);
-  return { wischt: true, abgeschnitten, mask, l: !!pf('l')?.classList.contains('an'), r: !!pf('r')?.classList.contains('an'), pfeile: !!pf('l') && !!pf('r'),
+  const pf = x => roll.parentElement.querySelector(`:scope > .ad-segmentedcontrol-arrow.${x}`);   // seit 3.70.0 Klassen der AD-Bean segmentedcontrol
+  return { wischt: true, abgeschnitten, mask, l: !!pf('leading')?.classList.contains('visible'), r: !!pf('trailing')?.classList.contains('visible'), pfeile: !!pf('leading') && !!pf('trailing'),
     sl: Math.round(roll.scrollLeft), max: Math.round(roll.scrollWidth - roll.clientWidth),
     sel: roll.id ? `#${roll.id}` : null };
 });

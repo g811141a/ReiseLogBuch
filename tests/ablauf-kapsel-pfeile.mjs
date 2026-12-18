@@ -16,10 +16,10 @@ const tag = p => p.evaluate(d => openDayDialog(db.trips[0], d), iso(2));
 const KAPSELN = [
   ['Reisemittel', p => p.evaluate(() => openTripDialog(db.trips[0])), '#transport'],
   ['Wetter', tag, '#wx'],
-  ['Smileys', tag, '#dlg #moods .scroll'],
+  ['Smileys', tag, '#dlg #moodsStrip'],   // seit 3.70.0 die Rollfläche über ihre id (AD-Bean segmentedcontrol)
 ];
-const lage = (p, sel) => p.evaluate(sel => { const s = document.querySelector(sel), pf = x => s.parentElement.querySelector(`:scope > .pf.${x}`).classList.contains('an');
-  return { sl: Math.round(s.scrollLeft), max: Math.round(s.scrollWidth - s.clientWidth), l: pf('l'), r: pf('r') }; }, sel);
+const lage = (p, sel) => p.evaluate(sel => { const s = document.querySelector(sel), pf = x => s.parentElement.querySelector(`:scope > .ad-segmentedcontrol-arrow.${x}`).classList.contains('visible');
+  return { sl: Math.round(s.scrollLeft), max: Math.round(s.scrollWidth - s.clientWidth), l: pf('leading'), r: pf('trailing') }; }, sel);
 const stimmt = x => x.l === x.sl > 2 && x.r === x.sl < x.max - 2;
 const b = await t.browser();
 for (const [ansicht, theme, ruhig, drehen, schmaler] of [['iPhone hoch', 'light', false, true, null], ['iPhone quer', 'light', false, true, null],
@@ -37,7 +37,7 @@ for (const [ansicht, theme, ruhig, drehen, schmaler] of [['iPhone hoch', 'light'
     await t.schritt(p, `${name} – Pfeile`, async () => t.liste(await checkKapsel(p, { sel, drehen, schmaler, where: name })));
     if (name === 'Smileys') {
       // K8: Pfeile innerhalb der Kapsel, rotate-ccw rechts daneben
-      const k8 = await p.evaluate(sel => { const s = document.querySelector(sel), cap = s.parentElement.getBoundingClientRect(), f = s.parentElement.querySelector(':scope > .pf.r').getBoundingClientRect(),
+      const k8 = await p.evaluate(sel => { const s = document.querySelector(sel), cap = s.parentElement.getBoundingClientRect(), f = s.parentElement.querySelector(':scope > .ad-segmentedcontrol-arrow.trailing').getBoundingClientRect(),
         r = s.closest('.emoji-row').querySelector('.reset').getBoundingClientRect(); return { innen: f.left >= cap.left && f.right <= cap.right, daneben: r.left >= cap.right }; }, sel);
       t.wahr(`${name}: K8 Pfeil › nicht innerhalb der Kapsel`, k8.innen, 'R-5.4');
       t.wahr(`${name}: K8 rotate-ccw nicht rechts neben der Kapsel`, k8.daneben, 'R-5.4');

@@ -33,6 +33,12 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
     // Mehr-Menü der Seitenleiste, RLB-108)
     await G(p, 'Mehr-Menü offen', async () => { await p.click('#mainMore'); await warte(p, 200); });
     await p.keyboard.press('Escape'); await warte(p, 200);
+    // RLB-136 (seit 3.70.0, Möglichkeit a): Esc muss das Menü schließen – sonst melden (Gegenprobe bedienung:esc) und über die Ebene schließen wie checkFokus,
+    // damit die folgenden Schritte laufen
+    if (await p.evaluate(() => !!document.querySelector('.menu:not(.submenu)'))) {
+      t.fehler('', 'Mehr-Menü `#mainMore`: R-4.7 Esc schließt das Menü nicht');
+      await p.evaluate(() => document.querySelector('.layer')?.click()); await warte(p, 200);
+    }
     await G(p, 'Mehr-Menü der Seitenleiste offen', async () => { await p.click('#sideMore'); await warte(p, 200); });
     await G(p, 'Untermenü Darstellung', async () => { await p.locator('.menu .mi', { hasText: 'Darstellung' }).click(); await warte(p, 200); });
     await G(p, 'Menü daneben geschlossen', async () => { await p.evaluate(() => document.querySelector('.layer')?.click()); await warte(p, 200); });

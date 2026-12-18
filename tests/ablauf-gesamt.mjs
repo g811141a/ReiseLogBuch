@@ -82,7 +82,7 @@ for (const theme of ['light', 'dark']) {
     .filter(x => x !== 'sub' && x !== 'note' && x !== 'note halten')), ['Suchen', 'line', 'Backup erstellen', 'Backup laden', 'sep', 'DarstellungAutomatisch', 'line'], 'R-1.2');
   await p.keyboard.press('Escape');
   await S(p, 'Darstellung Dunkel', async () => { await p.click('#sideMore'); await p.click('.menu .mi:has-text("Darstellung")'); await p.click('.submenu .mi:has-text("Dunkel")'); });
-  t.ist('Darstellung dunkel', await p.evaluate(() => document.documentElement.dataset.theme), 'dark', 'R-1.2');
+  t.ist('Darstellung dunkel', await p.evaluate(() => ['light', 'dark'].find(x => document.documentElement.classList.contains('ad-appearance-' + x))), 'dark', 'R-1.2');
   await S(p, 'Untermenü Darstellung', async () => { await p.click('#sideMore'); await p.click('.menu .mi:has-text("Darstellung")'); });
   t.ist('Wert im Menü grau: Dunkel', await p.textContent('.menu:not(.submenu) .mi:has-text("Darstellung") .val'), 'Dunkel', 'R-1.2');
   t.ist('Häkchen bei Dunkel', await p.evaluate(() => [...document.querySelectorAll('.submenu .mi')].map(b => b.getAttribute('aria-checked'))), ['false', 'false', 'true', 'true'], 'R-1.2');   // seit 3.52.0 (AppDesign APD-120): dazu der Schalter ‚Glas‘ (ein)

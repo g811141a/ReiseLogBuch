@@ -38,7 +38,7 @@ for (const theme of ['light', 'dark']) {
   await p.emulateMedia({ media: 'screen' });
   await t.schritt(p, 'Reiselogbuch einstellen: Reisemittel Pkw', async () => { await p.click('#mainMore'); await p.click('.menu .mi:has-text("Reiselogbuch einstellen")'); await p.click('#transport [data-t="pkw"]'); });
   t.ist('Reisemittel Pkw gewählt', await p.getAttribute('#transport [data-t="pkw"]', 'aria-pressed'), 'true', 'R-5.4');
-  t.ist('Reisemittel in einer Auswahl-Kapsel', await p.locator('#dlg .chips .cap').count(), 1, 'R-5.4');
+  t.ist('Reisemittel in einer Auswahl-Kapsel', await p.locator('#dlg .chips .ad-segmentedcontrol').count(), 1, 'R-5.4');
   t.ist('Reisemittel passen quer ohne Wischen', await p.evaluate(() => { const s = document.getElementById('transport'); return s.scrollWidth <= s.clientWidth + 1; }), true, 'R-5.4');
   await t.schritt(p, 'Änderungen verwerfen', async () => { await p.click('#dlgX'); await p.click('.pop button:has-text("Änderungen verwerfen")'); });
   await t.schritt(p, 'Tag öffnen, Wetter wählen', async () => { await p.click('#sclose'); await p.click('tr[data-day="2026-08-25"]'); await p.waitForTimeout(200); await p.click('#wx [data-w="🌧"]'); });
