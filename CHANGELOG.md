@@ -28,6 +28,16 @@ Korrekturversion nach der Rückmeldung P-139/1 (17.12.2026): Möglichkeit a, Vor
   vorher; nach dem Schließen wie vorher. Gegen 3.69.0 rot (Vorprüfung b in Chromium: kleiner Text `rgb(110, 110, 115)` bzw. dunkel `rgb(152, 152, 157)` statt `rgba(255, 255, 255, 0.85)`).
 - AD-Bean: keine (eine Farbregel der Seitenleiste in AppDesign).
 
+**Dazu aus Sitzung AppDesign 0043** (Bau-Frage 3 mit Ja, Vorprüfungen a voll, 17.12.2026, im Fenster – AppDesign `arbeit/APD-147 0043 Bau-Frage 3.md`) – nur Prüfungen,
+die App selbst ändert sich dadurch nicht:
+
+- **APD-147/M-3 (AppDesign 5.12.1):** die gemeinsamen Prüfbausteine warten auf den Zustand statt fester Zeiten (`ruhe()`, `ruhig`, Drehen, sicherer Rand) – die Prüfungen der App
+  laufen damit kürzer, Einzelheiten und Testfälle APD-147/T-29 bis T-34 im CHANGELOG von AppDesign 5.12.1.
+- **APD-135/B-3.3 Möglichkeit b:** in `tests/regeln-ablauf.mjs`, `tests/ablauf-beruehren.mjs` und `tests/kontextmenue-regeln.mjs` sind 24 Aufrufe an 17 Stellen gestrichen, die
+  ein Katalog- oder Prüfseiten-Nachweis von AppDesign mit Gegenprobe schon belegt (an jeder Stelle ein Kommentar ‚abgedeckt durch …‘; in jeder Stelle bleibt mindestens eine
+  Ansicht). Dauer in Chromium: 229 s → 165 s, 130 s → 90 s, 183 s → 158 s. Nachweis-Tabelle alt → neu und Testfälle APD-135/T-14, T-17 bis T-27 im CHANGELOG von AppDesign 5.12.1.
+- AD-Bean: keine (nur Prüfungen).
+
 - **Fassung 5.12.0 → 5.12.1:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.12.1/`, `AD_NEEDED` = 5.12.1.
 
 Testfälle P-140 (Schritt für Schritt, Zusammenarbeit allgemein 3.27.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
