@@ -90,6 +90,20 @@ for (const [w, h, lage] of [[393, 852, 'iPhone hoch'], [852, 393, 'iPhone quer']
   errors.push(...await checkDateiname(iphone, { name: /^Abgleichbericht Reiselogbuch \d{4}\.\d\d\.\d\d \d\d\.\d\d\.html$/, ausloesen: () => iphone.click('#repShare'), where: `${lage} Abgleichbericht HTML` }));
 }
 await iphone.setViewportSize({ width: 393, height: 852 }); await iphone.waitForTimeout(400);
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/T-5): Abgleichbericht › Teilen mit offenem Teilen-Menü (nachgebildet: offen, bis die Prüfung ‚gesichert‘ meldet) –
+// Teilen ist getönt, solange das Teilen-Menü offen ist (laufende Aktion auf dem Stapel) und solange die Meldung danach offen ist; danach frei. iPhone hoch.
+{ const zustand = () => iphone.evaluate(() => ({ on: !!document.querySelector('#repShare.on'), stack: AD.presentation.stack.map(h => h.kind).join(' › '), msg: AD.msg.open }));
+  await iphone.evaluate(() => { window.__t5 = null; navigator.canShare = () => true; navigator.share = () => new Promise(res => { window.__t5 = res; }); });
+  await iphone.click('#repShare'); await iphone.waitForFunction(() => !!window.__t5, null, { timeout: 4000 }).catch(() => {}); await iphone.waitForTimeout(300);
+  let z = await zustand();
+  check(z.on && z.stack === 'sheet › activity' && !z.msg, `APD-149/T-5 Abgleichbericht › Teilen: während des Teilen-Menüs Teilen getönt, Stapel ‚sheet › activity‘ (${JSON.stringify(z)})`);
+  await iphone.evaluate(() => window.__t5?.()); await iphone.waitForFunction(() => AD.msg.open, null, { timeout: 4000 }).catch(() => {}); await iphone.waitForTimeout(300);
+  z = await zustand();
+  check(z.on && z.msg && z.stack === 'sheet › alert', `APD-149/T-5 Abgleichbericht › Teilen: Meldung offen, Teilen weiter getönt (${JSON.stringify(z)})`);
+  t.ort = 'iPhone hoch'; await G(iphone, 'APD-149/T-5 Meldung nach Teilen');
+  await iphone.click('#msg [data-x]'); await iphone.waitForFunction(() => !AD.msg.open, null, { timeout: 4000 }).catch(() => {}); await iphone.waitForTimeout(300);
+  z = await zustand();
+  check(!z.on && !z.msg && z.stack === 'sheet', `APD-149/T-5 Abgleichbericht › Teilen: danach frei (${JSON.stringify(z)})`); }
 await iphone.click('#dlgX'); await iphone.waitForTimeout(200);
 const merged = await iphone.evaluate(() => db);
 const x = merged.trips.find(t => t.id === 'x');

@@ -84,4 +84,83 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer']) {
     change: () => p.locator('#fProgram').fill('Programm neu'), rebuild: () => p.evaluate(() => render()) }));
   await p.close();
 }
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13, Stufe 1; Testfall-Liste AppDesign arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md 3), iPad quer:
+//   T-10 Tag, Fazit, Einstellen (aus Mehr und aus der Liste), Vorschau – Fenster des Stapels; die Quelle (Befehl bzw. Zeile) ist getönt, auch nach render(),
+//        danach frei und der Fokus zurück auf ihr (wo sie den Fokus nehmen kann)
+//   T-11 Tag-Fenster: Folgetag und Vortag – replace: kein Gleiten, die Quelle wandert zur neuen Zeile, das Autospeichern des vorigen Tages endet, gespeichert wie bisher
+//   T-12 Fenster ändern, dann x bzw. Escape – die Standardfrage am x (‚Weiter bearbeiten‘ bleibt, ‚Änderungen verwerfen‘ stellt wieder her); das Häkchen speichert
+{ const p = await t.seite(b, 'iPad quer', { theme: 'light' });
+  await p.addInitScript(() => { const ci = clearInterval; window.__geleert = []; window.clearInterval = id => { window.__geleert.push(id); return ci(id); }; });
+  await laden(p, 'light');
+  const ruhig = () => p.waitForFunction(() => !document.querySelector('.blatt-geist, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
+  const fenster = () => p.evaluate(() => ({ stack: AD.presentation.stack.map(h => h.kind).join(' › '), titel: document.querySelector('#dlg[open] .dlg-head h3')?.textContent || '',
+    pop: document.querySelector('.pop p')?.textContent || '', knoepfe: [...document.querySelectorAll('.pop button')].map(x => x.textContent.trim()).join(' / ') }));
+  const quelle = sel => p.evaluate(sel => { const e = document.querySelector(sel); return { da: !!e, on: !!e?.classList.contains('on'), fokus: !!e && document.activeElement === e,
+    fokussierbar: !!e && e.tabIndex >= 0, getoent: [...document.querySelectorAll('#app .on, #side .on')].map(x => x.id || x.dataset.day || x.dataset.id || x.className).join() }; }, sel);
+  const langDrueckenAuf = async sel => { const r = await p.locator(sel).boundingBox(); await p.mouse.move(r.x + 40, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(900); await p.mouse.up(); await ruhig(); };
+  const punkt = async text => { await p.locator('.menu .mi', { hasText: text }).first().click(); await p.waitForTimeout(300); await ruhig(); };
+  for (const [name, oeffnen, sel] of [
+    ['Tag', () => p.click('#app [data-day="2026-08-26"]'), '#app [data-day="2026-08-26"]'],
+    ['Fazit', async () => { await p.locator('#fazit').scrollIntoViewIfNeeded(); await p.click('#fazit'); }, '#fazit'],
+    ['Einstellen aus Mehr', async () => { await p.click('#mainMore'); await ruhig(); await punkt('Reiselogbuch einstellen'); }, '#mainMore'],
+    ['Einstellen aus der Liste', async () => { await langDrueckenAuf('#side .side-row[data-id="a"]'); await punkt('Reiselogbuch einstellen'); }, '#side .side-row[data-id="a"]'],
+    ['Vorschau', async () => { await p.click('#shareBtn'); await ruhig(); await punkt('Vorschau'); }, '#shareBtn']]) {
+    const where = `APD-149/T-10 ${name}`;
+    await t.schritt(p, `${where}: öffnen`, async () => { await oeffnen(); await p.waitForSelector('#dlg[open]', { timeout: 4000 }); await ruhig(); });
+    let f = await fenster(), q = await quelle(sel);
+    t.wahr(`${where}: Fenster auf dem Stapel, Quelle getönt (${JSON.stringify({ ...f, ...q })})`, f.stack === 'sheet' && q.on, 'R-3.3');
+    await t.schritt(p, `${where}: render()`, async () => { await p.evaluate(() => render()); await p.waitForTimeout(200); });
+    q = await quelle(sel);
+    t.wahr(`${where}: nach render() die neue Quelle getönt (${JSON.stringify(q)})`, q.da && q.on, 'R-3.3');
+    await t.schritt(p, `${where}: x`, async () => { await p.click('#dlgX'); await p.waitForFunction(() => !document.querySelector('#dlg[open]'), null, { timeout: 4000 }).catch(() => {}); await ruhig(); });
+    f = await fenster(); q = await quelle(sel);
+    t.wahr(`${where}: danach zu, Quelle frei${q.fokussierbar ? ', Fokus auf ihr' : ''} (${JSON.stringify({ ...f, ...q })})`, !f.stack && !f.titel && !q.on && (!q.fokussierbar || q.fokus), 'R-3.3');
+  }
+  // T-11 Folgetag und Vortag
+  const tag = iso => p.evaluate(iso => db.trips[0].days[iso]?.program || '', iso);
+  await t.schritt(p, 'APD-149/T-11 Tag öffnen und ändern', async () => { await p.click('#app [data-day="2026-08-26"]'); await p.waitForSelector('#dlg[open] #fProgram'); await ruhig();
+    await p.fill('#fProgram', 'Programm 3 neu'); });
+  const alt = await p.evaluate(() => autosaveTimer);
+  let anim = null;
+  await t.schritt(p, 'APD-149/T-11 Folgetag', async () => { await p.click('#dlg [data-nav="1"]');
+    anim = await p.evaluate(() => ({ geist: !!document.querySelector('.blatt-geist'), laeuft: AD.dlg.getAnimations().filter(a => a.playState === 'running').length, offen: AD.dlg.open }));
+    await p.waitForTimeout(300); await ruhig(); });
+  let f = await fenster();
+  const nach = await p.evaluate(() => ({ timer: autosaveTimer, geleert: window.__geleert.slice(), on: [...document.querySelectorAll('#app [data-day].on')].map(e => e.dataset.day).join() }));
+  t.wahr(`APD-149/T-11 Folgetag: kein Gleiten, kein Abbild (${JSON.stringify(anim)})`, anim.offen && !anim.geist && !anim.laeuft, 'R-4.6');
+  t.wahr(`APD-149/T-11 Folgetag: ein Fenster, neuer Tag (${JSON.stringify(f)})`, f.stack === 'sheet' && /27\.08\.2026|27\. August/.test(f.titel), 'R-4.6');
+  t.wahr(`APD-149/T-11 Folgetag: die Quelle wandert zur neuen Zeile (getönt ${nach.on})`, nach.on === '2026-08-27', 'R-3.3');
+  t.wahr(`APD-149/T-11 Folgetag: das Autospeichern des vorigen Tages endet (alt ${alt}, neu ${nach.timer}, beendet ${nach.geleert.join(',')})`, nach.geleert.includes(alt) && nach.timer !== alt, 'R-4.6');
+  t.ist('APD-149/T-11 Folgetag: der vorige Tag ist gespeichert', await tag('2026-08-26'), 'Programm 3 neu', 'R-9.1');
+  await t.schritt(p, 'APD-149/T-11 Vortag', async () => { await p.click('#dlg [data-nav="-1"]'); await p.waitForTimeout(300); await ruhig(); });
+  f = await fenster();
+  t.wahr(`APD-149/T-11 Vortag: wieder der 26.08. mit dem gespeicherten Text (${f.titel}, ‚${await p.inputValue('#fProgram').catch(() => '')}‘)`,
+    f.stack === 'sheet' && /26\.08\.2026|26\. August/.test(f.titel) && await p.inputValue('#fProgram').catch(() => '') === 'Programm 3 neu', 'R-4.6');
+  // T-12 x und Escape fragen, ‚Weiter bearbeiten‘ bleibt, ‚Änderungen verwerfen‘ stellt wieder her; Häkchen speichert
+  await p.fill('#fProgram', 'Programm 3 anders');
+  for (const [weg, tun] of [['x', () => p.click('#dlgX')], ['Escape', () => p.keyboard.press('Escape')]]) {
+    await t.schritt(p, `APD-149/T-12 ${weg} mit Änderung`, async () => { await tun(); await p.waitForSelector('.pop', { timeout: 4000 }).catch(() => {}); await ruhig(); });
+    f = await fenster();
+    t.wahr(`APD-149/T-12 ${weg} mit Änderung: Standardfrage (${JSON.stringify(f)})`, f.stack === 'sheet › popover' && f.pop === 'Die Änderungen in diesem Fenster gehen verloren.'
+      && f.knoepfe === 'Änderungen verwerfen / Weiter bearbeiten', 'R-4.6');
+    await p.click('.pop [data-i="1"]'); await ruhig();
+    f = await fenster();
+    t.wahr(`APD-149/T-12 ${weg}: ‚Weiter bearbeiten‘ – das Fenster bleibt mit dem Text`, f.stack === 'sheet' && await p.inputValue('#fProgram').catch(() => '') === 'Programm 3 anders', 'R-4.6');
+  }
+  await t.schritt(p, 'APD-149/T-12 x, Änderungen verwerfen', async () => { await p.click('#dlgX'); await p.waitForSelector('.pop', { timeout: 4000 }).catch(() => {}); await ruhig();
+    await p.click('.pop [data-i="0"]'); await p.waitForFunction(() => !document.querySelector('#dlg[open]'), null, { timeout: 4000 }).catch(() => {}); await ruhig(); });
+  f = await fenster();
+  t.wahr(`APD-149/T-12 ‚Änderungen verwerfen‘: zu, der Tag wie beim Öffnen (‚${await tag('2026-08-26')}‘)`, !f.stack && await tag('2026-08-26') === 'Programm 3 neu', 'R-9.1');
+  await t.schritt(p, 'APD-149/T-12 Häkchen', async () => { await p.click('#app [data-day="2026-08-26"]'); await p.waitForSelector('#dlg[open] #fProgram'); await ruhig();
+    await p.fill('#fProgram', 'Programm 3 gesichert'); await p.click('#dlg #dlgOk'); await p.waitForFunction(() => !document.querySelector('#dlg[open]'), null, { timeout: 4000 }).catch(() => {}); await ruhig(); });
+  f = await fenster();
+  t.wahr(`APD-149/T-12 Häkchen: zu, ohne Frage, gespeichert (‚${await tag('2026-08-26')}‘)`, !f.stack && !f.pop && await tag('2026-08-26') === 'Programm 3 gesichert', 'R-9.1');
+  // Einstellen: Titel ändern, x fragt
+  await t.schritt(p, 'APD-149/T-12 Einstellen ändern, x', async () => { await p.click('#mainMore'); await ruhig(); await punkt('Reiselogbuch einstellen'); await p.waitForSelector('#dlg[open] #fTitle');
+    await p.fill('#fTitle', 'Australien neu'); await p.click('#dlgX'); await p.waitForSelector('.pop', { timeout: 4000 }).catch(() => {}); await ruhig(); });
+  f = await fenster();
+  t.wahr(`APD-149/T-12 Einstellen mit Änderung: x fragt (${JSON.stringify(f)})`, f.stack === 'sheet › popover' && f.pop === 'Die Änderungen in diesem Fenster gehen verloren.', 'R-4.6');
+  await p.click('.pop [data-i="0"]'); await ruhig();
+  t.ist('APD-149/T-12 Einstellen verworfen: Titel unverändert', await p.evaluate(() => db.trips[0].title), 'Australien', 'R-9.1');
+  await p.close(); }
 await t.ende(b);

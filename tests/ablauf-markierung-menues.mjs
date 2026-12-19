@@ -199,4 +199,170 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   }
   await p.close();
 }
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13, Stufe 1; Testfall-Liste AppDesign arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md 3):
+// alles über die AD-Beans commands und presentation. Das Teilen-Menü ist nachgebildet (navigator.share bleibt offen, bis die Prüfung ‚gesichert‘ bzw.
+// ‚abgebrochen‘ meldet), print tut nichts.
+//   T-1 (iPad quer) Teilen › ‚HTML‘ mit offenem Teilen-Menü: App-Menü zu, Teilen getönt, Stapel ‚activity‘; nach ‚gesichert‘ die Meldung ‚Ausgabe V…‘, Teilen
+//       weiter getönt; danach frei. Rot gegen 3.71.0 (P-142/4: Teilen war während des Teilen-Menüs nicht getönt). T-2 wie T-1, abgebrochen.
+//   T-3 Vorschau › ‚Teilen‘: ‚Teilen‘ der Vorschau getönt, Teilen der Kopfzeile bleibt (Quelle der Vorschau); danach wie beim Öffnen. T-4 iPhone hoch wie T-1.
+//   T-6 navigator.share läuft im selben Antippen. T-8 Mehr offen, Teilen antippen – ein Tipp (iPad quer, iPhone hoch).
+//   T-9 (iPad quer) Mehr, Teilen-Menü, Mehr der Seitenleiste, Kontextmenü und Wischen (normal, gesperrt, ‚Zuletzt gelöscht‘): Einträge, Reihenfolge, Häkchen,
+//       Untertitel, graue Zeile, Rot zuletzt wie in 3.71.0 (die Bilder unten sind mit 3.71.0 aufgenommen); Mehr der Seitenleiste links bündig.
+//   T-13 Smiley entfernen bzw. Smileys zurücksetzen: Sprechblase auf dem Stapel, Schaltfläche getönt, Ergebnis wie bisher.
+//   T-14 PDF auf der gesperrten Seite und in der Vorschau: #pdfBtn bzw. #prvPdf getönt, bis die Meldung zu ist; die Quelle der Vorschau bleibt.
+const T_TRIPS = [...trips, { id: 'd', title: 'Rom gesperrt', participants: 'G', start: '2025-04-01', end: '2025-04-05', transport: ['flug'], days: {}, locked: true }];
+const T_GELOESCHT = { id: 'z', title: 'Paris alt', participants: 'G', start: '2024-06-01', end: '2024-06-04', transport: ['zug'], days: {} };
+// Menübild: je Eintrag Häkchen (✓), rot (!), gedimmt (~), Icon (#Länge des Icons), Name, Untertitel [..]; Abstand —, Strich ―, graue Zeile „…“; Versionen neutral
+const menuBild = p => p.evaluate(() => { const m = document.querySelector('.menu:not(.submenu):not(.zu-geist)'); if (!m) return null;
+  const neutral = s => s.replace(/Version [\d.]+/g, 'Version X').replace(/AppDesign [\d.]+/g, 'AppDesign X').replace(/erstellt am [^·]+/g, 'erstellt am X');
+  return [...m.children].map(e => e.classList.contains('mi') ? `${e.getAttribute('aria-checked') === 'true' ? '✓' : ''}${e.classList.contains('red') ? '!' : ''}${e.disabled ? '~' : ''}#${
+      e.querySelector(':scope > svg:not(.chev)')?.innerHTML.length || 0} ${neutral(e.textContent.trim())}${e.hasAttribute('aria-haspopup') ? ' ›' : ''}`
+    : e.classList.contains('sub') ? `  [${neutral(e.textContent.trim())}]` : e.classList.contains('sep') ? '—' : e.classList.contains('line') ? '―'
+    : e.classList.contains('note') ? `„${neutral(e.textContent.trim())}“${e.classList.contains('halten') ? ' (halten)' : ''}` : '?' + e.className).filter(Boolean); });
+// mit 3.71.0 aufgenommen (T-9); null = noch nicht aufgenommen
+const T9_SOLL = null;
+const tZug = (p, sel, dx) => p.evaluate(async ([s, dx]) => {
+  const k = document.querySelector(s); if (!k) return 'fehlt';
+  const r = k.getBoundingClientRect(), x0 = r.left + r.width * 0.7, y0 = r.top + r.height / 2, ev = (typ, x) => k.dispatchEvent(new PointerEvent(typ, { pointerId: 4700, pointerType: 'touch',
+    isPrimary: true, clientX: x, clientY: y0, button: 0, buttons: typ === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true }));
+  ev('pointerdown', x0);
+  for (let i = 1; i <= 12; i++) { await new Promise(r => setTimeout(r, 16)); ev('pointermove', x0 + dx * i / 12); }
+  ev('pointerup', x0 + dx); await new Promise(r => setTimeout(r, 4)); if (k.isConnected) k.click(); return 'ok';
+}, [sel, dx]).then(async x => { await warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 }); await p.waitForTimeout(80); return x; });
+const tKapseln = p => p.evaluate(() => [...document.querySelectorAll('.ad-swipeactions-button')].map(c => `${c.classList.contains('destructive') ? '!' : ''}${c.getAttribute('aria-label')} / ${c.parentElement.querySelector('.ad-swipeactions-title')?.textContent.trim()}`));
+for (const ansicht of ['iPad quer', 'iPhone hoch']) {
+  const p = await t.seite(b, ansicht, { theme: 'light' });
+  await p.clock.setFixedTime(new Date('2026-08-27T14:32:00'));
+  // Teilen-Menü nachgebildet: offen, bis window.__shareEnde('gesichert' | 'abgebrochen'); __shareImKlick: navigator.share lief im Antippen (T-6)
+  await p.addInitScript(() => {
+    let imKlick = false;
+    addEventListener('click', () => { imKlick = true; setTimeout(() => { imKlick = false; }, 0); }, true);
+    window.__shareAufrufe = [];
+    navigator.canShare = () => true;
+    navigator.share = () => { window.__shareAufrufe.push(imKlick); return new Promise((res, rej) => { window.__shareEnde = w => { window.__shareEnde = null; if (w === 'gesichert') res(); else rej(new DOMException('abgebrochen', 'AbortError')); }; }); };
+    window.print = () => {};
+  });
+  await p.goto(new URL('../index.html', import.meta.url).href);
+  await p.evaluate(([x, z]) => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: new Date('2026-08-27T09:15:00').getTime(), lastTrip: 'a' }, trips: x,
+    deleted: [{ id: 'z', at: new Date('2026-08-20T10:00:00').getTime(), on: 'iPad' }], recentlyDeleted: [{ id: 'z', item: z, at: new Date('2026-08-20T10:00:00').getTime(), on: 'iPad' }] })), [T_TRIPS, T_GELOESCHT]);
+  await p.reload(); await wait(p, `!!document.querySelector('#side .side-row, #mainMore') && ${RUHIG}`, 'App aufgebaut'); await ruhe(p);
+  const zuAustralien = async () => { if (!await p.locator('#mainMore').isVisible() && await p.locator('#side.page').isVisible()) {
+    await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await navFertig(p); await wait(p, `!!document.querySelector('#mainMore') && ${RUHIG}`, 'Reiselogbuch offen'); } };
+  await zuAustralien();
+  const kl = () => p.evaluate(() => ({ share: !!document.querySelector('#shareBtn.on'), prv: !!document.querySelector('#prvShare.on'), pdf: !!document.querySelector('#pdfBtn.on'), prvPdf: !!document.querySelector('#prvPdf.on'),
+    more: !!document.querySelector('#mainMore.on'), menu: !!document.querySelector('.menu:not(.zu-geist)'), msg: AD.msg.open, titel: AD.msg.open ? document.getElementById('msgTitel')?.textContent : '',
+    dlg: AD.dlg.open, stack: AD.presentation.stack.map(h => h.kind).join(' › '), held: AD.sourcehighlight.heldItems.length, aufrufe: window.__shareAufrufe.slice() }));
+  const ort = ansicht === 'iPad quer' ? '' : ` (${ansicht})`;
+  // T-1, T-2, T-4, T-6: Teilen › HTML, Teilen-Menü offen, dann gesichert bzw. abgebrochen
+  for (const [nr, ende] of ansicht === 'iPad quer' ? [['T-1', 'gesichert'], ['T-2', 'abgebrochen']] : [['T-4', 'gesichert']]) {
+    const where = `APD-149/${nr}${ort} Teilen › HTML, ${ende}`;
+    await t.schritt(p, `${where}: Teilen-Menü offen`, async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen');
+      await p.locator('.menu .mi', { hasText: 'HTML' }).click(); await wait(p, `!!window.__shareEnde && !document.querySelector('.menu') && ${RUHIG}`, 'Teilen-Menü offen'); });
+    let s = await kl();
+    t.wahr(`${where}: während des Teilen-Menüs App-Menü zu, Teilen getönt, Stapel ‚activity‘ (${JSON.stringify(s)})`, !s.menu && s.share && s.stack === 'activity' && !s.msg, 'R-3.3');
+    t.wahr(`APD-149/T-6${ort}: navigator.share läuft im selben Antippen (${JSON.stringify(s.aufrufe)})`, s.aufrufe.at(-1) === true, 'R-3.3');
+    await t.schritt(p, `${where}: ${ende}`, async () => { await p.evaluate(w => window.__shareEnde?.(w), ende); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
+    s = await kl();
+    t.wahr(`${where}: Meldung ‚Ausgabe V…‘, Teilen getönt (${JSON.stringify(s)})`, s.msg && /^Ausgabe V\d{3}$/.test(s.titel) && s.share && s.stack === 'alert', 'R-3.3');
+    await t.schritt(p, `${where}: Meldung schließen`, async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });
+    s = await kl();
+    t.wahr(`${where}: danach frei, nichts gehalten (${JSON.stringify(s)})`, !s.msg && !s.share && !s.stack && !s.held, 'R-3.3');
+  }
+  // T-8: Mehr offen, Teilen antippen – ein Tipp schließt Mehr und öffnet das Teilen-Menü (Durchlass in der Kapsel)
+  { const where = `APD-149/T-8${ort} Mehr offen, Teilen antippen`;
+    await t.schritt(p, `${where}: Mehr öffnen`, async () => { await p.click('#mainMore'); await wait(p, MENU_OPEN, 'Mehr offen'); });
+    // an der Stelle von Teilen tippen – liegt eine Ebene darüber (bis 3.71.0), trifft der Tipp sie
+    await t.schritt(p, `${where}: Teilen antippen`, async () => { const r = await p.locator('#shareBtn').boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await ruhe(p); await wait(p, RUHIG, 'ruhig'); });
+    const s = await kl(), punkte = await menuBild(p);
+    t.wahr(`${where}: ein Tipp – Mehr zu, Teilen-Menü offen (${JSON.stringify({ ...s, punkte: punkte?.slice(0, 2) })})`, s.menu && s.share && !s.more && s.stack === 'menu' && /Vorschau/.test(punkte?.[0] || ''), 'R-1.4');
+    if (s.menu) { await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu'); } }
+  if (ansicht === 'iPad quer') {
+    // T-3: Vorschau › Teilen mit Teilen-Menü
+    const where = 'APD-149/T-3 Vorschau › Teilen';
+    await t.schritt(p, `${where}: Teilen-Menü offen`, async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen');
+      await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await wait(p, `${DIALOG_OPEN} && !document.querySelector('.menu')`, 'Vorschau offen');
+      await p.click('#prvShare'); await wait(p, `!!window.__shareEnde && ${RUHIG}`, 'Teilen-Menü offen'); });
+    let s = await kl();
+    t.wahr(`${where}: ‚Teilen‘ der Vorschau getönt, Teilen der Kopfzeile bleibt (${JSON.stringify(s)})`, s.dlg && s.prv && s.share && s.stack === 'sheet › activity', 'R-3.3');
+    await t.schritt(p, `${where}: gesichert`, async () => { await p.evaluate(() => window.__shareEnde?.('gesichert')); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
+    s = await kl();
+    t.wahr(`${where}: Meldung über der Vorschau, beide getönt (${JSON.stringify(s)})`, s.msg && s.dlg && s.prv && s.share && s.stack === 'sheet › alert', 'R-3.3');
+    await t.schritt(p, `${where}: Meldung schließen`, async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });
+    s = await kl();
+    t.wahr(`${where}: danach wie beim Öffnen – ‚Teilen‘ der Vorschau frei, Teilen der Kopfzeile getönt (${JSON.stringify(s)})`, !s.msg && s.dlg && !s.prv && s.share && s.stack === 'sheet', 'R-3.3');
+    // T-14 Vorschau › PDF
+    await t.schritt(p, 'APD-149/T-14 Vorschau › PDF', async () => { await p.click('#prvPdf'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
+    s = await kl();
+    t.wahr(`APD-149/T-14 Vorschau › PDF: ‚PDF‘ der Vorschau getönt, Teilen der Kopfzeile bleibt (${JSON.stringify(s)})`, s.msg && s.dlg && s.prvPdf && !s.prv && s.share && s.stack === 'sheet › alert', 'R-3.3');
+    await t.schritt(p, 'APD-149/T-14 Meldung schließen', async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });
+    s = await kl();
+    t.wahr(`APD-149/T-14 danach ‚PDF‘ frei, Teilen der Kopfzeile getönt (${JSON.stringify(s)})`, !s.msg && s.dlg && !s.prvPdf && s.share && s.stack === 'sheet', 'R-3.3');
+    await t.schritt(p, `${where}: Vorschau schließen`, async () => { await p.click('#dlgX'); await wait(p, DIALOG_CLOSED, 'Vorschau zu'); });
+    s = await kl();
+    t.wahr(`${where}: nach der Vorschau alles frei (${JSON.stringify(s)})`, !s.dlg && !s.share && !s.stack && !s.held, 'R-3.3');
+    // T-13 Smileys im Tag-Fenster: entfernen (lange drücken) und zurücksetzen (↺), je Abbrechen und Bestätigen
+    await t.schritt(p, 'APD-149/T-13 Tag öffnen', async () => { await p.locator('#app table.days tbody tr, #app .box.day').nth(2).click(); await wait(p, DIALOG_OPEN, 'Tag offen'); });
+    const smileys = () => p.evaluate(() => [...document.querySelectorAll('#moods [data-m]')].map(b => b.dataset.m));
+    const pop = () => p.evaluate(() => ({ pop: document.querySelector('.pop p')?.textContent || '', stack: AD.presentation.stack.map(h => h.kind).join(' › '),
+      on: [...document.querySelectorAll('#moods .on')].map(b => b.dataset.m || b.className).join() }));
+    const vorher = await smileys(), erster = vorher[0];
+    await p.locator('#moods [data-m]').first().scrollIntoViewIfNeeded();
+    for (const [weg, knopf] of [['Abbrechen', 1], ['Entfernen', 0]]) {
+      await t.schritt(p, `APD-149/T-13 ${erster} lange drücken (${weg})`, async () => { const m = await langDruecken(p, `#moods [data-m="${erster}"]`, { ms: 1300, offen: '.pop' }); if (m) throw new Error(m); await wait(p, RUHIG, 'ruhig'); });
+      const q = await pop();
+      t.wahr(`APD-149/T-13 Smiley entfernen: Sprechblase auf dem Stapel, Smiley getönt (${JSON.stringify(q)})`, /aus der Schnellauswahl entfernen\?$/.test(q.pop) && q.stack === 'sheet › popover' && q.on === erster, 'R-3.3');
+      await t.schritt(p, `APD-149/T-13 ${weg}`, async () => { await p.click(`.pop [data-i="${knopf}"]`); await wait(p, `!document.querySelector('.pop') && ${RUHIG}`, 'Sprechblase zu'); });
+      const n = await smileys(), q2 = await pop();
+      t.wahr(`APD-149/T-13 ${weg}: ${weg === 'Abbrechen' ? 'nichts geändert' : `${erster} entfernt`}, nichts getönt (${n.slice(0, 4).join(' ')} … · ${JSON.stringify(q2)})`,
+        (weg === 'Abbrechen' ? n.join() === vorher.join() : !n.includes(erster)) && !q2.on && q2.stack === 'sheet', 'R-3.3');
+    }
+    await t.schritt(p, 'APD-149/T-13 Smileys zurücksetzen (↺)', async () => { await p.click('#moods .reset'); await wait(p, `!!document.querySelector('.pop') && ${RUHIG}`, 'Sprechblase offen'); });
+    let q = await pop();
+    t.wahr(`APD-149/T-13 Zurücksetzen: Sprechblase auf dem Stapel, ↺ getönt (${JSON.stringify(q)})`, /^Standard-Smileys wiederherstellen/.test(q.pop) && q.stack === 'sheet › popover' && /reset/.test(q.on), 'R-3.3');
+    await t.schritt(p, 'APD-149/T-13 Zurücksetzen bestätigen', async () => { await p.click('.pop [data-i="0"]'); await wait(p, `!document.querySelector('.pop') && ${RUHIG}`, 'Sprechblase zu'); });
+    q = await pop();
+    t.wahr(`APD-149/T-13 nach dem Zurücksetzen: ${erster} wieder da, nichts getönt (${JSON.stringify(q)})`, (await smileys()).includes(erster) && !q.on && q.stack === 'sheet', 'R-3.3');
+    await t.schritt(p, 'APD-149/T-13 Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .blatt-geist')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
+      if (await p.locator('.pop').count()) { await p.locator('.pop button').first().click(); await wait(p, `!document.querySelector('.pop') && ${DIALOG_CLOSED}`, 'Sprechblase und Tag zu'); } });
+    // T-9 Menübilder wie in 3.71.0
+    const bilder = {};
+    const bild = async (name, oeffnen, schliessen = async () => { await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu'); }) => {
+      await t.schritt(p, `APD-149/T-9 ${name}`, async () => { await oeffnen(); await wait(p, MENU_OPEN, 'Menü offen'); });
+      bilder[name] = await menuBild(p); await schliessen(); };
+    const kontext = sel => async () => { const m = await langDruecken(p, sel, { offen: '.menu' }); if (m) throw new Error(m); };
+    const wischZu = async () => { await p.click('#side .side-head h2'); await ruhe(p); await wait(p, `!document.querySelector('.ad-swipeactions-button') && ${RUHIG}`, 'Kapseln zu'); };
+    await bild('Mehr', () => p.click('#mainMore'));
+    await bild('Teilen', () => p.click('#shareBtn'));
+    await bild('Mehr der Seitenleiste', () => p.click('#sideMore'));
+    await t.schritt(p, 'APD-149/T-9 Mehr der Seitenleiste: links bündig', async () => { await p.click('#sideMore'); await wait(p, MENU_OPEN, 'Menü offen'); });
+    const lage = await p.evaluate(() => { const m = document.querySelector('.menu').getBoundingClientRect(), a = document.querySelector('#sideMore').getBoundingClientRect(); return { links: Math.round(m.left - a.left), m: Math.round(m.left) }; });
+    t.wahr(`APD-149/T-9 Mehr der Seitenleiste links bündig an der Schaltfläche (${JSON.stringify(lage)})`, Math.abs(lage.links) <= 1, 'R-4.1');
+    await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu');
+    await bild('Kontextmenü Toskana', kontext('#side .side-row[data-id="b"]'));
+    await bild('Kontextmenü gesperrt', kontext('#side .side-row[data-id="d"]'));
+    for (const [name, id] of [['Wischen Toskana', 'b'], ['Wischen gesperrt', 'd']]) {
+      await t.schritt(p, `APD-149/T-9 ${name}`, async () => { await tZug(p, `#side .side-row[data-id="${id}"]`, -150); });
+      bilder[name] = await tKapseln(p);
+      await wischZu();
+    }
+    await t.schritt(p, 'APD-149/T-9 Zuletzt gelöscht öffnen', async () => { await p.click('#side .ad-recentlydeleted-entry'); await navFertig(p); await wait(p, `!!document.querySelector('#side [data-id="z"]') && ${RUHIG}`, 'Zuletzt gelöscht offen'); });
+    await bild('Kontextmenü Zuletzt gelöscht', kontext('#side [data-id="z"]'));
+    await t.schritt(p, 'APD-149/T-9 Wischen Zuletzt gelöscht', async () => { await tZug(p, '#side [data-id="z"]', -150); });
+    bilder['Wischen Zuletzt gelöscht'] = await tKapseln(p);
+    await wischZu();
+    if (process.env.T9_AUFNEHMEN) console.log('T9_BILDER ' + JSON.stringify(bilder));
+    if (!T9_SOLL) t.fehler('R-4.1', 'APD-149/T-9 Menübilder aus 3.71.0 fehlen (T9_SOLL)');
+    else for (const [name, soll] of Object.entries(T9_SOLL)) t.ist(`APD-149/T-9 ${name} wie in 3.71.0`, bilder[name], soll, 'R-4.1');
+    // T-14 gesperrte Seite › PDF
+    await t.schritt(p, 'APD-149/T-14 gesperrtes Reiselogbuch öffnen', async () => { await p.evaluate(() => closeDeletedView()); await ruhe(p);
+      await p.locator('#side .side-row[data-id="d"]').click(); await navFertig(p); await wait(p, `!!document.querySelector('#pdfBtn') && ${RUHIG}`, 'gesperrte Seite offen'); });
+    await t.schritt(p, 'APD-149/T-14 PDF', async () => { await p.click('#pdfBtn'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
+    s = await kl();
+    t.wahr(`APD-149/T-14 gesperrte Seite › PDF: ‚PDF‘ getönt, Teilen nicht (${JSON.stringify(s)})`, s.msg && s.pdf && !s.share && s.stack === 'alert', 'R-3.3');
+    await t.schritt(p, 'APD-149/T-14 Meldung schließen', async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });
+    s = await kl();
+    t.wahr(`APD-149/T-14 danach frei (${JSON.stringify(s)})`, !s.msg && !s.pdf && !s.stack && !s.held, 'R-3.3');
+  }
+  await p.close();
+}
 await t.ende(b);
