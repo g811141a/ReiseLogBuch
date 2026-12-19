@@ -85,10 +85,10 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer']) {
   await p.close();
 }
 // Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13, Stufe 1; Testfall-Liste AppDesign arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md 3), iPad quer:
-//   T-10 Tag, Fazit, Einstellen (aus Mehr und aus der Liste), Vorschau – Fenster des Stapels; die Quelle (Befehl bzw. Zeile) ist getönt, auch nach render(),
+//   APD-149/T-10 Tag, Fazit, Einstellen (aus Mehr und aus der Liste), Vorschau – Fenster des Stapels; die Quelle (Befehl bzw. Zeile) ist getönt, auch nach render(),
 //        danach frei und der Fokus zurück auf ihr (wo sie den Fokus nehmen kann)
-//   T-11 Tag-Fenster: Folgetag und Vortag – replace: kein Gleiten, die Quelle wandert zur neuen Zeile, das Autospeichern des vorigen Tages endet, gespeichert wie bisher
-//   T-12 Fenster ändern, dann x bzw. Escape – die Standardfrage am x (‚Weiter bearbeiten‘ bleibt, ‚Änderungen verwerfen‘ stellt wieder her); das Häkchen speichert
+//   APD-149/T-11 Tag-Fenster: Folgetag und Vortag – replace: kein Gleiten, die Quelle wandert zur neuen Zeile, das Autospeichern des vorigen Tages endet, gespeichert wie bisher
+//   APD-149/T-12 Fenster ändern, dann x bzw. Escape – die Standardfrage am x (‚Weiter bearbeiten‘ bleibt, ‚Änderungen verwerfen‘ stellt wieder her); das Häkchen speichert
 { const p = await t.seite(b, 'iPad quer', { theme: 'light' });
   await laden(p, 'light');
   // nach dem Laden: p.clock setzt beim Laden eigene Zeitgeber ein und überschriebe ein Init-Skript
@@ -117,7 +117,7 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer']) {
     f = await fenster(); q = await quelle(sel);
     t.wahr(`${where}: danach zu, Quelle frei${q.fokussierbar ? ', Fokus auf ihr' : ''} (${JSON.stringify({ ...f, ...q })})`, !f.stack && !f.titel && !q.on && (!q.fokussierbar || q.fokus), 'R-3.3');
   }
-  // T-11 Folgetag und Vortag
+  // APD-149/T-11 Folgetag und Vortag
   const tag = iso => p.evaluate(iso => db.trips[0].days[iso]?.program || '', iso);
   await t.schritt(p, 'APD-149/T-11 Tag öffnen und ändern', async () => { await p.click('#app [data-day="2026-08-26"]'); await p.waitForSelector('#dlg[open] #fProgram'); await ruhig();
     await p.fill('#fProgram', 'Programm 3 neu'); });
@@ -137,7 +137,7 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer']) {
   f = await fenster();
   t.wahr(`APD-149/T-11 Vortag: wieder der 26.08. mit dem gespeicherten Text (${f.titel}, ‚${await p.inputValue('#fProgram').catch(() => '')}‘)`,
     f.stack === 'sheet' && /26\.08\.2026|26\. August/.test(f.titel) && await p.inputValue('#fProgram').catch(() => '') === 'Programm 3 neu', 'R-4.6');
-  // T-12 x und Escape fragen, ‚Weiter bearbeiten‘ bleibt, ‚Änderungen verwerfen‘ stellt wieder her; Häkchen speichert
+  // APD-149/T-12 x und Escape fragen, ‚Weiter bearbeiten‘ bleibt, ‚Änderungen verwerfen‘ stellt wieder her; Häkchen speichert
   await p.fill('#fProgram', 'Programm 3 anders');
   for (const [weg, tun] of [['x', () => p.click('#dlgX')], ['Escape', () => p.keyboard.press('Escape')]]) {
     await t.schritt(p, `APD-149/T-12 ${weg} mit Änderung`, async () => { await tun(); await p.waitForSelector('.pop', { timeout: 4000 }).catch(() => {}); await ruhig(); });

@@ -12,7 +12,7 @@ const t = pruefung('schnittstelle-regeln', pw, { out: new URL('out/', import.met
 // seit 3.60.0 (AppDesign 5.0.0, APD-145/T-1, T-2): mit Browser – ui.js macht global nur AD, AD hat genau die Namen der Liste
 const b = await t.browser();
 t.liste(await checkSchnittstelle(fileURLToPath(new URL('..', import.meta.url)), { browser: b }));
-// seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13, T-15): index.html nutzt für Menüs, Kopfzeilen, Fenster und Sprechblasen nur commands und presentation –
+// seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13, APD-149/T-15): index.html nutzt für Menüs, Kopfzeilen, Fenster und Sprechblasen nur commands und presentation –
 // keine alten Wege mehr. Gegenprobe PRUEF_GEGENPROBE=schnittstelle:alte-wege (ein openMenu-Aufruf angehängt) muss rot werden.
 { let html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   if (process.env.PRUEF_GEGENPROBE === 'schnittstelle:alte-wege') html += '\n<script>AD.openMenu(document.body, []);</script>';

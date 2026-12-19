@@ -202,14 +202,14 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
 // Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13, Stufe 1; Testfall-Liste AppDesign arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md 3):
 // alles über die AD-Beans commands und presentation. Das Teilen-Menü ist nachgebildet (navigator.share bleibt offen, bis die Prüfung ‚gesichert‘ bzw.
 // ‚abgebrochen‘ meldet), print tut nichts.
-//   T-1 (iPad quer) Teilen › ‚HTML‘ mit offenem Teilen-Menü: App-Menü zu, Teilen getönt, Stapel ‚activity‘; nach ‚gesichert‘ die Meldung ‚Ausgabe V…‘, Teilen
-//       weiter getönt; danach frei. Rot gegen 3.71.0 (P-142/4: Teilen war während des Teilen-Menüs nicht getönt). T-2 wie T-1, abgebrochen.
-//   T-3 Vorschau › ‚Teilen‘: ‚Teilen‘ der Vorschau getönt, Teilen der Kopfzeile bleibt (Quelle der Vorschau); danach wie beim Öffnen. T-4 iPhone hoch wie T-1.
-//   T-6 navigator.share läuft im selben Antippen. T-8 Mehr offen, Teilen antippen – ein Tipp (iPad quer, iPhone hoch).
-//   T-9 (iPad quer) Mehr, Teilen-Menü, Mehr der Seitenleiste, Kontextmenü und Wischen (normal, gesperrt, ‚Zuletzt gelöscht‘): Einträge, Reihenfolge, Häkchen,
+//   APD-149/T-1 (iPad quer) Teilen › ‚HTML‘ mit offenem Teilen-Menü: App-Menü zu, Teilen getönt, Stapel ‚activity‘; nach ‚gesichert‘ die Meldung ‚Ausgabe V…‘, Teilen
+//       weiter getönt; danach frei. Rot gegen 3.71.0 (P-142/4: Teilen war während des Teilen-Menüs nicht getönt). APD-149/T-2 wie T-1, abgebrochen.
+//   APD-149/T-3 Vorschau › ‚Teilen‘: ‚Teilen‘ der Vorschau getönt, Teilen der Kopfzeile bleibt (Quelle der Vorschau); danach wie beim Öffnen. T-4 iPhone hoch wie T-1.
+//   APD-149/T-6 navigator.share läuft im selben Antippen. T-8 Mehr offen, Teilen antippen – ein Tipp (iPad quer, iPhone hoch).
+//   APD-149/T-9 (iPad quer) Mehr, Teilen-Menü, Mehr der Seitenleiste, Kontextmenü und Wischen (normal, gesperrt, ‚Zuletzt gelöscht‘): Einträge, Reihenfolge, Häkchen,
 //       Untertitel, graue Zeile, Rot zuletzt wie in 3.71.0 (die Bilder unten sind mit 3.71.0 aufgenommen); Mehr der Seitenleiste links bündig.
-//   T-13 Smiley entfernen bzw. Smileys zurücksetzen: Sprechblase auf dem Stapel, Schaltfläche getönt, Ergebnis wie bisher.
-//   T-14 PDF auf der gesperrten Seite und in der Vorschau: #pdfBtn bzw. #prvPdf getönt, bis die Meldung zu ist; die Quelle der Vorschau bleibt.
+//   APD-149/T-13 Smiley entfernen bzw. Smileys zurücksetzen: Sprechblase auf dem Stapel, Schaltfläche getönt, Ergebnis wie bisher.
+//   APD-149/T-14 PDF auf der gesperrten Seite und in der Vorschau: #pdfBtn bzw. #prvPdf getönt, bis die Meldung zu ist; die Quelle der Vorschau bleibt.
 const T_TRIPS = [...trips, { id: 'd', title: 'Rom gesperrt', participants: 'G', start: '2025-04-01', end: '2025-04-05', transport: ['flug'], days: {}, locked: true }];
 const T_GELOESCHT = { id: 'z', title: 'Paris alt', participants: 'G', start: '2024-06-01', end: '2024-06-04', transport: ['zug'], days: {} };
 // Menübild: je Eintrag Häkchen (✓), rot (!), gedimmt (~), Icon (#Länge des Icons), Name, Untertitel [..]; Abstand —, Strich ―, graue Zeile „…“; Versionen neutral
@@ -219,7 +219,7 @@ const menuBild = p => p.evaluate(() => { const m = document.querySelector('.menu
       e.querySelector(':scope > svg:not(.chev)')?.innerHTML.length || 0} ${neutral(e.textContent.trim())}${e.hasAttribute('aria-haspopup') ? ' ›' : ''}`
     : e.classList.contains('sub') ? `  [${neutral(e.textContent.trim())}]` : e.classList.contains('sep') ? '—' : e.classList.contains('line') ? '―'
     : e.classList.contains('note') ? `„${neutral(e.textContent.trim())}“${e.classList.contains('halten') ? ' (halten)' : ''}` : '?' + e.className).filter(Boolean); });
-// mit 3.71.0 aufgenommen (T-9, T9_AUFNEHMEN=1 gibt die Bilder aus)
+// mit 3.71.0 aufgenommen (APD-149/T-9, T9_AUFNEHMEN=1 gibt die Bilder aus)
 const T9_SOLL = {
   "Mehr": ["#73 Suchen", "―", "✓#137 Alle Tage", "#220 Nur erfasste Tage", "—", "#384 Reiselogbuch einstellen", "#105 Reiselogbuch sperren", "—", "!#191 Reiselogbuch löschen"],
   "Teilen": ["#158 Vorschau", "#244 HTML", "  [Im Teilen-Menü ‚In Dateien sichern‘ wählen]", "#246 PDF (mit iOS 27 zurzeit nicht möglich)", "  [Im Drucken-Menü Teilen, dann ‚In Dateien sichern‘]", "―", "„0 erfasste Tage · Dateiname: Reiselogbuch Australien 2026.08.24-2026.11.11 V003“"],
@@ -243,7 +243,7 @@ const tKapseln = p => p.evaluate(() => [...document.querySelectorAll('.ad-swipea
 for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   const p = await t.seite(b, ansicht, { theme: 'light' });
   await p.clock.setFixedTime(new Date('2026-08-27T14:32:00'));
-  // Teilen-Menü nachgebildet: offen, bis window.__shareEnde('gesichert' | 'abgebrochen'); __shareImKlick: navigator.share lief im Antippen (T-6)
+  // Teilen-Menü nachgebildet: offen, bis window.__shareEnde('gesichert' | 'abgebrochen'); __shareImKlick: navigator.share lief im Antippen (APD-149/T-6)
   await p.addInitScript(() => {
     let imKlick = false;
     addEventListener('click', () => { imKlick = true; setTimeout(() => { imKlick = false; }, 0); }, true);
@@ -263,9 +263,9 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     more: !!document.querySelector('#mainMore.on'), menu: !!document.querySelector('.menu:not(.zu-geist)'), msg: AD.msg.open, titel: AD.msg.open ? document.getElementById('msgTitel')?.textContent : '',
     dlg: AD.dlg.open, stack: AD.presentation.stack.map(h => h.kind).join(' › '), held: AD.sourcehighlight.heldItems.length, aufrufe: window.__shareAufrufe.slice() }));
   const ort = ansicht === 'iPad quer' ? '' : ` (${ansicht})`;
-  // T-1, T-2, T-4, T-6: Teilen › HTML, Teilen-Menü offen, dann gesichert bzw. abgebrochen
-  for (const [nr, ende] of ansicht === 'iPad quer' ? [['T-1', 'gesichert'], ['T-2', 'abgebrochen']] : [['T-4', 'gesichert']]) {
-    const where = `APD-149/${nr}${ort} Teilen › HTML, ${ende}`;
+  // APD-149/T-1, T-2, T-4, T-6: Teilen › HTML, Teilen-Menü offen, dann gesichert bzw. abgebrochen
+  for (const [nr, ende] of ansicht === 'iPad quer' ? [['APD-149/T-1', 'gesichert'], ['APD-149/T-2', 'abgebrochen']] : [['APD-149/T-4', 'gesichert']]) {
+    const where = `${nr}${ort} Teilen › HTML, ${ende}`;
     await t.schritt(p, `${where}: Teilen-Menü offen`, async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen');
       await p.locator('.menu .mi', { hasText: 'HTML' }).click(); await wait(p, `!!window.__shareEnde && !document.querySelector('.menu') && ${RUHIG}`, 'Teilen-Menü offen'); });
     let s = await kl();
@@ -278,7 +278,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     s = await kl();
     t.wahr(`${where}: danach frei, nichts gehalten (${JSON.stringify(s)})`, !s.msg && !s.share && !s.stack && !s.held, 'R-3.3');
   }
-  // T-8: Mehr offen, Teilen antippen – ein Tipp schließt Mehr und öffnet das Teilen-Menü (Durchlass in der Kapsel)
+  // APD-149/T-8: Mehr offen, Teilen antippen – ein Tipp schließt Mehr und öffnet das Teilen-Menü (Durchlass in der Kapsel)
   { const where = `APD-149/T-8${ort} Mehr offen, Teilen antippen`;
     await t.schritt(p, `${where}: Mehr öffnen`, async () => { await p.click('#mainMore'); await wait(p, MENU_OPEN, 'Mehr offen'); });
     // an der Stelle von Teilen tippen – liegt eine Ebene darüber (bis 3.71.0), trifft der Tipp sie
@@ -286,10 +286,10 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     const s = await kl(), punkte = await menuBild(p);
     t.wahr(`${where}: ein Tipp – Mehr zu, Teilen-Menü offen (${JSON.stringify({ ...s, punkte: punkte?.slice(0, 2) })})`, s.menu && s.share && !s.more && s.stack === 'menu' && /Vorschau/.test(punkte?.[0] || ''), 'R-1.4');
     if (s.menu) await p.keyboard.press('Escape');
-    // bis 3.71.0 schluckt die Ebene nach ihrem Schließen den nächsten Klick an derselben Stelle (klickVerschlucken, 700 ms) – sonst träfe T-3 ins Leere
+    // bis 3.71.0 schluckt die Ebene nach ihrem Schließen den nächsten Klick an derselben Stelle (klickVerschlucken, 700 ms) – sonst träfe APD-149/T-3 ins Leere
     await wait(p, ALL_CLOSED, 'Menü zu'); await p.waitForTimeout(800); }
   if (ansicht === 'iPad quer') {
-    // T-3: Vorschau › Teilen mit Teilen-Menü
+    // APD-149/T-3: Vorschau › Teilen mit Teilen-Menü
     const where = 'APD-149/T-3 Vorschau › Teilen';
     await t.schritt(p, `${where}: Teilen-Menü offen`, async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen');
       await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await wait(p, `${DIALOG_OPEN} && !document.querySelector('.menu')`, 'Vorschau offen');
@@ -302,7 +302,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     await t.schritt(p, `${where}: Meldung schließen`, async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });
     s = await kl();
     t.wahr(`${where}: danach wie beim Öffnen – ‚Teilen‘ der Vorschau frei, Teilen der Kopfzeile getönt (${JSON.stringify(s)})`, !s.msg && s.dlg && !s.prv && s.share && s.stack === 'sheet', 'R-3.3');
-    // T-14 Vorschau › PDF
+    // APD-149/T-14 Vorschau › PDF
     await t.schritt(p, 'APD-149/T-14 Vorschau › PDF', async () => { await p.click('#prvPdf'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
     s = await kl();
     t.wahr(`APD-149/T-14 Vorschau › PDF: ‚PDF‘ der Vorschau getönt, Teilen der Kopfzeile bleibt (${JSON.stringify(s)})`, s.msg && s.dlg && s.prvPdf && !s.prv && s.share && s.stack === 'sheet › alert', 'R-3.3');
@@ -312,7 +312,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     await t.schritt(p, `${where}: Vorschau schließen`, async () => { await p.click('#dlgX'); await wait(p, DIALOG_CLOSED, 'Vorschau zu'); });
     s = await kl();
     t.wahr(`${where}: nach der Vorschau alles frei (${JSON.stringify(s)})`, !s.dlg && !s.share && !s.stack && !s.held, 'R-3.3');
-    // T-13 Smileys im Tag-Fenster: entfernen (lange drücken) und zurücksetzen (↺), je Abbrechen und Bestätigen
+    // APD-149/T-13 Smileys im Tag-Fenster: entfernen (lange drücken) und zurücksetzen (↺), je Abbrechen und Bestätigen
     await t.schritt(p, 'APD-149/T-13 Tag öffnen', async () => { await p.locator('#app table.days tbody tr, #app .box.day').nth(2).click(); await wait(p, DIALOG_OPEN, 'Tag offen'); });
     const smileys = () => p.evaluate(() => [...document.querySelectorAll('#moods [data-m]')].map(b => b.dataset.m));
     const pop = () => p.evaluate(() => ({ pop: document.querySelector('.pop p')?.textContent || '', stack: AD.presentation.stack.map(h => h.kind).join(' › '),
@@ -336,7 +336,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     t.wahr(`APD-149/T-13 nach dem Zurücksetzen: ${erster} wieder da, nichts getönt (${JSON.stringify(q)})`, (await smileys()).includes(erster) && !q.on && q.stack === 'sheet', 'R-3.3');
     await t.schritt(p, 'APD-149/T-13 Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .blatt-geist')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
       if (await p.locator('.pop').count()) { await p.locator('.pop button').first().click(); await wait(p, `!document.querySelector('.pop') && ${DIALOG_CLOSED}`, 'Sprechblase und Tag zu'); } });
-    // T-9 Menübilder wie in 3.71.0
+    // APD-149/T-9 Menübilder wie in 3.71.0
     const bilder = {};
     const bild = async (name, oeffnen, schliessen = async () => { await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu'); }) => {
       await t.schritt(p, `APD-149/T-9 ${name}`, async () => { await oeffnen(); await wait(p, MENU_OPEN, 'Menü offen'); });
@@ -365,7 +365,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     if (process.env.T9_AUFNEHMEN) console.log('T9_BILDER ' + JSON.stringify(bilder));
     if (!T9_SOLL) t.fehler('R-4.1', 'APD-149/T-9 Menübilder aus 3.71.0 fehlen (T9_SOLL)');
     else for (const [name, soll] of Object.entries(T9_SOLL)) t.ist(`APD-149/T-9 ${name} wie in 3.71.0`, bilder[name], soll, 'R-4.1');
-    // T-14 gesperrte Seite › PDF
+    // APD-149/T-14 gesperrte Seite › PDF
     await t.schritt(p, 'APD-149/T-14 gesperrtes Reiselogbuch öffnen', async () => { await p.evaluate(() => closeDeletedView()); await ruhe(p);
       await p.locator('#side .side-row[data-id="d"]').click(); await navFertig(p); await wait(p, `!!document.querySelector('#pdfBtn') && ${RUHIG}`, 'gesperrte Seite offen'); });
     await t.schritt(p, 'APD-149/T-14 PDF', async () => { await p.click('#pdfBtn'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
