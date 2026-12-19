@@ -16,9 +16,10 @@
 // Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
 // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
 import * as pw from 'playwright';
-import { pruefung, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.14.0/tests/pruefe.mjs';
+import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.14.0/tests/pruefe.mjs';
 import { createCheck, checkGlas } from '../../AppDesign/fassung/5.14.0/tests/hig.mjs';
 import { langDruecken } from '../../AppDesign/fassung/5.14.0/tests/ablauf.mjs';
+import { presentationGegenprobe } from '../../AppDesign/fassung/5.14.0/tests/presentation.mjs';
 import { readFileSync } from 'node:fs';
 const t = pruefung('ablauf-markierung-menues', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -115,6 +116,36 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
     await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu');
     t.ist(`APD-87 APD-87/E-7: nach dem Schließen (${wie}) wieder waagrecht`, await waagrecht(), true, 'R-4.1');
   }
+  await p.close();
+}
+// Seit 3.71.0 (AppDesign 5.14.0, APD-149/S-20, APD-150): Mehr-Menü offen, die App baut neu auf – die neue Schaltfläche ist getönt, trägt
+// aria-expanded="true" und das gekippte Mehr-Icon; nach dem Schließen ist sie frei und hat den Fokus. iPad quer (Seitenleiste und Kopfzeile), iPad hoch
+// (Kopfzeile), iPhone hoch (Kopfzeile). Rot gegen 3.70.0 (AppDesign 5.13.0): aria-expanded und Mehr-Icon der neuen Schaltfläche. Gegenprobe APD-149/S-25
+// (AppDesign --gegenprobe presentation, Fall alte-wege: die alten Wege ohne Stapel) macht S-20 rot.
+for (const [ansicht, knopf, neu] of [['iPad quer', '#sideMore', 'renderSide'], ['iPad quer', '#mainMore', 'render'], ['iPad hoch', '#mainMore', 'render'], ['iPhone hoch', '#mainMore', 'render']]) {
+  const p = await t.seite(b, ansicht, { theme: 'light' });
+  await presentationGegenprobe(p);
+  await p.goto(new URL('../index.html', import.meta.url).href);
+  await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), trips);
+  await p.reload(); await wait(p, `!!document.querySelector('#side .side-row, #mainMore') && ${RUHIG}`, 'App aufgebaut'); await ruhe(p);
+  if (!await p.locator(knopf).isVisible() && await p.locator('#side.page').isVisible()) {
+    await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await navFertig(p); await wait(p, `!!document.querySelector('${knopf}') && ${RUHIG}`, 'Reiselogbuch offen');
+  }
+  const where = `APD-149/S-20 ${knopf} (${neu}())`;
+  const st = () => p.evaluate(k => { const e = document.querySelector(k), c = e ? [...e.querySelectorAll(':scope > svg circle')] : [];
+    return e ? { neu: !e.dataset.s20, on: e.classList.contains('on'), exp: e.getAttribute('aria-expanded'), senkrecht: c.length === 3 && new Set(c.map(x => x.getAttribute('cx'))).size === 1,
+      fokus: document.activeElement === e, menu: !!document.querySelector('.menu:not(.submenu)') } : null; }, knopf);
+  await t.schritt(p, `${where}: Mehr öffnen`, async () => { await p.click(knopf); await wait(p, MENU_OPEN, 'Mehr-Menü offen'); });
+  await p.evaluate(k => { document.querySelector(k).dataset.s20 = '1'; }, knopf);
+  await t.schritt(p, `${where}: neu aufbauen bei offenem Menü`, async () => { await p.evaluate(f => window[f](), neu); await ruhe(p); await wait(p, RUHIG, 'Neuaufbau fertig'); });
+  let s = await st();
+  t.wahr(`${where}: die Schaltfläche ist neu aufgebaut, das Menü bleibt offen (${JSON.stringify(s)})`, s?.neu && s.menu, 'R-8.1');
+  t.wahr(`${where}: neue Schaltfläche getönt`, s?.on, 'R-3.3');
+  t.ist(`${where}: aria-expanded der neuen Schaltfläche`, s?.exp, 'true', 'R-1.8');
+  t.wahr(`${where}: Mehr-Icon der neuen Schaltfläche senkrecht`, s?.senkrecht, 'R-4.1');
+  await t.schritt(p, `${where}: Escape schließt`, async () => { await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu'); });
+  s = await st();
+  t.wahr(`${where}: nach dem Schließen frei – nicht getönt, aria-expanded="false", Mehr-Icon waagrecht, Fokus auf ihr (${JSON.stringify(s)})`, s && !s.on && s.exp === 'false' && !s.senkrecht && s.fokus, 'R-3.3');
   await p.close();
 }
 await t.ende(b);
