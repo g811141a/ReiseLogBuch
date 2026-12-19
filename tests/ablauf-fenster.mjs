@@ -90,8 +90,9 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer']) {
 //   T-11 Tag-Fenster: Folgetag und Vortag – replace: kein Gleiten, die Quelle wandert zur neuen Zeile, das Autospeichern des vorigen Tages endet, gespeichert wie bisher
 //   T-12 Fenster ändern, dann x bzw. Escape – die Standardfrage am x (‚Weiter bearbeiten‘ bleibt, ‚Änderungen verwerfen‘ stellt wieder her); das Häkchen speichert
 { const p = await t.seite(b, 'iPad quer', { theme: 'light' });
-  await p.addInitScript(() => { const ci = clearInterval; window.__geleert = []; window.clearInterval = id => { window.__geleert.push(id); return ci(id); }; });
   await laden(p, 'light');
+  // nach dem Laden: p.clock setzt beim Laden eigene Zeitgeber ein und überschriebe ein Init-Skript
+  await p.evaluate(() => { const ci = window.clearInterval; window.__geleert = []; window.clearInterval = id => { window.__geleert.push(id); return ci(id); }; });
   const ruhig = () => p.waitForFunction(() => !document.querySelector('.blatt-geist, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
   const fenster = () => p.evaluate(() => ({ stack: AD.presentation.stack.map(h => h.kind).join(' › '), titel: document.querySelector('#dlg[open] .dlg-head h3')?.textContent || '',
     pop: document.querySelector('.pop p')?.textContent || '', knoepfe: [...document.querySelectorAll('.pop button')].map(x => x.textContent.trim()).join(' / ') }));

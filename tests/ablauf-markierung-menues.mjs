@@ -219,8 +219,18 @@ const menuBild = p => p.evaluate(() => { const m = document.querySelector('.menu
       e.querySelector(':scope > svg:not(.chev)')?.innerHTML.length || 0} ${neutral(e.textContent.trim())}${e.hasAttribute('aria-haspopup') ? ' ›' : ''}`
     : e.classList.contains('sub') ? `  [${neutral(e.textContent.trim())}]` : e.classList.contains('sep') ? '—' : e.classList.contains('line') ? '―'
     : e.classList.contains('note') ? `„${neutral(e.textContent.trim())}“${e.classList.contains('halten') ? ' (halten)' : ''}` : '?' + e.className).filter(Boolean); });
-// mit 3.71.0 aufgenommen (T-9); null = noch nicht aufgenommen
-const T9_SOLL = null;
+// mit 3.71.0 aufgenommen (T-9, T9_AUFNEHMEN=1 gibt die Bilder aus)
+const T9_SOLL = {
+  "Mehr": ["#73 Suchen", "―", "✓#137 Alle Tage", "#220 Nur erfasste Tage", "—", "#384 Reiselogbuch einstellen", "#105 Reiselogbuch sperren", "—", "!#191 Reiselogbuch löschen"],
+  "Teilen": ["#158 Vorschau", "#244 HTML", "  [Im Teilen-Menü ‚In Dateien sichern‘ wählen]", "#246 PDF (mit iOS 27 zurzeit nicht möglich)", "  [Im Drucken-Menü Teilen, dann ‚In Dateien sichern‘]", "―", "„0 erfasste Tage · Dateiname: Reiselogbuch Australien 2026.08.24-2026.11.11 V003“"],
+  "Mehr der Seitenleiste": ["#73 Suchen", "―", "#215 Backup erstellen", "  [Letztes Backup erstellt am X]", "#195 Backup laden", "—", "#299 DarstellungAutomatisch ›", "―", "„Reiselogbuch · Version X · erstellt am X· AppDesign X“ (halten)", "„Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen.“"],
+  "Kontextmenü Toskana": ["#384 Reiselogbuch einstellen", "#105 Reiselogbuch sperren", "—", "!#191 Reiselogbuch löschen"],
+  "Kontextmenü gesperrt": ["#104 Reiselogbuch entsperren"],
+  "Wischen Toskana": ["Reiselogbuch einstellen / Einstellen", "Reiselogbuch sperren / Sperren", "!Reiselogbuch löschen / Löschen"],
+  "Wischen gesperrt": ["Reiselogbuch entsperren / Entsperren"],
+  "Kontextmenü Zuletzt gelöscht": ["#93 Wiederherstellen", "—", "!#191 Endgültig löschen"],
+  "Wischen Zuletzt gelöscht": ["Wiederherstellen / Wiederherstellen", "!Endgültig löschen / Löschen"],
+};
 const tZug = (p, sel, dx) => p.evaluate(async ([s, dx]) => {
   const k = document.querySelector(s); if (!k) return 'fehlt';
   const r = k.getBoundingClientRect(), x0 = r.left + r.width * 0.7, y0 = r.top + r.height / 2, ev = (typ, x) => k.dispatchEvent(new PointerEvent(typ, { pointerId: 4700, pointerType: 'touch',
@@ -275,7 +285,9 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     await t.schritt(p, `${where}: Teilen antippen`, async () => { const r = await p.locator('#shareBtn').boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await ruhe(p); await wait(p, RUHIG, 'ruhig'); });
     const s = await kl(), punkte = await menuBild(p);
     t.wahr(`${where}: ein Tipp – Mehr zu, Teilen-Menü offen (${JSON.stringify({ ...s, punkte: punkte?.slice(0, 2) })})`, s.menu && s.share && !s.more && s.stack === 'menu' && /Vorschau/.test(punkte?.[0] || ''), 'R-1.4');
-    if (s.menu) { await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu'); } }
+    if (s.menu) await p.keyboard.press('Escape');
+    // bis 3.71.0 schluckt die Ebene nach ihrem Schließen den nächsten Klick an derselben Stelle (klickVerschlucken, 700 ms) – sonst träfe T-3 ins Leere
+    await wait(p, ALL_CLOSED, 'Menü zu'); await p.waitForTimeout(800); }
   if (ansicht === 'iPad quer') {
     // T-3: Vorschau › Teilen mit Teilen-Menü
     const where = 'APD-149/T-3 Vorschau › Teilen';
