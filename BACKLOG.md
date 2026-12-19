@@ -15,13 +15,11 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 Keine Punkte bereit.
 
-Mit der nächsten Version mitnehmen (keine eigene Version, Zusammenarbeit 0 Nr. 8): im CHANGELOG ein Hinweis zu P-141/1 – die Erwartung ‚das Menü bleibt offen‘ war falsch formuliert. Eine Wahl im Untermenü ‚Darstellung‘ schließt das Menü (wie vorher und wie Apple, `UIMenuElement.Attributes` ohne `keepsMenuPresented`); offen bleibt es nur beim Schalter ‚Glas‘ (P-141/2). Möglichkeit a, Nutzer 18.12.2026, Sitzung AppDesign 0048, im Fenster – AppDesign `arbeit/P-141 0048 Rückmeldung.md`.
-
 ## 1. Auf iPad und iPhone prüfen
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| – | – | – | – |
+| P-142 | 1 | **Reiselogbuch 3.71.0 mit AppDesign 5.14.0 – Menüs, Fenster, Sprechblasen und Meldungen über einen Stapel** (AppDesign APD-149 Schritt 1): P-142/0 Version prüfen, P-142/1 Mehr-Menü der Seitenleiste (iPad), P-142/2 Fenster aus dem Menü (iPad und iPhone), P-142/3 Kontextmenü an einem Reiselogbuch (iPad), P-142/4 Meldung nach dem Teilen (iPad), P-142/5 Messmodus über die Versionszeile (iPhone) – jeweils ‚wie vorher‘; Schritte im CHANGELOG 3.71.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
