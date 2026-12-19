@@ -16,9 +16,10 @@
 // Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
 // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
 import * as pw from 'playwright';
-import { pruefung, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.13.0/tests/pruefe.mjs';
-import { createCheck, checkGlas } from '../../AppDesign/fassung/5.13.0/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.13.0/tests/ablauf.mjs';
+import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.14.0/tests/pruefe.mjs';
+import { createCheck, checkGlas } from '../../AppDesign/fassung/5.14.0/tests/hig.mjs';
+import { langDruecken } from '../../AppDesign/fassung/5.14.0/tests/ablauf.mjs';
+import { presentationGegenprobe } from '../../AppDesign/fassung/5.14.0/tests/presentation.mjs';
 import { readFileSync } from 'node:fs';
 const t = pruefung('ablauf-markierung-menues', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -114,6 +115,87 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
     t.ist(`AppDesign APD-94: nach dem Drehen (${wie}) mit offenem Menü keine Abdunkelung`, await p.evaluate(() => !document.querySelector('.side-shade')), true, 'R-1.4');
     await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu');
     t.ist(`APD-87 APD-87/E-7: nach dem Schließen (${wie}) wieder waagrecht`, await waagrecht(), true, 'R-4.1');
+  }
+  await p.close();
+}
+// Seit 3.71.0 (AppDesign 5.14.0, APD-149/S-20, APD-150): Mehr-Menü offen, die App baut neu auf – die neue Schaltfläche ist getönt, trägt
+// aria-expanded="true" und das gekippte Mehr-Icon; nach dem Schließen ist sie frei und hat den Fokus. iPad quer (Seitenleiste und Kopfzeile), iPad hoch
+// (Kopfzeile), iPhone hoch (Kopfzeile). Rot gegen 3.70.0 (AppDesign 5.13.0): aria-expanded und Mehr-Icon der neuen Schaltfläche. Gegenprobe APD-149/S-25
+// (AppDesign --gegenprobe presentation, Fall alte-wege: die alten Wege ohne Stapel) macht S-20 rot.
+for (const [ansicht, knopf, neu] of [['iPad quer', '#sideMore', 'renderSide'], ['iPad quer', '#mainMore', 'render'], ['iPad hoch', '#mainMore', 'render'], ['iPhone hoch', '#mainMore', 'render']]) {
+  const p = await t.seite(b, ansicht, { theme: 'light' });
+  await presentationGegenprobe(p);
+  await p.goto(new URL('../index.html', import.meta.url).href);
+  await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), trips);
+  await p.reload(); await wait(p, `!!document.querySelector('#side .side-row, #mainMore') && ${RUHIG}`, 'App aufgebaut'); await ruhe(p);
+  if (!await p.locator(knopf).isVisible() && await p.locator('#side.page').isVisible()) {
+    await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await navFertig(p); await wait(p, `!!document.querySelector('${knopf}') && ${RUHIG}`, 'Reiselogbuch offen');
+  }
+  const where = `APD-149/S-20 ${knopf} (${neu}())`;
+  const st = () => p.evaluate(k => { const e = document.querySelector(k), c = e ? [...e.querySelectorAll(':scope > svg circle')] : [];
+    return e ? { neu: !e.dataset.s20, on: e.classList.contains('on'), exp: e.getAttribute('aria-expanded'), senkrecht: c.length === 3 && new Set(c.map(x => x.getAttribute('cx'))).size === 1,
+      fokus: document.activeElement === e, menu: !!document.querySelector('.menu:not(.submenu)') } : null; }, knopf);
+  await t.schritt(p, `${where}: Mehr öffnen`, async () => { await p.click(knopf); await wait(p, MENU_OPEN, 'Mehr-Menü offen'); });
+  await p.evaluate(k => { document.querySelector(k).dataset.s20 = '1'; }, knopf);
+  await t.schritt(p, `${where}: neu aufbauen bei offenem Menü`, async () => { await p.evaluate(f => window[f](), neu); await ruhe(p); await wait(p, RUHIG, 'Neuaufbau fertig'); });
+  let s = await st();
+  t.wahr(`${where}: die Schaltfläche ist neu aufgebaut, das Menü bleibt offen (${JSON.stringify(s)})`, s?.neu && s.menu, 'R-8.1');
+  t.wahr(`${where}: neue Schaltfläche getönt`, s?.on, 'R-3.3');
+  t.ist(`${where}: aria-expanded der neuen Schaltfläche`, s?.exp, 'true', 'R-1.8');
+  t.wahr(`${where}: Mehr-Icon der neuen Schaltfläche senkrecht`, s?.senkrecht, 'R-4.1');
+  await t.schritt(p, `${where}: Escape schließt`, async () => { await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu'); });
+  s = await st();
+  t.wahr(`${where}: nach dem Schließen frei – nicht getönt, aria-expanded="false", Mehr-Icon waagrecht, Fokus auf ihr (${JSON.stringify(s)})`, s && !s.on && s.exp === 'false' && !s.senkrecht && s.fokus, 'R-3.3');
+  await p.close();
+}
+// Seit 3.71.0 (AppDesign 5.14.0, APD-149/S-21, S-22 – Gleichheit, die alten Wege liegen jetzt auf dem Stapel): S-21 Fenster aus einem Menü (‚Reiselogbuch
+// einstellen‘ aus Mehr, ‚Vorschau‘ aus Teilen), geschlossen mit x, Escape bzw. Häkchen – das Menü ist zu, die Schaltfläche getönt, solange das Fenster offen
+// ist, danach frei mit dem Fokus (iPad quer, iPhone hoch). S-22 (iPad quer) Meldung zur Ausgabe – nach Teilen › HTML ist Teilen getönt, bis die Meldung
+// schließt; über der Vorschau ist ‚Teilen‘ der Vorschau getönt, Teilen der Kopfzeile bleibt es als Quelle der Vorschau (P-122/F-1, P-124/F-2) – ohne
+// Tönen und Freigeben in der App (sourceItem der Meldung).
+for (const ansicht of ['iPad quer', 'iPhone hoch']) {
+  const p = await t.seite(b, ansicht, { theme: 'light' });
+  await p.goto(new URL('../index.html', import.meta.url).href);
+  await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), trips);
+  await p.reload(); await wait(p, `!!document.querySelector('#side .side-row, #mainMore') && ${RUHIG}`, 'App aufgebaut'); await ruhe(p);
+  if (!await p.locator('#mainMore').isVisible() && await p.locator('#side.page').isVisible()) {
+    await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await navFertig(p); await wait(p, `!!document.querySelector('#mainMore') && ${RUHIG}`, 'Reiselogbuch offen');
+  }
+  const zustand = k => p.evaluate(k => { const e = document.querySelector(k);
+    return { on: !!e?.classList.contains('on'), fokus: !!e && document.activeElement === e, stack: AD.presentation.stack.map(h => h.kind).join(' › '), menu: !!document.querySelector('.menu') }; }, k);
+  for (const [knopf, punkt, wege] of [['#mainMore', 'Reiselogbuch einstellen', ['x', 'Escape', 'Häkchen']], ['#shareBtn', 'Vorschau', ['x', 'Escape']]]) for (const weg of wege) {
+    const where = `APD-149/S-21 ${punkt} (${knopf}) · ${weg}`;
+    await t.schritt(p, `${where}: öffnen`, async () => { await p.click(knopf); await wait(p, MENU_OPEN, 'Menü offen');
+      await p.locator('.menu .mi', { hasText: punkt }).click(); await wait(p, `${DIALOG_OPEN} && !document.querySelector('.menu')`, 'Fenster offen'); });
+    let s = await zustand(knopf);
+    t.wahr(`${where}: Menü zu, Schaltfläche getönt, solange das Fenster offen ist (${JSON.stringify(s)})`, !s.menu && s.on && s.stack === 'sheet', 'R-3.3');
+    await t.schritt(p, `${where}: schließen`, async () => { if (weg === 'x') await p.click('#dlgX'); else if (weg === 'Escape') await p.keyboard.press('Escape'); else await p.click('#dlgOk');
+      await wait(p, DIALOG_CLOSED, 'Fenster zu'); await warteBis(p, k => document.activeElement === document.querySelector(k), { arg: knopf, max: 2000 }); });
+    s = await zustand(knopf);
+    t.wahr(`${where}: danach frei, Stapel leer, Fokus auf der Schaltfläche (${JSON.stringify(s)})`, !s.on && !s.stack && s.fokus, 'R-3.3');
+  }
+  if (ansicht === 'iPad quer') {
+    const kl = () => p.evaluate(() => ({ share: !!document.querySelector('#shareBtn.on'), prv: !!document.querySelector('#prvShare.on'), msg: AD.msg.open, dlg: AD.dlg.open,
+      stack: AD.presentation.stack.map(h => h.kind).join(' › '), held: AD.sourcehighlight.heldItems.length }));
+    t.wahr('APD-149/S-22 ohne Code in der App: index.html tönt und gibt nicht von Hand frei (AD.sourcehighlight.hold bzw. release)', !/sourcehighlight\.(hold|release)\b/.test(html), 'R-3.3');
+    await t.schritt(p, 'APD-149/S-22 Teilen › HTML', async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen');
+      await p.locator('.menu .mi', { hasText: 'HTML' }).click(); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
+    let s = await kl();
+    t.wahr(`APD-149/S-22 Meldung nach Teilen › HTML: Teilen getönt, solange sie offen ist (${JSON.stringify(s)})`, s.msg && s.share && s.stack === 'alert', 'R-3.3');
+    await t.schritt(p, 'APD-149/S-22 Meldung schließen', async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });
+    s = await kl();
+    t.wahr(`APD-149/S-22 nach der Meldung: Teilen frei, nichts gehalten (${JSON.stringify(s)})`, !s.msg && !s.share && !s.stack && !s.held, 'R-3.3');
+    await t.schritt(p, 'APD-149/S-22 Vorschau › Teilen', async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen');
+      await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await wait(p, `${DIALOG_OPEN} && !document.querySelector('.menu')`, 'Vorschau offen');
+      await p.click('#prvShare'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung über der Vorschau offen'); });
+    s = await kl();
+    t.wahr(`APD-149/S-22 Meldung über der Vorschau: ‚Teilen‘ der Vorschau getönt, Teilen der Kopfzeile bleibt getönt (${JSON.stringify(s)})`, s.msg && s.dlg && s.prv && s.share && s.stack === 'sheet › alert', 'R-3.3');
+    await t.schritt(p, 'APD-149/S-22 Meldung über der Vorschau schließen', async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });
+    s = await kl();
+    t.wahr(`APD-149/S-22 danach sieht die Vorschau aus wie beim Öffnen: ‚Teilen‘ der Vorschau frei, Teilen der Kopfzeile getönt (${JSON.stringify(s)})`, !s.msg && s.dlg && !s.prv && s.share && s.stack === 'sheet', 'R-3.3');
+    await t.schritt(p, 'APD-149/S-22 Vorschau schließen', async () => { await p.click('#dlgX'); await wait(p, DIALOG_CLOSED, 'Vorschau zu'); });
+    s = await kl();
+    t.wahr(`APD-149/S-22 nach der Vorschau alles frei (${JSON.stringify(s)})`, !s.dlg && !s.share && !s.stack && !s.held, 'R-3.3');
   }
   await p.close();
 }

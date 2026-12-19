@@ -13,6 +13,67 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.71.0 – 19.12.2026
+
+Reiselogbuch 3.71.0 · AppDesign 5.14.0 (Designrichtlinie allgemein 5.14.0) · Designrichtlinie Reiselogbuch 3.71.0 · Zusammenarbeit allgemein 3.27.0
+
+AppDesign APD-149 Schritt 1 (ein Stapel für alles). Testfall-Liste, Wortlaut und Bau-Frage mit Ja, Vorprüfungen b knapp (19.12.2026, Sitzung AppDesign 0049, im Fenster –
+AppDesign `arbeit/APD-149 0049 Testfall-Liste Wortlaut Bau-Frage.md`). Umgesetzt durch einen Hilfsagenten (Sitzung AppDesign 0049). Für dich sieht die App aus wie vorher.
+
+**APD-149 Schritt 1 – Menüs, Fenster, Sprechblasen und Meldungen über die AD-Bean `presentation`** (AppDesign 5.14.0)
+
+- **`index.html`:** `outputSource` tönt und gibt nicht mehr von Hand frei (bis 3.70.0 `AD.sourcehighlight.hold`/`release`, bis `#msg` schließt); es nennt nur die Quelle, die
+  Meldung zur Ausgabe bekommt sie mit `AD.inform(…, { sourceItem })`. P-122/F-1 und P-124/F-2 bleiben behoben (Prüfungen grün).
+- **Neu richtig:** baut die App bei offenem Mehr-Menü neu auf, trägt die neue Schaltfläche `aria-expanded="true"` (AppDesign APD-150). Beim Backup laden bleibt die Schaltfläche
+  während der Abfrage getönt (bis 3.70.0 ging die Tönung dort verloren).
+- **Prüfungen:** `ablauf-markierung-menues` mit APD-149/S-20 (Neuaufbau bei offenem Menü: iPad quer Seitenleiste und Kopfzeile, iPad hoch, iPhone hoch), S-21 (Fenster ‚Reiselogbuch
+  einstellen‘ und ‚Vorschau‘ aus dem Menü, schließen mit x, Escape und Häkchen) und APD-149/S-22 (Meldung zur Ausgabe: Teilen › HTML und Vorschau › Teilen, kein Tönen von Hand in
+  `index.html`); `ablauf-smiley-leiste` mit APD-149/S-23 (Sprechblase aus dem Fenster, Abbrechen und Escape). Vorprüfung: S-20 gegen 3.70.0 rot in Chromium.
+- AD-Bean: `presentation` (neue Eigenschaft), `alert` (neue Option `sourceItem`) – in AppDesign 5.14.0.
+
+- **Fassung 5.13.0 → 5.14.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.14.0/`, `AD_NEEDED` = 5.14.0.
+
+**Hinweis zu 3.70.0, Testfall P-141/1:** die Erwartung ‚das Menü bleibt offen‘ war falsch formuliert. Eine Wahl im Untermenü ‚Darstellung‘ schließt das Menü – wie vorher und wie
+bei Apple (`UIMenuElement.Attributes` ohne `keepsMenuPresented`); offen bleibt es nur beim Schalter ‚Glas‘ (P-141/2). Rückmeldung P-141 (Sitzung AppDesign 0048).
+
+- AD-Bean: keine, weil nur ein Hinweis zum CHANGELOG 3.70.0.
+
+Testfälle P-142 (Schritt für Schritt, Zusammenarbeit allgemein 3.27.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-142/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.71.0 · erstellt am … · AppDesign 5.14.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-142/1 – Mehr-Menü der Seitenleiste (iPad)**
+1. iPad quer; in der Seitenleiste ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+2. Erwartet: Das Menü wächst aus der Schaltfläche, ‚…‘ ist blau hinterlegt; der Rest der Seite reagiert nicht.
+3. Neben das Menü tippen. Erwartet: Das Menü schrumpft zur Schaltfläche zurück und ist zu, ‚…‘ ist nicht mehr blau hinterlegt. Automatisch geprüft in `ablauf-markierung-menues`
+   (APD-149/S-20) und `hig`.
+
+**P-142/2 – Fenster aus dem Menü (iPad und iPhone)**
+1. Ein Reiselogbuch öffnen; oben rechts auf ‚…‘ (Mehr) und dann auf ‚Reiselogbuch einstellen‘ tippen.
+2. Erwartet auf beiden Geräten: Das Menü ist zu, das Fenster ist offen, ‚…‘ bleibt blau hinterlegt, solange das Fenster offen ist.
+3. Das Fenster mit x schließen. Erwartet: ‚…‘ ist nicht mehr blau hinterlegt. Automatisch geprüft in `ablauf-markierung-menues` (APD-149/S-21).
+
+**P-142/3 – Kontextmenü an einem Reiselogbuch (iPad)**
+1. iPad quer; in der Seitenleiste lange auf ein Reiselogbuch drücken und loslassen.
+2. Erwartet: Das Kontextmenü steht neben der Kachel, die Kachel ist hervorgehoben; nach dem Loslassen bleibt das Menü an seinem Platz neben der Kachel.
+3. Neben das Menü tippen. Erwartet: Menü zu, die Kachel sieht wieder aus wie vorher. Automatisch geprüft in `ablauf-seitenleiste-kontextmenue`.
+
+**P-142/4 – Meldung nach dem Teilen (iPad)**
+1. Ein Reiselogbuch öffnen; oben auf Teilen und dann auf ‚HTML‘ tippen; im Teilen-Menü ‚In Dateien sichern‘ wählen und sichern.
+2. Erwartet: Die Meldung ‚Ausgabe V…‘ erscheint; die Schaltfläche Teilen bleibt blau hinterlegt, solange die Meldung offen ist.
+3. Die Meldung schließen. Erwartet: Teilen ist nicht mehr blau hinterlegt. Automatisch geprüft in `ablauf-markierung-menues` (APD-149/S-22).
+
+**P-142/5 – Messmodus über die Versionszeile (iPhone)**
+1. In der Startliste ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+2. Lange auf die graue Zeile ‚Reiselogbuch · Version 3.71.0 …‘ drücken.
+3. Erwartet: Das Menü bleibt offen, an der Stelle steht ‚Messung starten‘. Menü schließen, ohne die Messung zu starten. Automatisch geprüft in `ablauf-bausteine`.
+
 ## 3.70.0 – 18.12.2026
 
 Reiselogbuch 3.70.0 · AppDesign 5.13.0 (Designrichtlinie allgemein 5.13.0) · Designrichtlinie Reiselogbuch 3.70.0 · Zusammenarbeit allgemein 3.27.0

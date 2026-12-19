@@ -5,9 +5,9 @@
 // mit Maus (L8); Grundregeln nach jedem Schritt (L9). L7 (Zurückwischen, Blatt ziehen) prüfen ablauf-navigation und ablauf-blatt.
 // Aufruf im Repo-Ordner: node tests/ablauf-smiley-leiste.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.13.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.13.0/tests/hig.mjs';
-import { checkLangDruecken } from '../../AppDesign/fassung/5.13.0/tests/ablauf.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.14.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.14.0/tests/hig.mjs';
+import { checkLangDruecken, langDruecken } from '../../AppDesign/fassung/5.14.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-smiley-leiste', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
 const days = {}; for (let i = 0; i < 10; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' };
@@ -40,6 +40,20 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer', 'iPad quer']) {
       t.wahr(`${where}: L5 Antippen fügt ${m} nicht ein (‚${vorher}‘ → ‚${nachher}‘)`, nachher.length > vorher.length && nachher.includes(m), 'R-3.5');
       t.ist(`${where}: L5 Antippen fragt nicht`, await p.locator('.pop').count(), 0, 'R-3.5');
     });
+    // Seit 3.71.0 (AppDesign 5.14.0, APD-149/S-23 – Gleichheit, die Sprechblase liegt jetzt auf dem Stapel): langes Drücken auf ein Smiley fragt ‚… aus der
+    // Schnellauswahl entfernen?‘; Abbrechen bzw. Escape – die Sprechblase ist zu, das Fenster bleibt, das Smiley ist frei und hat den Fokus (nur iPad quer)
+    if (ansicht === 'iPad quer') for (const weg of ['Abbrechen', 'Escape']) {
+      const w = `APD-149/S-23 ${where} · ${weg}`;
+      const st = () => p.evaluate(s => { const e = document.querySelector(s);
+        return { pop: !!document.querySelector('.pop'), dlg: AD.dlg.open, on: !!e?.classList.contains('on'), fokus: !!e && document.activeElement === e, stack: AD.presentation.stack.map(h => h.kind).join(' › ') }; }, `${smiley}:first-child`);
+      await t.schritt(p, `${w}: lange drücken`, async () => { const m = await langDruecken(p, `${smiley}:first-child`, { ms: 1200, offen: '.pop', mitte: true }); if (m) throw new Error(m); });
+      let s = await st();
+      t.wahr(`${w}: Sprechblase an der Quelle, Quelle getönt, über dem Fenster (${JSON.stringify(s)})`, s.pop && s.dlg && s.on && s.stack === 'sheet › popover', 'R-3.3');
+      await t.schritt(p, `${w}: schließen`, async () => { if (weg === 'Escape') await p.keyboard.press('Escape'); else await p.locator('.pop button', { hasText: 'Abbrechen' }).click();
+        await warteBis(p, () => !document.querySelector('.pop, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 }); });
+      s = await st();
+      t.wahr(`${w}: Sprechblase zu, Fenster bleibt, Quelle frei, Fokus auf ihr (${JSON.stringify(s)})`, !s.pop && s.dlg && !s.on && s.fokus && s.stack === 'sheet', 'R-3.3');
+    }
     await p.evaluate(() => { AD.dlgDirty = () => false; document.getElementById('dlg').close(); }); await p.waitForTimeout(500);
   }
   await p.close();

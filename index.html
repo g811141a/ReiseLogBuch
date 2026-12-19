@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.13.0/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.14.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -157,18 +157,18 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.13.0/ui.js"></script>
+<script src="../AppDesign/fassung/5.14.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.70.0';
-const APP_BUILT = '18.12.2026 um 09:57';
+const APP_VERSION = '3.71.0';
+const APP_BUILT = '19.12.2026 um 01:09';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.13.0';
+const AD_NEEDED = '5.14.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -2025,8 +2025,7 @@ async function exportHtml(trip) {
   if (AD.dlg.open && !over) AD.dlg.close();
   const result = await AD.shareFiles([file]);
   if (result === 'shared' || result === 'downloaded') countOutput(trip, version);
-  outputSource(over, '#prvShare');
-  showOutputResult(`Ausgabe V${pad(version, 3)}`, file.name, result, { over });
+  showOutputResult(`Ausgabe V${pad(version, 3)}`, file.name, result, { over, sourceItem: outputSource(over, '#prvShare') });
 }
 
 // PDF über das Drucken-Menü; der Seitentitel wird als Dateiname vorgeschlagen.
@@ -2036,8 +2035,7 @@ function exportPdf(trip) {
   // übergeht iOS print() (RLB-124), zählt nichts. Abbrechen im Drucken-Menü lässt sich nicht erkennen und zählt.
   const name = outputName(trip, version);
   const over = fromPreview(), host = document.getElementById('msg');   // P-121/F-2, seit 3.58.4 (P-123/F-2) immer im Hinweisfenster (#msg)
-  outputSource(over, '#prvPdf');
-  showOutputResult(`Ausgabe V${pad(version, 3)}`, name + '.pdf', 'print', { over });
+  showOutputResult(`Ausgabe V${pad(version, 3)}`, name + '.pdf', 'print', { over, sourceItem: outputSource(over, '#prvPdf') });
   const oldTitle = document.title;
   printout.innerHTML = `<style>${OUTPUT_CSS.replace(/\bbody\b/g, '#printout')}</style>${outputBody(trip, version, stamp)}`;
   document.title = name;
@@ -2058,12 +2056,10 @@ const fromPreview = () => AD.dlg.open && !!AD.dlg.querySelector('#prvShare');
 // Seit 3.58.5 (P-124/F-2): ebenso auf jedem anderen Weg – gehalten wird die angetippte Schaltfläche, bis #msg schließt: aus dem Menü Teilen der Kopfzeile,
 // auf der gesperrten Seite Teilen bzw. PDF. Vorher setzte der direkte Weg sourceItem, frei erst beim Schließen von dlg – seit 3.58.4 steht das Ergebnis
 // aber in #msg, und Teilen blieb hellblau; auf der gesperrten Seite war bei PDF Teilen getönt.
-function outputSource(over, item) {
-  const btn = over ? item : item === '#prvPdf' && app.querySelector('#pdfBtn') ? '#pdfBtn' : '#shareBtn';
-  AD.sourcehighlight.hold(btn);
-  document.getElementById('msg').addEventListener('close', () => AD.sourcehighlight.release(btn), { once: true });
-}
-function showOutputResult(title, name, result, { over = false } = {}) {
+// Seit 3.71.0 (AppDesign 5.14.0, APD-149/J-10): outputSource nennt nur die Quelle; die App gibt sie der Meldung als sourceItem (AD.inform), getönt und
+// freigegeben wird nur im Stapel (AD-Bean presentation) – bis 3.70.0 hold und release von Hand, bis #msg schloss.
+function outputSource(over, item) { return over ? item : item === '#prvPdf' && app.querySelector('#pdfBtn') ? '#pdfBtn' : '#shareBtn'; }
+function showOutputResult(title, name, result, { over = false, sourceItem = null } = {}) {
   const remind = !backup.today && result !== 'aborted' && result !== 'error';
   // Seit 3.58.3 (P-122/F-2, R-3.10): Ergebnis und Erinnerung sind Hinweis-Kästen der AD-Bean notice (AppDesign 4.70.0) – mittig, die App richtet nichts aus
   // Seit 3.58.4 (P-123/F-2): das Ergebnis steht auf jedem Weg im Hinweisfenster (AD-Bean alert) – direkt über Teilen wie aus der Vorschau,
@@ -2073,7 +2069,7 @@ function showOutputResult(title, name, result, { over = false } = {}) {
   const box = id => { const b = document.createElement('div'); b.className = 'step'; b.id = id; boxes.append(b); return b; };
   AD.createNotice(box('result'), { message: AD.shareResultText(result, name) });
   if (remind) backup.remind(box('reminder'));   // seit 3.68.0 aus der AD-Bean backup (bis 3.67.0 showBackupReminder)
-  AD.inform(title, boxes);
+  AD.inform(title, boxes, { sourceItem });
 }
 
 /* ---------- Backup ---------- */
