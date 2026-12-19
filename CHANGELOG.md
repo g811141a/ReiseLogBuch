@@ -36,6 +36,8 @@ AppDesign `arbeit/APD-149 0049 Testfall-Liste Wortlaut Bau-Frage.md`). Umgesetzt
 **Hinweis zu 3.70.0, Testfall P-141/1:** die Erwartung ‚das Menü bleibt offen‘ war falsch formuliert. Eine Wahl im Untermenü ‚Darstellung‘ schließt das Menü – wie vorher und wie
 bei Apple (`UIMenuElement.Attributes` ohne `keepsMenuPresented`); offen bleibt es nur beim Schalter ‚Glas‘ (P-141/2). Rückmeldung P-141 (Sitzung AppDesign 0048).
 
+- AD-Bean: keine, weil nur ein Hinweis zum CHANGELOG 3.70.0.
+
 Testfälle P-142 (Schritt für Schritt, Zusammenarbeit allgemein 3.27.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
 zuerst die App ganz schließen und neu öffnen.
 
