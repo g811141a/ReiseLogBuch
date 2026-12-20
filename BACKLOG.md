@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 19.12.2026** · Aktuelle Version: Reiselogbuch 3.71.0 · AppDesign 5.14.0
+**Stand 20.12.2026** · Aktuelle Version: Reiselogbuch 3.72.0 · AppDesign 5.15.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -11,21 +11,19 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Gilt | bereit seit |
 |---|---|---|---|---|
-| – | – | – | – | – |
 
-Keine Punkte bereit.
+0 Punkte bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-142 | 1 | **Reiselogbuch 3.71.0 mit AppDesign 5.14.0 – Menüs, Fenster, Sprechblasen und Meldungen über einen Stapel** (AppDesign APD-149 Schritt 1): P-142/0 Version prüfen, P-142/1 Mehr-Menü der Seitenleiste (iPad), P-142/2 Fenster aus dem Menü (iPad und iPhone), P-142/3 Kontextmenü an einem Reiselogbuch (iPad), P-142/4 Meldung nach dem Teilen (iPad), P-142/5 Messmodus über die Versionszeile (iPhone) – jeweils ‚wie vorher‘; Schritte im CHANGELOG 3.71.0. **Rückmeldung (19.12.2026, Sitzung AppDesign 0050): /0 bis /3 und /5 ok, /4 nicht ok** – Teilen während des Teilen-Menüs nicht blau → RLB-137 | prüfen |
+| P-143 | 1 | **Reiselogbuch 3.72.0 mit AppDesign 5.15.0 – Kopfzeilen, Menüs und Fenster über `commands` und `presentation`, Teilen als laufende Aktion** (AppDesign APD-149 Stufe 1, RLB-137): P-143/0 Version prüfen, P-143/1 Teilen bleibt blau, solange das Teilen-Menü offen ist (iPad, P-142/4 noch einmal), P-143/2 Abgleichbericht › Teilen (iPhone), P-143/3 Mehr offen, ein Tipp auf Teilen genügt (iPad), P-143/4 Tag-Fenster blättern (iPad), P-143/5 Fenster ändern und x: es fragt (iPad); Schritte im CHANGELOG 3.72.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
 | Nr. | Prio | Thema | Gilt | Status |
 |---|---|---|---|---|
-| RLB-137 | 1 | **P-142/4: Teilen ist nicht blau, solange das Teilen-Menü des Systems offen ist** (R-3.3 ‚auch über Folgeschritte (Teilen-Menü …)‘) – nachgestellt in Chromium und WebKit (Teilen-Menü nachgebildet); davor und in der Meldung danach richtig. Ursache: `exportHtml` legt das Teilen nicht auf den Stapel (AD-Bean `presentation`, Art `activity`), wie es die Vorführung im Bean-Katalog tut; APD-149/S-22 hat kein Teilen-Menü. Schon in 3.70.0 so. Möglichkeiten: c) Teilen über die Stapel-Bean wie der Katalog (Bau-Frage mit **Nein**, Sitzung AppDesign 0050), e) Teilen-Menü auf `commands`, d) mit APD-149 Schritt 2. Dieselbe Lücke in AppDesign: Abgleichbericht › Teilen, ‚Messung teilen‘. AppDesign `arbeit/RLB-137 0050 Befund und Möglichkeiten.md`; App · **Entschieden (19.12.2026, Sitzung AppDesign 0050, im Fenster): d – mit AppDesign APD-149 Schritt 2** | offen |
 | RLB-134 | 2 | **Quartierliste: nur so breit wie die breiteste Zeile, Linien wie in der Tageskachel (rechts nicht bis zum Rahmen)** – Wunsch des Nutzers im Usertest P-133/1 (05.12.2026, Sitzung AppDesign 0027), gesehen auf iPhone und iPad. Heute: Liste `.ilist` (iPhone, iPad ab AX1) in ganzer Breite, Linie links 16 px eingerückt, rechts bis zum Rahmen; Tageskachel `.box` links und rechts 16 px; iPad mit normaler Schrift als Tabelle (`table-wrap fit`). Vor dem Muster klären: allgemein (Linien von `.ilist` gelten für alle Listen) oder App, Apple-Abgleich; Notiz `AppDesign/arbeit/APD-142 0027 Quartierliste.md` | Reiselogbuch (allgemein prüfen) | offen |
 | RLB-135 | 2 | **Gegenproben `PRUEF_V=alt` greifen nicht mehr** – Fund beim Prüflauf 3.69.0 (17.12.2026, Sitzung AppDesign 0042, `arbeit/APD-115 0042 Behebung und Prüflauf 2.md` in AppDesign; ins Backlog im Fenster, Priorität 2): `ablauf-feld-rollen` ersetzt nur `fassung/4.56.0/ui.js`, `ablauf-feld-cursor` und `regeln-ablauf` nur `fassung/4.57.0/ui.js` durch eine alte Fassung – die App lädt heute `fassung/5.12.0/`, der Austausch greift nicht, die Gegenprobe wird grün statt rot (`ablauf-feld-rollen` mit `PRUEF_V=alt`: ‚alles in Ordnung‘). Vorschlag: die `ui.js` jeder Fassung ersetzen und rot melden, wenn eine Gegenprobe nichts ersetzt hat | App | offen |
 | RLB-6 | 3 | Ausschreibungstexte (Reiseveranstalter) in Reiselogbücher umwandeln – für erledigte **und** geplante Reisen: Titel, Zeitraum, Reisemittel; je Tag das Programm („1. Tag“ → echtes Datum, Text wie in der Ausschreibung); Quartiere mit Ort, falls genannt; übrige Felder bleiben leer | Reiselogbuch | offen |
@@ -42,6 +40,8 @@ Keine Punkte bereit.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| 3.72.0, RLB-137 | **AppDesign APD-149 Stufe 1 – Kopfzeilen, Menüs und Fenster über die AD-Beans `commands` und `presentation`** (AppDesign 5.15.0): Befehle und Menüs über `commands`, Kopfzeilen über `commands.toolbar` (Durchlass: bei offenem Mehr ein Tipp auf Teilen), Fenster und Sprechblasen über `presentation.present`, Tag-Fenster blättert mit `replace`; keine alten Wege mehr in `index.html` (APD-149/T-15) · **RLB-137:** Teilen als laufende Aktion – Teilen bleibt blau, solange das Teilen-Menü offen ist (APD-149/T-1 bis T-6); Fassung 5.15.0; Usertest P-143 | 3.72.0 | 20.12.2026 |
+| P-142 | Geprüft: P-142/0 bis /3 und /5 in Ordnung; **P-142/4 nicht ok** (Teilen während des Teilen-Menüs nicht blau) → RLB-137, behoben in 3.72.0, noch einmal geprüft in P-143/1 (Rückmeldung 19.12.2026, Sitzung AppDesign 0050) | 3.71.0 | 19.12.2026 |
 | P-141 | Geprüft: P-141/0, /2, /3 in Ordnung; **P-141/1 ‚nicht ok – Menü schließt sich‘**: kein Fehler der App, die Erwartung im Testfall war falsch formuliert (eine Wahl im Untermenü ‚Darstellung‘ schließt das Menü – unverändert seit 4.43.0, wie Apple); Text-Korrektur mit der nächsten Version (Möglichkeit a, Nutzer 18.12.2026, Sitzung AppDesign 0048) | 3.70.0 | 18.12.2026 |
 | 3.70.0, RLB-136 | **APD-135 Schritt 4 – Darstellung und Auswahl-Kapsel über die AD-Beans `appearance` und `segmentedcontrol`** (AppDesign 5.13.0): 7 Aufrufe in `index.html`, `AD.appearance.on('change', render)`, Klasse `ad-appearance-dark`; Prüfungen umgestellt; `CLAUDE.md` 3.13.0 · **RLB-136:** `ablauf-bedienung` prüft nach dem Esc, ob das Mehr-Menü zu ist (RLB-136/T-1 bis T-3); Fassung 5.13.0; Usertest P-141 | 3.70.0 | 18.12.2026 |
 | P-140 | Geprüft: P-140/0 und P-140/1 in Ordnung (Nutzer 18.12.2026, Sitzung AppDesign 0044) | 3.69.1 | 18.12.2026 |

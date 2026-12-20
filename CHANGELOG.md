@@ -13,6 +13,74 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.72.0 – 20.12.2026
+
+Reiselogbuch 3.72.0 · AppDesign 5.15.0 (Designrichtlinie allgemein 5.15.0) · Designrichtlinie Reiselogbuch 3.72.0 · Zusammenarbeit allgemein 3.28.0
+
+AppDesign APD-149 Stufe 1 (a+) mit RLB-137. Schnittstelle, Testfall-Liste, Wortlaut und Bau-Frage mit Ja, Prüflauf voll, Vorprüfungen voll (AppDesign APD-149/J-13, 19.12.2026,
+Sitzung AppDesign 0052, im Fenster – AppDesign `arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md`). Umgesetzt durch einen Hilfsagenten (Sitzung AppDesign
+0052), Texte in der Hauptsitzung (Sitzung AppDesign 0053). Für dich sieht die App aus wie vorher; neu: Teilen bleibt blau, solange das Teilen-Menü offen ist, und bei offenem
+Mehr-Menü genügt ein Tipp auf Teilen.
+
+**RLB-137 und APD-149 Stufe 1 – Kopfzeilen, Menüs und Fenster über die AD-Beans `commands` und `presentation`** (AppDesign 5.15.0)
+
+- **RLB-137 behoben (P-142/4):** Teilen › ‚HTML‘ bzw. ‚Teilen‘ legt das Teilen-Menü des Systems als laufende Aktion auf den Stapel (direkt im Antippen) – Teilen bleibt getönt,
+  solange das Teilen-Menü und danach die Meldung ‚Ausgabe V…‘ offen sind (bis 3.71.0 nicht während des Teilen-Menüs; APD-149/S-22 hatte kein Teilen-Menü).
+- **`index.html`:** Befehle `trip.add`, `trip.settings`, `trip.lock`, `trip.unlock`, `trip.delete`, `view.allDays`, `view.recordedDays`, `output.preview`, `output.html`,
+  `output.pdf` (je mit Untertitel), `output.share`; Menüs Mehr, Teilen (mit grauer Zeile), Mehr der Seitenleiste (Einträge der Beans über `{ items }`, links bündig) und
+  Kontextmenü bzw. Wischen an einem Reiselogbuch; Kopfzeilen der Hauptansicht, der gesperrten Seite, der Seitenleiste und der Vorschau über `commands.toolbar`; die Fenster
+  Tag, Fazit, ‚Reiselogbuch einstellen‘ und ‚Vorschau‘ und die Sprechblasen der Smiley-Leiste über `presentation.present`; das Tag-Fenster blättert mit `replace`. `openMenu`,
+  `openDialog`, `confirmPop`, `AD.inform`, `sourcehighlight`, `onDialogOpen`, `dlg.onclose` und `dlgDirty` kommen in `index.html` nicht mehr vor.
+- **Neu: Durchlass in der Kopfzeile** – bei offenem Mehr-Menü schließt ein Tipp auf Teilen das Menü und öffnet das Menü von Teilen (bis 3.71.0 zwei Tipps; wie in der Vorführung
+  des Katalogs, AppDesign APD-149/J-3).
+- **Prüfungen:** `ablauf-markierung-menues` mit APD-149/T-1 bis APD-149/T-4, APD-149/T-6, APD-149/T-8, APD-149/T-9, APD-149/T-13, APD-149/T-14 (gegen 3.71.0 rot: 7 Fehler), `ablauf-abgleich` mit APD-149/T-5, `ablauf-fenster` mit
+  APD-149/T-10 bis APD-149/T-12, `schnittstelle-regeln` mit APD-149/T-15 (gegen 3.71.0 rot: 8 alte Wege; Gegenprobe `schnittstelle:alte-wege` rot). Teilen-Menü nachgebildet (`navigator.share` offen bis
+  ‚gesichert‘ bzw. ‚abgebrochen‘).
+- AD-Bean: `commands` (neue Eigenschaften `subtitle`, `{ items }`, `toolbar` mit Gruppe, `title`, `prominent`, `id`, `align`), `presentation` (neue Eigenschaften `replace`,
+  Standardfrage bei `dirty`, `returnValue`, `el`) – in AppDesign 5.15.0.
+
+- **Fassung 5.14.0 → 5.15.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.15.0/`, `AD_NEEDED` = 5.15.0.
+
+Testfälle P-143 (Schritt für Schritt, Zusammenarbeit allgemein 3.28.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-143/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.72.0 · erstellt am … · AppDesign 5.15.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-143/1 – Teilen bleibt blau, solange das Teilen-Menü offen ist (iPad, P-142/4 noch einmal)**
+1. iPad quer; ein Reiselogbuch öffnen; oben auf Teilen und dann auf ‚HTML‘ tippen.
+2. Erwartet: Das Menü ist zu, das Teilen-Menü des Systems ist offen, und Teilen ist blau hinterlegt, solange es offen ist.
+3. Im Teilen-Menü ‚In Dateien sichern‘ wählen und sichern. Erwartet: Die Meldung ‚Ausgabe V…‘ erscheint; Teilen bleibt blau hinterlegt, solange die Meldung offen ist.
+4. Die Meldung schließen. Erwartet: Teilen ist nicht mehr blau hinterlegt. Automatisch geprüft in `ablauf-markierung-menues` (APD-149/T-1).
+
+**P-143/2 – Abgleichbericht › Teilen (iPhone)**
+1. iPhone hoch; in der Startliste oben auf ‚…‘ (Mehr) und dann auf ‚Backup laden‘ tippen, ein Backup wählen und ‚Abgleichen‘ tippen.
+2. ‚Abgleichbericht anzeigen‘ tippen, im Abgleichbericht auf Teilen tippen.
+3. Erwartet: Das Teilen-Menü des Systems ist offen, Teilen im Abgleichbericht ist blau hinterlegt, solange es offen ist; nach dem Sichern bleibt es blau, solange die Meldung danach
+   offen ist; nach dem Schließen der Meldung ist es nicht mehr blau hinterlegt. Automatisch geprüft in `ablauf-abgleich` (APD-149/T-5).
+
+**P-143/3 – Mehr offen, ein Tipp auf Teilen genügt (iPad)**
+1. iPad quer; ein Reiselogbuch öffnen; oben rechts auf ‚…‘ (Mehr) tippen.
+2. Bei offenem Mehr-Menü einmal auf Teilen tippen.
+3. Erwartet: Das Mehr-Menü ist zu und das Menü von Teilen (‚Vorschau‘, ‚HTML‘, ‚PDF …‘, ‚Teilen‘) ist offen – mit **einem** Tipp. Automatisch geprüft in
+   `ablauf-markierung-menues` (APD-149/T-8).
+
+**P-143/4 – Tag-Fenster blättern (iPad)**
+1. iPad quer; ein Reiselogbuch öffnen und einen Tag antippen (das Fenster des Tages öffnet sich, die Zeile des Tages ist blau hinterlegt).
+2. Oben im Fenster auf den Pfeil nach rechts (nächster Tag) tippen, dann auf den Pfeil nach links (Vortag).
+3. Erwartet: Das Fenster bleibt stehen (kein Gleiten), Titel und Inhalt wechseln zum nächsten Tag bzw. zurück; blau hinterlegt ist jeweils die Zeile des gezeigten Tages – wie
+   vorher. Automatisch geprüft in `ablauf-fenster` (APD-149/T-11).
+
+**P-143/5 – Fenster ändern und x: es fragt (iPad)**
+1. iPad quer; einen Tag antippen und im Fenster etwas am Programm ändern.
+2. Oben links auf x tippen. Erwartet: Eine Sprechblase am x fragt ‚Die Änderungen in diesem Fenster gehen verloren.‘ mit ‚Änderungen verwerfen‘ und ‚Weiter bearbeiten‘.
+3. ‚Weiter bearbeiten‘ tippen. Erwartet: Das Fenster bleibt offen mit der Änderung.
+4. Noch einmal x und dann ‚Änderungen verwerfen‘ tippen. Erwartet: Das Fenster ist zu, der Tag steht da wie vor dem Öffnen. Automatisch geprüft in `ablauf-fenster` (APD-149/T-12).
+
 ## 3.71.0 – 19.12.2026
 
 Reiselogbuch 3.71.0 · AppDesign 5.14.0 (Designrichtlinie allgemein 5.14.0) · Designrichtlinie Reiselogbuch 3.71.0 · Zusammenarbeit allgemein 3.27.0

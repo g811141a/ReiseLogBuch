@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.14.0/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.15.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -157,18 +157,18 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.14.0/ui.js"></script>
+<script src="../AppDesign/fassung/5.15.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.71.0';
-const APP_BUILT = '19.12.2026 um 01:09';
+const APP_VERSION = '3.72.0';
+const APP_BUILT = '19.12.2026 um 17:10';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.14.0';
+const AD_NEEDED = '5.15.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -210,8 +210,8 @@ const PROGRAM_SUGGESTIONS = [
 const AUTOSAVE_MS = 10000;
 
 // Gemeinsame Bausteine (Icons, Menüs, Sprechblasen, Fenster, Darstellung …) kommen aus AppDesign (ui.js).
-// Haken für ui.js: beim Öffnen eines Fensters das automatische Speichern des vorigen beenden.
-function onDialogOpen() { clearInterval(autosaveTimer); }
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): das automatische Speichern eines Fensters endet in seinem Hörer dismiss (auch beim Ersetzen, reason
+// replaced) – bis 3.71.0 beendete es ein Haken für ui.js beim Öffnen des nächsten Fensters.
 
 /* ---------- Speicher ---------- */
 
@@ -783,10 +783,7 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
       <div class="nb1">
         <span>${sideToggleHtml()}</span>
         <span class="nb-title">${AD.esc(trip.title)}</span>
-        <span class="r"><span class="grp">
-          <button type="button" id="shareBtn" aria-label="Ausgabe">${AD.ic('share')}</button>
-          <button type="button" id="mainMore" aria-label="Mehr">${AD.ic('ellipsis')}</button>
-        </span></span>
+        <span class="r"></span>
       </div>
       ${tripSearch.html()}
     </div>
@@ -825,6 +822,9 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
     <h2 data-marke="Statistik">Statistik</h2>
     <dl class="meta">${tripStats(trip).map(([k, v]) => `<dt>${k}:</dt><dd>${statHtml(v)}</dd>`).join('')}</dl>
     </div>`);
+  // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Teilen und Mehr gleich nach dem Aufbau – ein offenes Menü findet seine Schaltfläche in jedem Zwischenstand
+  // (der zweite Aufbau mit Kästen baut zuerst die Seitenleiste neu, der Stapel leitet dabei ab)
+  mainToolbar();
 
   const tabelle = app.querySelector('table.days:not(.static)');
   // R-6.6 (seit 3.43.0, AppDesign APD-97): schmaler Inhalt (z. B. iPad hoch neben der Seitenleiste) zeigt die Tage als Kästen
@@ -838,10 +838,8 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
   document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
   bindSideToggle(app);
 
-  app.querySelector('#shareBtn').onclick = e => openShareMenu(e.currentTarget, trip);
-  app.querySelector('#mainMore').onclick = e => openMainMenu(e.currentTarget, trip);
   tripSearch.refresh();
-  AD.sourcehighlight.refresh();
+  AD.presentation.refresh();
   app.querySelectorAll('tbody tr, #pdays [data-day]').forEach(tr => tr.onclick = () => openDayDialog(trip, tr.dataset.day));
   bindTripEnd(trip);
 
@@ -867,7 +865,7 @@ const leerTage = () => tripSearch.text.trim() ? AD.searchUnavailableHtml(tripSea
   : AD.contentUnavailableHtml({ icon: 'calendar', title: 'Noch keine Tage erfasst', description: 'Es werden nur erfasste Tage gezeigt.', actions: { id: 'leerAlle', label: 'Alle Tage zeigen' } });
 function bindTripEnd(trip) {
   const alle = app.querySelector('#leerAlle'); if (alle) alle.onclick = () => { db.settings.hideEmpty = false; save(); render(); };
-  app.querySelector('#fazit').onclick = () => { AD.sourcehighlight.sourceItem = '#fazit'; openFazitDialog(trip); };
+  app.querySelector('#fazit').onclick = () => openFazitDialog(trip);
   bindMoney(app.querySelector('#kosten'), () => trip.kosten, v => { trip.kosten = v; save(); });
 }
 // Betragsfeld (R-5.1; Gesamtausgaben, seit 3.41.0 auch der Preis des Quartiers): Tausenderpunkt beim Tippen, Komma für Cent (höchstens
@@ -933,10 +931,7 @@ function renderLocked(trip) {
   const version = (trip.outputCounter || 0) + 1;
   const hint = lockHintHidden !== trip.id;
   const title = `${hint ? '' : `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>`}${AD.esc(trip.title)}`;
-  const buttons = `<span class="r"><span class="grp">
-          <button type="button" class="txt" id="pdfBtn">${AD.ic('file-text')}PDF</button>
-          <button type="button" class="fill" id="shareBtn" aria-label="Teilen">${AD.ic('share')}</button>
-        </span></span>`;
+  const buttons = '<span class="r"></span>';   // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): ‚PDF‘ und Teilen aus den Befehlen (lockedToolbar)
   AD.setHtml(app, `
     ${phone ? `<div class="pnav" id="bar">
       <span><button type="button" class="round" id="back" aria-label="Reiselogbücher">${AD.ic('chevron-left')}</button></span>
@@ -962,13 +957,12 @@ function renderLocked(trip) {
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   fab.hidden = false;
   if (phone) app.querySelector('#back').onclick = AD.navPop; else bindSideToggle(app);
-  app.querySelector('#pdfBtn').onclick = () => exportPdf(trip);
-  app.querySelector('#shareBtn').onclick = () => exportHtml(trip);
+  lockedToolbar();
   if (hint) {
     app.querySelector('#lockUnlock').onclick = () => setLock(trip, false);
     app.querySelector('#lockHide').onclick = () => { lockHintHidden = trip.id; render(); };
   }
-  AD.sourcehighlight.refresh();
+  AD.presentation.refresh();
   AD.updateBar();
   document.documentElement.style.setProperty('--bar-h', app.querySelector('#bar').offsetHeight + 'px');
   if (lockedShown !== trip.id) { lockedShown = trip.id; app.querySelector('#rolle').scrollTop = 0; }   // P-121/F-1
@@ -1003,7 +997,7 @@ function renderDeleted(x) {
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   fab.hidden = false;
   if (phone) app.querySelector('#back').onclick = AD.navPop; else bindSideToggle(app);
-  AD.sourcehighlight.refresh();
+  AD.presentation.refresh();
   AD.updateBar();
   document.documentElement.style.setProperty('--bar-h', app.querySelector('#bar').offsetHeight + 'px');
   app.querySelector('#rolle').scrollTop = 0;
@@ -1031,7 +1025,7 @@ function renderDeletedSide(page) {
     end: '<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">' + AD.ic('panel-left') + '</button>' })}
     ${backup.tileHtml()}`);
   side.querySelector('#sideHide').onclick = toggleSide;
-  AD.sourcehighlight.refresh();
+  AD.presentation.refresh();
   side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);   // seit 3.69.0 AD-Bean longpress (AppDesign APD-135/B-3.3)
     l.on('longpress', () => tripContextMenu(b));
     l.on('tap', () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); deletedOpen = b.dataset.id; phoneList = false; render(); })); });
@@ -1056,7 +1050,7 @@ function renderPhone({ scrollToGap = false } = {}) {
     tripSearch.active = false;
     app.innerHTML = '';
     renderSide();
-    if (!db.trips.length && !emptyPrompted && !AD.dlg.open) { emptyPrompted = true; openTripDialog(null); }
+    if (!db.trips.length && !emptyPrompted && !sheetHandle()) { emptyPrompted = true; openTripDialog(null); }
     return;
   }
   if (trip.locked) return renderLocked(trip);   // RLB-125/J-7
@@ -1076,10 +1070,7 @@ function renderPhone({ scrollToGap = false } = {}) {
     <div class="pnav" id="bar">
       <span><button type="button" class="round" id="back" aria-label="Reiselogbücher">${AD.ic('chevron-left')}</button></span>
       <span class="pnav-title">${AD.esc(trip.title)}</span>
-      <span class="r"><span class="grp">
-        <button type="button" id="shareBtn" aria-label="Ausgabe">${AD.ic('share')}</button>
-        <button type="button" id="mainMore" aria-label="Mehr">${AD.ic('ellipsis')}</button>
-      </span></span>
+      <span class="r"></span>
       ${tripSearch.html()}
     </div>
     <div class="rolle" id="rolle">
@@ -1097,12 +1088,11 @@ function renderPhone({ scrollToGap = false } = {}) {
     </div>`);
   AD.segmentedcontrol.refresh(app);   // seit 3.38.0 (AppDesign APD-86): Verlauf und Pfeile der Zeile Reisemittel; seit 3.70.0 AD-Bean segmentedcontrol (AppDesign 5.13.0)
   app.querySelector('#back').onclick = AD.navPop;   // seit 3.28.0 (AppDesign APD-61): der Inhalt schiebt sich hinaus
-  app.querySelector('#shareBtn').onclick = e => openShareMenu(e.currentTarget, trip);
-  app.querySelector('#mainMore').onclick = e => openMainMenu(e.currentTarget, trip);
+  mainToolbar();
   tripSearch.refresh();
   bindTripEnd(trip);
   app.querySelectorAll('#pdays [data-day]').forEach(b => b.onclick = () => openDayDialog(trip, b.dataset.day));
-  AD.sourcehighlight.refresh();
+  AD.presentation.refresh();
   if (scrollToGap) AD.openAt(startTop && app.querySelector(`#pdays [data-day="${startTop}"]`));   // R-7.4, RLB-98: direkt unter der Leiste, sonst ganz oben
   AD.updateBar();
 }
@@ -1142,7 +1132,7 @@ function phoneStaysHtml(trip) {
 // Ohne Reiselogbuch: leere Seite mit dem leeren Zustand (seit 3.48.0 AppDesign APD-30, R-7.7, S-1); "Neues Reiselogbuch" öffnet sich einmal von selbst.
 const leerKeinBuch = id => AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', description: 'Ein neues mit ‚plus‘ in der Seitenleiste anlegen.',
   actions: { id, label: 'Neues Reiselogbuch' } });
-const bindLeerNeu = (wo, id) => { const b = wo.querySelector('#' + id); if (b) b.onclick = () => { AD.sourcehighlight.sourceItem = '#' + id; openTripDialog(null); }; };
+const bindLeerNeu = (wo, id) => { const b = wo.querySelector('#' + id); if (b) b.onclick = () => openTripDialog(null, { sourceItem: '#' + id }); };
 function renderEmpty() {
   fab.hidden = true;
   tripSearch.active = false;
@@ -1152,7 +1142,7 @@ function renderEmpty() {
     <div class="rolle" id="rolle">${leerKeinBuch('leerNeu')}</div>`;
   bindSideToggle(app);
   bindLeerNeu(app, 'leerNeu');
-  if (!emptyPrompted && !AD.dlg.open) { emptyPrompted = true; openTripDialog(null); }
+  if (!emptyPrompted && !sheetHandle()) { emptyPrompted = true; openTripDialog(null); }
 }
 
 function showTrip(id, term = '') {
@@ -1239,7 +1229,7 @@ function renderSide() {
   const jahrKopf = (t, i) => i && trips[i - 1].start.slice(0, 4) === t.start.slice(0, 4) ? '' : `<h3 class="side-sec">${t.start.slice(0, 4)}</h3>`;
   AD.setHtml(side, `
     <div class="side-head"><div class="ttl"><h2>Reiselogbücher</h2><small>${term ? hitTripCount(trips.length, all.length) : tripCount(all.length)}</small></div>
-      <span class="grp"><button type="button" id="newTrip" aria-label="Neues Reiselogbuch">${AD.ic('plus')}</button><button type="button" id="sideMore" aria-label="Mehr">${AD.ic('ellipsis')}</button></span>
+      <span class="grp"></span>
       <button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>
     </div>
     ${listSearch.html()}
@@ -1247,11 +1237,11 @@ function renderSide() {
         <span class="t"><b>${t.locked ? `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>` : ''}${AD.esc(t.title)}</b><small>${fullDate(t.start)} - ${fullDate(t.end)} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(hits.get(t.id))}</small>` : sync.changedLine(t)}</span>${AD.ic('chevron-right')}</button>`).join('')
       : term ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone()) : AD.isPhone() ? leerKeinBuch('leerNeuListe') : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', compact: true })}${term ? '' : recentlyDeleted.entryHtml()}</div>
     ${backup.tileHtml()}`);
-  side.querySelector('#newTrip').onclick = () => { AD.sourcehighlight.sourceItem = '#newTrip'; openTripDialog(null); };
+  // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): ‚+‘ und Mehr aus den Befehlen in der Kapsel des Kopfes (Mehr links bündig)
+  toolbar('side', side.querySelector('.side-head .grp'), [{ command: 'trip.add', id: 'newTrip' }, { command: 'side.more', id: 'sideMore', align: 'left' }], { label: 'Reiselogbücher' });
   bindLeerNeu(side, 'leerNeuListe');
-  side.querySelector('#sideMore').onclick = e => AD.openMenu(e.currentTarget, backupMenuItems('#sideMore'), 'left');
   side.querySelector('#sideHide').onclick = toggleSide;
-  AD.sourcehighlight.refresh();   // seit 4.67.0 (AppDesign APD-136): AD-Bean sourcehighlight statt markHeld und markOpener
+  AD.presentation.refresh();   // seit 3.72.0 der Stapel (AppDesign 5.15.0); seit 4.67.0 (AppDesign APD-136) bis 3.71.0 die AD-Bean für die Quelle
   // Kurz tippen öffnet; lange drücken zeigt das Kontextmenü (Reiselogbuch einstellen · Reiselogbuch löschen); die Köpfe (.side-sec) tun nichts.
   side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);   // seit 3.69.0 AD-Bean longpress (AppDesign APD-135/B-3.3)
     l.on('longpress', () => tripContextMenu(b));
@@ -1269,55 +1259,64 @@ function renderSide() {
 const sideListAnchor = AD.createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' });
 
 
-// Menü der Seitenleiste (iPhone: der Startliste): Suchen (nur mit Reiselogbüchern, APD-91), Backup, Darstellung (seit 3.41.0, RLB-108,
-// AppDesign APD-92), Messmodus und technische Informationen.
-const backupMenuItems = sel => [
-  ...(db.trips.length ? AD.searchMenuItems(() => listSearch.present()) : []),
-  ...backup.menuItems(sel),
-  'sep',
-  AD.appearance.menuItem(),
-  // Messmodus (seit 3.24.0, AppDesign APD-27): Kopf- und Suchzeile von Inhalt und Liste, erster Tag, Rollstand der Liste – seit 3.38.0
-  // (AppDesign APD-77) versteckt, bis langes Drücken auf die Versionszeile ihn freischaltet.
-  'sep',
-  ...AD.measureMenuItems({ app: `Reiselogbuch ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' },
-    scrollers: { lroll: '.side-list' } }),
-  'line',
-  application.versionItem(),   // seit 3.38.0 (AppDesign APD-77): langes Drücken schaltet den Messmodus frei; seit 3.62.0 (AppDesign APD-142/J-3) aus der AD-Bean application
-  store.noteItem(),   // Satz zum Speicher (seit 3.68.0 aus der AD-Bean storage)
-];
-
-// Mehr-Menü der Hauptansicht: zuerst ‚Suchen‘ mit Strich darunter (seit 3.41.0, AppDesign APD-91); ‚Darstellung‘ steht seit 3.41.0
-// im Menü der Seitenleiste (RLB-108).
-function openMainMenu(anchor, trip) {
-  const setHide = v => { db.settings.hideEmpty = v; save(); render(); };
-  AD.openMenu(anchor, [
-    ...AD.searchMenuItems(() => tripSearch.present()),
-    { tick: !db.settings.hideEmpty, icon: 'list-chevrons-up-down', label: 'Alle Tage', act: () => setHide(false) },
-    { tick: db.settings.hideEmpty, icon: 'fold-vertical', label: 'Nur erfasste Tage', act: () => setHide(true) },
-    'sep',
-    { icon: 'settings', label: 'Reiselogbuch einstellen', act: () => { AD.sourcehighlight.sourceItem = '#mainMore'; openTripDialog(trip); } },   // seit 3.44.0 (RLB-113, Abweichung 4)
-    { icon: 'lock', label: 'Reiselogbuch sperren', act: () => setLock(trip, true) },   // seit 3.58.0 (RLB-125)
-    'sep',
-    { icon: 'trash', label: 'Reiselogbuch löschen', red: true, act: () => deleteTrip(trip) },
-  ]);
-}
-
-// Aktionen eines Reiselogbuchs in der Seitenleiste – eine Liste für Kontextmenü und Wischaktionen (seit 3.57.0, AppDesign APD-30/D-1, APD-136):
-// shortTitle = Wort unter der Kapsel, label = Name im Menü und für VoiceOver. Beim Wischen bekommt act die rote Kapsel als sourceView, die Sprechblase
-// wächst aus ihr; deleteTrip gibt ein Promise zurück – die Kachel bleibt offen, bis entschieden ist. Namen englisch seit 3.57.10 (AppDesign APD-136).
-// Seit 3.58.0 (RLB-125/J-12, R-4.10, HIG ‚Context menus‘): gesperrt nur ‚Entsperren‘ – Einstellen und Löschen sind ausgeblendet, den Grund zeigt das
-// Schloss vor dem Titel; Wischen ebenso nur ‚Entsperren‘ (L-2).
-const tripActions = row => { if (deletedEntry(row.dataset.id)) return recentlyDeleted.actions(row);   // RLB-126: Kachel in ‚Zuletzt gelöscht‘
-  const trip = getTrip(row.dataset.id); if (!trip) return [];
-  if (trip.locked) return [{ icon: 'lock-open', label: 'Reiselogbuch entsperren', shortTitle: 'Entsperren', act: () => setLockFromList(trip, false) }];
-  return [
-  { icon: 'settings', label: 'Reiselogbuch einstellen', shortTitle: 'Einstellen', act: () => { AD.sourcehighlight.sourceItem = `#side .side-row[data-id="${trip.id}"]`; openTripDialog(trip, { fromList: true }); } },   // seit 3.44.0 (RLB-113), fromList seit 3.58.1 (P-120/F-2)
-  { icon: 'lock', label: 'Reiselogbuch sperren', shortTitle: 'Sperren', act: () => setLockFromList(trip, true) },   // seit 3.58.1 (P-120/F-2)
-  'sep',
-  { icon: 'trash', label: 'Reiselogbuch löschen', shortTitle: 'Löschen', red: true, act: () => deleteTrip(trip) },   // RLB-126/J-2: ohne Abfrage
-]; };
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13, Stufe 1): Befehle und Menüs über die AD-Bean commands, alles, was erscheint, über den Stapel (AD-Bean
+// presentation) – Kopfzeilen (toolbar), Menüs, Kontextmenü und Wischen aus denselben Befehlen; Fenster, Hinweisfenster, Sprechblasen und Teilen über
+// present. Einträge, Reihenfolge, Häkchen, Untertitel und Aussehen wie in 3.71.0 (dort über die alten Wege von ui.js, Designrichtlinie 15);
+// neu ist nur der Durchlass in der Kopfzeile: bei offenem Mehr öffnet ein Tipp auf Teilen gleich dessen Menü.
+// Kontext: das aktive Reiselogbuch (trip); Kontextmenü und Wischen geben die Kachel (row), ihr Reiselogbuch und ob sie in ‚Zuletzt gelöscht‘ steht.
+const commands = AD.createCommands({ context: { get trip() { return getTrip(currentTripId); } } });
+const sheetHandle = () => AD.presentation.stack.find(h => h.kind === 'sheet') || null;
+const rowCtx = row => ({ ...commands.context, row, trip: getTrip(row.dataset.id), deleted: Boolean(deletedEntry(row.dataset.id)) });
+const editable = x => Boolean(x.trip) && !x.trip.locked && !x.deleted;
+const setHide = v => { db.settings.hideEmpty = v; save(); render(); };
+commands
+  .add({ id: 'trip.add', label: 'Neues Reiselogbuch', icon: 'plus', execute: () => openTripDialog(null, { command: 'trip.add' }) })
+  // seit 3.44.0 (RLB-113, Abweichung 4); aus der Liste (Kontextmenü, Wischen) seit 3.58.1 (P-120/F-2) mit fromList – Quelle ist die Kachel
+  .add({ id: 'trip.settings', label: 'Reiselogbuch einstellen', shortTitle: 'Einstellen', icon: 'settings', validate: x => ({ hidden: !editable(x) }),
+    execute: x => openTripDialog(x.trip, x.row ? { fromList: true, sourceItem: `#side .side-row[data-id="${x.trip.id}"]` } : { command: 'trip.settings' }) })
+  .add({ id: 'trip.lock', label: 'Reiselogbuch sperren', shortTitle: 'Sperren', icon: 'lock', validate: x => ({ hidden: !editable(x) }),   // seit 3.58.0 (RLB-125)
+    execute: x => x.row ? setLockFromList(x.trip, true) : setLock(x.trip, true) })
+  // RLB-125/J-12: gesperrt nur ‚Entsperren‘ – Einstellen und Löschen sind ausgeblendet, den Grund zeigt das Schloss vor dem Titel
+  .add({ id: 'trip.unlock', label: 'Reiselogbuch entsperren', shortTitle: 'Entsperren', icon: 'lock-open', validate: x => ({ hidden: !x.trip?.locked || x.deleted }),
+    execute: x => x.row ? setLockFromList(x.trip, false) : setLock(x.trip, false) })
+  .add({ id: 'trip.delete', label: 'Reiselogbuch löschen', shortTitle: 'Löschen', icon: 'trash', role: 'destructive', validate: x => ({ hidden: !editable(x) }),
+    execute: x => deleteTrip(x.trip) })   // RLB-126/J-2: ohne Abfrage
+  .add({ id: 'view.allDays', label: 'Alle Tage', icon: 'list-chevrons-up-down', validate: () => ({ state: db.settings.hideEmpty ? 'off' : 'on' }), execute: () => setHide(false) })
+  .add({ id: 'view.recordedDays', label: 'Nur erfasste Tage', icon: 'fold-vertical', validate: () => ({ state: db.settings.hideEmpty ? 'on' : 'off' }), execute: () => setHide(true) })
+  .add({ id: 'output.preview', label: 'Vorschau', icon: 'eye', execute: x => openPreview(x.trip) })
+  .add({ id: 'output.html', label: 'HTML', icon: 'file-code', subtitle: 'Im Teilen-Menü ‚In Dateien sichern‘ wählen', execute: x => exportHtml(x.trip, 'output.html') })
+  // seit 3.55.1 (RLB-124/W-1): iOS 27 übergeht print() in der App vom Home-Bildschirm (Versuch AppDesign/arbeit/RLB-124) – Hinweis, Funktion unverändert
+  .add({ id: 'output.pdf', label: 'PDF (mit iOS 27 zurzeit nicht möglich)', shortTitle: 'PDF', icon: 'file-text', subtitle: 'Im Drucken-Menü Teilen, dann ‚In Dateien sichern‘',
+    execute: x => exportPdf(x.trip) })
+  .add({ id: 'output.share', label: 'Teilen', icon: 'share', execute: x => exportHtml(x.trip, 'output.share') })
+  // Mehr-Menü der Hauptansicht: zuerst ‚Suchen‘ mit Strich darunter (seit 3.41.0, AppDesign APD-91); ‚Darstellung‘ steht seit 3.41.0 im Menü der Seitenleiste (RLB-108)
+  .menu('more', [[{ items: () => AD.searchMenuItems(() => tripSearch.present()) }, 'view.allDays', 'view.recordedDays'], ['trip.settings', 'trip.lock'], ['trip.delete']], { label: 'Mehr', icon: 'ellipsis' })
+  // Teilen-Menü: Vorschau, HTML, PDF; darunter Zahl der erfassten Tage und Dateiname
+  .menu('output', [['output.preview', 'output.html', 'output.pdf'], [{ items: x => { const count = tripDays(x.trip).filter(iso => isRecorded(x.trip, iso)).length;
+    return ['line', { note: `${count} erfasste${count === 1 ? 'r Tag' : ' Tage'} · Dateiname: ${outputName(x.trip, (x.trip.outputCounter || 0) + 1)}` }]; } }]], { label: 'Ausgabe', icon: 'share' })
+  // Menü der Seitenleiste (iPhone: der Startliste): Suchen (nur mit Reiselogbüchern, APD-91), Backup, Darstellung (seit 3.41.0, RLB-108, AppDesign APD-92),
+  // Messmodus (seit 3.24.0, AppDesign APD-27: Kopf- und Suchzeile von Inhalt und Liste, erster Tag, Rollstand der Liste – seit 3.38.0, AppDesign APD-77,
+  // versteckt, bis langes Drücken auf die Versionszeile ihn freischaltet) und technische Informationen – Einträge der AD-Beans über Lieferanten
+  .menu('side.more', [[{ items: () => [...(db.trips.length ? AD.searchMenuItems(() => listSearch.present()) : []), ...backup.menuItems('#sideMore')] }],
+    [{ items: () => [AD.appearance.menuItem()] }],
+    [{ items: () => [...AD.measureMenuItems({ app: `Reiselogbuch ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' },
+      scrollers: { lroll: '.side-list' } }), 'line',
+      application.versionItem(),   // seit 3.38.0 (AppDesign APD-77): langes Drücken schaltet den Messmodus frei; seit 3.62.0 (AppDesign APD-142/J-3) aus der AD-Bean application
+      store.noteItem()] }]], { label: 'Mehr', icon: 'ellipsis' })   // Satz zum Speicher (seit 3.68.0 aus der AD-Bean storage)
+  // Aktionen einer Kachel der Seitenleiste – dieselben Befehle für Kontextmenü und Wischen (seit 3.57.0, AppDesign APD-30/D-1, APD-136): shortTitle = Wort unter
+  // der Kapsel, label = Name im Menü und für VoiceOver; zerstörend rot und zuletzt. In ‚Zuletzt gelöscht‘ die Aktionen der AD-Bean recentlydeleted (RLB-126).
+  .menu('trip.row', [[{ items: x => x.deleted ? recentlyDeleted.actions(x.row) : [] }, 'trip.settings', 'trip.lock', 'trip.unlock'], ['trip.delete']]);
+// Kopfzeilen aus den Befehlen (toolbar): je Ort eine; nach jedem Aufbau neu, die vorige meldet sich ab
+const toolbars = {};
+const toolbar = (wo, el, entries, opts) => { toolbars[wo]?.(); toolbars[wo] = el ? commands.toolbar(el, entries, opts) : null; };
+// Hauptansicht (iPad und iPhone): Teilen und Mehr in einer Kapsel; gesperrte Seite: ‚PDF‘ als Text und Teilen blau gefüllt (wie die Vorschau)
+const mainToolbar = () => toolbar('app', app.querySelector('#bar .r'), [[{ command: 'output', id: 'shareBtn' }, { command: 'more', id: 'mainMore' }]]);
+const lockedToolbar = () => toolbar('app', app.querySelector('#bar .r'), [[{ command: 'output.pdf', id: 'pdfBtn', title: 'PDF' }, { command: 'output.share', id: 'shareBtn', prominent: true }]]);
+// Einträge beim Wischen (Name tripActions wie bis 3.71.0 – die Prüfungen ablauf-wischen und ablauf-sperre fragen ihn ab)
+const tripActions = row => commands.items('trip.row', { place: 'swipe', ctx: rowCtx(row) });
 // Kontextmenü (wie in Notizen, Mail, Dateien); ohne ‚Öffnen‘, weil Tippen öffnet.
-const tripContextMenu = row => { if (getTrip(row.dataset.id) || deletedEntry(row.dataset.id)) AD.openMenu(row, tripActions(row), 'beside'); };
+const tripContextMenu = row => { if (getTrip(row.dataset.id) || deletedEntry(row.dataset.id))
+  AD.presentation.present('menu', commands.items('trip.row', { place: 'context', ctx: rowCtx(row) }), { sourceItem: row, align: 'beside' }); };
 
 // Seit 3.59.0 (RLB-126/J-2, R-7.10, R-4.12 Ausnahme): Löschen ohne Abfrage – das Reiselogbuch wandert mit Zeitpunkt und Gerät nach ‚Zuletzt gelöscht‘
 // (AD-Bean recentlydeleted, 30 Tage); die Abfrage aus 3.58.0 (RLB-125/L-4, L-5) gibt es nur noch beim endgültigen Löschen. Ein gesperrtes Reiselogbuch
@@ -1332,18 +1331,6 @@ function deleteTrip(trip) {
   if (AD.isPhone()) { phoneList = true; render(); }
 }
 
-// Teilen-Menü: Vorschau, HTML, PDF; darunter Zahl der erfassten Tage und Dateiname.
-function openShareMenu(anchor, trip) {
-  const count = tripDays(trip).filter(iso => isRecorded(trip, iso)).length;
-  AD.openMenu(anchor, [
-    { icon: 'eye', label: 'Vorschau', act: () => { AD.sourcehighlight.sourceItem = '#shareBtn'; openPreview(trip); } },
-    { icon: 'file-code', label: 'HTML', sub: 'Im Teilen-Menü ‚In Dateien sichern‘ wählen', act: () => exportHtml(trip) },
-    // seit 3.55.1 (RLB-124/W-1): iOS 27 übergeht print() in der App vom Home-Bildschirm (Versuch AppDesign/arbeit/RLB-124) – Hinweis, Funktion unverändert
-    { icon: 'file-text', label: 'PDF (mit iOS 27 zurzeit nicht möglich)', sub: 'Im Drucken-Menü Teilen, dann ‚In Dateien sichern‘', act: () => exportPdf(trip) },
-    'line',
-    { note: `${count} erfasste${count === 1 ? 'r Tag' : ' Tage'} · Dateiname: ${outputName(trip, (trip.outputCounter || 0) + 1)}` },
-  ]);
-}
 
 
 document.getElementById('toTop').innerHTML = AD.ic('arrow-up-to-line');
@@ -1384,6 +1371,9 @@ const micHint = () => '<div class="hint" style="margin-top:12px">🎤 Zum Diktie
 
 
 // Smiley-Schnellauswahl: Antippen fügt ein, lange drücken entfernt, ↺ setzt zurück.
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): die Abfrage als Sprechblase des Stapels (present popover) an der angetippten Schaltfläche – bis 3.71.0 ein alter Weg
+const confirm = (el, message, label) => AD.presentation.present('popover', { message, buttons: [{ label, cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] },
+  { sourceItem: el }).result.then(v => v === true);
 function mountMoodRow(row, ta, onReset, kind = 'mood') {
   const set = EMOJI_SETS[kind];
   // Einzeilige Leiste zum Wischen; ↺ steht fest rechts daneben. Der Verlauf am Rand zeigt, wo es weitergeht.
@@ -1399,7 +1389,7 @@ function mountMoodRow(row, ta, onReset, kind = 'mood') {
     // R-3.5 (seit 3.46.1, APD-106): Entfernen erst nach 1 s; seit 3.69.0 AD-Bean longpress mit minimumPressDuration 1000 (AppDesign APD-135/B-3.3)
     row.querySelectorAll('[data-m]').forEach(b => { const l = AD.createLongpress(b, { minimumPressDuration: 1000 });
       l.on('longpress', async () => {
-        if (!await AD.confirmPop(b, `${AD.esc(b.dataset.m)} aus der Schnellauswahl entfernen?`, { label: 'Entfernen', icon: 'trash' })) return;
+        if (!await confirm(b, `${AD.esc(b.dataset.m)} aus der Schnellauswahl entfernen?`, 'Entfernen')) return;
         db[set.hidden].push(b.dataset.m);
         delete db[set.usage][b.dataset.m];
         save();
@@ -1407,7 +1397,7 @@ function mountMoodRow(row, ta, onReset, kind = 'mood') {
       });
       l.on('tap', () => insertEmoji(ta, b.dataset.m)); });
     row.querySelector('.reset').onclick = async e => {
-      if (!await AD.confirmPop(e.currentTarget, 'Standard-Smileys wiederherstellen und alle Zähler auf null setzen?', { label: 'Zurücksetzen', icon: 'rotate-ccw' })) return;
+      if (!await confirm(e.currentTarget, 'Standard-Smileys wiederherstellen und alle Zähler auf null setzen?', 'Zurücksetzen')) return;
       db[set.usage] = {};
       db[set.hidden] = [];
       onReset();
@@ -1419,11 +1409,14 @@ function mountMoodRow(row, ta, onReset, kind = 'mood') {
 }
 
 // Reise anlegen oder bearbeiten; überschneidende Zeiträume werden verhindert.
-function openTripDialog(trip, { fromList = false } = {}) {
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Fenster des Stapels (present sheet) – Quelle über sourceItem bzw. den Befehl, mit Änderungen fragen x, Escape
+// und Ziehen von selbst (dirty, Standardfrage am x); geschlossen meldet dismiss returnValue. Bis 3.71.0 über die alten Wege von ui.js.
+function openTripDialog(trip, { fromList = false, sourceItem = null, command = '' } = {}) {
   const isNew = !trip;
   const t = trip || { title: '', participants: '', start: todayISO(), end: addDays(todayISO(), 14), transport: [], quarterList: false, foodColumn: true, moodColumn: true, kmColumn: false, quarterColumn: true };
   const transport = new Set(t.transport);
-  AD.openDialog(`
+  let dirty = () => false;
+  const h = AD.presentation.present('sheet', `
     <form method="dialog">
       ${AD.dlgHead(isNew ? 'Neues Reiselogbuch' : 'Reiselogbuch einstellen')}
       <div class="dlg-body">
@@ -1461,13 +1454,14 @@ function openTripDialog(trip, { fromList = false } = {}) {
           <div class="hint">Quartierliste am Ende der Ausgabe: alle Quartiere mit Zeitraum, Anzahl Nächte und Maps-Link. Preis: Feld beim Quartier, Spalte ‚Preis‘ in der Quartierliste und Quartierkosten in der Statistik. Nur mit Spalte Quartier.</div>
         </div>
       </div>
-    </form>`);
+    </form>`, { sourceItem, command, dirty: () => dirty() });
+  const d = h.el;
 
-  const fTitle = AD.dlg.querySelector('#fTitle');
-  const fStart = AD.dlg.querySelector('#fStart');
-  const fEnd = AD.dlg.querySelector('#fEnd');
-  const warn = AD.dlg.querySelector('#tripWarn');
-  const ok = AD.dlg.querySelector('#dlgOk');
+  const fTitle = d.querySelector('#fTitle');
+  const fStart = d.querySelector('#fStart');
+  const fEnd = d.querySelector('#fEnd');
+  const warn = d.querySelector('#tripWarn');
+  const ok = d.querySelector('#dlgOk');
   fitDate(fStart);
   fitDate(fEnd);
 
@@ -1476,18 +1470,18 @@ function openTripDialog(trip, { fromList = false } = {}) {
   // Titel/Teilnehmer, wenn das Feld leer verlassen oder geleert wurde; Zeitraum, sobald ein Datum geändert oder ein
   // Titel eingegeben wurde; Reisemittel, wenn das letzte abgewählt wurde. Ein Tippen auf das Häkchen zeigt alle
   // fehlenden Angaben und scrollt zur ersten; ohne Änderung schließt das Häkchen einfach.
-  const fPeople = AD.dlg.querySelector('#fPeople');
+  const fPeople = d.querySelector('#fPeople');
   const checks = {
-    title: { box: AD.dlg.querySelector('#titleWarn'), fields: [fTitle], touched: false,
+    title: { box: d.querySelector('#titleWarn'), fields: [fTitle], touched: false,
       text: () => fTitle.value.trim() ? '' : 'Bitte einen Reisetitel eingeben.' },
-    people: { box: AD.dlg.querySelector('#peopleWarn'), fields: [fPeople], touched: false,
+    people: { box: d.querySelector('#peopleWarn'), fields: [fPeople], touched: false,
       text: () => fPeople.value.trim() ? '' : 'Bitte Reiseteilnehmer eingeben.' },
     dates: { box: warn, fields: [fStart, fEnd], touched: false, text: () => {
       if (!fStart.value || !fEnd.value) return 'Bitte Beginn und Ende der Reise wählen.';
       const other = overlappingTrip(fStart.value, fEnd.value, trip?.id);
       return other ? `Wähle einen Zeitraum, der sich nicht mit ‚${other.title}‘ (${fullDate(other.start)} - ${fullDate(other.end)}) überschneidet.` : '';
     } },
-    transport: { box: AD.dlg.querySelector('#transportWarn'), fields: [], touched: false,
+    transport: { box: d.querySelector('#transportWarn'), fields: [], touched: false,
       text: () => transport.size ? '' : 'Bitte mindestens ein Reisemittel wählen.' },
   };
   let hadTitle = Boolean(fTitle.value.trim());
@@ -1504,21 +1498,21 @@ function openTripDialog(trip, { fromList = false } = {}) {
     return valid;
   };
   ok.addEventListener('click', ev => {
-    if (!AD.dlgDirty()) { ev.preventDefault(); AD.dlg.close('cancel'); return; }
+    if (!dirty()) { ev.preventDefault(); d.close('cancel'); return; }
     if (validate()) return;
     ev.preventDefault();
     Object.values(checks).forEach(c => { c.touched = true; });
     validate();
     // RLB-100: Fokus aufs erste fehlerhafte Feld (sein Abschnitt rollt in die Mitte, mit ‚Bewegung reduzieren‘ springt er, R-1.9);
     // fehlt nur das Reisemittel, auf seine erste Schaltfläche
-    if (!AD.focusFirstInvalid(AD.dlg)) {
-      const st = AD.dlg.querySelector('.warn:not([hidden])')?.closest('.step');
+    if (!AD.focusFirstInvalid(d)) {
+      const st = d.querySelector('.warn:not([hidden])')?.closest('.step');
       st?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
       AD.focus(st?.querySelector('button'));
     }
   });
 
-  AD.dlg.querySelectorAll('#transport button').forEach(b => b.onclick = () => {
+  d.querySelectorAll('#transport button').forEach(b => b.onclick = () => {
     const on = b.getAttribute('aria-pressed') !== 'true';
     b.setAttribute('aria-pressed', on);
     on ? transport.add(b.dataset.t) : transport.delete(b.dataset.t);
@@ -1537,11 +1531,11 @@ function openTripDialog(trip, { fromList = false } = {}) {
   validate();
 
   // Quartierliste nur mit sichtbarer Spalte Quartier.
-  const fQuarterCol = AD.dlg.querySelector('#fQuarterCol');
-  const fQuarterList = AD.dlg.querySelector('#fQuarterList');
+  const fQuarterCol = d.querySelector('#fQuarterCol');
+  const fQuarterList = d.querySelector('#fQuarterList');
   const syncQuarterList = () => {
     fQuarterList.disabled = !fQuarterCol.checked;
-    AD.dlg.querySelector('#fPriceOn').disabled = !fQuarterCol.checked;   // seit 3.42.0 (RLB-111)
+    d.querySelector('#fPriceOn').disabled = !fQuarterCol.checked;   // seit 3.42.0 (RLB-111)
     fQuarterList.closest('.step').classList.toggle('off', !fQuarterCol.checked);
   };
   fQuarterCol.onchange = syncQuarterList;
@@ -1549,37 +1543,40 @@ function openTripDialog(trip, { fromList = false } = {}) {
 
   // Geändert: Vergleich mit dem Stand beim Öffnen.
   const state = () => JSON.stringify([fTitle.value, fPeople.value, fStart.value, fEnd.value, [...transport].sort(),
-    ...['#fMood', '#fKm', '#fFood', '#fQuarterCol', '#fQuarterList', '#fPriceOn'].map(id => AD.dlg.querySelector(id).checked)]);   // seit 3.42.1 mit Preis (RLB-112)
+    ...['#fMood', '#fKm', '#fFood', '#fQuarterCol', '#fQuarterList', '#fPriceOn'].map(id => d.querySelector(id).checked)]);   // seit 3.42.1 mit Preis (RLB-112)
   const initial = state();
-  AD.dlgDirty = () => state() !== initial;
+  dirty = () => state() !== initial;
 
   // x schließt; das Häkchen legt ein neues Reiselogbuch an bzw. übernimmt die Änderungen (Fenster ‚Reiselogbuch einstellen‘).
   // Seit 3.58.1 (P-120/F-2): aus der Liste eingestellt – gesichert wird es das aktive (activateFromList), abgebrochen bleibt die Liste stehen.
-  AD.dlg.onclose = () => {
-    if (AD.dlg.returnValue !== 'ok' || !validate()) { if (!fromList) return render(); return sideListAnchor.hold(render); }
+  h.on('dismiss', e => {
+    if (e.reason === 'replaced') return;
+    if (e.returnValue !== 'ok' || !validate()) { if (!fromList) return render(); return sideListAnchor.hold(render); }
     const target = trip || { id: uid(), days: {}, fazit: '', kosten: null, outputCounter: 0 };
     target.title = fTitle.value.trim();
-    target.participants = AD.dlg.querySelector('#fPeople').value.trim();
+    target.participants = d.querySelector('#fPeople').value.trim();
     target.start = fStart.value;
     target.end = fEnd.value;
     target.transport = TRANSPORT.map(x => x.id).filter(id => transport.has(id));
-    target.quarterList = AD.dlg.querySelector('#fQuarterList').checked;
-    target.foodColumn = AD.dlg.querySelector('#fFood').checked;
-    target.moodColumn = AD.dlg.querySelector('#fMood').checked;
-    target.kmColumn = AD.dlg.querySelector('#fKm').checked;
-    target.priceOn = AD.dlg.querySelector('#fPriceOn').checked;
+    target.quarterList = d.querySelector('#fQuarterList').checked;
+    target.foodColumn = d.querySelector('#fFood').checked;
+    target.moodColumn = d.querySelector('#fMood').checked;
+    target.kmColumn = d.querySelector('#fKm').checked;
+    target.priceOn = d.querySelector('#fPriceOn').checked;
     target.quarterColumn = fQuarterCol.checked;
     if (isNew) db.trips.push(target);
     save();
     if (isNew) return showTrip(target.id);
     if (fromList) return activateFromList(target);
     render();
-  };
+  });
 }
 
 // Einen Tag in 2 bis 6 Schritten erfassen (je nach sichtbaren Spalten); speichert automatisch alle 10 Sekunden.
-function openDayDialog(trip, iso) {
-  AD.sourcehighlight.sourceItem = `#app [data-day="${iso}"]`; // Zeile bzw. Kasten; auch beim Blättern zum nächsten Tag
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Fenster des Stapels; Quelle ist die Zeile bzw. der Kasten des Tages. Blättern (Vortag, Folgetag) setzt den neuen
+// Tag mit replace in das offene Fenster (handle) – ohne Gleiten, die Quelle wandert zur neuen Zeile, der Hörer des vorigen Tages endet (reason replaced).
+function openDayDialog(trip, iso, handle = null) {
+  const source = `#app [data-day="${iso}"]`;   // Zeile bzw. Kasten; auch beim Blättern zum nächsten Tag
   const days = tripDays(trip);
   const idx = days.indexOf(iso);
   const isFirst = idx <= 0;
@@ -1594,7 +1591,8 @@ function openDayDialog(trip, iso) {
   let stepNo = 2;
   const nextNo = () => ++stepNo;
 
-  AD.openDialog(`
+  let dirty = () => false;
+  const html = `
     <form method="dialog">
       ${AD.dlgHead(AD.isPhone() ? `${WEEKDAYS[parseISO(iso).getUTCDay()]}, ${fullDate(iso)}` : longDayLabel(iso), { right: `<span class="grp">
         <button type="button" data-nav="-1" ${isFirst ? 'disabled' : ''} aria-label="Vortag">${AD.ic('chevron-left')}</button>
@@ -1639,41 +1637,44 @@ function openDayDialog(trip, iso) {
         </div>
         ${micHint()}
       </div>
-    </form>`, true);
+    </form>`;
+  const opts = { sourceItem: source, wide: true, dirty: () => dirty() };
+  const h = handle?.open ? handle.replace(html, opts) : AD.presentation.present('sheet', html, opts);
+  const d = h.el;
 
-  const fProgram = AD.dlg.querySelector('#fProgram');
-  const fComment = AD.dlg.querySelector('#fComment');
-  const fQuarter = AD.dlg.querySelector('#fQuarter');
-  const fPlace = AD.dlg.querySelector('#fPlace');
-  const fSame = AD.dlg.querySelector('#fSame');
-  const qHint = AD.dlg.querySelector('#qHint');
-  const savedInfo = AD.dlg.querySelector('#dlgSub');
+  const fProgram = d.querySelector('#fProgram');
+  const fComment = d.querySelector('#fComment');
+  const fQuarter = d.querySelector('#fQuarter');
+  const fPlace = d.querySelector('#fPlace');
+  const fSame = d.querySelector('#fSame');
+  const qHint = d.querySelector('#qHint');
+  const savedInfo = d.querySelector('#dlgSub');
   let own = { name: same ? '' : (e.quarter || ''), place: same ? '' : (e.place || ''), price: same ? null : (e.price ?? null) };
-  const fPrice = AD.dlg.querySelector('#fPrice');
-  const fKmDay = AD.dlg.querySelector('#fKmDay');
-  const fFood = AD.dlg.querySelector('#fFoodText');
+  const fPrice = d.querySelector('#fPrice');
+  const fKmDay = d.querySelector('#fKmDay');
+  const fFood = d.querySelector('#fFoodText');
   let lastComment = e.comment || '';
   let lastFood = e.food || '';
   let lastSnapshot = JSON.stringify(original);
 
   // Schritt 1: Wetter
-  AD.dlg.querySelectorAll('#wx button').forEach(b => b.onclick = () => {
+  d.querySelectorAll('#wx button').forEach(b => b.onclick = () => {
     const on = b.getAttribute('aria-pressed') !== 'true';
     b.setAttribute('aria-pressed', on);
     on ? weather.add(b.dataset.w) : weather.delete(b.dataset.w);
   });
 
   // Schritt 2: Vorschläge als neue Zeile nach der letzten Zeile (RLB-123, seit 3.55.0); die Schaltfläche nimmt dem Feld den Fokus nicht (Tastatur bleibt)
-  AD.dlg.querySelectorAll('#suggest button').forEach(b => {
+  d.querySelectorAll('#suggest button').forEach(b => {
     b.addEventListener('mousedown', ev => ev.preventDefault());
     b.onclick = () => appendLine(fProgram, PROGRAM_SUGGESTIONS[b.dataset.s].text);
   });
 
   // Schritt 3: Smiley-Schnellauswahl
-  mountMoodRow(AD.dlg.querySelector('#moods'), fComment, () => { lastComment = fComment.value.trim(); });
-  if (fFood) mountMoodRow(AD.dlg.querySelector('#foodMoods'), fFood, () => { lastFood = fFood.value.trim(); }, 'food');
+  mountMoodRow(d.querySelector('#moods'), fComment, () => { lastComment = fComment.value.trim(); });
+  if (fFood) mountMoodRow(d.querySelector('#foodMoods'), fFood, () => { lastFood = fFood.value.trim(); }, 'food');
   if (fFood) {
-    const noLink = AD.dlg.querySelector('#noLink');
+    const noLink = d.querySelector('#noLink');
     const syncNoLink = () => {
       const v = fFood.value;
       const pos = fFood.selectionStart ?? v.length;
@@ -1692,7 +1693,7 @@ function openDayDialog(trip, iso) {
   }
 
   // Schritt Quartier – seit 3.41.0 (RLB-109) mit Preis des Aufenthalts unter ‚Ort‘, nicht bei ‚Quartier wie Vortag‘
-  const fNoMap = AD.dlg.querySelector('#fNoMap');
+  const fNoMap = d.querySelector('#fNoMap');
   bindMoney(fPrice, () => own.price, v => { own.price = v; });
   let ownNoMap = fNoMap.checked;
   const updateQuarter = () => {
@@ -1701,7 +1702,7 @@ function openDayDialog(trip, iso) {
     const q = useSame ? prev : { ...own, noMap: ownNoMap };
     fQuarter.value = q.name;
     fPlace.value = q.place;
-    AD.dlg.querySelector('#qPrice').hidden = useSame || !trip.priceOn;   // seit 3.42.0 (RLB-111): nur auf Wunsch
+    d.querySelector('#qPrice').hidden = useSame || !trip.priceOn;   // seit 3.42.0 (RLB-111): nur auf Wunsch
     if (document.activeElement !== fPrice) { fPrice.value = useSame || own.price == null ? '' : AD.money(own.price); fitMoney(fPrice); }
     fNoMap.checked = Boolean(q.noMap);
     if (useSame && !prev.name) qHint.textContent = 'Am Vortag ist noch kein Quartier eingetragen.';
@@ -1759,25 +1760,27 @@ function openDayDialog(trip, iso) {
 
   autosaveTimer = setInterval(persist, AUTOSAVE_MS);
   const initialDay = JSON.stringify(collect());
-  AD.dlgDirty = () => JSON.stringify(collect()) !== initialDay;
+  dirty = () => JSON.stringify(collect()) !== initialDay;
 
-  AD.dlg.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+  d.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
     persist();
     render();
-    openDayDialog(trip, days[idx + Number(b.dataset.nav)]);
+    openDayDialog(trip, days[idx + Number(b.dataset.nav)], h);
   });
-  AD.dlg.onclose = () => {
+  h.on('dismiss', e => {
     clearInterval(autosaveTimer);
-    if (AD.dlg.returnValue === 'ok') persist(); else restore();
+    if (e.reason === 'replaced') return;
+    if (e.returnValue === 'ok') persist(); else restore();
     render();
-  };
+  });
 }
 
 // Fazit wie "Wie war was?": Smiley-Leiste, Diktieren, automatisches Speichern.
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Fenster des Stapels, Quelle ist ‚Fazit‘.
 function openFazitDialog(trip) {
   const original = trip.fazit || '';
   const stamps = sync.stamps(trip);
-  AD.openDialog(`
+  const h = AD.presentation.present('sheet', `
     <form method="dialog">
       ${AD.dlgHead('Fazit')}
       <div class="dlg-body">
@@ -1789,13 +1792,13 @@ function openFazitDialog(trip) {
         </div>
         ${micHint()}
       </div>
-    </form>`);
+    </form>`, { sourceItem: '#fazit', dirty: () => ta.value.trim() !== original.trim() });
+  const d = h.el;
 
-  const ta = AD.dlg.querySelector('#fFazit');
-  const savedInfo = AD.dlg.querySelector('#dlgSub');
-  AD.dlgDirty = () => ta.value.trim() !== original.trim();
+  const ta = d.querySelector('#fFazit');
+  const savedInfo = d.querySelector('#dlgSub');
   let lastSaved = original;
-  mountMoodRow(AD.dlg.querySelector('#moods'), ta, () => { lastSaved = ta.value.trim(); });
+  mountMoodRow(d.querySelector('#moods'), ta, () => { lastSaved = ta.value.trim(); });
 
   const persist = () => {
     const value = ta.value.trim();
@@ -1812,11 +1815,12 @@ function openFazitDialog(trip) {
   };
 
   autosaveTimer = setInterval(persist, AUTOSAVE_MS);
-  AD.dlg.onclose = () => {
+  h.on('dismiss', e => {
     clearInterval(autosaveTimer);
-    if (AD.dlg.returnValue === 'ok') persist(); else restore();
+    if (e.reason === 'replaced') return;
+    if (e.returnValue === 'ok') persist(); else restore();
     render();
-  };
+  });
 }
 
 /* ---------- Ausgabe ---------- */
@@ -1996,20 +2000,20 @@ function outputDocument(trip, version, stamp) {
 }
 
 // Vorschau der Ausgabe in der App, immer hell; zeigt die Nummer der nächsten Datei, ohne den Zähler zu erhöhen.
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Fenster des Stapels (breit); aus dem Teilen-Menü ist Teilen der Kopfzeile seine Quelle (H-5). ‚PDF‘ und
+// Teilen im Fensterkopf aus den Befehlen (toolbar in der Kapsel).
 function openPreview(trip) {
   const version = (trip.outputCounter || 0) + 1;
-  AD.openDialog(`
+  const h = AD.presentation.present('sheet', `
     <form method="dialog">
-      ${AD.dlgHead('Vorschau', { sub: AD.esc(outputName(trip, version)), check: false,
-        right: `<span class="grp"><button type="button" class="txt" id="prvPdf">${AD.ic('file-text')}PDF</button><button type="button" class="fill" id="prvShare" aria-label="Teilen">${AD.ic('share')}</button></span>` })}
+      ${AD.dlgHead('Vorschau', { sub: AD.esc(outputName(trip, version)), check: false, right: '<span class="grp"></span>' })}
       <div class="dlg-body preview">
         <style>${OUTPUT_CSS.replace(/\bbody\b/g, '.dlg-body.preview')}.dlg-body.preview { margin: 0; padding: 24px; }</style>
         ${outputBody(trip, version, nowStamp())}
       </div>
-    </form>`, true);
-  AD.dlg.querySelectorAll('.preview a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
-  AD.dlg.querySelector('#prvShare').onclick = () => exportHtml(trip);
-  AD.dlg.querySelector('#prvPdf').onclick = () => exportPdf(trip);
+    </form>`, { wide: true });
+  h.el.querySelectorAll('.preview a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  toolbar('preview', h.el.querySelector('.dlg-head .grp'), [{ command: 'output.pdf', id: 'prvPdf', title: 'PDF' }, { command: 'output.share', id: 'prvShare', prominent: true }], { label: 'Vorschau' });
 }
 
 // Seit 3.58.1 (P-120/F-3): nextOutput nennt nur die Nummer der nächsten Ausgabe; gezählt wird erst, wenn sie übergeben ist (countOutput) –
@@ -2018,14 +2022,21 @@ function nextOutput(trip) { return { version: (trip.outputCounter || 0) + 1, sta
 function countOutput(trip, version) { if ((trip.outputCounter || 0) < version) { trip.outputCounter = version; save(); } }
 
 // Muss direkt aus dem Antippen heraus aufgerufen werden, sonst blockiert Safari das Teilen-Menü.
-async function exportHtml(trip) {
+// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13, P-142/4): Teilen ist eine laufende Aktion des Stapels (present activity) – das Teilen-Menü geht im Antippen auf, die
+// Schaltfläche bleibt getönt, solange es offen ist (aus dem Teilen-Menü der Kopfzeile Teilen, auf der gesperrten Seite Teilen, in der Vorschau ‚Teilen‘ der
+// Vorschau); die Meldung danach übernimmt diese Quelle (from). Läuft schon ein Teilen, geschieht nichts (H-8). command: der Befehl, der teilt.
+function exportHtml(trip, command = 'output.share') {
+  if (AD.presentation.stack.some(h => h.kind === 'activity')) return;
   const { version, stamp } = nextOutput(trip);
   const file = { name: `${outputName(trip, version)}.html`, type: 'html', content: outputDocument(trip, version, stamp) };
-  const over = fromPreview();   // seit 3.58.2 (P-121/F-2): aus der Vorschau bleibt sie offen, die Meldung steht darüber
-  if (AD.dlg.open && !over) AD.dlg.close();
-  const result = await AD.shareFiles([file]);
-  if (result === 'shared' || result === 'downloaded') countOutput(trip, version);
-  showOutputResult(`Ausgabe V${pad(version, 3)}`, file.name, result, { over, sourceItem: outputSource(over, '#prvShare') });
+  const sheet = sheetHandle();
+  if (sheet && !fromPreview()) sheet.dismiss();   // seit 3.58.2 (P-121/F-2): aus der Vorschau bleibt sie offen, die Meldung steht darüber
+  const sharing = AD.shareFiles([file]);
+  const h = AD.presentation.present('activity', () => sharing, { command });
+  h.result.then(result => {
+    if (result === 'shared' || result === 'downloaded') countOutput(trip, version);
+    showOutputResult(`Ausgabe V${pad(version, 3)}`, file.name, result, { from: h });
+  });
 }
 
 // PDF über das Drucken-Menü; der Seitentitel wird als Dateiname vorgeschlagen.
@@ -2034,8 +2045,9 @@ function exportPdf(trip) {
   // Seit 3.58.1 (P-120/F-3, Entscheidung a): das Drucken-Menü meldet kein Ergebnis – PDF zählt, sobald es wirklich aufgeht (beforeprint);
   // übergeht iOS print() (RLB-124), zählt nichts. Abbrechen im Drucken-Menü lässt sich nicht erkennen und zählt.
   const name = outputName(trip, version);
-  const over = fromPreview(), host = document.getElementById('msg');   // P-121/F-2, seit 3.58.4 (P-123/F-2) immer im Hinweisfenster (#msg)
-  showOutputResult(`Ausgabe V${pad(version, 3)}`, name + '.pdf', 'print', { over, sourceItem: outputSource(over, '#prvPdf') });
+  const host = document.getElementById('msg');   // P-121/F-2, seit 3.58.4 (P-123/F-2) immer im Hinweisfenster (#msg)
+  // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Quelle über den Befehl – ‚PDF‘ der gesperrten Seite bzw. der Vorschau, aus dem Teilen-Menü Teilen der Kopfzeile (H-5)
+  showOutputResult(`Ausgabe V${pad(version, 3)}`, name + '.pdf', 'print', { command: 'output.pdf' });
   const oldTitle = document.title;
   printout.innerHTML = `<style>${OUTPUT_CSS.replace(/\bbody\b/g, '#printout')}</style>${outputBody(trip, version, stamp)}`;
   document.title = name;
@@ -2049,17 +2061,16 @@ function exportPdf(trip) {
   setTimeout(() => window.print(), 50);
 }
 
-// Seit 3.58.2 (P-121/F-2): over – aus der Vorschau als Hinweisfenster (AD-Bean alert auf #msg) über der offenen Vorschau, die danach bleibt.
-const fromPreview = () => AD.dlg.open && !!AD.dlg.querySelector('#prvShare');
+// Seit 3.58.2 (P-121/F-2): aus der Vorschau als Hinweisfenster (AD-Bean alert auf #msg) über der offenen Vorschau, die danach bleibt.
+const fromPreview = () => Boolean(sheetHandle()?.el?.querySelector('#prvShare'));
 // Seit 3.58.3 (P-122/F-1): über der Vorschau ist die Schaltfläche der Vorschau eine gehaltene Quelle der Meldung (hold, bis #msg schließt) – die Quelle
 // der Vorschau (Teilen der Kopfzeile) bleibt, und nach dem Schließen sieht die Vorschau aus wie beim Öffnen (R-3.3).
 // Seit 3.58.5 (P-124/F-2): ebenso auf jedem anderen Weg – gehalten wird die angetippte Schaltfläche, bis #msg schließt: aus dem Menü Teilen der Kopfzeile,
 // auf der gesperrten Seite Teilen bzw. PDF. Vorher setzte der direkte Weg sourceItem, frei erst beim Schließen von dlg – seit 3.58.4 steht das Ergebnis
 // aber in #msg, und Teilen blieb hellblau; auf der gesperrten Seite war bei PDF Teilen getönt.
-// Seit 3.71.0 (AppDesign 5.14.0, APD-149/J-10): outputSource nennt nur die Quelle; die App gibt sie der Meldung als sourceItem (AD.inform), getönt und
-// freigegeben wird nur im Stapel (AD-Bean presentation) – bis 3.70.0 hold und release von Hand, bis #msg schloss.
-function outputSource(over, item) { return over ? item : item === '#prvPdf' && app.querySelector('#pdfBtn') ? '#pdfBtn' : '#shareBtn'; }
-function showOutputResult(title, name, result, { over = false, sourceItem = null } = {}) {
+// Seit 3.71.0 (AppDesign 5.14.0, APD-149/J-10) getönt und freigegeben nur im Stapel (AD-Bean presentation) – bis 3.70.0 hold und release von Hand, bis #msg
+// schloss. Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13) ohne outputSource: die Quelle kommt aus der laufenden Aktion (from) bzw. dem Befehl (command).
+function showOutputResult(title, name, result, source = {}) {
   const remind = !backup.today && result !== 'aborted' && result !== 'error';
   // Seit 3.58.3 (P-122/F-2, R-3.10): Ergebnis und Erinnerung sind Hinweis-Kästen der AD-Bean notice (AppDesign 4.70.0) – mittig, die App richtet nichts aus
   // Seit 3.58.4 (P-123/F-2): das Ergebnis steht auf jedem Weg im Hinweisfenster (AD-Bean alert) – direkt über Teilen wie aus der Vorschau,
@@ -2069,7 +2080,7 @@ function showOutputResult(title, name, result, { over = false, sourceItem = null
   const box = id => { const b = document.createElement('div'); b.className = 'step'; b.id = id; boxes.append(b); return b; };
   AD.createNotice(box('result'), { message: AD.shareResultText(result, name) });
   if (remind) backup.remind(box('reminder'));   // seit 3.68.0 aus der AD-Bean backup (bis 3.67.0 showBackupReminder)
-  AD.inform(title, boxes, { sourceItem });
+  AD.presentation.present('alert', { title, message: boxes }, source);
 }
 
 /* ---------- Backup ---------- */
