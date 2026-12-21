@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 20.12.2026** · Aktuelle Version: Reiselogbuch 3.72.0 · AppDesign 5.15.0
+**Stand 21.12.2026** · Aktuelle Version: Reiselogbuch 3.72.0 · AppDesign 5.15.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -18,7 +18,6 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-143 | 1 | **Reiselogbuch 3.72.0 mit AppDesign 5.15.0 – Kopfzeilen, Menüs und Fenster über `commands` und `presentation`, Teilen als laufende Aktion** (AppDesign APD-149 Stufe 1, RLB-137): P-143/0 Version prüfen, P-143/1 Teilen bleibt blau, solange das Teilen-Menü offen ist (iPad, P-142/4 noch einmal), P-143/2 Abgleichbericht › Teilen (iPhone), P-143/3 Mehr offen, ein Tipp auf Teilen genügt (iPad), P-143/4 Tag-Fenster blättern (iPad), P-143/5 Fenster ändern und x: es fragt (iPad); Schritte im CHANGELOG 3.72.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -40,6 +39,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-143 | Geprüft: P-143/0 bis /5 in Ordnung (Rückmeldung 21.12.2026, Sitzung AppDesign 0053, im Fenster: ‚P-143: alles ok‘) – damit auch P-142/4 (RLB-137) bestätigt | 3.72.0 | 21.12.2026 |
 | 3.72.0, RLB-137 | **AppDesign APD-149 Stufe 1 – Kopfzeilen, Menüs und Fenster über die AD-Beans `commands` und `presentation`** (AppDesign 5.15.0): Befehle und Menüs über `commands`, Kopfzeilen über `commands.toolbar` (Durchlass: bei offenem Mehr ein Tipp auf Teilen), Fenster und Sprechblasen über `presentation.present`, Tag-Fenster blättert mit `replace`; keine alten Wege mehr in `index.html` (APD-149/T-15) · **RLB-137:** Teilen als laufende Aktion – Teilen bleibt blau, solange das Teilen-Menü offen ist (APD-149/T-1 bis T-6); Fassung 5.15.0; Usertest P-143 | 3.72.0 | 20.12.2026 |
 | P-142 | Geprüft: P-142/0 bis /3 und /5 in Ordnung; **P-142/4 nicht ok** (Teilen während des Teilen-Menüs nicht blau) → RLB-137, behoben in 3.72.0, noch einmal geprüft in P-143/1 (Rückmeldung 19.12.2026, Sitzung AppDesign 0050) | 3.71.0 | 19.12.2026 |
 | P-141 | Geprüft: P-141/0, /2, /3 in Ordnung; **P-141/1 ‚nicht ok – Menü schließt sich‘**: kein Fehler der App, die Erwartung im Testfall war falsch formuliert (eine Wahl im Untermenü ‚Darstellung‘ schließt das Menü – unverändert seit 4.43.0, wie Apple); Text-Korrektur mit der nächsten Version (Möglichkeit a, Nutzer 18.12.2026, Sitzung AppDesign 0048) | 3.70.0 | 18.12.2026 |
