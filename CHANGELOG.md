@@ -18,10 +18,14 @@ Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste 
 Reiselogbuch 3.73.0 · AppDesign 5.16.0 (Designrichtlinie allgemein 5.16.0) · Designrichtlinie Reiselogbuch 3.73.0 · Zusammenarbeit allgemein 3.29.0
 
 Nur die neue AppDesign-Fassung mit besseren Prüfwerkzeugen (AppDesign APD-173, APD-181; Bau-Frage mit Ja 21.12.2026, Sitzung AppDesign 0055, im Fenster – AppDesign
-`arbeit/0055 Bau-Frage 5.16.0 mit V1.md`). Für dich sieht die App aus wie vorher und verhält sich gleich.
+`arbeit/0055 Bau-Frage 5.16.0 mit V1.md`; dazu APD-161 und APD-176, Sitzung AppDesign 0056 – AppDesign `arbeit/0056 Bau-Frage 5.16.0 mit weiteren Themen.md`). Die App sieht aus wie vorher. Anders ist nur
+das Rollen beim Wechsel zu einem hohen Textfeld:
 
-- **Fassung 5.15.0 → 5.16.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.16.0/`, `AD_NEEDED` = 5.16.0. `ui.js`, `design.css` und `serviceworker.js` sind bis auf die
-  Versionsstellen gleich.
+- **Ein Schub statt zwei:** Wechselst du mit dem Pfeil über der Tastatur zu einem langen Text, der oben aus dem Bild gerollt ist, rollt das Fenster in einem Zug zur Cursorzeile (AppDesign APD-161, Fehler seit
+  AppDesign 5.0.0). Durchgerutscht ist er, weil keine Prüfung den Wechsel zu einem Feld über dem oberen Rand zeigte; das prüft jetzt `ablauf-feld-rollen` (APD-161/T-1 bis T-10).
+
+- **Fassung 5.15.0 → 5.16.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.16.0/`, `AD_NEEDED` = 5.16.0. `design.css` und `serviceworker.js` sind bis auf die
+  Versionsstellen gleich, in `ui.js` ist nur die Korrektur zu APD-161 neu.
 
 Testfälle P-144 (Schritt für Schritt, Zusammenarbeit allgemein 3.29.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
 zuerst die App ganz schließen und neu öffnen.
@@ -32,6 +36,20 @@ zuerst die App ganz schließen und neu öffnen.
 2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
 3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.73.0 · erstellt am … · AppDesign 5.16.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
    `version-regeln`.
+
+**P-144/1 – Pfeil über der Tastatur am iPhone quer**
+1. Am iPhone im Querformat, hell, ein Reiselogbuch öffnen und einen Tag bearbeiten.
+2. Unter ‚Quartier‘ in das Feld ‚Ort für Google Maps‘ tippen. Die Tastatur erscheint.
+3. Das Fenster mit dem Finger so weit schieben, dass das Feld ‚Quartier‘ darüber oben aus dem Bild ist.
+4. Über der Tastatur den Pfeil nach oben (vorheriges Feld) antippen.
+5. Erwartet: ‚Quartier‘ rollt in einem Zug ins Bild und ist nicht vom Fensterkopf verdeckt; nichts springt. Automatisch geprüft in `ablauf-feld-rollen`.
+
+**P-144/2 – Pfeil zu einem langen Text**
+1. Am iPhone im Hochformat, hell, einen Tag bearbeiten und in ‚Wie war was?‘ einen langen Text eintragen, etwa 25 Zeilen.
+2. In das Feld ‚Quartier‘ tippen und das Fenster so schieben, dass der Anfang von ‚Wie war was?‘ oben aus dem Bild ist.
+3. Über der Tastatur den Pfeil nach oben antippen, bis der Cursor in ‚Wie war was?‘ steht.
+4. Erwartet: Das Fenster rollt höchstens einmal, und die letzte Zeile mit dem Cursor ist zu sehen; nichts springt hin und her. Danach das Fenster mit ✕ schließen und die Änderung verwerfen. Automatisch
+   geprüft in `ablauf-feld-rollen`.
 
 ## 3.72.0 – 20.12.2026
 

@@ -18,7 +18,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-144 | 2 | **Usertest Reiselogbuch 3.73.0 / AppDesign 5.16.0** – nur P-144/0 ‚Version prüfen‘ (App 3.73.0, AppDesign 5.16.0) auf iPad und iPhone; die App ist sonst unverändert (AppDesign APD-173, APD-181). Schritte: `CHANGELOG.md` 3.73.0 | prüfen |
+| P-144 | 2 | **Usertest Reiselogbuch 3.73.0 / AppDesign 5.16.0** – P-144/0 ‚Version prüfen‘ (App 3.73.0, AppDesign 5.16.0) auf iPad und iPhone, P-144/1 ‚Pfeil über der Tastatur am iPhone quer‘, P-144/2 ‚Pfeil zu einem langen Text‘ (AppDesign APD-161). Schritte: `CHANGELOG.md` 3.73.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
