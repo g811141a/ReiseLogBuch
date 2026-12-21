@@ -13,6 +13,26 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.73.0 – 21.12.2026
+
+Reiselogbuch 3.73.0 · AppDesign 5.16.0 (Designrichtlinie allgemein 5.16.0) · Designrichtlinie Reiselogbuch 3.73.0 · Zusammenarbeit allgemein 3.29.0
+
+Nur die neue AppDesign-Fassung mit besseren Prüfwerkzeugen (AppDesign APD-173, APD-181; Bau-Frage mit Ja 21.12.2026, Sitzung AppDesign 0055, im Fenster – AppDesign
+`arbeit/0055 Bau-Frage 5.16.0 mit V1.md`). Für dich sieht die App aus wie vorher und verhält sich gleich.
+
+- **Fassung 5.15.0 → 5.16.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.16.0/`, `AD_NEEDED` = 5.16.0. `ui.js`, `design.css` und `serviceworker.js` sind bis auf die
+  Versionsstellen gleich.
+
+Testfälle P-144 (Schritt für Schritt, Zusammenarbeit allgemein 3.29.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-144/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.73.0 · erstellt am … · AppDesign 5.16.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
 ## 3.72.0 – 20.12.2026
 
 Reiselogbuch 3.72.0 · AppDesign 5.15.0 (Designrichtlinie allgemein 5.15.0) · Designrichtlinie Reiselogbuch 3.72.0 · Zusammenarbeit allgemein 3.28.0

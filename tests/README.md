@@ -9,7 +9,7 @@ Alle Prüfungen des Reiselogbuchs; die allgemeinen Bausteine kommen aus der fest
 nach dem Vorlauf (`doku-regeln`, `version-regeln`, `schnittstelle-regeln`, rot bricht sofort ab) **parallel**, die längsten zuerst; ein roter Lauf
 läuft sofort allein (grün = wackelt, wieder rot = bestätigt rot), ab dem dritten bestätigt roten Lauf bricht es ab (Zusammenarbeit 0 Nr. 2; Rückgabewert 1,
 Fehlerzeilen werden gezeigt); die
-Ausgabe eines Wacklers bleibt in `tests/out/wackelt-<Name>-<Browser>.txt`. `--alle` läuft
+Ausgabe eines roten Laufs liegt sofort in `tests/out/rot-<Name>-<Browser>.txt`, die eines Wacklers danach in `tests/out/wackelt-<Name>-<Browser>.txt`. `--alle` läuft
 trotz Fehler weiter, `--browser chromium` prüft nur einen Browser, `--nur hig,tastatur` nur einzelne Tests, `--abdeckung` zeigt
 Test × Ansicht, `--gegenprobe` bzw. `--gegenprobe grundregeln` beweist, dass jeder Test rot werden kann; `--gegenprobe bedienung` (seit 3.33.0) läuft
 `ablauf-bedienung` je eingeschleustem Fehler der Bedienungshilfen einmal (22 Fälle, genau die passende Meldung muss rot werden); `--gegenprobe text` (seit 3.35.0) läuft `text-regeln` je eingeschleustem Fehler der
