@@ -62,7 +62,7 @@ for (const [ansicht, theme, ruhig, transport, soll, gross] of [
           await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500);
           await p.evaluate(() => [...document.querySelectorAll('#app .meta.trip dt')].find(d => d.textContent.startsWith('Reisemittel')).nextElementSibling.dataset.pruef = '');
           t.liste(await checkIconText(p, { sel: dd, where: 'Reisemittel nach dem Drehen' }));
-          await p.evaluate(() => openPreview(db.trips[0])); await p.waitForTimeout(500);
+          await p.evaluate(() => quicklook.preview()); await p.waitForTimeout(500);
           await p.evaluate(() => { const td = [...document.querySelectorAll('.rt td')].find(d => d.textContent.trim() === 'Reisemittel:'); if (td) td.nextElementSibling.dataset.pruef = ''; });
           t.liste(await checkIconText(p, { sel: '.rt td[data-pruef]', where: 'Reisemittel in der Ausgabe' }));
         }

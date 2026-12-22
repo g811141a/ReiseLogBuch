@@ -20,7 +20,7 @@ import { checkSheet, checkGleiten, gleitenGegenprobe, fensterGegenprobe } from '
 // Seit 3.55.0 (AppDesign APD-127, R-1.12; Testfall-Liste AppDesign arbeit/4.57.0 Testfall-Liste.md APD-127/B-1, B-6, B-8): iPhone hoch und iPad quer
 // hell – öffnen mit der Feder (Antwortzeit 0,35 s), x ease-in-out 0,25 s (Blatt, Abdunkelung, Seite), nach dem Loslassen der Rest anteilig, Endlagen
 // wie ohne Bewegung; ‚Bewegung reduzieren‘: nichts bewegt sich über 200 ms (checkGleiten). Gegenprobe APD-127/B-10: PRUEF_V=heute – APD-127/B-1 rot.
-const t = pruefung('ablauf-blatt', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('ablauf-blatt', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
 // APD-85 Teil 3: die Zustände, auf die gewartet wird (statt 150, 400, 600 und 700 ms)
 const ruht = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && e.getBoundingClientRect().height > 0

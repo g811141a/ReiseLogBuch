@@ -6,7 +6,7 @@ import * as pw from 'playwright';
 import { pruefung, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
-const t = pruefung('ablauf-abgleich-ui', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('ablauf-abgleich-ui', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
 import { readFileSync } from 'node:fs';
 const APP = new URL('../index.html', import.meta.url).href;

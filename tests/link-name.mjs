@@ -5,7 +5,7 @@ import * as pw from 'playwright';
 import { pruefung, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
 import { sucheAuf } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
-const t = pruefung('link-name', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('link-name', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 // [Zeile, Link (null = kein Link), Fall]
 const ESSEN = [['😋 Krone – sehr gut', 'Krone', 'L1'], ['😋 Linde, sehr gut', 'Linde', 'L2'], ['😋 Adler: Schnitzel', 'Adler', 'L3'],
   ['😋 Hirsch (Terrasse) – gut', 'Hirsch', 'L4'], ['😋 Sonne(Terrasse)', 'Sonne', 'L5'], ['😋 Gasthof Müller-Bräu', 'Gasthof Müller-Bräu', 'L6'],
@@ -39,7 +39,7 @@ for (const [ansicht, sel] of [['iPad quer', 'table.days tbody [data-day] a'], ['
   }
   // Vorschau (Ausgabe HTML/PDF): dieselben Links
   await p.click('#shareBtn'); await p.waitForTimeout(150); await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForTimeout(400);
-  const aus = await links(p, '#dlg .preview table.grid a');
+  const aus = await links(p, '#dlg .ad-quicklook table.grid a');
   t.ist(`L12 ${ansicht}: Links der Vorschau`, aus.join(' | '), soll.map(x => x[1]).join(' | '), 'RLB-86');
   await t.schritt(p, 'Vorschau', async () => {});
   await p.close();

@@ -204,13 +204,13 @@ if (teil('F-3')) {
     t.wahr('P-120/F-3 nächster Versuch heißt V002, abgebrochen', /Ausgabe V002/.test(r), 'R-10.1');
     t.ist('P-120/F-3 danach bleibt es bei 1', await zaehler('a'), [1, 1], 'R-9.3');
     // Vorschau eines nicht gesperrten Reiselogbuchs
-    await t.schritt(p, 'P-120/F-3 ‚Toskana‘ öffnen, Vorschau', async () => { await oeffne(p, 'b'); await p.evaluate(() => openPreview(getTrip('b'))); await p.waitForSelector('#dlg[open] #prvShare', { timeout: 4000 }); await p.waitForTimeout(500); });
-    r = await teilen('abbrechen', '#prvShare');
+    await t.schritt(p, 'P-120/F-3 ‚Toskana‘ öffnen, Vorschau', async () => { await oeffne(p, 'b'); await p.evaluate(() => { if (commands.context.trip?.id !== 'b') showTrip('b'); quicklook.preview(); }); await p.waitForSelector('#dlg[open] [data-command="output.share"]', { timeout: 4000 }); await p.waitForTimeout(500); });
+    r = await teilen('abbrechen', '#dlg [data-command="output.share"]');
     t.ist('P-120/F-3 Vorschau, Teilen abgebrochen: zählt nicht hoch', await zaehler('b'), [0, 0], 'R-9.3');
     await esc(p);
     // PDF (Entscheidung a): zählt erst, wenn das Drucken-Menü wirklich aufgeht (beforeprint); übergeht iOS print() (RLB-124), zählt nichts
     const pdf = async geht => { await p.evaluate(g => { window.print = g ? () => { dispatchEvent(new Event('beforeprint')); dispatchEvent(new Event('afterprint')); } : () => {}; }, geht);
-      await p.evaluate(() => exportPdf(getTrip('b'))); await p.waitForTimeout(400); const r = await p.evaluate(() => (AD.msg.open ? AD.msg : AD.dlg).textContent.replace(/\s+/g, ' ')); await esc(p); return r; };   // seit 3.58.4 in #msg (P-123/F-2)
+      await p.evaluate(() => quicklook.print()); await p.waitForTimeout(400); const r = await p.evaluate(() => (AD.msg.open ? AD.msg : AD.dlg).textContent.replace(/\s+/g, ' ')); await esc(p); return r; };   // seit 3.58.4 in #msg (P-123/F-2)
     r = await pdf(false);
     t.wahr('P-120/F-3 PDF, Drucken-Menü geht nicht auf: Meldung ‚Ausgabe V001‘', /Ausgabe V001/.test(r), 'R-10.1');
     t.ist('P-120/F-3 PDF ohne Drucken-Menü zählt nicht hoch', await zaehler('b'), [0, 0], 'R-9.3');
@@ -283,10 +283,10 @@ if (teil('P-121/F-2')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   try {
     await lade(p, { trips: TRIPS.map(x => ({ ...x, locked: undefined })), lastTrip: 'b' });
     if (await p.evaluate(() => AD.isPhone())) await oeffne(p, 'b');
-    const lage = () => p.evaluate(() => ({ vorschau: AD.dlg.open && !!AD.dlg.querySelector('#prvShare'), meldung: AD.msg.open, text: AD.msg.open ? AD.msg.textContent.replace(/\s+/g, ' ') : '',
+    const lage = () => p.evaluate(() => ({ vorschau: AD.dlg.open && !!AD.dlg.querySelector('#dlg [data-command="output.share"]'), meldung: AD.msg.open, text: AD.msg.open ? AD.msg.textContent.replace(/\s+/g, ' ') : '',
       oben: AD.msg.open && AD.dlg.open ? (() => { const r = AD.msg.querySelector('.dlg-head, h3').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && AD.msg.contains(e); })() : false }));
-    const vorschau = async () => { await p.evaluate(() => openPreview(getTrip('b'))); await p.waitForSelector('#dlg[open] #prvShare', { timeout: 4000 }); await p.waitForTimeout(500); };
-    for (const [art, knopf, name] of [['abbrechen', '#prvShare', 'Teilen abgebrochen'], ['ok', '#prvShare', 'Teilen gesichert'], ['', '#prvPdf', 'PDF']]) {
+    const vorschau = async () => { await p.evaluate(() => { if (commands.context.trip?.id !== 'b') showTrip('b'); quicklook.preview(); }); await p.waitForSelector('#dlg[open] [data-command="output.share"]', { timeout: 4000 }); await p.waitForTimeout(500); };
+    for (const [art, knopf, name] of [['abbrechen', '#dlg [data-command="output.share"]', 'Teilen abgebrochen'], ['ok', '#dlg [data-command="output.share"]', 'Teilen gesichert'], ['', '#dlg [data-command="output.pdf"]', 'PDF']]) {
       await t.schritt(p, `P-121/F-2 Vorschau → ${name}`, async () => { await vorschau(); await p.evaluate(a => { window.__teilen = a || 'ok'; }, art); await p.click(knopf); await p.waitForTimeout(700); });
       let l = await lage();
       t.ist(`P-121/F-2 ${name}: die Vorschau bleibt offen, die Meldung ‚Ausgabe V…‘ steht darüber`, [l.vorschau, l.meldung, /Ausgabe V\d{3}/.test(l.text), l.oben], [true, true, true, true], 'R-4.4');
@@ -299,7 +299,7 @@ if (teil('P-121/F-2')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   await p.close();
 }
 // ---------- P-122/F-1 nach dem Hinweisfenster über der Vorschau sehen die Schaltflächen aus wie beim Öffnen (Rückmeldung P-122/2, Nutzer 22.11.2026) ----------
-// Ablauf des Nutzers: Teilen (Kopfzeile) → ‚Vorschau‘ → Teilen bzw. PDF → Meldung ‚Ausgabe V…‘ → x. Vorher blieb #prvShare getönt (Klasse on statt blau
+// Ablauf des Nutzers: Teilen (Kopfzeile) → ‚Vorschau‘ → Teilen bzw. PDF → Meldung ‚Ausgabe V…‘ → x. Vorher blieb #dlg [data-command="output.share"] getönt (Klasse on statt blau
 // gefüllt) und Teilen der Kopfzeile verlor die Tönung als Quelle der Vorschau (R-3.3); dieselbe Lücke bei PDF und nach dem Schließen der Vorschau.
 if (teil('P-122/F-1')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   const p = await t.seite(b, ansicht, { theme: 'light' });
@@ -307,10 +307,10 @@ if (teil('P-122/F-1')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     await lade(p, { trips: TRIPS.map(x => ({ ...x, locked: undefined })), lastTrip: 'b' });
     if (await p.evaluate(() => AD.isPhone())) await oeffne(p, 'b');
     const bild = () => p.evaluate(() => { const k = s => { const e = document.querySelector(s); return e ? [e.className, getComputedStyle(e).backgroundColor, getComputedStyle(e).color].join(' | ') : '–'; };
-      return { share: k('#prvShare'), pdf: k('#prvPdf'), quelle: document.querySelector('#shareBtn')?.classList.contains('on') ?? null }; });
+      return { share: k('#dlg [data-command="output.share"]'), pdf: k('#dlg [data-command="output.pdf"]'), quelle: document.querySelector('#shareBtn')?.classList.contains('on') ?? null }; });
     const vorschau = async () => { await p.click('#shareBtn'); await p.waitForSelector('.menu .mi', { timeout: 4000 }); await p.waitForTimeout(400);
-      await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForSelector('#dlg[open] #prvShare', { timeout: 4000 }); await p.waitForTimeout(600); };
-    for (const [art, knopf, name] of [['ok', '#prvShare', 'Teilen gesichert'], ['abbrechen', '#prvShare', 'Teilen abgebrochen'], ['', '#prvPdf', 'PDF']]) {
+      await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForSelector('#dlg[open] [data-command="output.share"]', { timeout: 4000 }); await p.waitForTimeout(600); };
+    for (const [art, knopf, name] of [['ok', '#dlg [data-command="output.share"]', 'Teilen gesichert'], ['abbrechen', '#dlg [data-command="output.share"]', 'Teilen abgebrochen'], ['', '#dlg [data-command="output.pdf"]', 'PDF']]) {
       await t.schritt(p, `P-122/F-1 Teilen → ‚Vorschau‘ (${name})`, vorschau);
       const vor = await bild();
       t.ist(`P-122/F-1 ${name}: beim Öffnen der Vorschau ist Teilen der Kopfzeile als Quelle getönt`, vor.quelle, true, 'R-3.3');
@@ -336,8 +336,8 @@ if (teil('P-122/F-2')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     const kaesten = sel => p.evaluate(s => [...document.querySelectorAll(`${s} .ad-notice`)].map(k => ({ id: k.id, bean: k.dataset.adBean,
       text: k.textContent.replace(/\s+/g, ' ').trim(), knoepfe: [...k.querySelectorAll('button')].map(x => x.textContent.trim()) })), sel);
     await t.schritt(p, 'P-122/F-2 Teilen → ‚Vorschau‘', async () => { await p.click('#shareBtn'); await p.waitForSelector('.menu .mi', { timeout: 4000 }); await p.waitForTimeout(400);
-      await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForSelector('#dlg[open] #prvShare', { timeout: 4000 }); await p.waitForTimeout(600); });
-    await t.schritt(p, 'P-122/F-2 Teilen der Vorschau (gesichert)', async () => { await p.evaluate(() => { window.__teilen = 'ok'; }); await p.click('#prvShare');
+      await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForSelector('#dlg[open] [data-command="output.share"]', { timeout: 4000 }); await p.waitForTimeout(600); });
+    await t.schritt(p, 'P-122/F-2 Teilen der Vorschau (gesichert)', async () => { await p.evaluate(() => { window.__teilen = 'ok'; }); await p.click('#dlg [data-command="output.share"]');
       await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); });
     const ueber = await kaesten('#msg');
     t.ist('P-122/F-2 über der Vorschau: zwei Kästen der AD-Bean notice', ueber.map(k => [k.id, k.bean]), [['result', 'notice'], ['reminder', 'notice']], 'R-1.13');
@@ -365,7 +365,7 @@ if (teil('P-122/F-2')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
 const OFFEN = TRIPS.map(x => ({ ...x, locked: undefined }));
 const teilenMenue = async (p, punkt) => { await p.click('#shareBtn'); await p.waitForSelector('.menu .mi', { timeout: 4000 }); await p.waitForTimeout(400);
   await p.locator('.menu .mi', { hasText: punkt }).click(); await p.waitForTimeout(700); };
-const zurVorschau = async p => { await teilenMenue(p, 'Vorschau'); await p.waitForSelector('#dlg[open] #prvShare', { timeout: 4000 }); await p.waitForTimeout(500); };
+const zurVorschau = async p => { await teilenMenue(p, 'Vorschau'); await p.waitForSelector('#dlg[open] [data-command="output.share"]', { timeout: 4000 }); await p.waitForTimeout(500); };
 // Zeilen des Dateinamens (.fname, Wörter .fw) und Breite des Fensters, in dem er steht
 const dateiname = (p, sel) => p.evaluate(s => { const d = document.querySelector(s), n = d?.querySelector('.fname');
   return { da: !!n, zeilen: n ? new Set([...n.querySelectorAll('.fw')].map(w => Math.round(w.getBoundingClientRect().top))).size : 0, breite: Math.round(d?.getBoundingClientRect().width || 0) }; }, sel);
@@ -375,7 +375,7 @@ if (teil('P-123/F-1')) for (const ansicht of ['iPad quer', 'iPad hoch']) {
   const p = await t.seite(b, ansicht, { theme: 'light' });
   try {
     await lade(p, { trips: OFFEN, lastTrip: 'b' });
-    for (const [art, knopf, name] of [['ok', '#prvShare', 'Teilen gesichert'], ['abbrechen', '#prvShare', 'Teilen abgebrochen'], ['', '#prvPdf', 'PDF']]) {
+    for (const [art, knopf, name] of [['ok', '#dlg [data-command="output.share"]', 'Teilen gesichert'], ['abbrechen', '#dlg [data-command="output.share"]', 'Teilen abgebrochen'], ['', '#dlg [data-command="output.pdf"]', 'PDF']]) {
       await t.schritt(p, `P-123/F-1 Teilen → ‚Vorschau‘ → ${name}`, async () => { await zurVorschau(p); await p.evaluate(a => { window.__teilen = a || 'ok'; }, art);
         await p.click(knopf); await p.waitForSelector('#msg[open] .fname', { timeout: 4000 }); await p.waitForTimeout(600); });
       const vor = await dateiname(p, '#msg');
@@ -403,7 +403,7 @@ if (teil('P-123/F-2')) for (const ansicht of ['iPhone hoch', 'iPad quer']) {
     const ergebnis = () => p.evaluate(() => { const d = [...document.querySelectorAll('dialog[open]')].find(x => x.querySelector('#result'));
       return { fenster: d?.id || '', hoehe: Math.round(d?.getBoundingClientRect().height || 0), bild: innerHeight }; });
     const mass = [];
-    for (const [weg, name] of [['HTML', 'Teilen → HTML'], ['PDF', 'Teilen → PDF'], ['#prvShare', 'Vorschau → Teilen'], ['#prvPdf', 'Vorschau → PDF']]) {
+    for (const [weg, name] of [['HTML', 'Teilen → HTML'], ['PDF', 'Teilen → PDF'], ['#dlg [data-command="output.share"]', 'Vorschau → Teilen'], ['#dlg [data-command="output.pdf"]', 'Vorschau → PDF']]) {
       await t.schritt(p, `P-123/F-2 ${name}`, async () => { await p.evaluate(() => { window.__teilen = 'ok'; });
         if (weg.startsWith('#')) { await zurVorschau(p); await p.click(weg); } else await teilenMenue(p, weg);
         await p.waitForSelector('dialog[open] #result.ad-notice', { timeout: 4000 }); await p.waitForTimeout(700); });
@@ -459,7 +459,7 @@ if (teil('P-124/F-1')) for (const ansicht of ['iPad quer', 'iPad hoch']) {
     for (const titel of [TITEL_LANG, TITEL_SEHR_LANG]) {
       await lade(p, { trips: OFFEN.map(x => x.id === 'b' ? { ...x, title: titel } : x), lastTrip: 'b' });
       const was = titel === TITEL_LANG ? 'langer Titel' : 'sehr langer Titel';
-      for (const [weg, art, name] of [['#prvShare', 'ok', 'Vorschau → Teilen gesichert'], ['#prvPdf', '', 'Vorschau → PDF'], ['HTML', 'ok', 'Teilen → HTML']]) {
+      for (const [weg, art, name] of [['#dlg [data-command="output.share"]', 'ok', 'Vorschau → Teilen gesichert'], ['#dlg [data-command="output.pdf"]', '', 'Vorschau → PDF'], ['HTML', 'ok', 'Teilen → HTML']]) {
         await t.schritt(p, `P-124/F-1 ${was}: ${name}`, async () => { await p.evaluate(a => { window.__teilen = a || 'ok'; }, art);
           if (weg.startsWith('#')) { await zurVorschau(p); await p.click(weg); } else await teilenMenue(p, weg);
           await p.waitForSelector('#msg[open] .fname', { timeout: 4000 }); await p.waitForTimeout(600); });
@@ -489,11 +489,11 @@ if (teil('P-124/F-2')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     const xMeldung = async () => { await p.click('#msg [data-x]'); await p.waitForTimeout(700); };
     const xVorschau = async () => { await p.click('#dlgX'); await p.waitForTimeout(800); };
     const wege = [
-      ['Vorschau → Teilen gesichert → x → Vorschau x', async () => { await p.evaluate(() => { window.__teilen = 'ok'; }); await zurVorschau(p); await p.click('#prvShare'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
-      ['Vorschau → PDF → x → Vorschau x', async () => { await zurVorschau(p); await p.click('#prvPdf'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
+      ['Vorschau → Teilen gesichert → x → Vorschau x', async () => { await p.evaluate(() => { window.__teilen = 'ok'; }); await zurVorschau(p); await p.click('#dlg [data-command="output.share"]'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
+      ['Vorschau → PDF → x → Vorschau x', async () => { await zurVorschau(p); await p.click('#dlg [data-command="output.pdf"]'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
       ['Teilen → HTML gesichert → x', async () => { await p.evaluate(() => { window.__teilen = 'ok'; }); await teilenMenue(p, 'HTML'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); }],
-      ['Vorschau → Teilen gesichert → x → Vorschau x (nach Teilen → HTML)', async () => { await p.evaluate(() => { window.__teilen = 'ok'; }); await zurVorschau(p); await p.click('#prvShare'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
-      ['Vorschau → Teilen gesichert → ‚Backup erstellen‘ → x → Vorschau x', async () => { await p.evaluate(() => { delete db.settings.lastBackup; save(); window.__teilen = 'ok'; }); await zurVorschau(p); await p.click('#prvShare');
+      ['Vorschau → Teilen gesichert → x → Vorschau x (nach Teilen → HTML)', async () => { await p.evaluate(() => { window.__teilen = 'ok'; }); await zurVorschau(p); await p.click('#dlg [data-command="output.share"]'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
+      ['Vorschau → Teilen gesichert → ‚Backup erstellen‘ → x → Vorschau x', async () => { await p.evaluate(() => { delete db.settings.lastBackup; save(); window.__teilen = 'ok'; }); await zurVorschau(p); await p.click('#dlg [data-command="output.share"]');
         await p.waitForSelector('#msg[open] #backupNow', { timeout: 4000 }); await p.waitForTimeout(600); await p.click('#msg #backupNow'); await p.waitForTimeout(900); await xMeldung(); await xVorschau(); }],
       ['Teilen → PDF → x', async () => { await teilenMenue(p, 'PDF'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); }],
       ['Teilen → HTML abgebrochen → x', async () => { await p.evaluate(() => { window.__teilen = 'abbrechen'; }); await teilenMenue(p, 'HTML'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); }],
@@ -501,9 +501,9 @@ if (teil('P-124/F-2')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
       // release(alt) gibt sie nicht mehr frei (Ursache von P-124/F-2 nach der Vorschau, in der Nachbildung belegt; was den Neuaufbau am Gerät auslöst: Vermutung)
       ['Teilen (Neuaufbau bei offenem Menü) → Vorschau → Teilen gesichert → x → Vorschau x', async () => { await p.evaluate(() => { window.__teilen = 'ok'; });
         await p.click('#shareBtn'); await p.waitForSelector('.menu .mi', { timeout: 4000 }); await p.waitForTimeout(400); await p.evaluate(() => render());
-        await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForSelector('#dlg[open] #prvShare', { timeout: 4000 }); await p.waitForTimeout(500);
-        await p.click('#prvShare'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
-      ['Vorschau → Teilen abgebrochen → x → Vorschau x', async () => { await p.evaluate(() => { window.__teilen = 'abbrechen'; }); await zurVorschau(p); await p.click('#prvShare'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
+        await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForSelector('#dlg[open] [data-command="output.share"]', { timeout: 4000 }); await p.waitForTimeout(500);
+        await p.click('#dlg [data-command="output.share"]'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
+      ['Vorschau → Teilen abgebrochen → x → Vorschau x', async () => { await p.evaluate(() => { window.__teilen = 'abbrechen'; }); await zurVorschau(p); await p.click('#dlg [data-command="output.share"]'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); await xMeldung(); await xVorschau(); }],
     ];
     for (const [name, los] of wege) {
       await t.schritt(p, `P-124/F-2 ${name}`, los);

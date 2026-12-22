@@ -67,7 +67,7 @@ async function sideMany(p, M) {
   await kontext(ids.at(-1)); await M('APD-154 Kontextmenü an der untersten Kachel'); await zu();   // APD-154/T-3
 }
 
-const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a', '#app .lockpage a'] });
+const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a', '#app .lockpage a'] });
 const { measure, note } = hig;
 
 // Seit 3.57.6 (AppDesign APD-135/Z-7, C-29): hig meldet seine Ansichten für --abdeckung (t.ort je Seite, t.abdeckung() am Ende)

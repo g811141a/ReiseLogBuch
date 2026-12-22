@@ -46,7 +46,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     await p.evaluate(() => showTrip('a')); await p.waitForTimeout(500); await navFertig(p);
     for (const [name, auf] of [['Tageserfassung', () => openDayDialog(db.trips.find(x => x.id === 'a'), Object.keys(db.trips.find(x => x.id === 'a').days)[0])],
       ['Reiselogbuch einstellen', () => openTripDialog(db.trips.find(x => x.id === 'a'))], ['Fazit', () => openFazitDialog(db.trips.find(x => x.id === 'a'))],
-      ['Vorschau', () => openPreview(db.trips.find(x => x.id === 'a'))]]) {
+      ['Vorschau', () => quicklook.preview()]]) {
       await t.schritt(p, `APD-54/T-10 ${name}`, async () => { await p.evaluate(`(${auf})()`); await p.waitForTimeout(700); });
       t.ist(`APD-54/T-10 ${name}: kein Element aus den Daten`, await fremd(p), 0);
       await zu(p);

@@ -103,7 +103,7 @@ for (const theme of ['light', 'dark']) {
     t.ist('APD-97/L-8 Kontextmenü rechts an der Kachel (wie quer), ganz sichtbar', await p.evaluate(x => { const m = document.querySelector('.menu')?.getBoundingClientRect(); return !!m && m.left >= x && m.right <= innerWidth && m.bottom <= innerHeight; }, r.x + r.width / 2), true, 'R-4.2');   // wie quer: rechts, leicht über der Kachel
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
   // D-8: Vorschau und Ausgabe bleiben Tabellen (R-6.2)
-  t.ist('APD-97/D-8 Ausgabe als Tabelle', await p.evaluate(() => /<table/.test(outputDocument(db.trips.find(x => x.id === 'a'), 1, ''))), true, 'R-6.2');
+  t.ist('APD-97/D-8 Ausgabe als Tabelle', await p.evaluate(() => /<table/.test(outputBody(db.trips.find(x => x.id === 'a'), 1, ''))), true, 'R-6.2');
   await p.close();
 }
 // D-1 iPad mini und 13″, D-2 quer, D-3 Grenze 699/700 px (Leiste sichtbar: Breite des Fensters = Abstand + Inhalt)

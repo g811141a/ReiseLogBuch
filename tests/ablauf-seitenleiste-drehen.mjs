@@ -19,7 +19,7 @@ import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.16.1/tests/
 import { createCheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
 import { langDruecken, menueZu, sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
 import { festNachResize } from '../../AppDesign/fassung/5.16.1/tests/safari.mjs';
-const t = pruefung('ablauf-seitenleiste-drehen', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('ablauf-seitenleiste-drehen', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const KEY = 'reiselogbuch.v1';
 const reise = (i, n = i) => ({ id: 't' + i, title: 'Reise ' + (i + 1), participants: 'A', start: `${2026 - n}-06-01`, end: `${2026 - n}-06-10`, transport: ['pkw'], days: { [`${2026 - n}-06-02`]: { program: 'Stadt ' + i } } });
