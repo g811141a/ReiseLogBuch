@@ -5,9 +5,9 @@
 // Seit 3.17.0 (RLB-88): zuletzt verwendetes Reiselogbuch – iPad-Aufbau öffnet es, Startliste bleibt ohne Blau.
 // RLB-84/F-12 (Start ohne Netz) prüft offline-regeln.mjs, RLB-84/F-18 (Löschen → Startliste) ablauf-iphone.mjs.
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
-import { checkStart, checkRueckkehr, checkSpeicherAlt, checkPersist } from '../../AppDesign/fassung/5.17.0/tests/start.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { checkStart, checkRueckkehr, checkSpeicherAlt, checkPersist } from '../../AppDesign/fassung/5.18.0/tests/start.mjs';
 const t = pruefung('start-regeln', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const reise = (id, title, start, end, days = {}) => ({ id, title, participants: 'Anna', start, end, transport: ['pkw'], days });
@@ -16,7 +16,7 @@ const BEENDET = [reise('c', 'Island', '2025-07-01', '2025-07-10'), reise('d', 'R
 const GEPLANT = [reise('b', 'Toskana', '2027-05-03', '2027-05-17')];
 const VIELE = Array.from({ length: 14 }, (_, i) => reise('v' + i, 'Reise ' + (i + 1), `${2026 - i}-06-01`, `${2026 - i}-06-10`));
 const SCHMAL = { viewport: { width: 600, height: 900 } };   // iPad im schmalen Fenster (Split View): iPhone-Aufbau, kein iPhone
-const START = '.pnav-title, .nb-title';                       // Merkmal eines geöffneten Reiselogbuchs (iPhone bzw. iPad)
+const START = '.ad-navigationbar-title';                       // Merkmal eines geöffneten Reiselogbuchs (iPhone bzw. iPad)
 
 const b = await t.browser();
 // seit 3.60.0 (AppDesign 5.0.0, APD-145/T-8): aus demselben Anfangsstand stehen nach dem Start dieselben Schlüssel und Daten im localStorage wie mit

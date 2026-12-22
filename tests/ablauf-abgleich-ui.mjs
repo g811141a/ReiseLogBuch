@@ -3,8 +3,8 @@
 // Backup laden → Abgleichen, in beide Richtungen. Fälle 8, 9, 9a–9c der Tabelle (15.18).
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich-ui.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 const t = pruefung('ablauf-abgleich-ui', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
@@ -34,7 +34,7 @@ for (const fall of [8, 9, '9a', '9b', '9c']) {
   await at(ipad, '09:00'); await ipad.goto(APP); await ipad.evaluate(t => { if (AD.dlg.open) AD.dlg.close(); db.trips = normalize({ trips: t }).trips; save(); showTrip('x'); }, base);
   const start = await backup(ipad);
   await at(iphone, '09:05'); await iphone.goto(APP); await iphone.evaluate(() => { if (AD.dlg.open) AD.dlg.close(); });
-  await iphone.evaluate(() => { phoneList = true; render(); });
+  await iphone.evaluate(() => { AD.splitview.show('primary', null, { animated: false }); });
   await iphone.click('#sideMore'); await iphone.waitForTimeout(150);
   { const [ch] = await Promise.all([iphone.waitForEvent('filechooser'), iphone.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
     await ch.setFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(start) }); await iphone.waitForTimeout(300);

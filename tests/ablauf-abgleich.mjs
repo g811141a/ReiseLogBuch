@@ -3,9 +3,9 @@
 // und einen Titel. Nach ‚Abgleichen‘ muss je Tag die neuere Fassung gelten, gelöschte verschwinden, neue dazukommen.
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
-import { checkDateiname, checkPrint } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { checkDateiname, checkPrint } from '../../AppDesign/fassung/5.18.0/tests/ablauf.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 const t = pruefung('ablauf-abgleich', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
@@ -55,7 +55,7 @@ await at(iphone, '2026-10-12T12:00:00');
 await iphone.evaluate(() => { normalize(db); getTrip('x').days['2026-07-02'] = { program: 'B2' }; getTrip('y').title = 'Toskana neu'; save(); });
 
 // iPhone lädt das Backup vom iPad und gleicht ab
-await iphone.evaluate(() => { phoneList = true; render(); });
+await iphone.evaluate(() => { AD.splitview.show('primary', null, { animated: false }); });
 await iphone.waitForTimeout(200);
 check((await iphone.locator('#side .side-row', { hasText: 'Toskana neu' }).locator('.chg').textContent()) === 'geändert am 12.10.2026 um 12:00 · iPhone', 'Zeile ‚geändert am … · Gerät‘ fehlt oder falsch');
 await iphone.click('#sideMore'); await iphone.waitForTimeout(150);

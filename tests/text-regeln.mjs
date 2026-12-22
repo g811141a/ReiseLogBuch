@@ -5,8 +5,8 @@
 // Textgröße (node tests/alle.mjs --gegenprobe text): je eingeschleustem Fehler wird genau seine Meldung rot.
 // Aufruf im Repo-Ordner: node tests/text-regeln.mjs
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
 const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] });
 const t = pruefung('text-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
 const days = {};
@@ -31,8 +31,6 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
     if (phone) await hig.checkText(p, `${t.ort} · Startliste`);
     if (phone) await G(p, 'Reise öffnen', async () => { await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await warte(p, 600); });
     await hig.checkText(p, `${t.ort} · Reise`);
-    // iPad hoch: die Seitenleiste liegt beim Start darüber – geprüft (oben), dann schließen
-    if (await p.locator('.side-shade').isVisible().catch(() => false)) await G(p, 'Seitenleiste schließen', async () => { await p.locator('.side-shade').click({ position: { x: 700, y: 600 } }); await warte(p, 500); });
     // W1: gerollt – derselbe Tag bleibt oben (iPad: Tabelle → Kästen), offenes Fenster bleibt offen
     if (!ansicht.endsWith('quer') || !phone) {
       await p.evaluate(() => { const e = document.querySelector('[data-day="2026-09-05"]'); AD.scrollView.by(e.getBoundingClientRect().top - document.querySelector('#bar').getBoundingClientRect().bottom); });
