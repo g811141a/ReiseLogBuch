@@ -4,9 +4,9 @@
 // ablauf-liste-still, Suche D-7 ablauf-suche-menue, große Schrift D-9 text-regeln, Statistik D-11 ablauf-preis-km). R-6.6, R-7.5, R-8.1;
 // hig prüft R-6.6 nach jedem Schritt. Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-hoch.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { langDruecken } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-seitenleiste-hoch', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const tage = {}; for (let i = 0; i < 30; i++) tage[new Date(Date.UTC(2026, 7, 1 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + (i >> 2), place: 'Cairns', km: i % 5 };
 const lang = 'Wanderung über den Kamm mit Blick auf das Meer und einem sehr langen Wort Donaudampfschifffahrtsgesellschaftskapitänsmütze '.repeat(3);
@@ -108,17 +108,17 @@ for (const theme of ['light', 'dark']) {
 }
 // D-1 iPad mini und 13″, D-2 quer, D-3 Grenze 699/700 px (Leiste sichtbar: Breite des Fensters = Abstand + Inhalt)
 { const p = await t.seite(b, 'iPad hoch', { theme: 'light' }); await start(p);
-  for (const [name, w, h, kaesten] of [['iPad mini hoch', 744, 1133, true], ['iPad 13″ hoch', 1024, 1366, true], ['iPad 11″ quer', 1180, 820, false], ['iPad 13″ quer', 1366, 1024, false]]) {
+  for (const [name, w, h, kaesten] of [['iPad mini hoch', 744, 1133, true], ['iPad 13″ hoch', 1024, 1366, true], ['iPad 11″ quer', 1194, 802, false], ['iPad 13″ quer', 1366, 1024, false]]) {
     t.ort = name;
     await t.schritt(p, `D-1, D-2 ${name}`, async () => { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(600); });
     const l = await lage(p);
     t.ist(`APD-97/D-1, D-2 ${name}: Leiste fest, ${kaesten ? 'Kästen' : 'Tabelle'} (Inhalt ${l.inhalt} px)`, [l.fest, l.tabelle, l.kaesten > 0], [true, !kaesten, kaesten], 'R-6.6');
   }
   t.ort = 'iPad Grenze';
-  await p.setViewportSize({ width: 820, height: 1180 }); await p.waitForTimeout(600);
+  await p.setViewportSize({ width: 834, height: 1162 }); await p.waitForTimeout(600);
   const abstand = await p.evaluate(() => innerWidth - document.querySelector('#app').clientWidth);
   for (const [inhalt, tabelle] of [[699, false], [700, true]]) {
-    await t.schritt(p, `D-3 Inhalt ${inhalt} px`, async () => { await p.setViewportSize({ width: abstand + inhalt, height: 1180 }); await p.waitForTimeout(600); });
+    await t.schritt(p, `D-3 Inhalt ${inhalt} px`, async () => { await p.setViewportSize({ width: abstand + inhalt, height: 1162 }); await p.waitForTimeout(600); });
     const l = await lage(p);
     t.ist(`APD-97/D-3 Inhalt ${inhalt} px: ${tabelle ? 'Tabelle' : 'Kästen'}`, [l.inhalt, l.tabelle], [inhalt, tabelle], 'R-6.6');
   }

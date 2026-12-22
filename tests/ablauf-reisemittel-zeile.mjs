@@ -7,9 +7,9 @@
 // bleiben Icon und Text jedes Reisemittels zusammen, die Zeile bricht nur nach dem Komma; ein zu langer Eintrag bricht im Text.
 // Aufruf im Repo-Ordner: node tests/ablauf-reisemittel-zeile.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkKapsel, checkIconText } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { checkKapsel, checkIconText } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-reisemittel-zeile', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
 const days = {}; for (let i = 0; i < 6; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' };
@@ -99,7 +99,7 @@ for (const [ansicht, theme, ruhig, transport, soll, gross] of [
         await p.evaluate(() => [...document.querySelectorAll('#app .meta.trip dt')].find(d => d.textContent.startsWith('Reisemittel')).nextElementSibling.dataset.pruef = '');
         t.liste(await checkIconText(p, { sel: dd, lang: !gross, where: 'Reisemittel' }));
         if (!gross) {
-          const [w, h] = ansicht === 'iPad hoch' ? [1180, 820] : [820, 1180];
+          const [w, h] = ansicht === 'iPad hoch' ? [1194, 802] : [834, 1162];
           await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500);
           await p.evaluate(() => [...document.querySelectorAll('#app .meta.trip dt')].find(d => d.textContent.startsWith('Reisemittel')).nextElementSibling.dataset.pruef = '');
           t.liste(await checkIconText(p, { sel: dd, where: 'Reisemittel nach dem Drehen' }));

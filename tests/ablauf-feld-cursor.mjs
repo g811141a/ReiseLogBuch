@@ -5,15 +5,14 @@
 // Fenster ‚Reiselogbuch einstellen‘ (Titel) und Fazit (langer Text); dunkel mit Textgröße 33 (B-11). Alle vier Lagen, im Safari-Modell
 // (Tastatur öffnet beim Fokus – R-4.5: die Zeile mit dem Cursor bleibt 16 px über der Tastatur, B-10). Grundregeln nach jedem Schritt.
 // Aufruf im Repo-Ordner: node tests/ablauf-feld-cursor.mjs
-//   PRUEF_V=alt …                   Gegenprobe (APD-126/B-13): ui.js der Fassung 4.56.0 – rot in B-1, B-3, B-4, B-5, B-11, B-12 (B-6 nicht: mitwachsen
+//   PRUEF_V=alt …                   Gegenprobe (APD-126/B-13): Stand vor 4.57.0 in der geladenen ui.js – rot in B-1, B-3, B-4, B-5, B-11, B-12 (B-6 nicht: mitwachsen
 //                                   konnte 4.56.0 schon, das Fenster ruft autoGrow bei jeder Eingabe)
 //   PRUEF_ANSICHT='iPhone quer' …   nur eine Ansicht (während der Arbeit)
 import * as pw from 'playwright';
-import { readFileSync } from 'node:fs';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkFeldCursor, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.20.0/tests/safari.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { checkFeldCursor, restoreOldPlaces, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.21.0/tests/safari.mjs';
 const t = pruefung('ablauf-feld-cursor', pw, { out: new URL('out/', import.meta.url), hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }) });
 const alt = process.env.PRUEF_V === 'alt';
 const APP = new URL('../index.html', import.meta.url).href;
@@ -29,10 +28,7 @@ async function neu(ansicht, theme = 'light', text = 0, modell = true) {
   if (text) process.env.PRUEF_TEXT = String(text);
   const p = await t.seite(b, ansicht, { theme });
   if (text) delete process.env.PRUEF_TEXT;
-  // Gegenprobe (seit 3.55.0, gegen Reiselogbuch 3.55.0): ui.js 4.56.0, als 4.57.0 gemeldet (sonst meldet die App ‚AppDesign zu alt‘). Die Route trifft nur
-  // eine App, die fassung/4.57.0 lädt; seit 3.60.0 (AppDesign 5.0.0, Namensraum AD, APD-145) ohne den Nachbau der Aufzählung aus 4.57.0.
-  if (alt) await p.route(/fassung\/4\.57\.0\/ui\.js$/, r => r.fulfill({ body: readFileSync(new URL('../../AppDesign/fassung/4.56.0/ui.js', import.meta.url), 'utf8')
-    .replace(/AD_VERSION = '4\.56\.0'/, "AD_VERSION = '4.57.0'"), contentType: 'text/javascript' }));
+  if (alt) await restoreOldPlaces(p, 'feld-cursor');   // seit 3.78.0 (RLB-135) in jeder Fassung, vorher nur in 4.57.0
   await p.goto(APP);
   await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'muster' }, trips: x })), trips);
   await p.reload(); await p.waitForTimeout(500);

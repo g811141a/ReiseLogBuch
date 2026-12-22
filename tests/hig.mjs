@@ -7,9 +7,9 @@
 // doppelte Anführungszeichen, Löschen am Ende von Menüs und ob die auslösende Schaltfläche blau bleibt.
 // Bewusste Abweichungen (Abschnitt 16) werden nicht gezählt. Ergebnis: Abweichungsliste, Exit-Code 1 bei Funden.
 import * as pw from 'playwright';
-import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
+import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
 
 const APP = new URL('../index.html', import.meta.url).href;
 const long = 'a'.repeat(100); // R-6.3: zu lange Wörter müssen im Wort umbrechen
@@ -76,7 +76,7 @@ const browser = await t.browser();
 // Seit 3.33.0 (AppDesign APD-43 P1): PRUEF_BEDIENUNG=beide – alle Ansichten mit ‚Kontrast erhöhen‘ und ‚Bewegung reduzieren‘ (4,5 : 1 ohne Ausnahmen)
 const hilfen = process.env.PRUEF_BEDIENUNG === 'beide' ? { contrast: 'more', reducedMotion: 'reduce' } : {}, hilfenTag = hilfen.contrast ? ' Bedienungshilfen' : '';
 const darstellungen = process.env.PRUEF_DARSTELLUNG ? [process.env.PRUEF_DARSTELLUNG] : ['light', 'dark'];
-for (const scheme of darstellungen) for (const [w, h] of [[1180, 820], [820, 1180]]) {
+for (const scheme of darstellungen) for (const [w, h] of [[1194, 802], [834, 1162]]) {
   const tag0 = `${scheme === 'light' ? 'hell' : 'dunkel'} ${w > h ? 'quer' : 'hoch'}${hilfenTag}`;
   const p = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true, colorScheme: scheme, ...hilfen });
   if (drehenGp) await drehenGegenprobe(p);
@@ -161,7 +161,7 @@ for (const scheme of darstellungen) for (const [w, h] of [[1180, 820], [820, 118
   await p.close();
 }
 // iPhone (AppDesign html.phone): hoch und quer, hell und dunkel.
-for (const scheme of drehenGp ? [] : darstellungen) for (const [w, h] of [[393, 852], [852, 393]]) {
+for (const scheme of drehenGp ? [] : darstellungen) for (const [w, h] of [[402, 812], [874, 402]]) {
   const tag0 = `iPhone ${scheme === 'light' ? 'hell' : 'dunkel'} ${w > h ? 'quer' : 'hoch'}${hilfenTag}`;
   const p = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, colorScheme: scheme, ...hilfen });
   // Seit 3.35.0 (AppDesign APD-43 Teil 2 P1): PRUEF_TEXT – Textgröße des Geräts nachgebildet

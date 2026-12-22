@@ -4,8 +4,8 @@
 // Leistenüberschrift (Variante A2). Y-1 bis Y-11; Y-12 (Gegenprobe) mit PRUEF_GEGENPROBE=jahre:oben|ende|halbfett.
 // Aufruf im Repo-Ordner: node tests/ablauf-jahre.mjs (PRUEF_APP=../_alt.html prüft eine andere Fassung der App, z. B. die veröffentlichte).
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
 // seit 3.48.1 (AppDesign APD-85 Teil 5): keine festen Pausen mehr – jede Stelle wartet mit warteBis auf den Zustand danach (Ruhe = keine
 // laufende Bewegung; nach dem Drehen zusätzlich drei Bilder für resize und Platzieren); fest bleiben nur das Halten beim langen Drücken (die Handlung) und die Ruhe-Prüfungen (‚danach geschieht nichts‘)
 const RUHE = '!document.getAnimations().some(a => a.playState === "running")';
@@ -153,7 +153,7 @@ for (const [ansicht, quer] of [['iPad quer', 'iPad hoch'], ['iPhone hoch', 'iPho
     await p.click('#back'); await bis(p, `AD.splitview.topColumn === 'primary' && ${RUHE}`, 'Startliste'); await navFertig(p);
     await p.evaluate(() => { const l = document.querySelector('#side .side-list'); l.scrollTop = 300; l.dispatchEvent(new Event('scroll')); }); await ruhig(p); }
   const vor = await oberster(p);
-  await t.schritt(p, `Y-7 drehen nach ${quer}`, async () => { await p.evaluate(() => { window.__gedreht = 0; }); await p.setViewportSize(quer.startsWith('iPad') ? { width: 820, height: 1180 } : { width: 852, height: 393 }); await bis(p, `innerWidth !== ${ansicht.startsWith('iPad') ? 1180 : 393} && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`, 'gedreht'); await navFertig(p); });
+  await t.schritt(p, `Y-7 drehen nach ${quer}`, async () => { await p.evaluate(() => { window.__gedreht = 0; }); await p.setViewportSize(quer.startsWith('iPad') ? { width: 834, height: 1162 } : { width: 874, height: 402 }); await bis(p, `innerWidth !== ${ansicht.startsWith('iPad') ? 1194 : 402} && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`, 'gedreht'); await navFertig(p); });
   if (ansicht === 'iPad quer') {
     t.ist('RLB-114/Y-7 nach dem Drehen: oberster Eintrag bleibt', await oberster(p), vor, 'R-7.1');
     t.ist('RLB-114/Y-7 aktuelles Reiselogbuch einziges blau und sichtbar', await p.evaluate(() => { const c = document.querySelectorAll('#side .side-row.current'), l = document.querySelector('#side .side-list').getBoundingClientRect();
@@ -166,7 +166,7 @@ for (const [ansicht, quer] of [['iPad quer', 'iPad hoch'], ['iPhone hoch', 'iPho
     t.ist('RLB-114/Y-7 iPhone quer: Startliste, oberster Eintrag bleibt', await oberster(p), vor, 'R-7.1');
     t.ist('RLB-114/Y-7 iPhone quer: Köpfe noch da', (await koepfe(p)).length, 6, 'R-7.6');
   }
-  await t.schritt(p, 'Y-7 zurückdrehen', async () => { await p.evaluate(() => { window.__gedreht = 0; }); await p.setViewportSize(ansicht.startsWith('iPad') ? { width: 1180, height: 820 } : { width: 393, height: 852 }); await bis(p, `innerWidth === ${ansicht.startsWith('iPad') ? 1180 : 393} && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`, 'zurückgedreht'); await navFertig(p); });
+  await t.schritt(p, 'Y-7 zurückdrehen', async () => { await p.evaluate(() => { window.__gedreht = 0; }); await p.setViewportSize(ansicht.startsWith('iPad') ? { width: 1194, height: 802 } : { width: 402, height: 812 }); await bis(p, `innerWidth === ${ansicht.startsWith('iPad') ? 1194 : 402} && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`, 'zurückgedreht'); await navFertig(p); });
   t.ist('RLB-114/Y-7 nach dem Zurückdrehen: oberster Eintrag bleibt', await oberster(p), vor, 'R-7.1');
   await p.close();
 }

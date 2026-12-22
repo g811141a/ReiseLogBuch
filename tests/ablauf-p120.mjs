@@ -26,8 +26,8 @@
 // P-124/F-2 (seit 3.58.5) nach jeder Ausgabe – direkt, aus der Vorschau, gesperrte Seite, Neuaufbau bei offenem Teilen-Menü – ist nichts mehr getönt (R-3.3) · iPad quer, iPhone hoch.
 // Grundregeln nach jedem Schritt. Aufruf im Repo-Ordner: node tests/ablauf-p120.mjs (PRUEF_TEIL=F-1 … nur ein Teil)
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
 const t = pruefung('ablauf-p120', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const TEIL = process.env.PRUEF_TEIL || '';
@@ -466,7 +466,7 @@ if (teil('P-124/F-1')) for (const ansicht of ['iPad quer', 'iPad hoch']) {
         const m = await namensmass(p, '#msg');
         const soll = Math.min(m.name + m.rand + 1, m.bild - 32);
         if (titel === TITEL_LANG) t.wahr(`P-124/F-1 Testdaten: der Dateiname (${m.name} px) ist länger, als ins breite Hinweisfenster (600 px) passt`, m.name + m.rand > 600, 'R-10.8');
-        else t.wahr(`P-124/F-1 Testdaten: der Dateiname (${m.name} px) passt nur quer in eine Zeile`, m.name + m.rand > 820 - 32 && m.name + m.rand < 1180 - 32, 'R-10.8');
+        else t.wahr(`P-124/F-1 Testdaten: der Dateiname (${m.name} px) passt nur quer in eine Zeile`, m.name + m.rand > 834 - 32 && m.name + m.rand < 1194 - 32, 'R-10.8');
         if (m.name + m.rand <= m.bild - 32) t.ist(`P-124/F-1 ${ansicht}, ${was}, ${name}: der Dateiname steht in einer Zeile`, m.zeilen, 1, 'R-10.8');
         t.ist(`P-124/F-1 ${ansicht}, ${was}, ${name}: das Hinweisfenster ist so breit wie möglich (Name in einer Zeile, höchstens Bildschirmbreite − 32 px = ${m.bild - 32} px)`,
           m.breite, w => Math.abs(w - soll) <= 2, 'R-10.8');

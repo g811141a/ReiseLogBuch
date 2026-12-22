@@ -16,10 +16,10 @@
 // Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
 // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
 import * as pw from 'playwright';
-import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck, checkGlas } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-import { presentationGegenprobe } from '../../AppDesign/fassung/5.20.0/tests/presentation.mjs';
+import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck, checkGlas } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { langDruecken, checkMenuPosition } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
+import { presentationGegenprobe } from '../../AppDesign/fassung/5.21.0/tests/presentation.mjs';
 import { readFileSync } from 'node:fs';
 const t = pruefung('ablauf-markierung-menues', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -94,6 +94,18 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
   t.ist('Fazit danach nicht mehr blau', await on(p.locator('#fazit')), false, 'R-3.3');
   await p.close();
 }
+// Seit 3.78.0 (AppDesign 5.21.0, APD-187/T-1, APD-187/T-2, APD-188/T-1): Lage der beiden Mehr-Menüs am iPad quer, getippt wie mit einem echten Finger. Sollwerte aus zwei
+// Bildschirmfotos des Nutzers (22.12.2026, Seite 1194 × 802): Kopfzeile endet bei 64,5 px, Kopf der Seitenleiste bei 75 px – weicht die Nachbildung ab, wird es rot
+{
+  const p = await t.seite(b, 'iPad quer', { theme: 'light' });
+  t.ort = `${t.ort} · Lage wie am Gerät`;
+  await p.goto(new URL('../index.html', import.meta.url).href);
+  await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), trips);
+  await p.reload(); await wait(p, `!!document.querySelector('#mainMore') && ${RUHIG}`, 'App aufgebaut (Reiselogbuch offen)'); await ruhe(p);
+  await t.schritt(p, 'APD-188/T-1 Mehr-Menü der Kopfzeile', async () => t.liste(await checkMenuPosition(p, { sel: '#mainMore', bar: '.ad-navigationbar', barEnd: 64.5, where: 'Kopfzeile' })));
+  await t.schritt(p, 'APD-188/T-1 Mehr-Menü der Seitenleiste', async () => t.liste(await checkMenuPosition(p, { sel: '#sideMore', bar: '.side-head', barEnd: 75, where: 'Seitenleiste' })));
+  await p.close();
+}
 // APD-87/E-7 Drehen mit offenem Menü (iPad quer, ‚Bewegung reduzieren‘); APD-87/E-3, E-8 und APD-62/M-1, M-7 am iPhone und mit ‚Bewegung reduzieren‘
 // seit 3.57.8 auf der Prüfseite (AppDesign APD-135/B-3.3, Teil ‚menue‘)
 {
@@ -106,7 +118,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
   // Fall aus AppDesign APD-94 (bis 3.42.1 lag hoch die Seitenleiste mit nicht gesperrter Abdunkelung darüber, R-1.4 nach jedem Schritt)
   const senkrecht = () => p.evaluate(() => { const c = [...document.querySelectorAll('#mainMore > svg circle')]; return c.length === 3 && new Set(c.map(k => k.getAttribute('cx'))).size === 1; });
   const waagrecht = () => p.evaluate(() => { const c = [...document.querySelectorAll('#mainMore > svg circle')]; return c.length === 3 && new Set(c.map(k => k.getAttribute('cy'))).size === 1; });
-  for (const [von, nach] of [[[820, 1180], [1180, 820]], [[1180, 820], [820, 1180]]]) {
+  for (const [von, nach] of [[[834, 1162], [1194, 802]], [[1194, 802], [834, 1162]]]) {
     const wie = von[0] < von[1] ? 'hoch → quer' : 'quer → hoch';
     await rotate(p, { width: von[0], height: von[1] });
     await t.schritt(p, `Mehr offen, dann drehen (${wie})`, async () => { await p.click('#mainMore'); await wait(p, MENU_OPEN, 'Mehr-Menü offen');

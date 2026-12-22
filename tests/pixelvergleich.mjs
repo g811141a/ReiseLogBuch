@@ -17,7 +17,7 @@ const steps = [
   ['loeschen', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.click('#mainMore'); await p.locator('.menu .mi', { hasText: 'löschen' }).click(); }],
   ['fazit', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.locator('#fazit').scrollIntoViewIfNeeded(); await p.click('#fazit'); }],
 ];
-for (const scheme of ['light', 'dark']) for (const [w, h] of [[1180, 820], [820, 1180]]) for (const [name, act] of steps) {
+for (const scheme of ['light', 'dark']) for (const [w, h] of [[1194, 802], [834, 1162]]) for (const [name, act] of steps) {
   const shots = [];
   for (const file of ['_alt.html', 'index.html']) {
     const p = await b.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: true });

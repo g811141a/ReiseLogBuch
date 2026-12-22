@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 22.12.2026** · Aktuelle Version: Reiselogbuch 3.77.0 · AppDesign 5.20.0
+**Stand 23.12.2026** · Aktuelle Version: Reiselogbuch 3.78.0 · AppDesign 5.21.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -18,6 +18,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-150 | 1 | **Usertest Reiselogbuch 3.78.0 / AppDesign 5.21.0** – P-150/0 ‚Version prüfen‘ (App 3.78.0, AppDesign 5.21.0) auf iPad und iPhone, P-150/1 ‚Mehr-Menü unter der Kopfzeile‘ (iPad), P-150/2 ‚Mehr-Menü der Seitenleiste‘ (iPad), P-150/3 ‚Ausgewähltes liegt flach‘ (iPad), P-150/4 ‚‚Löschen‘ bleibt rot‘ (iPhone); Schritte im CHANGELOG 3.78.0 | prüfen |
 | P-149 | 1 | **Usertest Reiselogbuch 3.77.0 / AppDesign 5.20.0** – P-149/0 ‚Version prüfen‘ (App 3.77.0, AppDesign 5.20.0) auf iPad und iPhone, P-149/1 ‚Reisemittel ‚Bus‘ wählen‘ (iPhone), P-149/2 ‚‚Bus‘ in der Vorschau‘ (iPad), P-149/3 ‚Abstand im Teilen-Menü‘ (iPhone), P-149/4 ‚Rollen und Griff‘ (iPhone), P-149/5 ‚Titel antippen‘ (iPhone), P-149/6 ‚Drehen‘ (iPad), P-149/7 ‚Fenster mit Tastatur‘ (iPhone), P-149/8 ‚Ohne Netz‘ (iPhone); Schritte im CHANGELOG 3.77.0 | prüfen |
 | P-148 | 1 | **Usertest Reiselogbuch 3.76.0 / AppDesign 5.19.0** – P-148/0 ‚Version prüfen‘ (App 3.76.0, AppDesign 5.19.0) auf iPad und iPhone, P-148/1 ‚Punkt gilt als Komma‘ (iPhone), P-148/2 ‚Kilometer‘ (iPhone), P-148/3 ‚Datum einstellen‘ (iPad), P-148/4 ‚Leeren und Vorschlag antippen‘ (iPhone), P-148/5 ‚Smiley-Leiste‘ (iPhone), P-148/6 ‚Hinweis ‚gesperrt‘‘ (iPad), P-148/7 ‚Hinweis ‚gelöscht‘‘ (iPhone), P-148/8 ‚Sehr große Schrift‘ (iPhone); Schritte im CHANGELOG 3.76.0 | prüfen |
 | P-147 | 1 | **Usertest Reiselogbuch 3.75.0 / AppDesign 5.18.0** – P-147/0 ‚Version prüfen‘ (App 3.75.0, AppDesign 5.18.0) auf iPad und iPhone, P-147/1 ‚Zurückwischen am iPhone‘, P-147/2 ‚Zurück vom linken Rand der Vorschau‘ (iPhone, AppDesign APD-155), P-147/3 ‚Seitenleiste bleibt gleich breit‘ (iPad, AppDesign APD-156), P-147/4 ‚Seitenleiste hereinholen‘ (iPad), P-147/5 ‚Drehen‘ (iPad), P-147/6 ‚Feld leeren und zurückholen‘ (iPhone), P-147/7 ‚Vorschau am iPad hoch‘; Schritte im CHANGELOG 3.75.0 | prüfen |
@@ -27,7 +28,6 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 | Nr. | Prio | Thema | Gilt | Status |
 |---|---|---|---|---|
 | RLB-134 | 2 | **Quartierliste: nur so breit wie die breiteste Zeile, Linien wie in der Tageskachel (rechts nicht bis zum Rahmen)** – Wunsch des Nutzers im Usertest P-133/1 (05.12.2026, Sitzung AppDesign 0027), gesehen auf iPhone und iPad. Heute: Liste `.ilist` (iPhone, iPad ab AX1) in ganzer Breite, Linie links 16 px eingerückt, rechts bis zum Rahmen; Tageskachel `.box` links und rechts 16 px; iPad mit normaler Schrift als Tabelle (`table-wrap fit`). Vor dem Muster klären: allgemein (Linien von `.ilist` gelten für alle Listen) oder App, Apple-Abgleich; Notiz `AppDesign/arbeit/APD-142 0027 Quartierliste.md` | Reiselogbuch (allgemein prüfen) | offen |
-| RLB-135 | 2 | **Gegenproben `PRUEF_V=alt` greifen nicht mehr** – Fund beim Prüflauf 3.69.0 (17.12.2026, Sitzung AppDesign 0042, `arbeit/APD-115 0042 Behebung und Prüflauf 2.md` in AppDesign; ins Backlog im Fenster, Priorität 2): `ablauf-feld-rollen` ersetzt nur `fassung/4.56.0/ui.js`, `ablauf-feld-cursor` und `regeln-ablauf` nur `fassung/4.57.0/ui.js` durch eine alte Fassung – die App lädt heute `fassung/5.12.0/`, der Austausch greift nicht, die Gegenprobe wird grün statt rot (`ablauf-feld-rollen` mit `PRUEF_V=alt`: ‚alles in Ordnung‘). Vorschlag: die `ui.js` jeder Fassung ersetzen und rot melden, wenn eine Gegenprobe nichts ersetzt hat | App | offen |
 | RLB-6 | 3 | Ausschreibungstexte (Reiseveranstalter) in Reiselogbücher umwandeln – für erledigte **und** geplante Reisen: Titel, Zeitraum, Reisemittel; je Tag das Programm („1. Tag“ → echtes Datum, Text wie in der Ausschreibung); Quartiere mit Ort, falls genannt; übrige Felder bleiben leer | Reiselogbuch | offen |
 
 ## 3. Später
@@ -44,6 +44,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 |---|---|---|---|
 | P-146 | Geprüft: P-146/0 bis /4 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚P-146 ok‘) – damit auch AppDesign APD-149 Stufe 2 (`quicklook`) am Gerät bestätigt; das PDF kommt in Safari am iPad quer (P-146/2) | 3.74.0 | 22.12.2026 |
 | P-145 | Geprüft: P-145/0 bis /5 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚Alles ok‘) – damit auch AppDesign APD-118 und APD-136 (Vorlage und Katalog) am Gerät bestätigt | 3.73.1 | 22.12.2026 |
+| RLB-135 | **Gegenproben `PRUEF_V=alt` und `PRUEF_V=4.71.1` greifen wieder** (`ablauf-feld-rollen`, `ablauf-feld-cursor`, `regeln-ablauf`; AppDesign `restoreOldPlaces`) | 3.78.0 | 23.12.2026 |
 | RLB-140 | **Reisemittel ‚🚌 Bus‘** vor Wohnmobil (Nutzer 22.12.2026, Sitzung AppDesign 0064, im Chat); Prüfungen RLB-140/T-1 bis RLB-140/T-4 in `ablauf-reisemittel-zeile`; Usertest P-149 | 3.77.0 | 22.12.2026 |
 | 3.73.1, RLB-138 | **Betragsfeld verliert keine Ziffern mehr** (Gesamtausgaben und Preis des Quartiers; Priorität 1, übernommen Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster): der Cursor bleibt beim Setzen der Tausenderpunkte an seiner Ziffer (`bindMoney`); Prüfungen AppDesign APD-142/T-41 bis T-45 in `ablauf-preis-km`; dazu Fassung 5.16.1 (AppDesign APD-118); Usertest P-145 | 3.73.1 | 22.12.2026 |
 | 3.73.1, RLB-139 | **Gegangene Kilometer unter 1 richtig gespeichert** (aus 0,8 wurden 8 km; eine Ziffer in der Mitte schnitt den Rest ab) – selbst gefunden und behoben (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster: selbst gefundene Fehler); Prüfungen AppDesign APD-142/T-46 bis T-50 in `ablauf-preis-km`; Usertest P-145/5 | 3.73.1 | 22.12.2026 |

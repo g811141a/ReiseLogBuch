@@ -5,8 +5,8 @@
 // (Sitzung 0119). Fest nachgebildet: resize zurückhalten, Größe ändern, restoreTop wie der Zeitgeber aufrufen, resize nachliefern.
 // Aufruf im Repo-Ordner: node tests/ablauf-drehen-luecke.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
 const t = pruefung('ablauf-drehen-luecke', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const tage = {}; for (let i = 0; i < 30; i++) tage[new Date(Date.UTC(2026, 7, 1 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + (i >> 2), place: 'Cairns', km: i % 5 };
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-01', end: '2026-08-30', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, kmColumn: true, quarterList: true, days: tage }];
@@ -44,7 +44,7 @@ const dreheMitLuecke = async (p, ziel) => {
   await p.waitForTimeout(800);
   return gehalten > 0 && l.fenster[0] === ziel.width && l.tabelle === vorher;
 };
-const QUER = { width: 1180, height: 820 }, HOCH = { width: 820, height: 1180 };
+const QUER = { width: 1194, height: 802 }, HOCH = { width: 834, height: 1162 };
 const b = await t.browser();
 { // B-1, B-2: 20.08. oben, Seitenleiste aus und ein (APD-97/L-3), dann drehen mit Lücke nach quer und zurück
   const p = await t.seite(b, 'iPad hoch', { theme: 'light' }); t.ort = 'iPad hoch hell';

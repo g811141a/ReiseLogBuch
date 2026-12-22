@@ -7,10 +7,10 @@
 // Marken der Tage und Abschnitte (data-marke), sehr langes Reiselogbuch mit 365 Tagen (APD-37/F-11).
 // Aufruf im Repo-Ordner: node tests/kapsel-iphone.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, rollRuht } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkFab, checkGriff, sucheAuf } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.20.0/tests/safari.mjs';
+import { pruefung, navFertig, rollRuht } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { checkFab, checkGriff, sucheAuf } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.21.0/tests/safari.mjs';
 const t = pruefung('kapsel-iphone', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const viele = {}; for (let i = 0; i < 30; i++) viele[new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + i, place: 'Sydney' };
@@ -85,7 +85,7 @@ for (const theme of ['light', 'dark']) {
       await navFertig(p); await p.waitForTimeout(300);
     }
     if (!phone) {   // K6: Reiselogbuch ohne Scrollweg (kurz, sehr hohes Fenster) – Kapsel aus
-      await p.locator('#side .side-row[data-id="k"]').click(); await p.setViewportSize({ width: 1180, height: 3000 }); await p.waitForTimeout(500);
+      await p.locator('#side .side-row[data-id="k"]').click(); await p.setViewportSize({ width: 1194, height: 3000 }); await p.waitForTimeout(500);
       const kk = await kapsel(p);
       t.ist(`K6 Scrollweg beim kurzen Reiselogbuch`, kk.max <= 0, true);
       t.ist('K6 Kapsel ohne Scrollen ausgeblendet', kk.sichtbar, false, 'R-3.2');

@@ -5,9 +5,9 @@
 // Seit 3.17.0 (RLB-88): zuletzt verwendetes Reiselogbuch – iPad-Aufbau öffnet es, Startliste bleibt ohne Blau.
 // RLB-84/F-12 (Start ohne Netz) prüft offline-regeln.mjs, RLB-84/F-18 (Löschen → Startliste) ablauf-iphone.mjs.
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkStart, checkRueckkehr, checkSpeicherAlt, checkPersist } from '../../AppDesign/fassung/5.20.0/tests/start.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { checkStart, checkRueckkehr, checkSpeicherAlt, checkPersist } from '../../AppDesign/fassung/5.21.0/tests/start.mjs';
 const t = pruefung('start-regeln', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const reise = (id, title, start, end, days = {}) => ({ id, title, participants: 'Anna', start, end, transport: ['pkw'], days });
@@ -85,7 +85,7 @@ for (const theme of ['light', 'dark']) {
     t.liste(await checkStart(p, { inhalt: START }));
     await t.schritt(p, 'Neuladen im Reiselogbuch', async () => {});
     if (name === 'iPad schmal') {                                                      // RLB-84/F-16: Wechsel des Aufbaus
-      await p.setViewportSize({ width: 1180, height: 820 }); await p.waitForTimeout(350);
+      await p.setViewportSize({ width: 1194, height: 802 }); await p.waitForTimeout(350);
       t.ist('RLB-84/F-16 breit: Reiselogbuch mit Seitenleiste', (await titel(p)).trim(), 'Australien', 'R-7.2');
       t.ist('RLB-84/F-16 breit: geöffnetes blau', await blau(p), ['a'], 'R-7.2');
       await t.schritt(p, 'breit', async () => {});

@@ -8,7 +8,7 @@
 // Seit 3.73.0 (AppDesign APD-161, R-4.5; arbeit/APD-161 0054 Entscheidungsvorlage.md, APD-161/T-1 bis APD-161/T-10): Pfeil ‚vorheriges Feld‘ bei offener Tastatur zu einem
 // Feld am oder über dem oberen Rand des Fensterinhalts (pfeilFaelle) – iPhone quer und hoch, iPad quer.
 // Aufruf im Repo-Ordner: node tests/ablauf-feld-rollen.mjs
-//   PRUEF_V=alt …     Gegenprobe: ui.js der Fassung 4.55.0 – M-1 bis M-3 (rollt zu weit), M-7 und M-11 müssen rot werden
+//   PRUEF_V=alt …     Gegenprobe: Stand vor 4.56.0 in der geladenen ui.js (restoreOldPlaces, seit 3.78.0) – M-1 bis M-3 (rollt zu weit), M-7 und M-11 müssen rot werden
 //   PRUEF_V=4.71.1 …  Gegenprobe APD-161 (seit 3.73.0): die geladene ui.js mit den zwei Stellen aus APD-151 wie in 4.71.1 (mit der ganzen ui.js 4.71.1
 //                     startet die App nicht, ‚AD is not defined‘) – APD-161/T-4, APD-161/T-5, APD-161/T-7, APD-161/T-8 und am iPhone quer APD-161/T-10 rot, in Chromium dazu
 //                     APD-161/T-1 und APD-161/T-3 (zwei Schübe). APD-161/T-2 bleibt grün: am iPhone quer meldet das Modell nach dem Fokus eine Verschiebung, feldZeigen rollt dann doch
@@ -17,19 +17,16 @@
 //   PRUEF_NUR=APD-161 …   nur APD-161/T-1 bis APD-161/T-10 (während der Arbeit)
 //   PRUEF_ANSICHT='iPhone quer' …   nur eine Ansicht (während der Arbeit)
 import * as pw from 'playwright';
-import { readFileSync } from 'node:fs';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.20.0/tests/safari.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { checkTastaturStill, restoreOldPlaces, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.21.0/tests/safari.mjs';
 const t = pruefung('ablauf-feld-rollen', pw, { out: new URL('out/', import.meta.url), hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }) });
 const heute = process.env.PRUEF_V === 'alt', wie471 = process.env.PRUEF_V === '4.71.1';
 // Gegenprobe APD-161: beim Fokus rollt ein Feld über dem oberen Rand nicht gleich zurück, feldZeigen rollt die Cursorzeile ohne Grenze nach oben (Stand vor 5.0.0, APD-151).
 // Fehlt eine Stelle in der geladenen ui.js, bricht die Gegenprobe ab, statt still grün zu sein
-const STELLEN_471 = [['if (n <= 0) { if (kbOffen() && f.getBoundingClientRect().top < c.getBoundingClientRect().top + fokusRand(f) - 1) feldZeigen(f); return; }', 'if (n <= 0) return;'],
+const STELLEN_471 = [['if (n <= 0) {\n    if (kbOffen() && f.getBoundingClientRect().top < c.getBoundingClientRect().top + fokusRand(f) - 1) { field[FIELD_END](f); feldZeigen(f); }\n    return;\n  }', 'if (n <= 0) return;'],
   ['if (zu > u) scrollBy(c, Math.min(zu - u, zo - oben - rand));', 'if (zu > u) scrollBy(c, zu - u);']];
-const uiWie471 = version => STELLEN_471.reduce((s, [neu, alt]) => { if (s.split(neu).length !== 2) throw new Error(`Gegenprobe PRUEF_V=4.71.1: Stelle fehlt in ui.js ${version}: ${neu}`); return s.replace(neu, () => alt); },
-  readFileSync(new URL(`../../AppDesign/fassung/${version}/ui.js`, import.meta.url), 'utf8'));
 const APP = new URL('../index.html', import.meta.url).href;
 const TAG = '2026-08-25', LANG = '2026-08-27';   // kurzer Verlauf; langer Verlauf (14 Zeilen)
 // Beispielreise wie im Muster APD-115: 12 Tage, Tag 4 mit langem Verlauf
@@ -102,11 +99,8 @@ async function oeffne(p, v, iso) {
 }
 async function neu(ansicht, v, iso = TAG) {
   const p = await t.seite(b, ansicht, { theme: 'light' });
-  // Gegenprobe: ui.js 4.55.0, als 4.56.0 gemeldet (sonst meldet die App ‚AppDesign zu alt‘)
-  if (heute) await p.route(/fassung\/4\.56\.0\/ui\.js$/, r => r.fulfill({ body: readFileSync(new URL('../../AppDesign/fassung/4.55.0/ui.js', import.meta.url), 'utf8')
-    .replace(/AD_VERSION = '4\.55\.0'/, "AD_VERSION = '4.56.0'"), contentType: 'text/javascript' }));
-  if (wie471) { const version = readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/fassung\/([\d.]+)\/ui\.js/)[1], body = uiWie471(version);
-    await p.route(`**/fassung/${version}/ui.js`, r => r.fulfill({ body, contentType: 'text/javascript' })); }
+  if (heute) await restoreOldPlaces(p, 'feld-rollen');   // seit 3.78.0 (RLB-135) in jeder Fassung, vorher nur in 4.56.0
+  if (wie471) await restoreOldPlaces(p, '4.71.1', STELLEN_471);
   await oeffne(p, v, iso);
   await safariModell(p, ansicht, { auto: true, leisten: STILL_LEISTEN, links: STILL_LINKS, fokusSelbst: process.env.PRUEF_FOKUS !== 'alt' });   // Modell mit Befund APD-115/N-11, APD-115/N-16 (Standard seit 4.56.0)
   return p;

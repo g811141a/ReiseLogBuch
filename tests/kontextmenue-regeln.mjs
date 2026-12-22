@@ -4,13 +4,13 @@
 // Liste mit 3 Einträgen – die prüft die Prüfseite von AppDesign (Teil menue, 3 Einträge in 4 Ansichten) mit Gegenprobe pruefseite:listeRueckt (APD-135/T-25);
 // es bleiben die Kacheln der App in Listen mit 6 bis 12 Einträgen (Liste rollt, Kachel am Rand).
 import * as pw from 'playwright';
-import { pruefung, textSeite } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { checkContextMenus } from '../../AppDesign/fassung/5.20.0/tests/kontextmenue.mjs';
+import { pruefung, textSeite } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { checkContextMenus } from '../../AppDesign/fassung/5.21.0/tests/kontextmenue.mjs';
 const t = pruefung('kontextmenue-regeln', pw, { out: new URL('out/', import.meta.url) });
 const b = await t.browser();
 // Teilbar nach Gerät (Lauf-Werkzeug, Testfall-Liste APD-5/B-5): PRUEF_GERAET=iPad oder iPhone, ohne Angabe beide.
 const geraet = process.env.PRUEF_GERAET || '';
-for (const [w, h, dev] of [[393, 852, 'iPhone hoch'], [852, 393, 'iPhone quer'], [1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch']]) for (const n of [6, 8, 9, 12]) {   // 3 Einträge: abgedeckt durch Prüfseite menue, Gegenprobe pruefseite:listeRueckt (APD-135/B-3.3)
+for (const [w, h, dev] of [[402, 812, 'iPhone hoch'], [874, 402, 'iPhone quer'], [1194, 802, 'iPad quer'], [834, 1162, 'iPad hoch']]) for (const n of [6, 8, 9, 12]) {   // 3 Einträge: abgedeckt durch Prüfseite menue, Gegenprobe pruefseite:listeRueckt (APD-135/B-3.3)
   if (geraet && !dev.startsWith(geraet)) continue;
   t.ort = `${dev}, ${n} Einträge`;
   const trips = Array.from({ length: n }, (_, i) => ({ id: 't' + i, title: 'Reise ' + (i + 1), participants: 'A', start: `${2026 - i}-06-01`, end: `${2026 - i}-06-10`, transport: ['pkw'], days: {} }));

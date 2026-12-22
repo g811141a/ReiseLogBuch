@@ -3,9 +3,9 @@
 // Blättern, Kontextmenü, Löschen zurück zur Startliste, neues Reiselogbuch, Wechsel iPhone ↔ iPad. Hell und dunkel.
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { langDruecken, sucheAuf } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
+import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { langDruecken, sucheAuf } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-iphone', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const OUT = new URL('./out/', import.meta.url).pathname;
@@ -66,8 +66,8 @@ await p.locator('#pdays [data-day="2026-08-25"]').click(); await p.waitForTimeou
 check(await p.evaluate(() => document.activeElement?.id !== 'dlgX'), 'x hat den Fokus');
 check(await p.evaluate(() => document.documentElement.classList.contains('locked')), 'Seite hinter dem Fenster nicht gesperrt');
 const box = await p.locator('#dlg').boundingBox();
-check(Math.round(box.width) === 393 - 24 && Math.abs(box.x - (393 - box.x - box.width)) <= 2 && Math.round(box.y) >= 10 && Math.round(box.y + box.height) <= 852 - 10,
-  `Fenster nicht in der Mitte, ganz sichtbar und ${393 - 24} px breit (R-4.6, APD-151): ${JSON.stringify(box)}`);
+check(Math.round(box.width) === 402 - 24 && Math.abs(box.x - (402 - box.x - box.width)) <= 2 && Math.round(box.y) >= 10 && Math.round(box.y + box.height) <= 852 - 10,
+  `Fenster nicht in der Mitte, ganz sichtbar und ${402 - 24} px breit (R-4.6, APD-151): ${JSON.stringify(box)}`);
 check((await p.locator('#dlg h3').textContent()) === 'Di, 25.08.2026', 'Titel nicht kurz');
 await G('Tag 25.08. offen');
 check(await p.locator('#pdays [data-day="2026-08-25"]').evaluate(e => e.classList.contains('on')), 'Kasten nicht blau');
@@ -148,15 +148,15 @@ check((await p.locator('.ad-navigationbar-title').textContent()) === 'Island', '
 await G('Island angelegt');
 
 // Wechsel iPhone → iPad hoch → iPhone quer
-await p.setViewportSize({ width: 820, height: 1180 }); await p.waitForTimeout(300);
+await p.setViewportSize({ width: 834, height: 1162 }); await p.waitForTimeout(300);
 // seit 3.35.0 (RLB-101): bei großer Schrift zeigt auch das iPad die Tage als Kästen (#pdays) statt der Tabelle
 check(!(await p.evaluate(() => document.documentElement.classList.contains('phone'))) && await p.locator('table.days, #pdays').count() === 1, 'iPad-Ansicht fehlt nach Wechsel');
-await p.setViewportSize({ width: 852, height: 393 }); await p.waitForTimeout(300);
+await p.setViewportSize({ width: 874, height: 402 }); await p.waitForTimeout(300);
 check(await p.locator('#pdays').count() === 1, 'iPhone quer nicht kompakt');
 await G('iPhone quer');
 await p.screenshot({ path: SHOT('iphone-3-quer.png') });
 // Backup laden: Text mit ‚Reiselogbüchern‘ und Zeilenumbruch; ‚Letztes Backup‘ bleibt das dieses Geräts
-await p.setViewportSize({ width: 393, height: 852 }); await p.waitForTimeout(200);
+await p.setViewportSize({ width: 402, height: 812 }); await p.waitForTimeout(200);
 await p.evaluate(() => { db.settings.lastBackup = new Date('2026-08-20T10:00:00').getTime(); save(); AD.splitview.show('primary', null, { animated: false }); render(); });
 const other = { settings: { lastBackup: new Date('2026-08-01T09:00:00').getTime() }, trips };
 await p.click('#sideMore'); await p.waitForTimeout(150);
@@ -170,7 +170,7 @@ await p.locator('.pop button', { hasText: 'Ersetzen' }).click(); await p.waitFor
 check((await db()).settings.lastBackup === new Date('2026-08-20T10:00:00').getTime(), 'Letztes Backup vom anderen Gerät übernommen');
 await p.close();
 }
-// APD-149/S-65 (seit 3.75.0, AppDesign 5.18.0, AD-Bean splitview): iPad-Fenster von 1180 auf 690 px und zurück, Eintrag offen – erst der iPhone-Aufbau mit dem
+// APD-149/S-65 (seit 3.75.0, AppDesign 5.18.0, AD-Bean splitview): iPad-Fenster von 1194 auf 690 px und zurück, Eintrag offen – erst der iPhone-Aufbau mit dem
 // Eintrag, dann wieder beide Spalten; oben steht derselbe Tag (R-8.1)
 {
   const p = await t.seite(b, 'iPad quer', { theme: 'light' });
@@ -183,9 +183,9 @@ await p.close();
   await p.evaluate(() => { const e = document.querySelector('#app [data-day="2027-05-08"]'); AD.scrollview.open(e); }); await p.waitForTimeout(300);
   const tag = await oben();
   t.ist('APD-149/S-65 breit: beide Spalten', await stand(), [false, 'secondary', true, 'Toskana'], 'R-8.1');
-  await t.schritt(p, 'APD-149/S-65 Fenster 690 px', async () => { await p.setViewportSize({ width: 690, height: 820 }); await p.waitForTimeout(600); await navFertig(p); });
+  await t.schritt(p, 'APD-149/S-65 Fenster 690 px', async () => { await p.setViewportSize({ width: 690, height: 802 }); await p.waitForTimeout(600); await navFertig(p); });
   t.ist('APD-149/S-65 schmal: iPhone-Aufbau mit dem Eintrag, derselbe Tag oben', [...await stand(), await oben()], [true, 'secondary', false, 'Toskana', tag], 'R-8.1');
-  await t.schritt(p, 'APD-149/S-65 Fenster 1180 px', async () => { await p.setViewportSize({ width: 1180, height: 820 }); await p.waitForTimeout(600); await navFertig(p); });
+  await t.schritt(p, 'APD-149/S-65 Fenster 1194 px', async () => { await p.setViewportSize({ width: 1194, height: 802 }); await p.waitForTimeout(600); await navFertig(p); });
   t.ist('APD-149/S-65 wieder breit: beide Spalten, derselbe Tag oben', [...await stand(), await oben()], [false, 'secondary', true, 'Toskana', tag], 'R-8.1');
   await p.close();
 }

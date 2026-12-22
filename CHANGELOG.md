@@ -13,6 +13,51 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.78.0 – 23.12.2026
+
+Reiselogbuch 3.78.0 · AppDesign 5.21.0 (Designrichtlinie allgemein 5.21.0) · Designrichtlinie Reiselogbuch 3.78.0 · Zusammenarbeit allgemein 3.30.0
+
+Ausgewähltes liegt flach, Menüs beginnen genau unter der Kopfzeile (AppDesign APD-184, APD-185, APD-187 und APD-188). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung
+AppDesign 0063, im Chat):
+
+- **Ausgewähltes liegt flach:** Das gewählte Reiselogbuch in der Seitenleiste, eingeschaltete Optionen und die Schaltfläche eines offenen Menüs haben keinen Schatten mehr. Farbe und Linie bleiben.
+- **Menüs unter der Kopfzeile:** Das Mehr-Menü und das Teilen-Menü beginnen genau am Ende der Leiste, egal wie lange der Finger auf der Schaltfläche liegt. Vorher blitzte dazwischen ein Streifen der Seite durch.
+  Prüfung `ablauf-markierung-menues` APD-188/T-1 mit den Maßen vom iPad.
+- **Farbe beim Berühren:** Die rote Kapsel ‚Löschen‘ beim Wischen und die blaue Schaltfläche im Backup-Hinweis am iPhone bleiben rot bzw. blau.
+- **Prüfgrößen wie am Gerät:** iPad 1194 × 802 und 834 × 1162, iPhone 402 × 812 und 874 × 402.
+- **Gegenproben `PRUEF_V` greifen wieder (RLB-135):** `ablauf-feld-rollen`, `ablauf-feld-cursor` und `regeln-ablauf` setzen das alte Verhalten in jeder Fassung ein und melden, wenn eine Stelle fehlt.
+- **Fassung 5.20.0 → 5.21.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.21.0/`, `AD_NEEDED` = 5.21.0.
+
+Testfälle P-150 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-150/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.78.0 · erstellt am … · AppDesign 5.21.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-150/1 – Mehr-Menü unter der Kopfzeile**
+1. Am iPad im Querformat, hell, ein Reiselogbuch öffnen und in die Mitte rollen.
+2. Oben rechts kurz auf ‚…‘ (Mehr) tippen. Erwartet: Das Menü beginnt genau am Ende der Kopfzeile, dazwischen ist kein Streifen der Seite zu sehen.
+3. Das Menü schließen und ‚…‘ noch einmal antippen, dabei den Finger etwa eine halbe Sekunde liegen lassen.
+4. Erwartet: Das Menü steht an derselben Stelle. Automatisch geprüft in `ablauf-markierung-menues`.
+
+**P-150/2 – Mehr-Menü der Seitenleiste**
+1. Am iPad im Querformat, hell, in der Seitenleiste ‚Reiselogbücher‘ auf ‚…‘ (Mehr) tippen.
+2. Erwartet: Das Menü beginnt genau am Ende des Kopfs der Seitenleiste. Automatisch geprüft in `ablauf-markierung-menues`.
+
+**P-150/3 – Ausgewähltes liegt flach**
+1. Am iPad im Querformat, hell, ein Reiselogbuch in der Seitenleiste antippen.
+2. Erwartet: Das gewählte Reiselogbuch ist blau gefüllt, ohne Schatten und Leuchten. Die anderen haben ihren Schatten.
+3. ‚Reiselogbuch einstellen‘ öffnen und bei ‚Reisemittel‘ eines einschalten. Erwartet: Es ist blau getönt mit Linie und liegt flach. Automatisch geprüft in `hig`.
+
+**P-150/4 – ‚Löschen‘ bleibt rot**
+1. Am iPhone im Hochformat, hell, in der Startliste ein Reiselogbuch nach links wischen.
+2. Den Finger auf die rote Kapsel ‚Löschen‘ legen, liegen lassen und dann neben die Kapsel ziehen und loslassen.
+3. Erwartet: Die Kapsel bleibt rot, das Icon weiß, es wird nichts gelöscht. Automatisch geprüft in `hig` (Farbe).
+
 ## 3.77.0 – 22.12.2026
 
 Reiselogbuch 3.77.0 · AppDesign 5.20.0 (Designrichtlinie allgemein 5.20.0) · Designrichtlinie Reiselogbuch 3.77.0 · Zusammenarbeit allgemein 3.30.0

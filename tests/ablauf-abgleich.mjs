@@ -3,9 +3,9 @@
 // und einen Titel. Nach ‚Abgleichen‘ muss je Tag die neuere Fassung gelten, gelöschte verschwinden, neue dazukommen.
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkDateiname, checkPrint } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { checkDateiname, checkPrint } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 const t = pruefung('ablauf-abgleich', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
@@ -28,14 +28,14 @@ const base = [
 ];
 
 // iPad: Ausgangsstand speichern (10:00)
-const ipad = await device(1180, 820);
+const ipad = await device(1194, 802);
 await at(ipad, '2026-10-12T10:00:00');
 await ipad.goto(APP);
 await ipad.evaluate(t => { if (AD.dlg.open) AD.dlg.close(); db.trips = t; save(); showTrip('x'); }, base);
 const start = await ipad.evaluate(() => JSON.parse(AD.backupFileOf('Reiselogbuch', db).content));
 check(start.savedOn === 'iPad' && start.trips.every(t => t.changedAt && t.changedOn === 'iPad'), 'Zeitpunkt/Gerät fehlen nach dem Speichern');
 // iPhone bekommt den Ausgangsstand (wie ‚Ersetzen‘)
-const iphone = await device(393, 852);
+const iphone = await device(402, 812);
 await at(iphone, '2026-10-12T10:30:00');
 await iphone.goto(APP);
 await iphone.evaluate(d => { delete d.savedAt; delete d.savedOn; localStorage.setItem('reiselogbuch.v1', JSON.stringify(d)); }, start);
@@ -88,12 +88,12 @@ await iphone.click('#msg [data-x]'); await iphone.waitForTimeout(200);
   check(z[0] === 'Reiselogbuch' && z[1] === 0, `APD-149/T-19 Abgleichbericht › PDF, Drucken-Menü geht nicht auf: nach der Meldung Titel ‚Reiselogbuch‘ und Druckbereich leer (${JSON.stringify(z)})`); }
 // APD-116/B-1 bis B-6: Dateiname des Abgleichberichts – PDF (Drucken-Menü) und HTML (Teilen: geteilt, abgebrochen, Fehler, ohne Teilen-Menü), iPhone hoch
 // und quer, Textgröße l, xxxl, ax3
-for (const [w, h, lage] of [[393, 852, 'iPhone hoch'], [852, 393, 'iPhone quer']]) {
+for (const [w, h, lage] of [[402, 812, 'iPhone hoch'], [874, 402, 'iPhone quer']]) {
   await iphone.setViewportSize({ width: w, height: h }); await iphone.waitForTimeout(400);
   errors.push(...await checkDateiname(iphone, { faelle: ['print'], name: /^Abgleichbericht Reiselogbuch \d{4}\.\d\d\.\d\d \d\d\.\d\d\.pdf$/, ausloesen: () => iphone.click('#dlg [data-command="report.pdf"]'), where: `${lage} Abgleichbericht PDF` }));
   errors.push(...await checkDateiname(iphone, { name: /^Abgleichbericht Reiselogbuch \d{4}\.\d\d\.\d\d \d\d\.\d\d\.html$/, ausloesen: () => iphone.click('#dlg [data-command="report.share"]'), where: `${lage} Abgleichbericht HTML` }));
 }
-await iphone.setViewportSize({ width: 393, height: 852 }); await iphone.waitForTimeout(400);
+await iphone.setViewportSize({ width: 402, height: 812 }); await iphone.waitForTimeout(400);
 // Seit 3.72.0 (AppDesign 5.15.0, APD-149/T-5): Abgleichbericht › Teilen mit offenem Teilen-Menü (nachgebildet: offen, bis die Prüfung ‚gesichert‘ meldet) –
 // Teilen ist getönt, solange das Teilen-Menü offen ist (laufende Aktion auf dem Stapel) und solange die Meldung danach offen ist; danach frei. iPhone hoch.
 { const zustand = () => iphone.evaluate(() => ({ on: !!document.querySelector('#dlg [data-command="report.share"].on'), stack: AD.presentation.stack.map(h => h.kind).join(' › '), msg: AD.msg.open }));
