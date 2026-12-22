@@ -214,7 +214,7 @@ for (const theme of ['light', 'dark']) {
   t.ist('Letztes Backup im Menü', await p.locator('.menu .sub').first().textContent(), /^Letztes Backup erstellt am \d\d\.\d\d\.\d{4} um \d\d:\d\d$/, 'R-9.1');
   await S(p, 'daneben tippen', () => p.click('.layer'));
   await S(p, 'Reiselogbuch einstellen', async () => { await p.click('#mainMore'); await p.click('.menu .mi:has-text("Reiselogbuch einstellen")'); });
-  t.ist('Datumsfelder mit Kalender-Icon', await p.locator('#dlg .datebox .ic').count(), 2, 'R-5.1');
+  t.ist('Datumsfelder mit Kalender-Icon', await p.locator('#dlg .ad-datepicker .ic').count(), 2, 'R-5.1');
   await p.close();
   // R-7.9 (seit 3.57.6, AppDesign APD-135/Z-15): Filter setzen, neu starten → ‚Alle Tage‘; Filter setzen, ein anderes Reiselogbuch öffnen → ‚Alle Tage‘
   if (theme === 'light') {

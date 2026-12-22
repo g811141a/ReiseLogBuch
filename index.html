@@ -647,19 +647,6 @@ function mapsUrl({ name, place }) {
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
 }
 
-// Datumsfeld so breit wie das Datum, mit kurzem Abstand zum eigenen Kalender-Icon (auf allen Geräten gleich).
-const dateBox = (id, value, label) => `<span class="datebox"><input type="date" id="${id}" value="${value}" aria-label="${label}">${AD.ic('calendar')}</span>`;
-function fitDate(inp) {
-  const cs = getComputedStyle(inp);
-  const ctx = (fitDate.ctx ||= document.createElement('canvas').getContext('2d'));
-  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-  // Das Datum wird in der Sprache des Geräts angezeigt; gemessen wird die breitere Schreibweise.
-  const d = inp.value ? new Date(inp.value + 'T12:00') : new Date(2000, 11, 28);
-  const w = Math.max(...[fullDate(inp.value || '2000-12-28'), d.toLocaleDateString(), d.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })]
-    .map(t => ctx.measureText(t).width));
-  inp.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 14) + 'px';
-}
-
 /* ---------- Hauptansicht ---------- */
 
 function render({ scrollToGap = false, kaesten = false } = {}) {
@@ -1338,8 +1325,8 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
           <div class="warn" id="peopleWarn" hidden></div></div>
         <div class="step"><label>Reisezeitraum</label>
           <div class="dates">
-            <span class="pair"><span class="dl">Von</span>${dateBox('fStart', t.start, 'Von')}</span>
-            <span class="pair"><span class="dl">Bis</span>${dateBox('fEnd', t.end, 'Bis')}</span>
+            <span class="pair"><span class="dl">Von</span><span id="startBox"></span></span>
+            <span class="pair"><span class="dl">Bis</span><span id="endBox"></span></span>
           </div>
           <div class="warn" id="tripWarn" hidden></div>
         </div>
@@ -1368,12 +1355,11 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
   const d = h.el;
 
   const fTitle = d.querySelector('#fTitle');
-  const fStart = d.querySelector('#fStart');
-  const fEnd = d.querySelector('#fEnd');
+  // seit 3.76.0 AD-Bean datepicker
+  const from = AD.createDatepicker(d.querySelector('#startBox'), { value: t.start, id: 'fStart', label: 'Von' });
+  const until = AD.createDatepicker(d.querySelector('#endBox'), { value: t.end, id: 'fEnd', label: 'Bis' });
   const warn = d.querySelector('#tripWarn');
   const ok = d.querySelector('#dlgOk');
-  fitDate(fStart);
-  fitDate(fEnd);
 
   // Pflichtfelder: Reisetitel, Reiseteilnehmer, Reisezeitraum, Reisemittel – ohne eigene Kennzeichnung.
   // Fehlermeldungen stehen in Rot unter dem jeweiligen Feld (Feld mit rotem Rahmen), aber erst nach einer Eingabe:
@@ -1386,9 +1372,9 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
       text: () => fTitle.value.trim() ? '' : 'Bitte einen Reisetitel eingeben.' },
     people: { box: d.querySelector('#peopleWarn'), fields: [fPeople], touched: false,
       text: () => fPeople.value.trim() ? '' : 'Bitte Reiseteilnehmer eingeben.' },
-    dates: { box: warn, fields: [fStart, fEnd], touched: false, text: () => {
-      if (!fStart.value || !fEnd.value) return 'Bitte Beginn und Ende der Reise wählen.';
-      const other = overlappingTrip(fStart.value, fEnd.value, trip?.id);
+    dates: { box: warn, fields: [from.element, until.element], touched: false, text: () => {
+      if (!from.value || !until.value) return 'Bitte Beginn und Ende der Reise wählen.';
+      const other = overlappingTrip(from.value, until.value, trip?.id);
       return other ? `Wähle einen Zeitraum, der sich nicht mit ‚${other.title}‘ (${fullDate(other.start)} - ${fullDate(other.end)}) überschneidet.` : '';
     } },
     transport: { box: d.querySelector('#transportWarn'), fields: [], touched: false,
@@ -1430,9 +1416,9 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
     validate();
   });
   // Von und Bis gleichen sich an, damit das Ende nie vor dem Beginn liegt.
-  const dateChanged = () => { checks.dates.touched = true; fitDate(fStart); fitDate(fEnd); validate(); };
-  fStart.oninput = () => { if (fStart.value && fEnd.value < fStart.value) fEnd.value = fStart.value; dateChanged(); };
-  fEnd.oninput = () => { if (fEnd.value && fStart.value > fEnd.value) fStart.value = fEnd.value; dateChanged(); };
+  const dateChanged = () => { checks.dates.touched = true; validate(); };
+  from.on('change', () => { if (from.value && until.value < from.value) until.value = from.value; dateChanged(); });
+  until.on('change', () => { if (until.value && from.value > until.value) from.value = until.value; dateChanged(); });
   fTitle.oninput = () => { if (fTitle.value.trim()) hadTitle = true; else if (hadTitle) checks.title.touched = true; validate(); };
   fTitle.onblur = () => { checks.title.touched = true; validate(); };
   let hadPeople = Boolean(fPeople.value.trim());
@@ -1452,7 +1438,7 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
   syncQuarterList();
 
   // Geändert: Vergleich mit dem Stand beim Öffnen.
-  const state = () => JSON.stringify([fTitle.value, fPeople.value, fStart.value, fEnd.value, [...transport].sort(),
+  const state = () => JSON.stringify([fTitle.value, fPeople.value, from.value, until.value, [...transport].sort(),
     ...['#fMood', '#fKm', '#fFood', '#fQuarterCol', '#fQuarterList', '#fPriceOn'].map(id => d.querySelector(id).checked)]);   // seit 3.42.1 mit Preis (RLB-112)
   const initial = state();
   dirty = () => state() !== initial;
@@ -1465,8 +1451,8 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
     const target = trip || { id: uid(), days: {}, fazit: '', kosten: null, outputCounter: 0 };
     target.title = fTitle.value.trim();
     target.participants = d.querySelector('#fPeople').value.trim();
-    target.start = fStart.value;
-    target.end = fEnd.value;
+    target.start = from.value;
+    target.end = until.value;
     target.transport = TRANSPORT.map(x => x.id).filter(id => transport.has(id));
     target.quarterList = d.querySelector('#fQuarterList').checked;
     target.foodColumn = d.querySelector('#fFood').checked;
