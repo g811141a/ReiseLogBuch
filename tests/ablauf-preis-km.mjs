@@ -11,10 +11,12 @@
 // B-4/B-11 Kopfverlauf auch in markierter und ausgewählter Kachel (kopfVerlauf, Gegenprobe); RLB-122/B-1 bis B-6 Statistik als Aufzählung (checkAufzaehlung).
 // Seit 3.56.0 (AppDesign 4.59.0): Testfall-Liste AppDesign arbeit/RLB-121 Testfall-Liste.md – RLB-121/M-1 bis M-14, M-16 teuerste und günstigste
 // Quartiere (M-15 in ablauf-abgleich-faelle, M-17 hig nach jedem Schritt).
+// Seit 3.73.1 (AppDesign arbeit/APD-142 0061 Betragsfeld Testfall-Liste.md): APD-142/T-41 bis T-45 Betrag vorn und in der Mitte ändern (editMoney),
+// Gesamtausgaben und Preis, alle Ansichten.
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.16.0/tests/pruefe.mjs';
-import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.16.0/tests/hig.mjs';
-import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.16.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
+import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
+import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
 const t = pruefung('ablauf-preis-km', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 // 24.–28.08.: Quartier A 3 Nächte (Preis 300), Quartier B 2 Nächte (Preis 200); 29.08. Quartier C ohne Preis; km an 3 Tagen, ein Tag nur km
 const days = {
@@ -45,6 +47,36 @@ const umbruch = el => { const r = document.createRange(), pos = [], txt = [];
 const stats = p => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#app .rolle > dl.meta:not(.trip) dt')].map(d => [d.textContent.replace(/:$/, ''), d.nextElementSibling.textContent])));
 const tag = async (p, iso) => { await p.evaluate(iso => openDayDialog(db.trips.find(x => x.id === 'a'), iso), iso); await p.waitForTimeout(400); await navFertig(p); };
 const zu = async p => { await p.evaluate(() => AD.dlg.open && AD.dlg.close()); await p.waitForTimeout(250); };
+// APD-142/T-41 bis T-45: den Betrag im Feld sel ändern wie mit dem Finger – Text und Fokus, warten, bis der Cursor ruht (AppDesign setzt ihn beim Fokus
+// ans Ende, in WebKit einen Augenblick später), dann hinter die Ziffer at setzen und tippen. Zeigt der Cursor danach woandershin, prüft die Prüfung nichts.
+const MONEY_CASES = [
+  ['APD-142/T-41 ‚15‘ vor die 2', '234,00', 0, ['1', '5'], '15.234,00', 15234],
+  ['APD-142/T-42 die 2 löschen, dann 9', '1.234,00', 3, ['Backspace', '9'], '1.934,00', 1934],
+  ['APD-142/T-43 von leer 1500,5', '', 0, [...'1500,5'], '1.500,5', 1500.5],
+  ['APD-142/T-44 von leer ‚,5‘', '', 0, [...',5'], '0,5', 0.5],
+  ['APD-142/T-45 die 1 vor Nullen löschen, dann 5', '1.000,00', 1, ['Backspace', '5'], '5.000,00', 5000],
+];
+// APD-142/T-46 bis T-50 (seit 3.73.1, RLB-139): Gegangene Kilometer unter 1 und Ändern vorn bzw. in der Mitte
+const KM_CASES = [
+  ['APD-142/T-46 ‚0,8‘', '', 0, [...'0,8'], '0,8', 0.8],
+  ['APD-142/T-47 ‚,5‘', '', 0, [...',5'], '0,5', 0.5],
+  ['APD-142/T-48 dritte Ziffer vor die 1', '12,5', 0, ['3'], '12,5', 12.5],
+  ['APD-142/T-49 dritte Ziffer hinter die 2', '12,5', 2, ['3'], '12,5', 12.5],
+  ['APD-142/T-50 die 6 löschen, dann 7', '6,5', 1, ['Backspace', '7'], '7,5', 7.5],
+];
+const fieldNumber = sel => `(() => { const f = document.querySelector('${sel}'); f.blur(); return Number(f.value.replace(/\\./g, '').replace(',', '.')); })()`;
+const editMoney = async (p, sel, get, cases = MONEY_CASES) => {
+  for (const [name, text, at, keys, shown, saved] of cases) {
+    await p.locator(sel).scrollIntoViewIfNeeded(); await p.evaluate(() => document.activeElement?.blur());
+    await p.evaluate(([s, v]) => { const f = document.querySelector(s); f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); }, [sel, text]);
+    await p.focus(sel);
+    await p.waitForTimeout(400);
+    await p.evaluate(([s, n]) => document.querySelector(s).setSelectionRange(n, n), [sel, at]); await p.waitForTimeout(100);
+    t.ist(`${name}: Cursor steht (sonst prüft die Prüfung nichts)`, await p.evaluate(s => document.querySelector(s).selectionStart, sel), at);
+    for (const k of keys) await p.keyboard.press(k);
+    t.ist(`${name}, ${sel} im Feld und gespeichert`, [await p.inputValue(sel), await p.evaluate(get)], [shown, saved], 'R-5.1');
+  }
+};
 const b = await t.browser();
 for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], ['iPhone hoch', 'light'], ['iPhone quer', 'dark']]) {
   const p = await t.seite(b, ansicht, { theme });
@@ -80,6 +112,9 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.click('#mainMore'); await p.waitForTimeout(150);
   t.ist('APD-92/D-3 Mehr des Reiselogbuchs', await p.locator('.menu .mi').allTextContents(), ['Suchen', 'Alle Tage', 'Nur erfasste Tage', 'Reiselogbuch einstellen', 'Reiselogbuch sperren', 'Reiselogbuch löschen'], 'R-1.2');   // seit 3.58.0 (RLB-125)
   await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+  // APD-142/T-41 bis T-45 (seit 3.73.1): Gesamtausgaben – danach wieder leer
+  await editMoney(p, '#kosten', 'db.trips[0].kosten');
+  await p.locator('#kosten').fill(''); await p.evaluate(() => { document.activeElement?.blur(); document.querySelector('.rolle').scrollTop = 0; }); await p.waitForTimeout(150);
   // L-2 (iPad) bzw. L-9 (iPhone): Spalte bzw. Zeile ‚🚶🏽‍♂️ 14 km‘
   // seit 3.43.0 (AppDesign APD-97, R-6.6): iPad hoch neben der Seitenleiste Kästen wie am iPhone
   if (!phone && await p.locator('table.days:not(.static)').count()) {
@@ -186,7 +221,13 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.locator('#fKmDay').focus(); await p.waitForTimeout(150);
   await p.click('#fKmDay + .fclear'); await p.waitForTimeout(150);
   t.ist('APD-93/L-5 ⓧ leert, Fokus bleibt', [await p.inputValue('#fKmDay'), await p.evaluate(() => document.activeElement?.id)], ['', 'fKmDay'], 'R-5.6');
-  await p.locator('#fKmDay').pressSequentially('12', { delay: 10 });
+  await editMoney(p, '#fKmDay', fieldNumber('#fKmDay'), KM_CASES);
+  // APD-142/T-46 auch gespeichert: Häkchen, Wert der Reise lesen, Tag wieder öffnen
+  await p.locator('#fKmDay').fill(''); await p.locator('#fKmDay').pressSequentially('0,8', { delay: 10 });
+  await p.click('#dlgOk'); await p.waitForTimeout(400);
+  t.ist('APD-142/T-46 ‚0,8‘ gespeichert', await p.evaluate(() => db.trips.find(x => x.id === 'a').days['2026-08-24'].km), 0.8, 'R-5.1');
+  await tag(p, '2026-08-24');
+  await p.locator('#fKmDay').fill(''); await p.locator('#fKmDay').pressSequentially('12', { delay: 10 });
   // Q-1: Preis unter ‚Ort‘, € rechts daneben, rechtsbündig, beim Tippen ‚1.240‘, beim Verlassen ‚1.240,00‘
   await p.locator('#fPrice').scrollIntoViewIfNeeded();
   const pr = await p.evaluate(() => { const f = document.getElementById('fPrice'), o = document.getElementById('fPlace').getBoundingClientRect(), r = f.getBoundingClientRect(), e = f.nextElementSibling.getBoundingClientRect();
@@ -201,7 +242,8 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   t.ist('RLB-109/Q-7 ‚100.000,00‘ passt vollständig', await p.evaluate(() => { const f = document.getElementById('fPrice'); return [f.value, f.scrollWidth <= f.clientWidth]; }), ['100.000,00', true], 'R-5.1');
   await p.locator('#fPrice').focus(); await p.waitForTimeout(100); await p.click('#fPrice + .fclear'); await p.waitForTimeout(150);
   t.ist('RLB-109/Q-7 ⓧ leert den Preis', await p.inputValue('#fPrice'), '', 'R-5.6');
-  await p.locator('#fPrice').pressSequentially('1240', { delay: 10 });
+  await editMoney(p, '#fPrice', `(() => { document.querySelector('#fPrice').blur(); return Number(document.querySelector('#fPrice').value.replace(/\\./g, '').replace(',', '.')); })()`);
+  await p.locator('#fPrice').fill(''); await p.locator('#fPrice').pressSequentially('1240', { delay: 10 });
   await t.schritt(p, 'Q-9 Tag mit Preis und km', async () => {});
   await p.click('#dlgOk'); await p.waitForTimeout(300);
   t.ist('RLB-109/Q-1, RLB-110 gespeichert: Preis und km', await p.evaluate(() => { const e = db.trips.find(x => x.id === 'a').days['2026-08-24']; return [e.price, e.km]; }), [1240, 12]);
