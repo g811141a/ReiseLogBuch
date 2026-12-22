@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.16.1/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.18.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -141,18 +141,18 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.16.1/ui.js"></script>
+<script src="../AppDesign/fassung/5.18.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.73.1';
-const APP_BUILT = '22.12.2026 um 09:19';
+const APP_VERSION = '3.75.0';
+const APP_BUILT = '22.12.2026 um 16:30';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.16.1';
+const AD_NEEDED = '5.18.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -648,14 +648,14 @@ function mapsUrl({ name, place }) {
 
 // Seit 3.55.0 (RLB-123, Muster AppDesign arbeit/APD-126/index.html): ein Vorschlag kommt als neue Zeile nach der letzten Zeile, auch wenn der
 // Cursor woanders steht; danach steht der Cursor am Ende, es geht klein weiter (AppDesign APD-126/W-4). ‚Sonstiges …‘ (text leer) hängt nur eine
-// leere Zeile an – ist die letzte Zeile schon leer, keine zweite (ersetzt die leere erste Zeile oben, RLB-94). Das Feld wächst mit (autoGrow);
+// leere Zeile an – ist die letzte Zeile schon leer, keine zweite (ersetzt die leere erste Zeile oben, RLB-94). Das Feld wächst mit (AD-Bean field);
 // liegt die neue letzte Zeile unter dem Fensterinhalt (bei offener Tastatur endet er über ihr), rollt er so weit, dass sie zu sehen ist (R-4.5).
 function appendLine(ta, text) {
   const v = ta.value, neu = (v && !v.endsWith('\n') ? '\n' : '') + text;
   if (neu) ta.value = v + neu;
   ta.focus({ preventScroll: true });
   ta.selectionStart = ta.selectionEnd = ta.value.length;
-  AD.autoGrow(ta);
+  AD.field.sizeToFit(ta);
   const c = ta.closest('.dlg-body'), d = c ? ta.getBoundingClientRect().bottom - (c.getBoundingClientRect().bottom - 16) : 0;
   if (d > 0) c.scrollTop += d;
 }
@@ -700,7 +700,7 @@ function insertEmoji(ta, emoji) {
   ta.value = before + ins + v.slice(pos);
   ta.focus();
   ta.selectionStart = ta.selectionEnd = before.length + ins.length;
-  AD.autoGrow(ta);
+  AD.field.sizeToFit(ta);
 }
 
 
@@ -1388,7 +1388,7 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
       // Sobald ein Titel da ist, wird auch ein Problem beim Zeitraum gezeigt (z. B. Überschneidung durch das vorgeschlagene Datum).
       const on = Boolean(text) && (c.touched || (key === 'dates' && hadTitle));
       // RLB-100 (AppDesign R-5.3, seit 3.33.0): roter Rand, aria-invalid, Meldung mit dem Feld verknüpft und einmal angesagt
-      AD.setFieldError(c.fields, c.box, on ? text : '');
+      AD.field.setError(c.fields, c.box, on ? text : '');
     }
     return valid;
   };
@@ -1400,7 +1400,7 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
     validate();
     // RLB-100: Fokus aufs erste fehlerhafte Feld (sein Abschnitt rollt in die Mitte, mit ‚Bewegung reduzieren‘ springt er, R-1.9);
     // fehlt nur das Reisemittel, auf seine erste Schaltfläche
-    if (!AD.focusFirstInvalid(d)) {
+    if (!AD.field.focusFirstInvalid(d)) {
       const st = d.querySelector('.warn:not([hidden])')?.closest('.step');
       st?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
       AD.focus(st?.querySelector('button'));
@@ -1583,7 +1583,21 @@ function openDayDialog(trip, iso, handle = null) {
   // Gegangene Kilometer (seit 3.41.0, RLB-110, AppDesign APD-93; seit 3.42.0, RLB-111, mit einer Nachkommastelle): höchstens zwei Ziffern,
   // Komma (Punkt wird Komma) und eine Stelle danach; beim Verlassen ‚6‘ → ‚6,0‘
   if (fKmDay) {
-    fKmDay.oninput = () => { const m = fKmDay.value.replace(/\./g, ',').match(/^0*(\d{0,2})(,\d?)?/), v = m ? m[1] + (m[1] ? m[2] || '' : '') : ''; if (v !== fKmDay.value) fKmDay.value = v; };
+    // höchstens zwei Ziffern vor und eine nach dem Komma. Seit 3.73.1 (RLB-139, AppDesign APD-142/T-46 bis T-50) bleiben ‚0,8‘ und der Rest hinter dem Cursor
+    // stehen: führende Nullen fallen nur vor dem Cursor und vor einer Ziffer weg, eine dritte Ziffer vor dem Komma wird nicht angenommen
+    fKmDay.oninput = () => {
+      const digits = s => s.replace(/\./g, ',').replace(/[^\d,]/g, ''), raw = digits(fKmDay.value), hasComma = raw.includes(',');
+      let before = digits(fKmDay.value.slice(0, fKmDay.selectionStart ?? fKmDay.value.length)).length;
+      let [int, ...dec] = raw.split(',');
+      const zeros = Math.min(before, int.length - int.replace(/^0+(?=\d)/, '').length);
+      int = int.slice(zeros); before -= zeros;
+      while (int.length > 2) { const at = Math.max(1, Math.min(before, int.length)); int = int.slice(0, at - 1) + int.slice(at); if (before >= at) before--; }
+      if (!int && hasComma) { int = '0'; before++; }
+      const v = int + (hasComma ? ',' + dec.join('').slice(0, 1) : '');
+      if (v === fKmDay.value) return;
+      fKmDay.value = v;
+      if (document.activeElement === fKmDay) { const pos = Math.min(before, v.length); fKmDay.setSelectionRange(pos, pos); }
+    };
     fKmDay.addEventListener('blur', () => { const n = Number(fKmDay.value.replace(',', '.')); fKmDay.value = n > 0 ? fmtKm(n) : ''; });
   }
 

@@ -12,11 +12,11 @@ im Mehr-Menü der Seitenleiste).
 
 | Teil | Version | Datei |
 |---|---|---|
-| Reiselogbuch | 3.73.1 | [CHANGELOG.md](https://github.com/g811141a/ReiseLogBuch/blob/main/CHANGELOG.md) |
-| AppDesign | 5.16.1 | [CHANGELOG.md (AppDesign)](https://github.com/g811141a/AppDesign/blob/main/CHANGELOG.md) · Bausteine [fassung/5.16.1/ui.js](https://github.com/g811141a/AppDesign/blob/main/fassung/5.16.1/ui.js), [fassung/5.16.1/design.css](https://github.com/g811141a/AppDesign/blob/main/fassung/5.16.1/design.css) |
-| Designrichtlinie allgemein | 5.16.1 | [README - Designrichtlinie allgemein.md](https://github.com/g811141a/AppDesign/blob/main/fassung/5.16.1/README%20-%20Designrichtlinie%20allgemein.md) |
-| Designrichtlinie Reiselogbuch | 3.73.1 | [README - Designrichtlinie Reiselogbuch.md](https://github.com/g811141a/ReiseLogBuch/blob/main/README%20-%20Designrichtlinie%20Reiselogbuch.md) |
-| Zusammenarbeit allgemein | 3.29.0 | [README - Zusammenarbeit allgemein.md](https://github.com/g811141a/AppDesign/blob/main/fassung/5.16.1/README%20-%20Zusammenarbeit%20allgemein.md) |
+| Reiselogbuch | 3.75.0 | [CHANGELOG.md](https://github.com/g811141a/ReiseLogBuch/blob/main/CHANGELOG.md) |
+| AppDesign | 5.18.0 | [CHANGELOG.md (AppDesign)](https://github.com/g811141a/AppDesign/blob/main/CHANGELOG.md) · Bausteine [fassung/5.18.0/ui.js](https://github.com/g811141a/AppDesign/blob/main/fassung/5.18.0/ui.js), [fassung/5.18.0/design.css](https://github.com/g811141a/AppDesign/blob/main/fassung/5.18.0/design.css) |
+| Designrichtlinie allgemein | 5.18.0 | [README - Designrichtlinie allgemein.md](https://github.com/g811141a/AppDesign/blob/main/fassung/5.18.0/README%20-%20Designrichtlinie%20allgemein.md) |
+| Designrichtlinie Reiselogbuch | 3.75.0 | [README - Designrichtlinie Reiselogbuch.md](https://github.com/g811141a/ReiseLogBuch/blob/main/README%20-%20Designrichtlinie%20Reiselogbuch.md) |
+| Zusammenarbeit allgemein | 3.30.0 | [README - Zusammenarbeit allgemein.md](https://github.com/g811141a/AppDesign/blob/main/fassung/5.18.0/README%20-%20Zusammenarbeit%20allgemein.md) |
 
 ## Dateien
 
