@@ -10,15 +10,16 @@
 //                   schließen nur die Blase, Reisetitel unverändert), Fenster eines Tages mit L-3 (Titel ‚Do, 27.08.2026‘)
 //   Titel antippen – iPad quer: Kopfzeile rollt die Reise nach oben (H-1), Titel der Seitenleiste ihre Liste (H-2)
 //   Sperrschicht  – iPhone quer am oberen Rand: Mehr der Reise, Sprechblase (seit 3.59.0, RLB-126: ‚Endgültig löschen‘ in ‚Zuletzt gelöscht‘ – ‚Reiselogbuch
-//                   löschen‘ fragt nicht mehr); danach nichts gelöscht (db.trips, ‚Zuletzt gelöscht‘)
+//                   löschen‘ fragt nicht mehr); danach nichts gelöscht (db.trips, ‚Zuletzt gelöscht‘). Seit 3.73.1 (AppDesign APD-118/X-10, X-11): Mehr offen,
+//                   Tipp auf ‚Teilen‘ in derselben Kopfzeile – ganz oben ohne Klick schließt das Menü, etwas tiefer öffnet ihr Menü
 //   Großanzeige   – iPad quer, Text 28 (AX1): jede sichtbare Schaltfläche der Kopfzeile, der Seitenleiste und der Fenster-Kopfzeile ‚Reiselogbuch
 //                   einstellen‘ zeigt groß Icon und seinen Namen; Loslassen über ‚Mehr‘ öffnet das Menü der Reise
 // Grundregeln nach jedem Schritt. Gegenprobe: dieselben eingeschleusten Fehler wie --gegenprobe pruefseite müssen auch hier rot werden (CHANGELOG 3.57.7).
 // Aufruf im Repo-Ordner: node tests/ablauf-bausteine.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.16.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.16.0/tests/hig.mjs';
-import { langDruecken, sucheAuf, checkTitelBlase, titelLang, checkTitelOben, checkSchichtOben, finger } from '../../AppDesign/fassung/5.16.0/tests/ablauf.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
+import { langDruecken, sucheAuf, checkTitelBlase, titelLang, checkTitelOben, checkSchichtOben, finger } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
 const t = pruefung('ablauf-bausteine', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
@@ -132,7 +133,7 @@ await ablauf('iPhone quer', { theme: 'light' }, async p => {
     await tipp(p, '#side .ad-recentlydeleted-entry'); await p.waitForTimeout(500); await navFertig(p);
     const m = await langDruecken(p, '#side .side-row[data-id]'); if (m) throw new Error(m);
     await tipp(p, '.menu .mi', 'Endgültig löschen'); };
-  await t.schritt(p, 'Sperrschicht schließt beim Loslassen', async () => t.liste(await checkSchichtOben(p, { mehr: '#mainMore', oeffner: [endgueltigFrage], oben: true, where: t.ort })));
+  await t.schritt(p, 'Sperrschicht schließt beim Loslassen', async () => t.liste(await checkSchichtOben(p, { mehr: '#mainMore', other: '#shareBtn', oeffner: [endgueltigFrage], oben: true, where: t.ort })));
   t.ist('nichts gelöscht', await p.evaluate(() => [db.trips.length, recentlyDeleted.items.length]), [trips.length - 1, 1], 'R-4.4');
 });
 
