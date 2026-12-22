@@ -23,10 +23,10 @@ for (const theme of ['light', 'dark']) {
   const row = name => p.locator('.side-row', { hasText: name });
   const long = async name => { const m = await langDruecken(p, row(name), { offen: '.menu' }); if (m) t.fehler('R-4.2', m, `lange drücken ${name}`); };   // seit 3.56.3 (AppDesign APD-85 Teil 6): Warten auf die Endlage statt fester Pause
   await t.schritt(p, 'Wien antippen', () => row('Wien').click());
-  t.ist('kurz tippen öffnet', await p.textContent('.nb-title'), 'Wien Kurztrip');
+  t.ist('kurz tippen öffnet', await p.textContent('.ad-navigationbar-title'), 'Wien Kurztrip');
   await t.schritt(p, 'Toskana lange drücken', () => long('Toskana'));
   t.ist('Kontextmenü', await p.locator('.menu .mi').allTextContents(), ['Reiselogbuch einstellen', 'Reiselogbuch sperren', 'Reiselogbuch löschen'], 'R-4.2');   // seit 3.58.0 mit ‚Reiselogbuch sperren‘ (RLB-125)
-  t.ist('langes Drücken öffnet nicht', await p.textContent('.nb-title'), 'Wien Kurztrip', 'R-4.2');
+  t.ist('langes Drücken öffnet nicht', await p.textContent('.ad-navigationbar-title'), 'Wien Kurztrip', 'R-4.2');
   t.ist('Kachel bleibt blau, solange ihr Menü offen ist', await row('Toskana').evaluate(e => e.classList.contains('on')), true, 'R-3.3');
   await p.screenshot({ path: new URL(`out/R22-1-kontextmenue-${theme}-${t.browserName}.png`, import.meta.url).pathname });
   await t.schritt(p, 'Reiselogbuch einstellen aus dem Kontextmenü', () => p.click('.menu .mi:has-text("Reiselogbuch einstellen")'));
@@ -41,7 +41,7 @@ for (const theme of ['light', 'dark']) {
   t.ist('Löschen ohne Abfrage (RLB-126)', await p.locator('.pop').count(), 0, 'R-4.12');
   t.ist('Reisen nach dem Löschen', await p.evaluate(() => db.trips.map(x => x.title)), ['Australien', 'Toskana']);
   t.ist('Wien in ‚Zuletzt gelöscht‘', await p.evaluate(() => recentlyDeleted.items.map(x => x.item.title)), ['Wien Kurztrip'], 'R-7.10');
-  t.ist('danach offen', await p.textContent('.nb-title'), 'Australien');
+  t.ist('danach offen', await p.textContent('.ad-navigationbar-title'), 'Australien');
   // ‚Endgültig löschen‘ in ‚Zuletzt gelöscht‘ fragt; die Kachel bleibt blau während der Abfrage
   await t.schritt(p, '‚Zuletzt gelöscht‘ öffnen', async () => { await p.click('.ad-recentlydeleted-entry'); await p.waitForTimeout(400); });
   await t.schritt(p, 'Wien lange drücken', () => long('Wien'));

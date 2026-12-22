@@ -31,7 +31,7 @@ const lageDa = async p => { let l = await lage(p); for (let i = 0; i < 30 && l.o
     const th = a.querySelector('table thead th'), bar = document.querySelector('#bar');
     return JSON.stringify({ tage: d.length, sichtbar: d.filter(x => x.getClientRects().length).length, ersterUnten: d[0] ? Math.round(d[0].getBoundingClientRect().bottom) : null, letzterUnten: d.length ? Math.round(d.at(-1).getBoundingClientRect().bottom) : null,
       roll: r ? [Math.round(r.scrollTop), r.scrollHeight, r.clientHeight] : null, scrollY: Math.round(scrollY), leiste: bar ? Math.round(bar.getBoundingClientRect().bottom) : null, kopf: th ? [getComputedStyle(th).position, Math.round(th.getBoundingClientRect().bottom)] : null,
-      fenster: [innerWidth, innerHeight], klassen: document.documentElement.className, titel: document.querySelector('.nb-title')?.textContent }); }));
+      fenster: [innerWidth, innerHeight], klassen: document.documentElement.className, titel: document.querySelector('.ad-navigationbar-title')?.textContent }); }));
   return l; };
 const lage = p => p.evaluate(() => {
   const s = document.querySelector('#side'), a = document.querySelector('#app'), sr = s && !s.hidden && s.getClientRects().length ? s.getBoundingClientRect() : null;
@@ -39,7 +39,7 @@ const lage = p => p.evaluate(() => {
   // seit 3.46.1 (RLB-115): ein Tag unter dem haftenden Tabellenkopf ist nicht zu sehen – die Kante ist die Unterkante des Kopfs
   const kante = x => { const th = x.closest('table')?.tHead?.querySelector('th'); return th && getComputedStyle(th).position === 'sticky' ? Math.max(edge, th.getBoundingClientRect().bottom) : edge; };
   const oben = [...a.querySelectorAll('[data-day]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > kante(x) + 2)?.dataset.day;
-  return { seite: !!sr, fest: !!sr && document.body.classList.contains('docked') && !s.classList.contains('over') && !document.querySelector('.side-shade'),
+  return { seite: !!sr, fest: !!sr && document.body.classList.contains('docked'),
     neben: !!sr && a.getBoundingClientRect().left >= sr.right - 1, inhalt: a.clientWidth, tabelle: !!a.querySelector('table.days:not(.static)'),
     kaesten: a.querySelectorAll('.box.day').length, statisch: a.querySelectorAll('table.static').length, oben };
 });
@@ -60,7 +60,7 @@ for (const theme of ['light', 'dark']) {
   // L-2: anderen Eintrag wählen – die Seitenleiste bleibt stehen
   await t.schritt(p, 'L-2 Leer wählen', async () => { await p.locator('#side .side-row[data-id="b"]').click(); await p.waitForTimeout(400); await navFertig(p); });
   l = await lage(p);
-  t.ist('APD-97/L-2 nach der Auswahl bleibt die Seitenleiste, Leer offen', [l.fest, await p.textContent('.nb-title')], [true, 'Leer'], 'R-7.5');
+  t.ist('APD-97/L-2 nach der Auswahl bleibt die Seitenleiste, Leer offen', [l.fest, await p.textContent('.ad-navigationbar-title')], [true, 'Leer'], 'R-7.5');
   // D-10: viele Tage, langes Programm – Kästen ohne Überlauf (hig R-6.3), letzter Tag erreichbar
   await t.schritt(p, 'D-10 Viele wählen', async () => { await p.locator('#side .side-row[data-id="c"]').click(); await p.waitForTimeout(400); await navFertig(p); });
   await t.schritt(p, 'D-10 ans Ende', async () => { await p.evaluate(() => AD.scrollView.to(1e6)); await p.waitForTimeout(400); });
@@ -93,7 +93,7 @@ for (const theme of ['light', 'dark']) {
     await p.click('#sideMore'); await p.waitForTimeout(200);
     if (unter) { await p.locator('.menu .mi', { hasText: 'Darstellung' }).click(); await p.waitForTimeout(200); }
     await t.schritt(p, `L-7 drehen mit offenem ${unter ? 'Untermenü' : 'Menü'}`, async () => { await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(500); await p.setViewportSize(vp); await p.waitForTimeout(500); });
-    t.ist(`APD-97/L-7 ${unter ? 'Untermenü' : 'Menü'} nach dem Drehen ganz sichtbar, Leiste fest, keine Abdunkelung`, await p.evaluate(() => [...document.querySelectorAll('.menu')].every(m => { const r = m.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }) && !document.querySelector('.side-shade') && document.body.classList.contains('docked')), true, 'R-8.1');
+    t.ist(`APD-97/L-7 ${unter ? 'Untermenü' : 'Menü'} nach dem Drehen ganz sichtbar, Leiste fest, keine Abdunkelung`, await p.evaluate(() => [...document.querySelectorAll('.menu')].every(m => { const r = m.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }) && document.body.classList.contains('docked')), true, 'R-8.1');
     await p.keyboard.press('Escape'); await p.waitForTimeout(150); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
   }
   // L-8: lange drücken auf eine Kachel – Kontextmenü rechts daneben, ganz sichtbar

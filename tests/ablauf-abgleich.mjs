@@ -55,7 +55,7 @@ await at(iphone, '2026-10-12T12:00:00');
 await iphone.evaluate(() => { normalize(db); getTrip('x').days['2026-07-02'] = { program: 'B2' }; getTrip('y').title = 'Toskana neu'; save(); });
 
 // iPhone lädt das Backup vom iPad und gleicht ab
-await iphone.evaluate(() => { phoneList = true; render(); });
+await iphone.evaluate(() => { AD.splitview.show('primary', null, { animated: false }); });
 await iphone.waitForTimeout(200);
 check((await iphone.locator('#side .side-row', { hasText: 'Toskana neu' }).locator('.chg').textContent()) === 'geändert am 12.10.2026 um 12:00 · iPhone', 'Zeile ‚geändert am … · Gerät‘ fehlt oder falsch');
 await iphone.click('#sideMore'); await iphone.waitForTimeout(150);

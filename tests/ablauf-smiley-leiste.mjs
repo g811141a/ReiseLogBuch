@@ -54,7 +54,7 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer', 'iPad quer']) {
       s = await st();
       t.wahr(`${w}: Sprechblase zu, Fenster bleibt, Quelle frei, Fokus auf ihr (${JSON.stringify(s)})`, !s.pop && s.dlg && !s.on && s.fokus && s.stack === 'sheet', 'R-3.3');
     }
-    await p.evaluate(() => { AD.dlgDirty = () => false; document.getElementById('dlg').close(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { document.getElementById('dlg').close(); }); await p.waitForTimeout(500);
   }
   await p.close();
 }

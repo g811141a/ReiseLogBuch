@@ -94,7 +94,7 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
   await p.locator(`#side .side-row[data-id="${await p.evaluate(() => pickStartTrip().id)}"]`).click(); await p.waitForTimeout(300); await navFertig(p);
   await sucheAuf(p); await p.waitForTimeout(150); await p.fill('#search', 'Stadt'); await p.waitForTimeout(300);
   check(await p.evaluate(() => document.activeElement?.id === 'search'), 'iPhone: Suchfeld hat keinen Fokus');
-  const top0 = await p.locator('.pnav').evaluate(e => e.getBoundingClientRect().top);
+  const top0 = await p.locator('.ad-navigationbar').evaluate(e => e.getBoundingClientRect().top);
   const blocked = await p.evaluate(() => { const t = document.querySelector('#pdays') || document.getElementById('app'); // WebKit unter Linux kennt new Touch() nicht – dann ein touchmove-Ereignis ohne Touch-Liste (die App braucht nur das Ereignis).
     let ev; try { const touch = new Touch({ identifier: 1, target: t, clientX: 200, clientY: 500 }); ev = new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [touch], changedTouches: [touch] }); }
     catch { ev = new Event('touchmove', { bubbles: true, cancelable: true }); }
@@ -102,7 +102,7 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
   await p.waitForTimeout(100);
   check(blocked, 'iPhone: erstes Wischen bei offener Tastatur bewegt die Seite (R-2.1)');
   check(await p.evaluate(() => document.activeElement?.id !== 'search'), 'iPhone: Wischen bei offener Suche schließt die Tastatur nicht');
-  check(await p.locator('.pnav').evaluate(e => e.getBoundingClientRect().top) === top0, 'iPhone: Leiste bewegt sich');
+  check(await p.locator('.ad-navigationbar').evaluate(e => e.getBoundingClientRect().top) === top0, 'iPhone: Leiste bewegt sich');
   await p.close();
 }
 await t.ende(b);

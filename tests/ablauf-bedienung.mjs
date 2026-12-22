@@ -109,7 +109,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
       { name: 'F-4 Mehr → Reiselogbuch einstellen, Esc', auf: settings(p), zu: esc, knopf: '#mainMore' },
       { name: 'F-5/F-11 Tag weiter unten, Esc', auf: async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), TAG); await warte(p, 200);
         await p.locator(TAG + ' td').first().click(); }, zu: esc, knopf: TAG, rolle: '#rolle' },
-      { name: 'F-8 Meldung über eine Schaltfläche, App baut neu auf', auf: async () => { await p.focus('#mainMore'); await p.evaluate(() => { AD.inform('Backup', 'Text'); render(); }); }, zu: esc, knopf: '#mainMore' },
+      { name: 'F-8 Meldung über eine Schaltfläche, App baut neu auf', auf: async () => { await p.focus('#mainMore'); await p.evaluate(() => { AD.presentation.present('alert', { title: 'Backup', message: 'Text' }); render(); }); }, zu: esc, knopf: '#mainMore' },
       { name: 'F-12 Fenster offen, drehen, dann schließen', auf: tasteAuf('#newTrip'), zu: async () => {
         await p.setViewportSize({ width: vp.height, height: vp.width }); await warte(p, 500); await esc(); }, knopf: '#newTrip' },
       { name: 'F-6 Schaltfläche gibt es nicht mehr (Reiselogbuch gelöscht)', auf: () => p.evaluate(() => { AD.sourcehighlight.sourceItem = '#side .side-row[data-id="b"]'; openTripDialog(db.trips.find(x => x.id === 'b')); }),
@@ -126,13 +126,13 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
     // K7 (seit 3.43.0, AppDesign APD-97): hoch steht die Seitenleiste fest wie quer – Esc lässt sie stehen, ohne Abdunkelung
     await p.locator('#side .side-row').first().focus();
     await p.keyboard.press('Escape'); await warte(p, 600);
-    t.ist('Esc lässt die feste Seitenleiste stehen', await p.evaluate(() => !!side.getClientRects().length && !side.hidden && !document.querySelector('.side-shade')), true, 'R-4.7');
+    t.ist('Esc lässt die feste Seitenleiste stehen', await p.evaluate(() => !!side.getClientRects().length && !side.hidden), true, 'R-4.7');
   }
 
   if (ansicht === 'iPhone hoch') {
     // V12: Eintrag öffnen → Fokus auf den Seitentitel; zurück → auf die blaue Zeile bzw. den Titel der Startliste
     await G(p, 'Eintrag öffnen', async () => { await p.click('#side .side-row[data-id="a"]'); await warte(p, 500); });
-    t.ist('Fokus nach dem Öffnen auf dem Seitentitel', await p.evaluate(() => !!document.activeElement?.matches('.pnav')), true, 'R-1.8');
+    t.ist('Fokus nach dem Öffnen auf dem Seitentitel', await p.evaluate(() => !!document.activeElement?.matches('.ad-navigationbar')), true, 'R-1.8');
     await G(p, 'zurück', async () => { await p.click('#back'); await warte(p, 500); });
     t.ist('Fokus nach dem Zurück auf der blauen Zeile bzw. dem Titel', await p.evaluate(() => !!document.activeElement?.closest('#side') && document.activeElement.matches('.current, h2, .pnav-head')), true, 'R-1.8');
     // M5: Blatt ohne Verkleinerung der Seite

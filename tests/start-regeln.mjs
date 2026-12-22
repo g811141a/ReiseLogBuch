@@ -16,7 +16,7 @@ const BEENDET = [reise('c', 'Island', '2025-07-01', '2025-07-10'), reise('d', 'R
 const GEPLANT = [reise('b', 'Toskana', '2027-05-03', '2027-05-17')];
 const VIELE = Array.from({ length: 14 }, (_, i) => reise('v' + i, 'Reise ' + (i + 1), `${2026 - i}-06-01`, `${2026 - i}-06-10`));
 const SCHMAL = { viewport: { width: 600, height: 900 } };   // iPad im schmalen Fenster (Split View): iPhone-Aufbau, kein iPhone
-const START = '.pnav-title, .nb-title';                       // Merkmal eines geöffneten Reiselogbuchs (iPhone bzw. iPad)
+const START = '.ad-navigationbar-title';                       // Merkmal eines geöffneten Reiselogbuchs (iPhone bzw. iPad)
 
 const b = await t.browser();
 // seit 3.60.0 (AppDesign 5.0.0, APD-145/T-8): aus demselben Anfangsstand stehen nach dem Start dieselben Schlüssel und Daten im localStorage wie mit

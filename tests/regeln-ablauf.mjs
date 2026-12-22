@@ -116,7 +116,7 @@ for (const [w, h, scheme, dev] of [[1180, 820, 'light', 'iPad quer'], [393, 852,
     }
     // E1: Gesamtausgaben – Eingabetaste schließt die Tastatur, Betrag wird formatiert und gespeichert.
     if (await p.evaluate(() => AD.dlg.open)) { await p.evaluate(() => AD.dlg.close()); await p.waitForTimeout(200); }
-    if (w < 700 && await p.evaluate(() => phoneList)) { await p.locator('.irow, .side-row', { hasText: 'Australien' }).first().click(); await p.waitForTimeout(300); await navFertig(p); }
+    if (w < 700 && await p.evaluate(() => AD.splitview.topColumn === 'primary')) { await p.locator('.irow, .side-row', { hasText: 'Australien' }).first().click(); await p.waitForTimeout(300); await navFertig(p); }
     await p.locator('#kosten').scrollIntoViewIfNeeded(); await p.locator('#kosten').fill('');
     errs.push(...await checkEnterDone(p, { where, fields: [{ sel: '#kosten', text: '4850' }] }));
     const betrag = await p.evaluate(() => ({ v: document.getElementById('kosten').value, k: db.trips[0].kosten }));

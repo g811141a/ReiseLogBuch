@@ -32,10 +32,10 @@ check(await p.locator('#side.page').isVisible(), 'Start nicht in der Startliste'
 check(await p.locator('#side .side-row.current').count() === 0, 'Eintrag in der Startliste beim Start blau');
 await G('Startliste beim Start');
 await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await p.waitForTimeout(300); await navFertig(p);
-check(await p.locator('.pnav-title').textContent() === 'Australien', 'Laufendes Reiselogbuch öffnet nicht');
+check(await p.locator('.ad-navigationbar-title').textContent() === 'Australien', 'Laufendes Reiselogbuch öffnet nicht');
 check(await p.locator('#side').isHidden(), 'Seitenleiste sichtbar');
 check(await p.locator('#pdays .box.gap').count() === 1, 'erster offener Tag nicht markiert');
-check(await p.locator('.pnav .grp button[aria-label="Suchen"]').count() === 0, 'eigene Lupe in der Kapsel (seit 3.41.0 im Mehr-Menü, APD-91)');
+check(await p.locator('.ad-navigationbar .grp button[aria-label="Suchen"]').count() === 0, 'eigene Lupe in der Kapsel (seit 3.41.0 im Mehr-Menü, APD-91)');
 await G('Start');
 
 // Suche wie am iPad: ‚Suchen‘ im Mehr-Menü, Suchzeile unter der Leiste, ‚1 von n‘, ⌃ ⌄, ⓧ; x ‚Suche beenden‘ schließt
@@ -52,7 +52,7 @@ check(await p.locator('#search').count() === 0, 'Suche nicht beendet');
 
 // Großer Titel wandert beim Hochschieben in die Leiste
 await rolle(p, 0); await p.waitForTimeout(100);
-check(await p.locator('.pnav').evaluate(e => e.classList.contains('titled')), 'Name des Reiselogbuchs nicht in der Leiste');
+check(await p.locator('.ad-navigationbar').evaluate(e => e.classList.contains('titled')), 'Name des Reiselogbuchs nicht in der Leiste');
 check(await p.locator('.ltitle').count() === 0, 'großer Titel noch da');
 check(await p.locator('.meta.trip dt').first().textContent() === 'Reiseteilnehmer:', 'Bezeichnungen fehlen');
 await rolle(p, 0); await p.waitForTimeout(100);
@@ -130,7 +130,7 @@ await p.click('#dlgX'); await p.waitForTimeout(200);
 
 // Reiselogbuch öffnen und löschen → zurück zur Startliste (seit 3.59.0, RLB-126: ohne Abfrage nach ‚Zuletzt gelöscht‘)
 await row.click(); await p.waitForTimeout(250); await navFertig(p);
-check((await p.locator('.pnav-title').textContent()) === 'Toskana', 'Öffnen aus der Liste geht nicht');
+check((await p.locator('.ad-navigationbar-title').textContent()) === 'Toskana', 'Öffnen aus der Liste geht nicht');
 await p.click('#mainMore'); await p.locator('.menu .mi', { hasText: 'löschen' }).click(); await p.waitForTimeout(400);
 check(!(await p.locator('.pop').count()), 'Löschen fragt (soll ohne Abfrage nach ‚Zuletzt gelöscht‘, R-4.12)');
 check(!!(await db()).recentlyDeleted?.some(x => x.item.title === 'Toskana'), 'Toskana nicht in ‚Zuletzt gelöscht‘');
@@ -144,7 +144,7 @@ await p.fill('#fTitle', 'Island'); await p.fill('#fPeople', 'Anna');
 await p.fill('#fStart', '2027-07-01'); await p.fill('#fEnd', '2027-07-10');
 await p.locator('#transport button').first().click();
 await p.click('#dlgOk'); await p.waitForTimeout(300); await navFertig(p);   // seit 3.35.0: bei großer Schrift dauert der Aufbau länger
-check((await p.locator('.pnav-title').textContent()) === 'Island', 'Neues Reiselogbuch nicht geöffnet');
+check((await p.locator('.ad-navigationbar-title').textContent()) === 'Island', 'Neues Reiselogbuch nicht geöffnet');
 await G('Island angelegt');
 
 // Wechsel iPhone → iPad hoch → iPhone quer
@@ -157,7 +157,7 @@ await G('iPhone quer');
 await p.screenshot({ path: SHOT('iphone-3-quer.png') });
 // Backup laden: Text mit ‚Reiselogbüchern‘ und Zeilenumbruch; ‚Letztes Backup‘ bleibt das dieses Geräts
 await p.setViewportSize({ width: 393, height: 852 }); await p.waitForTimeout(200);
-await p.evaluate(() => { db.settings.lastBackup = new Date('2026-08-20T10:00:00').getTime(); save(); phoneList = true; render(); });
+await p.evaluate(() => { db.settings.lastBackup = new Date('2026-08-20T10:00:00').getTime(); save(); AD.splitview.show('primary', null, { animated: false }); render(); });
 const other = { settings: { lastBackup: new Date('2026-08-01T09:00:00').getTime() }, trips };
 await p.click('#sideMore'); await p.waitForTimeout(150);
 const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
@@ -169,5 +169,24 @@ await G('Abfrage Backup laden');
 await p.locator('.pop button', { hasText: 'Ersetzen' }).click(); await p.waitForTimeout(300);
 check((await db()).settings.lastBackup === new Date('2026-08-20T10:00:00').getTime(), 'Letztes Backup vom anderen Gerät übernommen');
 await p.close();
+}
+// APD-149/S-65 (seit 3.75.0, AppDesign 5.18.0, AD-Bean splitview): iPad-Fenster von 1180 auf 690 px und zurück, Eintrag offen – erst der iPhone-Aufbau mit dem
+// Eintrag, dann wieder beide Spalten; oben steht derselbe Tag (R-8.1)
+{
+  const p = await t.seite(b, 'iPad quer', { theme: 'light' });
+  await p.goto(APP);
+  await p.evaluate(t => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastTrip: 'b' }, trips: t })), trips);
+  await p.reload(); await p.waitForTimeout(400); await navFertig(p);
+  const stand = () => p.evaluate(() => [AD.isPhone(), AD.splitview.topColumn, !side.hidden, document.querySelector('.ad-navigationbar-title')?.textContent.trim()]);
+  const oben = () => p.evaluate(() => { const k = document.querySelector('#bar').getBoundingClientRect().bottom + (document.querySelector('table.days thead')?.offsetHeight || 0);
+    return [...document.querySelectorAll('#app [data-day]')].find(e => e.getBoundingClientRect().bottom > k + 4)?.dataset.day; });
+  await p.evaluate(() => { const e = document.querySelector('#app [data-day="2027-05-08"]'); AD.openAt(e); }); await p.waitForTimeout(300);
+  const tag = await oben();
+  t.ist('APD-149/S-65 breit: beide Spalten', await stand(), [false, 'secondary', true, 'Toskana'], 'R-8.1');
+  await t.schritt(p, 'APD-149/S-65 Fenster 690 px', async () => { await p.setViewportSize({ width: 690, height: 820 }); await p.waitForTimeout(600); await navFertig(p); });
+  t.ist('APD-149/S-65 schmal: iPhone-Aufbau mit dem Eintrag, derselbe Tag oben', [...await stand(), await oben()], [true, 'secondary', false, 'Toskana', tag], 'R-8.1');
+  await t.schritt(p, 'APD-149/S-65 Fenster 1180 px', async () => { await p.setViewportSize({ width: 1180, height: 820 }); await p.waitForTimeout(600); await navFertig(p); });
+  t.ist('APD-149/S-65 wieder breit: beide Spalten, derselbe Tag oben', [...await stand(), await oben()], [false, 'secondary', true, 'Toskana', tag], 'R-8.1');
+  await p.close();
 }
 await t.ende(b);

@@ -57,7 +57,7 @@ const lang = async (p, id) => { const bx = await p.locator(`#side .side-row[data
   await p.mouse.move(bx.x + 40, bx.y + bx.height / 2); await p.mouse.down(); await p.waitForTimeout(750); await p.mouse.up();
   await p.waitForSelector('.menu.kontext .mi', { timeout: 4000 }); await p.waitForTimeout(450); };
 const menuePunkt = async (p, text) => { await p.locator('.menu.kontext .mi', { hasText: text }).click(); await p.waitForTimeout(600); await navFertig(p); };
-const zurStartliste = async p => { if (await p.evaluate(() => AD.isPhone() && !phoneList)) { await p.click('#back'); await p.waitForTimeout(600); await navFertig(p); } };
+const zurStartliste = async p => { if (await p.evaluate(() => AD.isPhone() && AD.splitview.topColumn === 'secondary')) { await p.click('#back'); await p.waitForTimeout(600); await navFertig(p); } };
 const oeffne = async (p, id) => { await zurStartliste(p); await p.click(`#side .side-row[data-id="${id}"]`); await p.waitForTimeout(600); await navFertig(p); };
 const listeOben = p => p.evaluate(() => { const l = document.querySelector('#side .side-list'); l.scrollTop = 0; l.dispatchEvent(new Event('scroll')); });
 const auswahl = p => p.evaluate(() => getSelection().toString().trim());
@@ -117,7 +117,7 @@ if (teil('F-2')) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']
     else if (await p.evaluate(() => document.querySelector('#side')?.hidden)) await t.schritt(p, 'Seitenleiste einblenden', async () => { await p.click('#app [aria-label="Seitenleiste einblenden"]'); await p.waitForTimeout(600); await navFertig(p); });
     const lage = id => p.evaluate(id => ({ y: Math.round(document.querySelector(`#side .side-row[data-id="${id}"]`).getBoundingClientRect().top),
       cur: document.querySelector('#side .side-row.current')?.dataset.id || null, lock: !!document.querySelector('#app .lockpage'),
-      titel: document.querySelector('#app .nb-title, #app .pnav-title')?.textContent || '', liste: !!document.querySelector('#side.page') }), id);
+      titel: document.querySelector('#app .ad-navigationbar-title')?.textContent || '', liste: !!document.querySelector('#side.page') }), id);
     await t.schritt(p, 'P-120/F-2 Liste ganz nach oben rollen', async () => { await listeOben(p); await p.waitForTimeout(300); });
     const id = 'b', name = TRIPS.find(x => x.id === id).title;
     const vor = await lage(id);
@@ -156,7 +156,7 @@ if (teil('F-2')) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']
     };
     const lage = id => p.evaluate(id => ({ y: Math.round(document.querySelector(`#side .side-row[data-id="${id}"]`)?.getBoundingClientRect().top ?? -9999),
       cur: document.querySelector('#side .side-row.current')?.dataset.id || null, liste: !!document.querySelector('#side.page'),
-      titel: document.querySelector('#app .nb-title, #app .pnav-title')?.textContent || '', last: db.settings.lastTrip, n: db.trips.length }), id);
+      titel: document.querySelector('#app .ad-navigationbar-title')?.textContent || '', last: db.settings.lastTrip, n: db.trips.length }), id);
     await t.schritt(p, 'P-120/F-2 Start: unterstes aktiv, Liste ganz oben', start);
     const phone = await p.evaluate(() => AD.isPhone());
     let vor = await lage('d');
@@ -521,7 +521,7 @@ if (teil('P-124/F-2')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   try {
     await lade(p, { lastTrip: 'a' });
     await oeffne(p, 'a');
-    const on = () => p.evaluate(() => ({ fenster: [...document.querySelectorAll('dialog[open]')].map(d => d.id), on: [...document.querySelectorAll('#app .on, .nb .on')].map(e => e.id).sort() }));
+    const on = () => p.evaluate(() => ({ fenster: [...document.querySelectorAll('dialog[open]')].map(d => d.id), on: [...document.querySelectorAll('#app .on, .ad-navigationbar .on')].map(e => e.id).sort() }));
     for (const [knopf, art, name] of [['#shareBtn', 'ok', 'Teilen gesichert'], ['#pdfBtn', '', 'PDF'], ['#shareBtn', 'abbrechen', 'Teilen abgebrochen']]) {
       await t.schritt(p, `P-124/F-2 gesperrt: ${name}`, async () => { await p.evaluate(a => { window.__teilen = a || 'ok'; }, art); await p.click(knopf);
         await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(600); });

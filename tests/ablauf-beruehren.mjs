@@ -83,7 +83,7 @@ for (const [ansicht, theme, ruhig] of [['iPad quer', 'light', false], ['iPad que
       t.wahr(`APD-108/W-5 ${k.fehlt ? `Vorbereitung: ${k.fehlt} fehlt` : 'über den 📍-Link gewischt: der Link öffnet nicht'}`, !k.fehlt && k.wisch === 0, 'R-7.5');
       t.wahr('APD-108/W-5 über den 📍-Link gewischt: kein Fenster des Tages', !k.fenster, 'R-7.5');
       t.wahr(`APD-108/W-7 gleich danach kurz angetippt: der Link öffnet genau einmal (${k.tipp}-mal)`, k.tipp === 1, 'R-7.5');
-      if (await p.evaluate(() => AD.dlg.open)) { await p.evaluate(() => { AD.dlgDirty = () => false; AD.dlg.close(); }); await navFertig(p); }
+      if (await p.evaluate(() => AD.dlg.open)) { await p.evaluate(() => { AD.dlg.close(); }); await navFertig(p); }
     });
     // gesperrte Schaltfläche: Suche ohne Text – ‚Voriger Treffer‘ ist gesperrt
     // hell: abgedeckt durch Katalog highlight APD-135/T-4, Gegenprobe katalog:gesperrt (APD-135/B-3.3, APD-135/T-24)
@@ -101,7 +101,7 @@ for (const [ansicht, theme, ruhig] of [['iPad quer', 'light', false], ['iPad que
     if (dunkel) await t.schritt(p, 'Schaltfläche außerhalb der Leisten', async () => t.liste(await checkBeruehren(p, { knopf: '#dlg #suggest [data-s="0"]', where: 'Vorschlag im Fenster eines Tages' })));
     await t.schritt(p, 'Smiley anheben', async () => t.liste(await checkAnheben(p, { sel: '#dlg #moods [data-m]:first-child', feld: '#dlg #fComment', entfernen: true, where: 'Smiley-Leiste' })));
     t.wahr('nach den Prüfungen ist das Fenster des Tages noch offen', await p.evaluate(() => AD.dlg.open), 'R-3.6');
-    await p.evaluate(() => { AD.dlgDirty = () => false; AD.dlg.close(); }); await p.waitForTimeout(400); await navFertig(p);
+    await p.evaluate(() => { AD.dlg.close(); }); await p.waitForTimeout(400); await navFertig(p);
     t.wahr('APD-107/S-8 nach dem Schließen des Fensters bleibt kein Kreis des Smileys zurück', await p.evaluate(() => !document.querySelector('.lift-layer')), 'R-3.5');
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
   await p.close();

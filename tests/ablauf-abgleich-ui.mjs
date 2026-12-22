@@ -34,7 +34,7 @@ for (const fall of [8, 9, '9a', '9b', '9c']) {
   await at(ipad, '09:00'); await ipad.goto(APP); await ipad.evaluate(t => { if (AD.dlg.open) AD.dlg.close(); db.trips = normalize({ trips: t }).trips; save(); showTrip('x'); }, base);
   const start = await backup(ipad);
   await at(iphone, '09:05'); await iphone.goto(APP); await iphone.evaluate(() => { if (AD.dlg.open) AD.dlg.close(); });
-  await iphone.evaluate(() => { phoneList = true; render(); });
+  await iphone.evaluate(() => { AD.splitview.show('primary', null, { animated: false }); });
   await iphone.click('#sideMore'); await iphone.waitForTimeout(150);
   { const [ch] = await Promise.all([iphone.waitForEvent('filechooser'), iphone.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
     await ch.setFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(start) }); await iphone.waitForTimeout(300);

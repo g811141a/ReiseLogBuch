@@ -55,7 +55,7 @@ for (const [ansicht, px] of faelle) {
   await zu(p);
   // RLB-113/E-2, RLB-113/E-4: Kontextmenü der Zeile (Seitenleiste bzw. Startliste), das andere gedrückt
   if (phone) { await p.click('#back'); await p.waitForTimeout(400); await navFertig(p); }
-  else if (ansicht === 'iPad hoch') { await p.evaluate(() => { if (side.hidden) toggleSide(); }); await p.waitForTimeout(600); await navFertig(p); }
+  else if (ansicht === 'iPad hoch') { await p.evaluate(() => { if (side.hidden) AD.splitview.show('primary'); }); await p.waitForTimeout(600); await navFertig(p); }
   await t.schritt(p, 'RLB-113/E-2 Toskana lange drücken', () => lang(p, '#side .side-row[data-id="b"]'));
   t.ist('RLB-113/E-2 Kontextmenü', await menue(p), [NAME, 'Reiselogbuch sperren', 'Reiselogbuch löschen'], 'R-4.2');   // seit 3.58.0 mit ‚Reiselogbuch sperren‘ (RLB-125)
   t.wahr('RLB-113/E-6 Menüpunkte des Kontextmenüs ganz im Menü', await menueFrei(p), 'R-6.3');
@@ -65,7 +65,7 @@ for (const [ansicht, px] of faelle) {
   t.wahr('RLB-113/E-6 Titel ganz sichtbar (Kontextmenü)', await titelFrei(p, px > 0), 'R-6.3');
   await zu(p);
   // RLB-113/E-5: plus → ‚Neues Reiselogbuch‘ bleibt
-  if (ansicht === 'iPad hoch' && !(await p.locator('#newTrip').isVisible())) { await p.evaluate(() => { if (side.hidden) toggleSide(); }); await p.waitForTimeout(600); }
+  if (ansicht === 'iPad hoch' && !(await p.locator('#newTrip').isVisible())) { await p.evaluate(() => { if (side.hidden) AD.splitview.show('primary'); }); await p.waitForTimeout(600); }
   await t.schritt(p, 'RLB-113/E-5 plus', async () => { await p.click('#newTrip'); await p.waitForTimeout(400); await navFertig(p); });
   t.ist('RLB-113/E-5 Fenstertitel ‚Neues Reiselogbuch‘', await p.textContent('#dlg .dlg-head h3'), 'Neues Reiselogbuch');
   t.wahr('RLB-113/E-6 Titel ‚Neues Reiselogbuch‘ ganz sichtbar', await titelFrei(p, px > 0), 'R-6.3');

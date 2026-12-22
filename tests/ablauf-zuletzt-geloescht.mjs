@@ -51,7 +51,7 @@ const menueTexte = p => p.evaluate(() => [...document.querySelectorAll('.menu:no
 const zeile = id => `#side .side-row[data-id="${id}"]`;
 const kopf = p => p.evaluate(() => [side.querySelector('.side-head h2')?.textContent.trim() || '', side.querySelector('.side-head .ttl small')?.textContent.trim() || '']);
 const reihen = p => p.evaluate(() => [...side.querySelectorAll('.side-list [data-id]')].map(r => r.dataset.id).join());
-const titel = p => p.evaluate(() => document.querySelector('#app .nb-title, #app .pnav-title')?.textContent.trim() || '');
+const titel = p => p.evaluate(() => document.querySelector('#app .ad-navigationbar-title')?.textContent.trim() || '');
 const kachelZl = p => p.evaluate(() => { const e = side.querySelector('.ad-recentlydeleted-entry'); if (!e) return null;
   return { letzte: e.parentElement.lastElementChild === e, zahl: e.querySelector('.ad-recentlydeleted-count')?.textContent.trim() }; });
 // RLB-133 (seit 3.61.0): keine Kachel der Liste blau (Klasse on, R-3.3) – die gewählte in ‚Zuletzt gelöscht‘ trägt current, nicht on
@@ -96,7 +96,7 @@ const b = await t.browser();
     t.ist('RLB-126/T-1 Australien ist offen', await titel(p), 'Australien', 'R-7.10');
     await t.schritt(p, 'RLB-126/T-1 Mehr → ‚Reiselogbuch löschen‘', () => loeschenMehr(p));
     await geloescht(p, 'a', 'aus Mehr');
-    t.ist('RLB-126/T-1 danach die Startreise (pickStartTrip)', await p.evaluate(() => [currentTripId === pickStartTrip()?.id, document.querySelector('.nb-title')?.textContent.trim() === getTrip(currentTripId)?.title]), [true, true], 'R-7.10');
+    t.ist('RLB-126/T-1 danach die Startreise (pickStartTrip)', await p.evaluate(() => [currentTripId === pickStartTrip()?.id, document.querySelector('.ad-navigationbar-title')?.textContent.trim() === getTrip(currentTripId)?.title]), [true, true], 'R-7.10');
     t.wahr(`RLB-126/T-1 Ansage für VoiceOver nach dem Löschen (${await ansage(p, 200)})`, /‚Australien‘ nach ‚Zuletzt gelöscht‘ verschoben/.test(await ansage(p) || ''), 'R-1.8');
     const aktiv = await p.evaluate(() => currentTripId), aktivTitel = await titel(p);
     // RLB-126/T-1 aus dem Kontextmenü und mit Wischen: ein anderes als das aktive – die Liste bleibt stehen, das aktive bleibt
@@ -118,7 +118,7 @@ const b = await t.browser();
     t.ist('RLB-126/T-3 Seitenleiste nicht breiter; Backup-Kachel bzw. Offline-Zeile unten (R-1.5)', await p.evaluate(w => { const f = side.querySelector('.side-foot'), l = side.querySelector('.side-list');
       return [side.offsetWidth <= w + 1, !!f && l.compareDocumentPosition(f) === Node.DOCUMENT_POSITION_FOLLOWING && f.getBoundingClientRect().bottom >= l.getBoundingClientRect().bottom - 1]; }, breite), [true, true], 'R-1.5');
     // RLB-126/T-4 iPad: das zuletzt gelöschte gleich offen – nur die Vorschau mit Hinweis
-    const vorschau = () => p.evaluate(() => ({ offen: deletedOpen, blau: side.querySelector('.side-row.current')?.dataset.id || null, titel: document.querySelector('#app .nb-title, #app .pnav-title')?.textContent.trim(),
+    const vorschau = () => p.evaluate(() => ({ offen: deletedOpen, blau: side.querySelector('.side-row.current')?.dataset.id || null, titel: document.querySelector('#app .ad-navigationbar-title')?.textContent.trim(),
       hinweis: !!document.querySelector('#app .ad-recentlydeleted-notice .ad-recentlydeleted-restore'), seite: !!document.querySelector('#app .lockpage .rt'),
       ohne: !document.querySelector('#app #mainMore, #app #shareBtn, #app #pdfBtn, #app table.days, #app #pdays, #app textarea, #app input') }));
     t.ist('RLB-126/T-4 iPad: das zuletzt gelöschte (Ostsee) gleich offen, blau; nur die Vorschau mit Hinweis, keine Felder, kein Mehr, keine Ausgabe',
@@ -186,7 +186,7 @@ const b = await t.browser();
     await t.schritt(p, 'RLB-126/T-5 ‚Wiederherstellen‘ (Toskana)', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(400); await ruhig(p); });
     t.ist('RLB-126/T-5 Toskana offen, Seitenleiste ‚Reiselogbücher‘, unter 2027, ‚geändert am …‘, aus deleted entfernt', await p.evaluate(t0 => {
       const r = side.querySelector('.side-row[data-id="b"]'); let h = r?.previousElementSibling; while (h && !h.matches('.side-sec')) h = h.previousElementSibling;
-      return [currentTripId, document.querySelector('.nb-title')?.textContent.trim(), side.querySelector('.side-head h2')?.textContent.trim(), h?.textContent.trim(),
+      return [currentTripId, document.querySelector('.ad-navigationbar-title')?.textContent.trim(), side.querySelector('.side-head h2')?.textContent.trim(), h?.textContent.trim(),
         /^geändert am /.test(r?.querySelector('.chg')?.textContent || ''), getTrip('b')?.changedAt >= t0, db.deleted.some(x => x.id === 'b'), !!document.querySelector('#app .ad-recentlydeleted-notice')]; }, t0),
       ['b', 'Toskana', 'Reiselogbücher', '2027', true, true, false, false], 'R-7.10');
     t.ist('RLB-126/T-2 nach dem Wiederherstellen: ‚2‘', await kachelZl(p), { letzte: true, zahl: '2' }, 'R-7.10');
@@ -284,18 +284,18 @@ const b = await t.browser();
     await t.schritt(p, 'RLB-126/T-1 Australien öffnen', async () => { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); });
     await t.schritt(p, 'RLB-126/T-1 Mehr → ‚Reiselogbuch löschen‘', () => loeschenMehr(p));
     await geloescht(p, 'a', 'iPhone aus Mehr');
-    t.ist('RLB-126/T-1 iPhone: danach die Startliste', await p.evaluate(() => [phoneList, side.classList.contains('page'), side.querySelector('.side-head h2')?.textContent.trim()]), [true, true, 'Reiselogbücher'], 'R-7.10');
+    t.ist('RLB-126/T-1 iPhone: danach die Startliste', await p.evaluate(() => [AD.splitview.topColumn === 'primary', side.classList.contains('page'), side.querySelector('.side-head h2')?.textContent.trim()]), [true, true, 'Reiselogbücher'], 'R-7.10');
     t.ist('RLB-126/T-2 iPhone: Kachel ‚Zuletzt gelöscht‘ als letzte mit ‚1‘', await kachelZl(p), { letzte: true, zahl: '1' }, 'R-7.10');
     await t.schritt(p, 'RLB-126/T-3 iPhone: ‚Zuletzt gelöscht‘ antippen', () => oeffneZl(p));
     t.ist('RLB-126/T-3 iPhone: eigene Seite ‚Zuletzt gelöscht‘, nichts gewählt', [await kopf(p), await p.evaluate(() => [deletedOpen, !!side.querySelector('.side-row.current')])], [['Zuletzt gelöscht', '1 Reiselogbuch'], [null, false]], 'R-7.10');
-    const seite = () => p.evaluate(() => [document.querySelector('#app #back')?.getAttribute('aria-label') || null, document.querySelector('#app .pnav-title')?.textContent.trim() || null,
+    const seite = () => p.evaluate(() => [document.querySelector('#app #back')?.getAttribute('aria-label') || null, document.querySelector('#app .ad-navigationbar-title')?.textContent.trim() || null,
       !!document.querySelector('#app .ad-recentlydeleted-notice .ad-recentlydeleted-restore'), !document.querySelector('#app #mainMore, #app #shareBtn, #app #pdfBtn')]);
     await t.schritt(p, 'RLB-126/T-4 iPhone: Australien antippen', async () => { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-4 iPhone: eigene Seite mit ‹ ‚Zuletzt gelöscht‘, Hinweis, ohne Mehr und Ausgabe', await seite(), ['Zuletzt gelöscht', 'Australien', true, true], 'R-7.10');
     await t.schritt(p, 'RLB-126/T-4 iPhone: ‹', async () => { await p.click('#back'); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-4 iPhone: ‹ führt zur Liste ‚Zuletzt gelöscht‘', (await kopf(p))[0], 'Zuletzt gelöscht', 'R-7.5');
     await t.schritt(p, 'RLB-126/T-4 iPhone: wieder Australien', async () => { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); });
-    // auf dem Hinweis (die Vorschau selbst rollt seitlich – dort gehört das Wischen ihr, wie bei einem gesperrten, RLB-125/T-11)
+    // auf dem Hinweis (die Vorschau selbst rollt seitlich – dort gehört das Wischen ihr, wie bei einem gesperrten, RLB-125/T-11; am linken Rand geht es zurück, APD-155)
     await t.schritt(p, 'RLB-126/T-4 iPhone: zurückwischen (auf dem Hinweis)', async () => { const { width: w } = p.viewportSize();
       const y = await p.evaluate(() => { const r = document.querySelector('#app .ad-recentlydeleted-text').getBoundingClientRect(); return r.top + r.height / 2; });
       await mausWieFinger(p); await mausKlickSpaet(p);
@@ -324,9 +324,113 @@ const b = await t.browser();
     // RLB-126/T-5 iPhone: Wiederherstellen aus der Vorschau öffnet das Reiselogbuch (die Liste ‚Zuletzt gelöscht‘ ist schon offen, RLB-133/T-1)
     await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p);
     await t.schritt(p, 'RLB-126/T-5 iPhone: ‚Wiederherstellen‘', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(500); await ruhig(p); });
-    t.ist('RLB-126/T-5 iPhone: Australien offen (Kästen), nicht mehr gelöscht', await p.evaluate(() => [phoneList, currentTripId, document.querySelector('#app .pnav-title')?.textContent.trim(), !!document.querySelector('#app #pdays'), recentlyDeleted.items.length]),
+    t.ist('RLB-126/T-5 iPhone: Australien offen (Kästen), nicht mehr gelöscht', await p.evaluate(() => [AD.splitview.topColumn === 'primary', currentTripId, document.querySelector('#app .ad-navigationbar-title')?.textContent.trim(), !!document.querySelector('#app #pdays'), recentlyDeleted.items.length]),
       [false, 'a', 'Australien', true, 0], 'R-7.10');
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+  await p.close();
+}
+
+// ---------- Breite der Seitenleiste (APD-149/S-54 bis APD-149/S-56, seit 3.75.0, AppDesign 5.18.0, APD-156, R-7.1) ----------
+// ein langer Titel macht die Hauptliste breit, in ‚Zuletzt gelöscht‘ steht nur ein kurzer: Seitenleiste und Inhalt behalten ihre Breite, bei Text 17, 33 und 53;
+// gedreht wird sie auf Mindest- und Höchstwert begrenzt, zurück in der Hauptliste wieder gemessen. Rot gegen 3.74.0 (420 auf 340 px)
+for (const ansicht of ['iPad quer', 'iPad hoch']) {
+  const p = await t.seite(b, ansicht, { theme: 'light' });
+  try {
+    await lade(p, TRIPS.map(x => x.id === 'a' ? { ...x, title: 'Australien, Neuseeland, Tasmanien und die Fidschi-Inseln im Frühling' } : x));
+    await t.schritt(p, 'APD-149/S-54 Ostsee löschen', () => loeschenKontext(p, 'd'));
+    const breiten = () => p.evaluate(() => [side.getBoundingClientRect().width, document.querySelector('#rolle').getBoundingClientRect().width]);
+    const gleich = (a, b) => a.every((x, i) => Math.abs(x - b[i]) <= 0.5);
+    const zurueck = async () => { await p.click('#side .ad-recentlydeleted-back'); await p.waitForTimeout(400); await ruhig(p); };
+    for (const [nr, stufe] of [['S-54', ''], ['S-55', 'ax2'], ['S-55', 'ax5']]) {
+      if (stufe) { await textGroesseSetzen(p, stufe); await p.waitForTimeout(400); await ruhig(p); }
+      const vor = await breiten();
+      await t.schritt(p, `APD-149/${nr} ‚Zuletzt gelöscht‘ öffnen ${stufe}`, () => oeffneZl(p));
+      const offen = await breiten();
+      t.wahr(`APD-149/${nr} ${stufe} ‚Zuletzt gelöscht‘: Breite von Seitenleiste und Inhalt bleibt (${vor.join(' / ')} → ${offen.join(' / ')})`, gleich(vor, offen), 'R-7.1');
+      t.ist(`APD-149/${nr} ${stufe} nichts ragt aus der Seitenleiste`, await p.evaluate(() => { const r = side.getBoundingClientRect();
+        return [...side.querySelectorAll('.side-list *, .side-head *')].filter(e => e.getClientRects().length && e.getBoundingClientRect().right > r.right + 1).length; }), 0, 'R-6.3');
+      await t.schritt(p, `APD-149/${nr} zurück ${stufe}`, zurueck);
+      const nach = await breiten();
+      t.wahr(`APD-149/${nr} ${stufe} zurück: Breite wie vorher (${vor.join(' / ')} → ${nach.join(' / ')})`, gleich(vor, nach), 'R-7.1');
+    }
+    await textGroesseSetzen(p, 'l'); await p.waitForTimeout(400); await ruhig(p);
+    const vorher = await breiten(), vp = p.viewportSize();
+    await t.schritt(p, 'APD-149/S-56 ‚Zuletzt gelöscht‘ öffnen und drehen', async () => { await oeffneZl(p); await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(700); await ruhig(p); });
+    const [w, min, max] = await p.evaluate(() => { const c = getComputedStyle(side), z = document.createElement('div'); z.style.cssText = `position:absolute;visibility:hidden;width:${c.maxWidth}`; document.body.append(z);
+      const m = z.getBoundingClientRect().width; z.remove(); return [side.getBoundingClientRect().width, parseFloat(c.minWidth), m]; });
+    t.wahr(`APD-149/S-56 gedreht: Breite ${w} zwischen ${min} und ${max}`, w >= min - 0.5 && w <= max + 0.5, 'R-8.1');
+    await t.schritt(p, 'APD-149/S-56 zurück zur Hauptliste', zurueck);
+    const haupt = await breiten();
+    await t.schritt(p, 'APD-149/S-56 zurückdrehen', async () => { await p.setViewportSize(vp); await p.waitForTimeout(700); await ruhig(p); });
+    const ende = await breiten();
+    t.wahr(`APD-149/S-56 zurückgedreht: wie am Anfang (${vorher.join(' / ')} → ${ende.join(' / ')}; gedreht ${haupt[0]})`, gleich(vorher, ende), 'R-8.1');
+  } catch (e) { t.fehler('R-7.1', `APD-149/S-54 Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+  await p.close();
+}
+
+// ---------- Zurückwischen vom linken Rand über der Vorschau (APD-155/T-1 bis APD-155/T-6, seit 3.75.0, AppDesign 5.18.0, R-7.5) ----------
+// Die Vorschau (.lockpage) rollt am iPhone seitlich: in den 24 px am linken Rand geht der Finger zurück bzw. holt am iPad die Seitenleiste, weiter innen rollt sie.
+// Die Karte beginnt bei 16 px – 12 px liegt noch auf der Seite daneben, 20 px schon auf ihr (dort rot gegen 3.74.0). Mit der Maus wie mit dem Finger in beiden
+// Browsern, in Chromium dazu mit echten Berührungen: nur dort rollt der Browser den Inhalt wirklich mit. Gegenprobe zuletzt:edge (Rand 100 px)
+for (const ansicht of ['iPhone hoch', 'iPad hoch', 'iPad quer']) {
+  const p = await t.seite(b, ansicht, { theme: 'light' }), phone = ansicht.startsWith('iPhone');
+  try {
+    await lade(p);
+    await t.schritt(p, 'APD-155 Australien löschen und ansehen', async () => { await loeschenKontext(p, 'a'); await oeffneZl(p);
+      if (phone) { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); } });
+    const y = await p.evaluate(() => { const r = document.querySelector('.lockpage').getBoundingClientRect(); return Math.round(Math.min(r.top + r.height / 2, innerHeight * 0.7)); });
+    const lage = () => p.evaluate(() => [AD.splitview.topColumn, AD.splitview.displayMode, Math.round(document.querySelector('.lockpage')?.scrollLeft ?? -1)]);
+    // wege: Punkte [dx, dy] nach dem Aufsetzen bei x0, je in 12 kleinen Schritten
+    const punkte = (x0, wege) => { const l = []; let [x, z] = [x0, y]; for (const [dx, dy] of wege) { for (let i = 1; i <= 12; i++) l.push([x + dx * i / 12, z + dy * i / 12]); x += dx; z += dy; } return l; };
+    const maus = async (x0, ...wege) => { await mausWieFinger(p); await mausKlickSpaet(p); await p.mouse.move(x0, y); await p.mouse.down();
+      for (const [x, z] of punkte(x0, wege)) { await p.mouse.move(x, z); await p.waitForTimeout(16); }
+      await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(600); await ruhig(p); await mausKlickSpaet(p, false); };
+    const finger = async (x0, ...wege) => { const cdp = await p.context().newCDPSession(p), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+      await touch('touchStart', [{ x: x0, y }]);
+      for (const [x, z] of punkte(x0, wege)) { await touch('touchMove', [{ x: Math.round(x), y: Math.round(z) }]); await p.waitForTimeout(16); }
+      await p.waitForTimeout(150); await touch('touchEnd', []); await cdp.detach(); await p.waitForTimeout(600); await ruhig(p); };
+    const arten = t.browserName === 'chromium' ? [['Maus', maus], ['Berührung', finger]] : [['Maus', maus]];
+    if (!phone) {
+      // am iPad passt die Vorschau in den Platz; breiter gemacht rollt sie auch dort
+      for (const breit of [false, true]) for (const [art, zieh] of arten) {
+        const was = `APD-155/T-6 ${breit ? 'Vorschau rollt seitlich' : 'Vorschau passt'}, ${art}`;
+        await t.schritt(p, `${was}: Seitenleiste aus`, async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await ruhig(p); });
+        await p.evaluate(an => { document.querySelector('.lockpage .rt').style.minWidth = an ? '1600px' : ''; }, breit);
+        t.ist(`${was}: rollt seitlich`, await p.evaluate(() => { const l = document.querySelector('.lockpage'); return l.scrollWidth > l.clientWidth + 1; }), breit, 'R-7.5');
+        await zieh(20, [400, 0]);
+        t.ist(`${was}: vom Rand kommt die Seitenleiste herein, die Vorschau rollt nicht`, (await lage()).slice(1), ['twoBesideSecondary', 0], 'R-7.5');
+      }
+    } else {
+      const wieder = async () => { if ((await lage())[0] === 'primary') { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); } };
+      for (const [art, zieh] of arten) {
+        for (const x0 of [12, 20]) {
+          await t.schritt(p, `APD-155/T-1 ${art}: ab ${x0} px nach rechts wischen`, () => zieh(x0, [270, 0]));
+          t.ist(`APD-155/T-1 ${art}: ab ${x0} px zurück zur Liste ‚Zuletzt gelöscht‘`, [(await lage())[0], (await kopf(p))[0]], ['primary', 'Zuletzt gelöscht'], 'R-7.5');
+          await wieder();
+        }
+        await p.evaluate(() => { document.querySelector('.lockpage').scrollLeft = 200; }); await p.waitForTimeout(150);
+        await zieh(20, [270, 0]);
+        t.ist(`APD-155/T-2 ${art}: Vorschau nach rechts gerollt, vom Rand trotzdem zurück`, (await lage())[0], 'primary', 'R-7.5');
+        await wieder();
+        await p.evaluate(() => { document.querySelector('.lockpage').scrollLeft = 200; }); await p.waitForTimeout(150);
+        await zieh(60, [270, 0]);
+        const innen = await lage();
+        t.ist(`APD-155/T-3 ${art}: ab 60 px kein Zurück`, innen[0], 'secondary', 'R-7.5');
+        if (art === 'Berührung') t.wahr(`APD-155/T-3 Berührung: ab 60 px rollt die Vorschau (200 → ${innen[2]} px)`, innen[2] >= 0 && innen[2] < 100, 'R-7.5');
+        await wieder();
+        const oben = () => p.evaluate(() => Math.round(document.querySelector('#rolle').scrollTop)), vor = await oben();
+        await zieh(20, [4, -160]);
+        t.ist(`APD-155/T-4 ${art}: am Rand senkrecht kein Zurück`, (await lage())[0], 'secondary', 'R-7.5');
+        if (art === 'Berührung') t.wahr(`APD-155/T-4 Berührung: die Seite rollt (${vor} → ${await oben()} px)`, await oben() > vor + 40, 'R-7.5');
+        await p.evaluate(() => { document.querySelector('#rolle').scrollTop = 0; }); await p.waitForTimeout(200);
+        await wieder();
+        await p.evaluate(() => { document.querySelector('.lockpage').scrollLeft = 0; });
+        await zieh(20, [30, 0], [-26, 0]);
+        t.ist(`APD-155/T-5 ${art}: 30 px und zurückgezogen – federt zurück, nichts verschoben`, [...await lage(), await p.evaluate(() => getComputedStyle(app).transform)], ['secondary', 'twoBesideSecondary', 0, 'none'], 'R-7.5');
+        await wieder();
+      }
+    }
+  } catch (e) { t.fehler('R-7.5', `APD-155 Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
   await p.close();
 }
 
