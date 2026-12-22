@@ -7,9 +7,9 @@
 // doppelte Anführungszeichen, Löschen am Ende von Menüs und ob die auslösende Schaltfläche blau bleibt.
 // Bewusste Abweichungen (Abschnitt 16) werden nicht gezählt. Ergebnis: Abweichungsliste, Exit-Code 1 bei Funden.
 import * as pw from 'playwright';
-import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
-import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
-import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
+import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
 
 const APP = new URL('../index.html', import.meta.url).href;
 const long = 'a'.repeat(100); // R-6.3: zu lange Wörter müssen im Wort umbrechen
@@ -67,7 +67,7 @@ async function sideMany(p, M) {
   await kontext(ids.at(-1)); await M('APD-154 Kontextmenü an der untersten Kachel'); await zu();   // APD-154/T-3
 }
 
-const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a', '#app .lockpage a'] });
+const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a', '#app .lockpage a'] });
 const { measure, note } = hig;
 
 // Seit 3.57.6 (AppDesign APD-135/Z-7, C-29): hig meldet seine Ansichten für --abdeckung (t.ort je Seite, t.abdeckung() am Ende)

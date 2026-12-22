@@ -14,9 +14,9 @@
 // Seit 3.73.1 (AppDesign arbeit/APD-142 0061 Betragsfeld Testfall-Liste.md): APD-142/T-41 bis T-45 Betrag vorn und in der Mitte ändern (editMoney),
 // Gesamtausgaben und Preis, alle Ansichten.
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
-import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
-import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-preis-km', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 // 24.–28.08.: Quartier A 3 Nächte (Preis 300), Quartier B 2 Nächte (Preis 200); 29.08. Quartier C ohne Preis; km an 3 Tagen, ein Tag nur km
 const days = {
@@ -304,7 +304,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
     if (ansicht === 'iPhone hoch') {
       // RLB-122/B-4: Vorschau (volle Seitenbreite, wischbar) und Ausgabe in einem schmalen Blatt (230 px) – Text unverändert, Umbruch nur nach ‚·‘
       await t.schritt(p, 'RLB-122/B-4 Vorschau', async () => { await p.click('#shareBtn'); await p.waitForTimeout(200); await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForTimeout(500); });
-      t.liste(await checkAufzaehlung(p, { sel: '.dlg-body.preview .rt .stats td:has(.ict)', groessen: ['l'], texte: soll, fenster: false, where: `${t.ort} Vorschau` }));
+      t.liste(await checkAufzaehlung(p, { sel: '.dlg-body.ad-quicklook .rt .stats td:has(.ict)', groessen: ['l'], texte: soll, fenster: false, where: `${t.ort} Vorschau` }));
       await zu(p);
       await p.evaluate(() => { const d = document.createElement('div'); d.id = 'gpAus'; d.style.cssText = 'position:absolute;left:0;top:0;width:230px;background:#fff';
         d.innerHTML = `<style>${OUTPUT_CSS}</style>${outputBody(db.trips[0], 1, nowStamp())}`; document.body.append(d); });
@@ -399,8 +399,8 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
       await zeige(p, 'c');
       await t.schritt(p, 'RLB-121/M-16 Vorschau', async () => { await p.click('#shareBtn'); await p.waitForTimeout(200); await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForTimeout(500); });
       const td = sel => p.evaluate(sel => [...document.querySelectorAll(sel)].filter(x => /^(Teuerste|Günstigste) Quartiere:$/.test(x.textContent)).map(x => x.nextElementSibling.textContent.split('\u00a0· ')), sel);
-      t.ist('RLB-121/M-16 Vorschau: dieselben Zeilen wie in der App', await td('.dlg-body.preview .rt .stats td'), SOLL.c, 'R-6.2');
-      t.liste(await checkAufzaehlung(p, { sel: '.dlg-body.preview .rt .stats td:has(.az-n)', groessen: ['l'], fenster: false, where: `${t.ort} Vorschau` }));
+      t.ist('RLB-121/M-16 Vorschau: dieselben Zeilen wie in der App', await td('.dlg-body.ad-quicklook .rt .stats td'), SOLL.c, 'R-6.2');
+      t.liste(await checkAufzaehlung(p, { sel: '.dlg-body.ad-quicklook .rt .stats td:has(.az-n)', groessen: ['l'], fenster: false, where: `${t.ort} Vorschau` }));
       await zu(p);
       for (const w of [718, 230]) {
         await p.evaluate(w => { const d = document.createElement('div'); d.id = 'gpAus'; d.style.cssText = `position:absolute;left:0;top:0;width:${w}px;background:#fff`;

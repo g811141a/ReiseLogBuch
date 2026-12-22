@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.16.1/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.17.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -104,20 +104,6 @@
   html.ts-um .ln .m { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 
   .qrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-  .dlg-body.preview { margin: 0; padding: 24px; background: #fff; color: #000; color-scheme: light; }
-  /* Vorschau in voller Seitenbreite (wie die Ausgabe) – ist das Fenster schmaler (iPad hoch, iPhone),
-     wischt man seitlich, statt dass Wörter zerreißen oder Inhalte über die Tabelle hinausragen */
-  .dlg-body.preview { overflow: auto; }
-  .dlg-body.preview .rt { min-width: 960px; }
-  html.phone .dlg-body.preview { padding: 16px; }
-
-  #printout { display: none; }
-  @media print {
-    @page { size: A4 landscape; margin: 12mm; }
-    html, body, body.docked { background: #fff !important; color: #000; padding: 0 !important; margin: 0; }
-    #app, #side, .side-shade, dialog, .fab { display: none !important; }
-    #printout { display: block; }
-  }
   /* RLB-125 (seit 3.58.0): Reiselogbuch sperren – Schloss vor dem Titel der Kachel, so hoch wie die Großbuchstaben, mittig, in der Farbe des Titels
      (J-9); gesperrt statt der Tabelle nur die Vorschau als Seite mit Hinweis (J-5 bis J-8). */
   #side .side-row .lk { display: inline-block; width: .76em; height: .76em; vertical-align: -.05em; margin-right: .3em; }
@@ -153,22 +139,21 @@
   <button id="toTop" aria-label="Nach oben"></button>
   <button id="toEnd" aria-label="Ans Ende"></button>
 </div>
-<div id="printout"></div>
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.16.1/ui.js"></script>
+<script src="../AppDesign/fassung/5.17.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.73.1';
-const APP_BUILT = '22.12.2026 um 09:19';
+const APP_VERSION = '3.74.0';
+const APP_BUILT = '22.12.2026 um 09:43';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.16.1';
+const AD_NEEDED = '5.17.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -176,7 +161,6 @@ const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VE
 const app = document.getElementById('app');
 const side = document.getElementById('side');
 const fab = document.getElementById('fab');
-const printout = document.getElementById('printout');
 
 const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const WEEKDAYS_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -959,7 +943,7 @@ function renderLocked(trip) {
         <button type="button" class="round li-x" id="lockHide" aria-label="Hinweis ausblenden">${AD.ic('x')}</button>
       </div></div>` : ''}
       <p class="lockcap">Vorschau · ${AD.esc(outputName(trip, version))}</p>
-      <div class="lockpage"><style>${OUTPUT_CSS.replace(/\bbody\b/g, '#app .lockpage')}#app .lockpage { margin: 0; }</style>${outputBody(trip, version, nowStamp())}</div>
+      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version, nowStamp())}</div>
     </div>`);
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   fab.hidden = false;
@@ -999,7 +983,7 @@ function renderDeleted(x) {
     <div class="rolle" id="rolle">
       <div class="lockbar">${recentlyDeleted.noticeHtml(x.id)}</div>
       <p class="lockcap">Vorschau · ${AD.esc(outputName(trip, version))}</p>
-      <div class="lockpage"><style>${OUTPUT_CSS.replace(/\bbody\b/g, '#app .lockpage')}#app .lockpage { margin: 0; }</style>${outputBody(trip, version, nowStamp())}</div>
+      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version, nowStamp())}</div>
     </div>`);
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   fab.hidden = false;
@@ -1290,15 +1274,9 @@ commands
     execute: x => deleteTrip(x.trip) })   // RLB-126/J-2: ohne Abfrage
   .add({ id: 'view.allDays', label: 'Alle Tage', icon: 'list-chevrons-up-down', validate: () => ({ state: db.settings.hideEmpty ? 'off' : 'on' }), execute: () => setHide(false) })
   .add({ id: 'view.recordedDays', label: 'Nur erfasste Tage', icon: 'fold-vertical', validate: () => ({ state: db.settings.hideEmpty ? 'on' : 'off' }), execute: () => setHide(true) })
-  .add({ id: 'output.preview', label: 'Vorschau', icon: 'eye', execute: x => openPreview(x.trip) })
-  .add({ id: 'output.html', label: 'HTML', icon: 'file-code', subtitle: 'Im Teilen-Menü ‚In Dateien sichern‘ wählen', execute: x => exportHtml(x.trip, 'output.html') })
-  // seit 3.55.1 (RLB-124/W-1): iOS 27 übergeht print() in der App vom Home-Bildschirm (Versuch AppDesign/arbeit/RLB-124) – Hinweis, Funktion unverändert
-  .add({ id: 'output.pdf', label: 'PDF (mit iOS 27 zurzeit nicht möglich)', shortTitle: 'PDF', icon: 'file-text', subtitle: 'Im Drucken-Menü Teilen, dann ‚In Dateien sichern‘',
-    execute: x => exportPdf(x.trip) })
-  .add({ id: 'output.share', label: 'Teilen', icon: 'share', execute: x => exportHtml(x.trip, 'output.share') })
   // Mehr-Menü der Hauptansicht: zuerst ‚Suchen‘ mit Strich darunter (seit 3.41.0, AppDesign APD-91); ‚Darstellung‘ steht seit 3.41.0 im Menü der Seitenleiste (RLB-108)
   .menu('more', [[{ items: () => AD.searchMenuItems(() => tripSearch.present()) }, 'view.allDays', 'view.recordedDays'], ['trip.settings', 'trip.lock'], ['trip.delete']], { label: 'Mehr', icon: 'ellipsis' })
-  // Teilen-Menü: Vorschau, HTML, PDF; darunter Zahl der erfassten Tage und Dateiname
+  // Teilen-Menü: Vorschau, HTML, PDF (Befehle der AD-Bean quicklook, seit 3.74.0); darunter Zahl der erfassten Tage und Dateiname
   .menu('output', [['output.preview', 'output.html', 'output.pdf'], [{ items: x => { const count = tripDays(x.trip).filter(iso => isRecorded(x.trip, iso)).length;
     return ['line', { note: `${count} erfasste${count === 1 ? 'r Tag' : ' Tage'} · Dateiname: ${outputName(x.trip, (x.trip.outputCounter || 0) + 1)}` }]; } }]], { label: 'Ausgabe', icon: 'share' })
   // Menü der Seitenleiste (iPhone: der Startliste): Suchen (nur mit Reiselogbüchern, APD-91), Backup, Darstellung (seit 3.41.0, RLB-108, AppDesign APD-92),
@@ -1856,7 +1834,6 @@ function outputName(trip, version) {
 // Alle Regeln gelten nur innerhalb von .rt, damit sie beim Drucken nicht in die App durchschlagen.
 // Schrift und Tabellen aus der Mustertabelle der Ausgabe in AppDesign (outputCss, R-6.2); hier nur, was dazukommt.
 const OUTPUT_CSS = AD.outputCss('.rt') + `
-  body { font: 11pt/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #000; background: #fff; margin: 24px; }
   .rt .ln { display: flex; gap: .35em; }
   .rt .ln + .ln { margin-top: 2px; }
   .rt .ln .m { flex: none; }
@@ -1866,7 +1843,6 @@ const OUTPUT_CSS = AD.outputCss('.rt') + `
   .rt a { color: #1a5fb4; }
   .rt a.m { text-decoration: none; }
   .rt p { white-space: pre-line; }
-  @media print { body { margin: 0; } }
 `;
 
 // Zelle der Statistik (App und Ausgabe): Wert und Ø als zwei Teile, die je in einer Zeile bleiben; passen beide nicht in die Zeile, steht
@@ -2008,101 +1984,22 @@ function outputBody(trip, version, stamp) {
   </div>`;
 }
 
-/* ---------- Speichern über das Teilen-Menü ---------- */
+/* ---------- Vorschau, Teilen und PDF ---------- */
 
-
-function outputDocument(trip, version, stamp) {
-  return `<!doctype html>
-<html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${AD.esc(outputName(trip, version))}</title>
-<style>${OUTPUT_CSS}</style></head>
-<body>${outputBody(trip, version, stamp)}</body></html>`;
-}
-
-// Vorschau der Ausgabe in der App, immer hell; zeigt die Nummer der nächsten Datei, ohne den Zähler zu erhöhen.
-// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Fenster des Stapels (breit); aus dem Teilen-Menü ist Teilen der Kopfzeile seine Quelle (H-5). ‚PDF‘ und
-// Teilen im Fensterkopf aus den Befehlen (toolbar in der Kapsel).
-function openPreview(trip) {
+// Seit 3.74.0 (AppDesign 5.17.0, AD-Bean quicklook, APD-149 Stufe 2, APD-142/J-2): Vorschau, HTML über das Teilen-Menü, PDF über das Drucken-Menü, Meldung und
+// Backup-Erinnerung aus der Bean, samt ihren vier Befehlen (output.preview, .html, .pdf, .share); die App gibt nur Inhalt und Dateinamen. Die Tagestabelle ist
+// breiter als eine Seite im Hochformat: PDF quer (Designrichtlinie 10), Vorschau mindestens 960 px breit.
+const quicklook = AD.createQuicklook({ item: tripOutput, commands, orientation: 'landscape', pageWidth: 960, backup });
+function tripOutput() {
+  const trip = commands.context.trip; if (!trip) return null;
   const version = (trip.outputCounter || 0) + 1;
-  const h = AD.presentation.present('sheet', `
-    <form method="dialog">
-      ${AD.dlgHead('Vorschau', { sub: AD.esc(outputName(trip, version)), check: false, right: '<span class="grp"></span>' })}
-      <div class="dlg-body preview">
-        <style>${OUTPUT_CSS.replace(/\bbody\b/g, '.dlg-body.preview')}.dlg-body.preview { margin: 0; padding: 24px; }</style>
-        ${outputBody(trip, version, nowStamp())}
-      </div>
-    </form>`, { wide: true });
-  h.el.querySelectorAll('.preview a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
-  toolbar('preview', h.el.querySelector('.dlg-head .grp'), [{ command: 'output.pdf', id: 'prvPdf', title: 'PDF' }, { command: 'output.share', id: 'prvShare', prominent: true }], { label: 'Vorschau' });
+  return { title: `Ausgabe V${pad(version, 3)}`, name: outputName(trip, version), html: outputBody(trip, version, nowStamp()), css: OUTPUT_CSS, trip, version };
 }
-
-// Seit 3.58.1 (P-120/F-3): nextOutput nennt nur die Nummer der nächsten Ausgabe; gezählt wird erst, wenn sie übergeben ist (countOutput) –
-// ein abgebrochenes oder gescheitertes Teilen zählt nicht.
-function nextOutput(trip) { return { version: (trip.outputCounter || 0) + 1, stamp: nowStamp() }; }
-function countOutput(trip, version) { if ((trip.outputCounter || 0) < version) { trip.outputCounter = version; save(); } }
-
-// Muss direkt aus dem Antippen heraus aufgerufen werden, sonst blockiert Safari das Teilen-Menü.
-// Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13, P-142/4): Teilen ist eine laufende Aktion des Stapels (present activity) – das Teilen-Menü geht im Antippen auf, die
-// Schaltfläche bleibt getönt, solange es offen ist (aus dem Teilen-Menü der Kopfzeile Teilen, auf der gesperrten Seite Teilen, in der Vorschau ‚Teilen‘ der
-// Vorschau); die Meldung danach übernimmt diese Quelle (from). Läuft schon ein Teilen, geschieht nichts (H-8). command: der Befehl, der teilt.
-function exportHtml(trip, command = 'output.share') {
-  if (AD.presentation.stack.some(h => h.kind === 'activity')) return;
-  const { version, stamp } = nextOutput(trip);
-  const file = { name: `${outputName(trip, version)}.html`, type: 'html', content: outputDocument(trip, version, stamp) };
-  const sheet = sheetHandle();
-  if (sheet && !fromPreview()) sheet.dismiss();   // seit 3.58.2 (P-121/F-2): aus der Vorschau bleibt sie offen, die Meldung steht darüber
-  const sharing = AD.shareFiles([file]);
-  const h = AD.presentation.present('activity', () => sharing, { command });
-  h.result.then(result => {
-    if (result === 'shared' || result === 'downloaded') countOutput(trip, version);
-    showOutputResult(`Ausgabe V${pad(version, 3)}`, file.name, result, { from: h });
-  });
-}
-
-// PDF über das Drucken-Menü; der Seitentitel wird als Dateiname vorgeschlagen.
-function exportPdf(trip) {
-  const { version, stamp } = nextOutput(trip);
-  // Seit 3.58.1 (P-120/F-3, Entscheidung a): das Drucken-Menü meldet kein Ergebnis – PDF zählt, sobald es wirklich aufgeht (beforeprint);
-  // übergeht iOS print() (RLB-124), zählt nichts. Abbrechen im Drucken-Menü lässt sich nicht erkennen und zählt.
-  const name = outputName(trip, version);
-  const host = document.getElementById('msg');   // P-121/F-2, seit 3.58.4 (P-123/F-2) immer im Hinweisfenster (#msg)
-  // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Quelle über den Befehl – ‚PDF‘ der gesperrten Seite bzw. der Vorschau, aus dem Teilen-Menü Teilen der Kopfzeile (H-5)
-  showOutputResult(`Ausgabe V${pad(version, 3)}`, name + '.pdf', 'print', { command: 'output.pdf' });
-  const oldTitle = document.title;
-  printout.innerHTML = `<style>${OUTPUT_CSS.replace(/\bbody\b/g, '#printout')}</style>${outputBody(trip, version, stamp)}`;
-  document.title = name;
-  const restore = () => { document.title = oldTitle; window.removeEventListener('afterprint', restore); };
-  host.addEventListener('close', () => { printout.innerHTML = ''; }, { once: true });
-  window.addEventListener('afterprint', restore);
-  host.addEventListener('close', restore, { once: true });
-  const count = () => { countOutput(trip, version); window.removeEventListener('beforeprint', count); };
-  window.addEventListener('beforeprint', count);
-  host.addEventListener('close', () => window.removeEventListener('beforeprint', count), { once: true });
-  setTimeout(() => window.print(), 50);
-}
-
-// Seit 3.58.2 (P-121/F-2): aus der Vorschau als Hinweisfenster (AD-Bean alert auf #msg) über der offenen Vorschau, die danach bleibt.
-const fromPreview = () => Boolean(sheetHandle()?.el?.querySelector('#prvShare'));
-// Seit 3.58.3 (P-122/F-1): über der Vorschau ist die Schaltfläche der Vorschau eine gehaltene Quelle der Meldung (hold, bis #msg schließt) – die Quelle
-// der Vorschau (Teilen der Kopfzeile) bleibt, und nach dem Schließen sieht die Vorschau aus wie beim Öffnen (R-3.3).
-// Seit 3.58.5 (P-124/F-2): ebenso auf jedem anderen Weg – gehalten wird die angetippte Schaltfläche, bis #msg schließt: aus dem Menü Teilen der Kopfzeile,
-// auf der gesperrten Seite Teilen bzw. PDF. Vorher setzte der direkte Weg sourceItem, frei erst beim Schließen von dlg – seit 3.58.4 steht das Ergebnis
-// aber in #msg, und Teilen blieb hellblau; auf der gesperrten Seite war bei PDF Teilen getönt.
-// Seit 3.71.0 (AppDesign 5.14.0, APD-149/J-10) getönt und freigegeben nur im Stapel (AD-Bean presentation) – bis 3.70.0 hold und release von Hand, bis #msg
-// schloss. Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13) ohne outputSource: die Quelle kommt aus der laufenden Aktion (from) bzw. dem Befehl (command).
-function showOutputResult(title, name, result, source = {}) {
-  const remind = !backup.today && result !== 'aborted' && result !== 'error';
-  // Seit 3.58.3 (P-122/F-2, R-3.10): Ergebnis und Erinnerung sind Hinweis-Kästen der AD-Bean notice (AppDesign 4.70.0) – mittig, die App richtet nichts aus
-  // Seit 3.58.4 (P-123/F-2): das Ergebnis steht auf jedem Weg im Hinweisfenster (AD-Bean alert) – direkt über Teilen wie aus der Vorschau,
-  // so hoch wie nötig (vorher direkt im Fenster dlg, am iPhone als Blatt in voller Höhe)
-  // Seit 3.58.5 (P-124/F-1, AppDesign 4.70.2): die Kästen sind fertig, bevor das Hinweisfenster aufgeht – alert rechnet Breite und Lage beim Öffnen
-  const boxes = document.createDocumentFragment();
-  const box = id => { const b = document.createElement('div'); b.className = 'step'; b.id = id; boxes.append(b); return b; };
-  AD.createNotice(box('result'), { message: AD.shareResultText(result, name) });
-  if (remind) backup.remind(box('reminder'));   // seit 3.68.0 aus der AD-Bean backup (bis 3.67.0 showBackupReminder)
-  AD.presentation.present('alert', { title, message: boxes }, source);
-}
+// Seit 3.58.1 (P-120/F-3): die Vorschau nennt nur die Nummer der nächsten Ausgabe; gezählt wird erst, wenn sie übergeben ist – ein abgebrochenes oder
+// gescheitertes Teilen zählt nicht, PDF zählt, sobald das Drucken-Menü wirklich aufgeht (complete der Bean).
+quicklook.on('complete', ({ item: { trip, version }, completed }) => {
+  if (completed && (trip.outputCounter || 0) < version) { trip.outputCounter = version; save(); }
+});
 
 /* ---------- Backup ---------- */
 

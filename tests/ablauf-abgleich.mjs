@@ -3,11 +3,11 @@
 // und einen Titel. Nach ‚Abgleichen‘ muss je Tag die neuere Fassung gelten, gelöschte verschwinden, neue dazukommen.
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
-import { checkDateiname } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { checkDateiname, checkPrint } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
-const t = pruefung('ablauf-abgleich', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('ablauf-abgleich', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
 
 const APP = new URL('../index.html', import.meta.url).href;
@@ -74,27 +74,31 @@ await navFertig(iphone);
 const result = await iphone.locator('#dlg .sync-report').innerHTML();
 check(['updated" data-title="Island', 'added" data-title="Kreta', 'removed" data-title="Malta'].every(x => result.includes(`<tbody data-kind="${x}"`)) && result.includes('1 Reiselogbuch ist unverändert.'), `Bericht: ${result.slice(0, 400)}`);
 // RLB-80: Kapsel oben rechts wie die Vorschau der Ausgabe – PDF und Teilen; PDF füllt #printout und öffnet das Drucken-Menü.
-check(await iphone.locator('#dlg .grp #repPdf', { hasText: 'PDF' }).count() === 1 && await iphone.locator('#dlg .grp #repShare').count() === 1, 'Kapsel mit PDF und Teilen fehlt');
+check(await iphone.locator('#dlg .grp [data-command="report.pdf"]', { hasText: 'PDF' }).count() === 1 && await iphone.locator('#dlg .grp [data-command="report.share"]').count() === 1, 'Kapsel mit PDF und Teilen fehlt');
 await iphone.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
-await iphone.click('#repPdf'); await iphone.waitForTimeout(300);
+await iphone.click('#dlg [data-command="report.pdf"]'); await iphone.waitForTimeout(300);
 check(await iphone.evaluate(() => window.__printed === 1 && !!document.querySelector('#printout .sync-report')), 'PDF: Drucken-Menü nicht geöffnet oder Bericht nicht im Druckbereich');
 // seit 3.55.0 (AppDesign APD-116, R-10.8): der Dateiname steht allein in einer Zeile unter dem Satz (.fname) – Satz und Name getrennt abgefragt
 check(await iphone.evaluate(() => { const t = document.querySelector('#msg[open] .ad-alert-message'), n = t?.querySelector('.fname');
   return !!n && t.textContent.startsWith('✅ Drucken-Menü geöffnet für') && /^Abgleichbericht Reiselogbuch \d{4}\.\d\d\.\d\d \d\d\.\d\d\.pdf$/.test(n.textContent); }), 'PDF: Meldung fehlt');
 await iphone.click('#msg [data-x]'); await iphone.waitForTimeout(200);
+// Seit 3.74.0 (AppDesign 5.17.0, APD-149/T-19): das Drucken-Menü ging oben nicht auf (print() übergangen wie in der App vom Home-Bildschirm, RLB-124) – nach der
+// Meldung ist der Seitentitel wieder ‚Reiselogbuch‘ und der Druckbereich leer. Rot gegen 3.73.1 (D-2: der Bericht räumte nur bei afterprint auf).
+{ const z = await iphone.evaluate(() => [document.title, document.querySelector('#printout')?.innerHTML.length || 0]);
+  check(z[0] === 'Reiselogbuch' && z[1] === 0, `APD-149/T-19 Abgleichbericht › PDF, Drucken-Menü geht nicht auf: nach der Meldung Titel ‚Reiselogbuch‘ und Druckbereich leer (${JSON.stringify(z)})`); }
 // APD-116/B-1 bis B-6: Dateiname des Abgleichberichts – PDF (Drucken-Menü) und HTML (Teilen: geteilt, abgebrochen, Fehler, ohne Teilen-Menü), iPhone hoch
 // und quer, Textgröße l, xxxl, ax3
 for (const [w, h, lage] of [[393, 852, 'iPhone hoch'], [852, 393, 'iPhone quer']]) {
   await iphone.setViewportSize({ width: w, height: h }); await iphone.waitForTimeout(400);
-  errors.push(...await checkDateiname(iphone, { faelle: ['print'], name: /^Abgleichbericht Reiselogbuch \d{4}\.\d\d\.\d\d \d\d\.\d\d\.pdf$/, ausloesen: () => iphone.click('#repPdf'), where: `${lage} Abgleichbericht PDF` }));
-  errors.push(...await checkDateiname(iphone, { name: /^Abgleichbericht Reiselogbuch \d{4}\.\d\d\.\d\d \d\d\.\d\d\.html$/, ausloesen: () => iphone.click('#repShare'), where: `${lage} Abgleichbericht HTML` }));
+  errors.push(...await checkDateiname(iphone, { faelle: ['print'], name: /^Abgleichbericht Reiselogbuch \d{4}\.\d\d\.\d\d \d\d\.\d\d\.pdf$/, ausloesen: () => iphone.click('#dlg [data-command="report.pdf"]'), where: `${lage} Abgleichbericht PDF` }));
+  errors.push(...await checkDateiname(iphone, { name: /^Abgleichbericht Reiselogbuch \d{4}\.\d\d\.\d\d \d\d\.\d\d\.html$/, ausloesen: () => iphone.click('#dlg [data-command="report.share"]'), where: `${lage} Abgleichbericht HTML` }));
 }
 await iphone.setViewportSize({ width: 393, height: 852 }); await iphone.waitForTimeout(400);
 // Seit 3.72.0 (AppDesign 5.15.0, APD-149/T-5): Abgleichbericht › Teilen mit offenem Teilen-Menü (nachgebildet: offen, bis die Prüfung ‚gesichert‘ meldet) –
 // Teilen ist getönt, solange das Teilen-Menü offen ist (laufende Aktion auf dem Stapel) und solange die Meldung danach offen ist; danach frei. iPhone hoch.
-{ const zustand = () => iphone.evaluate(() => ({ on: !!document.querySelector('#repShare.on'), stack: AD.presentation.stack.map(h => h.kind).join(' › '), msg: AD.msg.open }));
+{ const zustand = () => iphone.evaluate(() => ({ on: !!document.querySelector('#dlg [data-command="report.share"].on'), stack: AD.presentation.stack.map(h => h.kind).join(' › '), msg: AD.msg.open }));
   await iphone.evaluate(() => { window.__t5 = null; navigator.canShare = () => true; navigator.share = () => new Promise(res => { window.__t5 = res; }); });
-  await iphone.click('#repShare'); await iphone.waitForFunction(() => !!window.__t5, null, { timeout: 4000 }).catch(() => {}); await iphone.waitForTimeout(300);
+  await iphone.click('#dlg [data-command="report.share"]'); await iphone.waitForFunction(() => !!window.__t5, null, { timeout: 4000 }).catch(() => {}); await iphone.waitForTimeout(300);
   let z = await zustand();
   check(z.on && z.stack === 'sheet › activity' && !z.msg, `APD-149/T-5 Abgleichbericht › Teilen: während des Teilen-Menüs Teilen getönt, Stapel ‚sheet › activity‘ (${JSON.stringify(z)})`);
   await iphone.evaluate(() => window.__t5?.()); await iphone.waitForFunction(() => AD.msg.open, null, { timeout: 4000 }).catch(() => {}); await iphone.waitForTimeout(300);
@@ -132,4 +136,16 @@ await ipad.locator('.pop button', { hasText: 'Abgleichen' }).click(); await ipad
 const norm = d => JSON.stringify(d.trips.map(t => [t.id, t.title, t.days]).sort());
 check(norm(await ipad.evaluate(() => db)) === norm(await iphone.evaluate(() => db)), 'iPad und iPhone nach beiden Abgleichen nicht gleich');
 t.ort = 'iPad quer'; await G(ipad, 'Ergebnis Abgleich');
+// Seit 3.74.0 (AppDesign 5.17.0): Abgleichbericht über einer gesperrten Seite (ihr ‚PDF‘ steht dahinter in der Kopfzeile) – APD-149/T-20: getönt ist ‚PDF‘ des Berichts,
+// nicht das der Seite, bis die Meldung zu ist; APD-149/T-21: der Bericht druckt hoch, alle Seiten.
+{ await ipad.evaluate(() => { const x = db.trips.find(t => t.id === 'x'); x.locked = true; showTrip('x'); }); await ipad.waitForTimeout(300);
+  await ipad.click('#msg [data-act]'); await ipad.waitForSelector('#dlg[open] [data-command="report.pdf"]', { timeout: 4000 }); await ipad.waitForTimeout(500);
+  check(await ipad.locator('#bar #pdfBtn').count() === 1, 'APD-149/T-20 gesperrte Seite: ‚PDF‘ in der Kopfzeile dahinter fehlt');
+  const held = () => ipad.evaluate(() => ({ report: !!document.querySelector('#dlg [data-command="report.pdf"].on'), page: !!document.querySelector('#pdfBtn.on'), msg: AD.msg.open }));
+  errors.push(...await checkPrint(ipad, { where: 'iPad quer Abgleichbericht', mehr: 1, orientation: 'portrait', print: () => ipad.click('#dlg [data-command="report.pdf"]') }));
+  let z = await held();
+  check(z.report && !z.page && z.msg, `APD-149/T-20 Abgleichbericht über gesperrter Seite › PDF: ‚PDF‘ des Berichts getönt, nicht das der Seite (${JSON.stringify(z)})`);
+  await ipad.click('#msg [data-x]'); await ipad.waitForFunction(() => !AD.msg.open, null, { timeout: 4000 }).catch(() => {}); await ipad.waitForTimeout(300);
+  z = await held();
+  check(!z.report && !z.page && !z.msg, `APD-149/T-20 danach nichts mehr getönt (${JSON.stringify(z)})`); }
 await t.ende(b);

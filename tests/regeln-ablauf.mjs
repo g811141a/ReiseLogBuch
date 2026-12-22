@@ -6,12 +6,12 @@
 // checkFieldErrors am Titel steht nur noch in ablauf-bedienung (APD-135/T-17 bis APD-135/T-22).
 import * as pw from 'playwright';
 import { readFileSync } from 'node:fs';
-import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
+import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
-const t = pruefung('regeln-ablauf', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('regeln-ablauf', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
-import { checkSearch, checkDialogHead, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, sucheAuf } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
+import { checkSearch, checkDialogHead, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, sucheAuf } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
 const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i >= 30 && i < 34 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok ' + 'sehr schöner Tag mit viel Sonne '.repeat(i % 3 + 1), food: '😋 Restaurant Zum Hafen – Fisch', quarter: 'Hotel Bellevue am Meer', place: 'Hafenviertel' }; }
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days }];
 const b = await t.browser(); const errs = { push: (...m) => m.forEach(x => t.fehler('', x)) };
@@ -32,7 +32,7 @@ for (const [w, h, scheme, dev] of [[1180, 820, 'light', 'iPad quer'], [393, 852,
   errs.push(...await checkPreview(p, { where, open: async () => { await p.click('#shareBtn'); await p.waitForTimeout(150); await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); } }));
   // P-32/4 (seit 3.11.6): Spalten der Ausgabe mit festen Anteilen 28 : 28 : 22 : 22 – unabhängig von der Textmenge; Tag so schmal wie das Datum.
   await p.click('#shareBtn'); await p.waitForTimeout(150); await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await p.waitForTimeout(400);
-  const cw = await p.evaluate(() => [...document.querySelectorAll('#dlg .preview table.grid')][0].querySelectorAll('thead th').length && [...[...document.querySelectorAll('#dlg .preview table.grid')][0].querySelectorAll('thead th')].map(th => th.getBoundingClientRect().width));
+  const cw = await p.evaluate(() => [...document.querySelectorAll('#dlg .ad-quicklook table.grid')][0].querySelectorAll('thead th').length && [...[...document.querySelectorAll('#dlg .ad-quicklook table.grid')][0].querySelectorAll('thead th')].map(th => th.getBoundingClientRect().width));
   const txt = cw.slice(1), sum = txt.reduce((a, x) => a + x, 0), want = [28, 28, 22, 22];
   if (txt.length === 4 && txt.some((x, i) => Math.abs(x / sum * 100 - want[i]) > 1.5)) errs.push(`${where}: P-32/4 Spalten der Vorschau nicht 28 : 28 : 22 : 22 (${txt.map(x => Math.round(x / sum * 100)).join(' : ')})`);
   if (await p.evaluate(() => /Gesamtkosten/.test(document.getElementById('dlg').textContent))) errs.push(`${where}: Vorschau nennt noch ‚Gesamtkosten‘ statt ‚Gesamtausgaben‘`);
@@ -52,7 +52,7 @@ for (const [w, h, scheme, dev] of [[1180, 820, 'light', 'iPad quer'], [393, 852,
     errs.push(...await checkSearchTop(p, { where, term: 'Sydney' }));
     await G(p, 'nach Suche nach oben');
     errs.push(...await checkFab(p, { where }));
-    errs.push(...await checkPrint(p, { where, print: async () => { await p.click('#shareBtn'); await p.waitForTimeout(150); await p.locator('.menu .mi', { hasText: 'PDF' }).first().click(); } }));
+    errs.push(...await checkPrint(p, { where, orientation: 'landscape', print: async () => { await p.click('#shareBtn'); await p.waitForTimeout(150); await p.locator('.menu .mi', { hasText: 'PDF' }).first().click(); } }));
     // seit 3.58.4 (P-123/F-2): das Ergebnis steht im Hinweisfenster (#msg) – mit x schließen
     await p.click('#msg[open] [data-x]').catch(() => {}); await p.evaluate(() => AD.dlg.open && AD.dlg.close()); await p.waitForTimeout(200);
     const iPq = w >= 700;   // APD-135/B-3.3: die Fälle mit ‚if (iPq)‘ prüft in iPhone hoch die Prüfseite von AppDesign mit Gegenprobe

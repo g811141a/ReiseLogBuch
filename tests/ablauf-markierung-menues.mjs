@@ -16,10 +16,10 @@
 // Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
 // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
 import * as pw from 'playwright';
-import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
-import { createCheck, checkGlas } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
-import { presentationGegenprobe } from '../../AppDesign/fassung/5.16.1/tests/presentation.mjs';
+import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { createCheck, checkGlas } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { langDruecken } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
+import { presentationGegenprobe } from '../../AppDesign/fassung/5.17.0/tests/presentation.mjs';
 import { readFileSync } from 'node:fs';
 const t = pruefung('ablauf-markierung-menues', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -175,7 +175,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     t.wahr(`${where}: danach frei, Stapel leer, Fokus auf der Schaltfläche (${JSON.stringify(s)})`, !s.on && !s.stack && s.fokus, 'R-3.3');
   }
   if (ansicht === 'iPad quer') {
-    const kl = () => p.evaluate(() => ({ share: !!document.querySelector('#shareBtn.on'), prv: !!document.querySelector('#prvShare.on'), msg: AD.msg.open, dlg: AD.dlg.open,
+    const kl = () => p.evaluate(() => ({ share: !!document.querySelector('#shareBtn.on'), prv: !!document.querySelector('#dlg [data-command="output.share"].on'), msg: AD.msg.open, dlg: AD.dlg.open,
       stack: AD.presentation.stack.map(h => h.kind).join(' › '), held: AD.sourcehighlight.heldItems.length }));
     t.wahr('APD-149/S-22 ohne Code in der App: index.html tönt und gibt nicht von Hand frei (AD.sourcehighlight.hold bzw. release)', !/sourcehighlight\.(hold|release)\b/.test(html), 'R-3.3');
     await t.schritt(p, 'APD-149/S-22 Teilen › HTML', async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen');
@@ -187,7 +187,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     t.wahr(`APD-149/S-22 nach der Meldung: Teilen frei, nichts gehalten (${JSON.stringify(s)})`, !s.msg && !s.share && !s.stack && !s.held, 'R-3.3');
     await t.schritt(p, 'APD-149/S-22 Vorschau › Teilen', async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen');
       await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await wait(p, `${DIALOG_OPEN} && !document.querySelector('.menu')`, 'Vorschau offen');
-      await p.click('#prvShare'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung über der Vorschau offen'); });
+      await p.click('#dlg [data-command="output.share"]'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung über der Vorschau offen'); });
     s = await kl();
     t.wahr(`APD-149/S-22 Meldung über der Vorschau: ‚Teilen‘ der Vorschau getönt, Teilen der Kopfzeile bleibt getönt (${JSON.stringify(s)})`, s.msg && s.dlg && s.prv && s.share && s.stack === 'sheet › alert', 'R-3.3');
     await t.schritt(p, 'APD-149/S-22 Meldung über der Vorschau schließen', async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });
@@ -209,7 +209,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
 //   APD-149/T-9 (iPad quer) Mehr, Teilen-Menü, Mehr der Seitenleiste, Kontextmenü und Wischen (normal, gesperrt, ‚Zuletzt gelöscht‘): Einträge, Reihenfolge, Häkchen,
 //       Untertitel, graue Zeile, Rot zuletzt wie in 3.71.0 (die Bilder unten sind mit 3.71.0 aufgenommen); Mehr der Seitenleiste links bündig.
 //   APD-149/T-13 Smiley entfernen bzw. Smileys zurücksetzen: Sprechblase auf dem Stapel, Schaltfläche getönt, Ergebnis wie bisher.
-//   APD-149/T-14 PDF auf der gesperrten Seite und in der Vorschau: #pdfBtn bzw. #prvPdf getönt, bis die Meldung zu ist; die Quelle der Vorschau bleibt.
+//   APD-149/T-14 PDF auf der gesperrten Seite und in der Vorschau: #pdfBtn bzw. #dlg [data-command="output.pdf"] getönt, bis die Meldung zu ist; die Quelle der Vorschau bleibt.
 const T_TRIPS = [...trips, { id: 'd', title: 'Rom gesperrt', participants: 'G', start: '2025-04-01', end: '2025-04-05', transport: ['flug'], days: {}, locked: true }];
 const T_GELOESCHT = { id: 'z', title: 'Paris alt', participants: 'G', start: '2024-06-01', end: '2024-06-04', transport: ['zug'], days: {} };
 // Menübild: je Eintrag Häkchen (✓), rot (!), gedimmt (~), Icon (#Länge des Icons), Name, Untertitel [..]; Abstand —, Strich ―, graue Zeile „…“; Versionen neutral
@@ -259,7 +259,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   const zuAustralien = async () => { if (!await p.locator('#mainMore').isVisible() && await p.locator('#side.page').isVisible()) {
     await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await navFertig(p); await wait(p, `!!document.querySelector('#mainMore') && ${RUHIG}`, 'Reiselogbuch offen'); } };
   await zuAustralien();
-  const kl = () => p.evaluate(() => ({ share: !!document.querySelector('#shareBtn.on'), prv: !!document.querySelector('#prvShare.on'), pdf: !!document.querySelector('#pdfBtn.on'), prvPdf: !!document.querySelector('#prvPdf.on'),
+  const kl = () => p.evaluate(() => ({ share: !!document.querySelector('#shareBtn.on'), prv: !!document.querySelector('#dlg [data-command="output.share"].on'), pdf: !!document.querySelector('#pdfBtn.on'), prvPdf: !!document.querySelector('#dlg [data-command="output.pdf"].on'),
     more: !!document.querySelector('#mainMore.on'), menu: !!document.querySelector('.menu:not(.zu-geist)'), msg: AD.msg.open, titel: AD.msg.open ? document.getElementById('msgTitel')?.textContent : '',
     dlg: AD.dlg.open, stack: AD.presentation.stack.map(h => h.kind).join(' › '), held: AD.sourcehighlight.heldItems.length, aufrufe: window.__shareAufrufe.slice() }));
   const ort = ansicht === 'iPad quer' ? '' : ` (${ansicht})`;
@@ -293,7 +293,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     const where = 'APD-149/T-3 Vorschau › Teilen';
     await t.schritt(p, `${where}: Teilen-Menü offen`, async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen');
       await p.locator('.menu .mi', { hasText: 'Vorschau' }).click(); await wait(p, `${DIALOG_OPEN} && !document.querySelector('.menu')`, 'Vorschau offen');
-      await p.click('#prvShare'); await wait(p, `!!window.__shareEnde && ${RUHIG}`, 'Teilen-Menü offen'); });
+      await p.click('#dlg [data-command="output.share"]'); await wait(p, `!!window.__shareEnde && ${RUHIG}`, 'Teilen-Menü offen'); });
     let s = await kl();
     t.wahr(`${where}: ‚Teilen‘ der Vorschau getönt, Teilen der Kopfzeile bleibt (${JSON.stringify(s)})`, s.dlg && s.prv && s.share && s.stack === 'sheet › activity', 'R-3.3');
     await t.schritt(p, `${where}: gesichert`, async () => { await p.evaluate(() => window.__shareEnde?.('gesichert')); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
@@ -303,7 +303,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     s = await kl();
     t.wahr(`${where}: danach wie beim Öffnen – ‚Teilen‘ der Vorschau frei, Teilen der Kopfzeile getönt (${JSON.stringify(s)})`, !s.msg && s.dlg && !s.prv && s.share && s.stack === 'sheet', 'R-3.3');
     // APD-149/T-14 Vorschau › PDF
-    await t.schritt(p, 'APD-149/T-14 Vorschau › PDF', async () => { await p.click('#prvPdf'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
+    await t.schritt(p, 'APD-149/T-14 Vorschau › PDF', async () => { await p.click('#dlg [data-command="output.pdf"]'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
     s = await kl();
     t.wahr(`APD-149/T-14 Vorschau › PDF: ‚PDF‘ der Vorschau getönt, Teilen der Kopfzeile bleibt (${JSON.stringify(s)})`, s.msg && s.dlg && s.prvPdf && !s.prv && s.share && s.stack === 'sheet › alert', 'R-3.3');
     await t.schritt(p, 'APD-149/T-14 Meldung schließen', async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });

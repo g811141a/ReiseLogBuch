@@ -4,9 +4,9 @@
 // ablauf-liste-still, Suche D-7 ablauf-suche-menue, große Schrift D-9 text-regeln, Statistik D-11 ablauf-preis-km). R-6.6, R-7.5, R-8.1;
 // hig prüft R-6.6 nach jedem Schritt. Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-hoch.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { langDruecken } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-seitenleiste-hoch', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const tage = {}; for (let i = 0; i < 30; i++) tage[new Date(Date.UTC(2026, 7, 1 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + (i >> 2), place: 'Cairns', km: i % 5 };
 const lang = 'Wanderung über den Kamm mit Blick auf das Meer und einem sehr langen Wort Donaudampfschifffahrtsgesellschaftskapitänsmütze '.repeat(3);
@@ -103,7 +103,7 @@ for (const theme of ['light', 'dark']) {
     t.ist('APD-97/L-8 Kontextmenü rechts an der Kachel (wie quer), ganz sichtbar', await p.evaluate(x => { const m = document.querySelector('.menu')?.getBoundingClientRect(); return !!m && m.left >= x && m.right <= innerWidth && m.bottom <= innerHeight; }, r.x + r.width / 2), true, 'R-4.2');   // wie quer: rechts, leicht über der Kachel
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
   // D-8: Vorschau und Ausgabe bleiben Tabellen (R-6.2)
-  t.ist('APD-97/D-8 Ausgabe als Tabelle', await p.evaluate(() => /<table/.test(outputDocument(db.trips.find(x => x.id === 'a'), 1, ''))), true, 'R-6.2');
+  t.ist('APD-97/D-8 Ausgabe als Tabelle', await p.evaluate(() => /<table/.test(outputBody(db.trips.find(x => x.id === 'a'), 1, ''))), true, 'R-6.2');
   await p.close();
 }
 // D-1 iPad mini und 13″, D-2 quer, D-3 Grenze 699/700 px (Leiste sichtbar: Breite des Fensters = Abstand + Inhalt)

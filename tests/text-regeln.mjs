@@ -5,9 +5,9 @@
 // Textgröße (node tests/alle.mjs --gegenprobe text): je eingeschleustem Fehler wird genau seine Meldung rot.
 // Aufruf im Repo-Ordner: node tests/text-regeln.mjs
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
-const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.preview a'] });
+import { pruefung } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] });
 const t = pruefung('text-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
 const days = {};
 for (let i = 0; i < 30; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: 'Programm ' + i + ' mit einem etwas längeren Text', comment: '😉 ok', place: 'Hotel ' + i, food: 'Essen' }; }
@@ -60,7 +60,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
     await G(p, 'Mehr-Menü', async () => { await p.click('#mainMore'); await warte(p, 250); });
     await hig.checkText(p, `${t.ort} · Mehr-Menü`);
     await p.evaluate(() => document.querySelector('.layer')?.click()); await warte(p);
-    await G(p, 'Vorschau der Ausgabe', async () => { await p.evaluate(() => openPreview(db.trips.find(x => x.id === 'a'))); await warte(p, 500); });
+    await G(p, 'Vorschau der Ausgabe', async () => { await p.evaluate(() => quicklook.preview()); await warte(p, 500); });
     await hig.checkText(p, `${t.ort} · Vorschau`);
     await p.evaluate(() => AD.dlg.close()); await warte(p);
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
