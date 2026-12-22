@@ -653,14 +653,14 @@ function mapsUrl({ name, place }) {
 
 // Seit 3.55.0 (RLB-123, Muster AppDesign arbeit/APD-126/index.html): ein Vorschlag kommt als neue Zeile nach der letzten Zeile, auch wenn der
 // Cursor woanders steht; danach steht der Cursor am Ende, es geht klein weiter (AppDesign APD-126/W-4). ‚Sonstiges …‘ (text leer) hängt nur eine
-// leere Zeile an – ist die letzte Zeile schon leer, keine zweite (ersetzt die leere erste Zeile oben, RLB-94). Das Feld wächst mit (autoGrow);
+// leere Zeile an – ist die letzte Zeile schon leer, keine zweite (ersetzt die leere erste Zeile oben, RLB-94). Das Feld wächst mit (AD-Bean field);
 // liegt die neue letzte Zeile unter dem Fensterinhalt (bei offener Tastatur endet er über ihr), rollt er so weit, dass sie zu sehen ist (R-4.5).
 function appendLine(ta, text) {
   const v = ta.value, neu = (v && !v.endsWith('\n') ? '\n' : '') + text;
   if (neu) ta.value = v + neu;
   ta.focus({ preventScroll: true });
   ta.selectionStart = ta.selectionEnd = ta.value.length;
-  AD.autoGrow(ta);
+  AD.field.sizeToFit(ta);
   const c = ta.closest('.dlg-body'), d = c ? ta.getBoundingClientRect().bottom - (c.getBoundingClientRect().bottom - 16) : 0;
   if (d > 0) c.scrollTop += d;
 }
@@ -705,7 +705,7 @@ function insertEmoji(ta, emoji) {
   ta.value = before + ins + v.slice(pos);
   ta.focus();
   ta.selectionStart = ta.selectionEnd = before.length + ins.length;
-  AD.autoGrow(ta);
+  AD.field.sizeToFit(ta);
 }
 
 
@@ -1478,7 +1478,7 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
       // Sobald ein Titel da ist, wird auch ein Problem beim Zeitraum gezeigt (z. B. Überschneidung durch das vorgeschlagene Datum).
       const on = Boolean(text) && (c.touched || (key === 'dates' && hadTitle));
       // RLB-100 (AppDesign R-5.3, seit 3.33.0): roter Rand, aria-invalid, Meldung mit dem Feld verknüpft und einmal angesagt
-      AD.setFieldError(c.fields, c.box, on ? text : '');
+      AD.field.setError(c.fields, c.box, on ? text : '');
     }
     return valid;
   };
@@ -1490,7 +1490,7 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
     validate();
     // RLB-100: Fokus aufs erste fehlerhafte Feld (sein Abschnitt rollt in die Mitte, mit ‚Bewegung reduzieren‘ springt er, R-1.9);
     // fehlt nur das Reisemittel, auf seine erste Schaltfläche
-    if (!AD.focusFirstInvalid(d)) {
+    if (!AD.field.focusFirstInvalid(d)) {
       const st = d.querySelector('.warn:not([hidden])')?.closest('.step');
       st?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
       AD.focus(st?.querySelector('button'));
