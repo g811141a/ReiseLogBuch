@@ -13,6 +13,7 @@
 // Quartiere (M-15 in ablauf-abgleich-faelle, M-17 hig nach jedem Schritt).
 // Seit 3.73.1 (AppDesign arbeit/APD-142 0061 Betragsfeld Testfall-Liste.md): APD-142/T-41 bis T-45 Betrag vorn und in der Mitte ändern (editMoney),
 // Gesamtausgaben und Preis, alle Ansichten.
+// Seit 3.76.0 (AppDesign APD-149 Stufe 4, AD-Bean decimal): APD-149/S-75 Muster ‚0,0‘ im leeren Kilometerfeld; alle Eingaben prüft bean-katalog.
 import * as pw from 'playwright';
 import { pruefung, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
 import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
@@ -188,7 +189,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   // B-1 bis B-3 (APD-95, R-5.8): Bezeichnungen und Einheiten normal – Gegenprobe APD-95/B-5: mit halbfetten Bezeichnungen meldet die Prüfung
   t.ist('APD-95/B-1, B-3 Bezeichnungen und Einheiten normal', await p.evaluate(bezeichnungen), [], 'R-5.8');
   t.ist('APD-95/B-2 Schritt-Überschrift bleibt halbfett', await p.evaluate(() => getComputedStyle(document.querySelector('label[for="fKmDay"]')).fontWeight), '600', 'R-5.8');
-  await p.evaluate(() => { const s = document.createElement('style'); s.id = 'gp58'; s.textContent = 'label { font-weight: 600 !important } .kosten > span { font-size: 20px }'; document.head.append(s); });
+  await p.evaluate(() => { const s = document.createElement('style'); s.id = 'gp58'; s.textContent = 'label { font-weight: 600 !important } .ad-decimal-unit { font-size: 20px }'; document.head.append(s); });
   t.wahr('APD-95/B-5 Gegenprobe: halbfette Bezeichnung und große Einheit werden gemeldet', (await p.evaluate(bezeichnungen)).some(x => x.startsWith('Bezeichnung ‚Preis‘')) && (await p.evaluate(bezeichnungen)).some(x => x.startsWith('Einheit ‚€‘')), 'R-5.8');
   await p.evaluate(() => document.getElementById('gp58').remove());
   // M-2 (APD-93 geändert): ohne Fokus bündig am rechten Rand (Innenabstand 16 px wie beim Preis), ‚99,9‘ passt auch mit ⓧ, das Feld ist schmal
@@ -196,6 +197,9 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.locator('#fKmDay').focus(); await p.locator('#fKmDay').fill('99,9'); await p.locator('#fKmDay').dispatchEvent('input'); await p.waitForTimeout(150);
   t.wahr(`RLB-111/M-2 ‚99,9‘ passt mit ⓧ ins Feld (${km.breite} px breit)`, await p.evaluate(() => { const f = document.getElementById('fKmDay'); return !!document.querySelector('#fKmDay + .ad-field-clear') && f.scrollWidth <= f.clientWidth; }), 'R-5.1');
   t.wahr(`APD-93/L-6 Feld schmal (${km.breite} px)`, km.breite < 160, 'R-5.1');
+  // APD-149/S-75 (seit 3.76.0, AD-Bean decimal): leer steht hellgrau ‚0,0‘ im Feld, wie beim Preis ‚0,00‘
+  await p.locator('#fKmDay').fill(''); await p.waitForTimeout(80);
+  t.ist('APD-149/S-75 Kilometerfeld leer: Muster ‚0,0‘', await p.evaluate(() => { const f = document.getElementById('fKmDay'); return [f.placeholder, f.matches(':placeholder-shown')]; }), ['0,0', true], 'R-5.1');
   // M-1: höchstens zwei Ziffern, Komma (Punkt wird Komma), eine Stelle danach
   for (const [ein, aus] of [['12,5', '12,5'], ['123', '12'], ['1,25', '1,2'], ['a', ''], ['07', '7'], ['12.5', '12,5']]) {
     await p.locator('#fKmDay').fill(''); await p.locator('#fKmDay').pressSequentially(ein, { delay: 10 });

@@ -54,12 +54,8 @@
   table.days th { white-space: nowrap; }
 
   .fazit-box { display: inline-block; width: auto; max-width: 100%; text-align: left; padding: 12px 14px; min-height: 60px; border-radius: 14px; background: var(--card); }
-  .kosten { display: flex; align-items: center; gap: 10px; }
-  /* seit 3.42.0 (AppDesign APD-95, R-5.8): ‚€‘ normal und in Textgröße wie das Feld */
-  /* RLB-101 (AppDesign APD-43 B5): Betragsfeld in Zeichenbreite (‚4.850,00 €‘ plus Luft) statt fest 130 px – wächst mit der Textgröße */
-  #kosten, #fPrice { text-align: right; width: calc(11.5ch + 24px); flex: none; }
   /* seit 3.41.0 (RLB-109): Preis des Quartiers unter ‚Ort‘ – Bezeichnung, Betragsfeld, € (R-5.1) */
-  .qprice { margin-top: 12px; }
+  .qprice { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
   .qprice[hidden] { display: none; }
   .qprice label { margin: 0; }
   .table-wrap.fit { display: inline-block; max-width: 100%; }
@@ -551,7 +547,7 @@ const linkAttrs = inApp => inApp ? ' target="_blank" rel="noopener" onclick="eve
 // Quartier: 📍 als Zeichen, nur der Hotelname ist der Link; Ort danach ist normaler Text.
 // Gesucht wird mit dem ganzen Eintrag. Mit "Kein Maps-Link" weder 📍 noch Link.
 // Kilometer mit einer Nachkommastelle (seit 3.42.0, RLB-111): 6 → ‚6,0‘, 12.5 → ‚12,5‘
-const fmtKm = n => AD.money(Math.round(n * 10) / 10).slice(0, -1);
+const { string: fmtKm } = AD.createDecimal(null, { maximumFractionDigits: 1 });
 // Preis in Klammern hinter dem Quartier (seit 3.42.0, RLB-111) – nur mit ‚Preis der Quartiere erfassen‘ und nur am Tag, an dem er
 // eingetragen ist; die Klammer mit dem Betrag bricht nie um
 const withPrice = (trip, iso, q, html) => trip.priceOn && q.src === iso && q.price != null && html
@@ -662,15 +658,6 @@ function fitDate(inp) {
   const w = Math.max(...[fullDate(inp.value || '2000-12-28'), d.toLocaleDateString(), d.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })]
     .map(t => ctx.measureText(t).width));
   inp.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 14) + 'px';
-}
-
-// Betragsfeld mindestens so breit wie "100.000,00", bei längeren Beträgen wächst es mit.
-function fitMoney(inp) {
-  const cs = getComputedStyle(inp);
-  const ctx = (fitMoney.ctx ||= document.createElement('canvas').getContext('2d'));
-  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-  const w = Math.max(ctx.measureText('100.000,00').width, ctx.measureText(inp.value).width);
-  inp.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6) + 'px';
 }
 
 /* ---------- Hauptansicht ---------- */
@@ -813,41 +800,16 @@ const leerTage = () => tripSearch.text.trim() ? AD.searchUnavailableHtml(tripSea
 function bindTripEnd(trip) {
   const alle = app.querySelector('#leerAlle'); if (alle) alle.onclick = () => { db.settings.hideEmpty = false; save(); render(); };
   app.querySelector('#fazit').onclick = () => openFazitDialog(trip);
-  bindMoney(app.querySelector('#kosten'), () => trip.kosten, v => { trip.kosten = v; save(); });
+  AD.createDecimal(app.querySelector('#kostenBox'), { ...MONEY, id: 'kosten', label: 'Gesamtausgaben', value: trip.kosten }).on('change', ({ value }) => { trip.kosten = value; save(); });
 }
-// Betragsfeld (R-5.1; Gesamtausgaben, seit 3.41.0 auch der Preis des Quartiers): Tausenderpunkt beim Tippen, Komma für Cent (höchstens
-// zwei Stellen); beim Verlassen wird ",00" ergänzt. Seit 3.73.1 (AppDesign APD-142/T-41 bis T-45) bleibt der Cursor beim Neusetzen der Punkte
-// an seiner Ziffer – vorher sprang er ans Ende, und die nächste Ziffer ging hinter den Cent verloren. Führende Nullen fallen nur vor dem Cursor weg:
-// bei ‚1.000,00‘ die 1 durch 5 ersetzen ergibt 5.000,00.
-function bindMoney(inp, get, set) {
-  inp.oninput = () => {
-    const before = inp.value.slice(0, inp.selectionStart ?? inp.value.length).replace(/[^\d,]/g, '').length;   // Ziffern und Komma vor dem Cursor
-    const raw = inp.value.replace(/[^\d,]/g, '');
-    const [i, ...rest] = raw.split(',');
-    const zeros = Math.min(before, i.length - i.replace(/^0+(?=\d)/, '').length);
-    const int = i.slice(zeros, zeros + 9);
-    const dec = rest.join('').slice(0, 2);
-    const hasComma = raw.includes(',');
-    set(int || dec ? Number(`${int || 0}.${dec || 0}`) : null);
-    inp.value = int || hasComma ? `${int ? int.replace(/\B(?=(\d{3})+$)/g, '.') : '0'}${hasComma ? ',' + dec : ''}` : '';
-    let pos = 0;
-    for (let left = before - zeros + (int ? 0 : 1); left > 0 && pos < inp.value.length; pos++) if (inp.value[pos] !== '.') left--;
-    if (document.activeElement === inp) inp.setSelectionRange(pos, pos);
-    fitMoney(inp);
-  };
-  inp.onblur = () => { inp.value = get() == null ? '' : AD.money(get()); fitMoney(inp); };
-  fitMoney(inp);
-}
-
+// Gesamtausgaben und Preis des Quartiers (R-5.1, seit 3.76.0 AD-Bean decimal)
+const MONEY = { unit: '€', minimumWidth: '100.000,00' };
 const fazitHtml = trip => `<h2 data-marke="Fazit">Fazit</h2>
     <button type="button" class="fazit-box" id="fazit">${trip.fazit
       ? linesHtml(commentItems(trip.fazit))
       : `<span class="muted" style="display:inline-flex;gap:6px;align-items:center">${AD.ic('pencil')}Antippen, um das Fazit zu schreiben.</span>`}</button>
     <h2>Gesamtausgaben</h2>
-    <div class="kosten">
-      <input type="text" id="kosten" inputmode="decimal" placeholder="0,00" aria-label="Gesamtausgaben" value="${trip.kosten == null ? '' : AD.money(trip.kosten)}">
-      <span>€</span>
-    </div>`;
+    <div id="kostenBox"><input type="text" id="kosten"></div>`;   // das Feld steht schon hier: AD.setHtml behält es beim Neuaufbau mit Fokus (R-2.3)
 
 /* ---------- Gesperrt (RLB-125, seit 3.58.0) ---------- */
 
@@ -1567,7 +1529,7 @@ function openDayDialog(trip, iso, handle = null) {
         </div>
         ${c.km ? `<div class="step">
           <div class="step-head"><label for="fKmDay"><span class="step-num">${nextNo()}</span>Gegangene Kilometer</label></div>
-          <div class="zahl-einheit"><input type="text" id="fKmDay" class="zahl-schmal" style="--ziffern:3.5" inputmode="decimal" autocomplete="off" value="${e.km != null ? fmtKm(e.km) : ''}"><span>km</span></div>
+          <div id="kmBox"></div>
         </div>` : ''}
         ${trip.foodColumn ? `<div class="step">
           <div class="step-head"><label for="fFoodText"><span class="step-num">${nextNo()}</span>Essen und Trinken</label><span class="head-checks"><label class="check chip head-check"><input type="checkbox" id="noLink"> keinen Google-Maps Link</label></span></div>
@@ -1581,7 +1543,7 @@ function openDayDialog(trip, iso, handle = null) {
           <datalist id="quarterList">${knownQuarters.map(q => `<option value="${AD.esc(q)}">`).join('')}</datalist>
           <input type="text" id="fPlace" aria-label="Ort für Google Maps" autocapitalize="sentences" autocorrect="on" spellcheck="true" placeholder="Ort für Google Maps, z. B. Cairns, Australien"></div>
           <div class="hint" id="qHint"></div>
-          <div class="kosten qprice" id="qPrice"><label for="fPrice">Preis</label><input type="text" id="fPrice" inputmode="decimal" placeholder="0,00" autocomplete="off"><span>€</span></div>
+          <div class="qprice" id="qPrice"><label for="fPrice">Preis</label><span id="priceBox"></span></div>
         </div>
         ${micHint()}
       </div>
@@ -1598,8 +1560,10 @@ function openDayDialog(trip, iso, handle = null) {
   const qHint = d.querySelector('#qHint');
   const savedInfo = d.querySelector('#dlgSub');
   let own = { name: same ? '' : (e.quarter || ''), place: same ? '' : (e.place || ''), price: same ? null : (e.price ?? null) };
-  const fPrice = d.querySelector('#fPrice');
-  const fKmDay = d.querySelector('#fKmDay');
+  const price = AD.createDecimal(d.querySelector('#priceBox'), { ...MONEY, id: 'fPrice' });
+  // seit 3.76.0 AD-Bean decimal: Kilometer mit höchstens zwei Ziffern und einer Nachkommastelle (RLB-110, RLB-111)
+  const kmBox = d.querySelector('#kmBox');
+  const km = kmBox && AD.createDecimal(kmBox, { maximumFractionDigits: 1, maximumIntegerDigits: 2, usesGroupingSeparator: false, allowsZero: false, unit: 'km', minimumWidth: '99,9', id: 'fKmDay', value: e.km ?? null });
   const fFood = d.querySelector('#fFoodText');
   let lastComment = e.comment || '';
   let lastFood = e.food || '';
@@ -1634,16 +1598,9 @@ function openDayDialog(trip, iso, handle = null) {
     syncNoLink();
   }
 
-  // Gegangene Kilometer (seit 3.41.0, RLB-110, AppDesign APD-93; seit 3.42.0, RLB-111, mit einer Nachkommastelle): höchstens zwei Ziffern,
-  // Komma (Punkt wird Komma) und eine Stelle danach; beim Verlassen ‚6‘ → ‚6,0‘
-  if (fKmDay) {
-    fKmDay.oninput = () => { const m = fKmDay.value.replace(/\./g, ',').match(/^0*(\d{0,2})(,\d?)?/), v = m ? m[1] + (m[1] ? m[2] || '' : '') : ''; if (v !== fKmDay.value) fKmDay.value = v; };
-    fKmDay.addEventListener('blur', () => { const n = Number(fKmDay.value.replace(',', '.')); fKmDay.value = n > 0 ? fmtKm(n) : ''; });
-  }
-
   // Schritt Quartier – seit 3.41.0 (RLB-109) mit Preis des Aufenthalts unter ‚Ort‘, nicht bei ‚Quartier wie Vortag‘
   const fNoMap = d.querySelector('#fNoMap');
-  bindMoney(fPrice, () => own.price, v => { own.price = v; });
+  price.on('change', ({ value }) => { own.price = value; });
   let ownNoMap = fNoMap.checked;
   const updateQuarter = () => {
     const useSame = Boolean(fSame?.checked);
@@ -1652,7 +1609,7 @@ function openDayDialog(trip, iso, handle = null) {
     fQuarter.value = q.name;
     fPlace.value = q.place;
     d.querySelector('#qPrice').hidden = useSame || !trip.priceOn;   // seit 3.42.0 (RLB-111): nur auf Wunsch
-    if (document.activeElement !== fPrice) { fPrice.value = useSame || own.price == null ? '' : AD.money(own.price); fitMoney(fPrice); }
+    if (document.activeElement !== price.element) price.value = useSame ? null : own.price;
     fNoMap.checked = Boolean(q.noMap);
     if (useSame && !prev.name) qHint.textContent = 'Am Vortag ist noch kein Quartier eingetragen.';
     else qHint.innerHTML = q.name && !q.noMap ? `<a href="${mapsUrl(q)}" target="_blank" rel="noopener" style="text-decoration:none">📍 In Google Maps prüfen</a>` : '';
@@ -1678,10 +1635,10 @@ function openDayDialog(trip, iso, handle = null) {
       food: fFood ? fFood.value.trim() : (e.food || ''),
     };
     // seit 3.41.0: Preis und Kilometer nur, wenn eingetragen (sonst bleibt ein alter Tag unverändert); bei ausgeblendeter Spalte bleiben sie
-    const price = useSame ? null : c.quarter ? own.price : (e.price ?? null);
-    const km = fKmDay ? (Math.round(Number(fKmDay.value.replace(',', '.')) * 10) / 10 || null) : (e.km ?? null);
-    if (price != null) next.price = price;
-    if (km != null) next.km = km;
+    const cost = useSame ? null : c.quarter ? own.price : (e.price ?? null);
+    const walked = km ? km.value : (e.km ?? null);
+    if (cost != null) next.price = cost;
+    if (walked != null) next.km = walked;
     return (next.weather || next.program || next.comment || next.sameQuarter || next.quarter || next.place || next.food || next.price != null || next.km) ? next : null;
   };
 
