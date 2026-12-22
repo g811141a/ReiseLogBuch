@@ -222,7 +222,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.click('#fKmDay + .fclear'); await p.waitForTimeout(150);
   t.ist('APD-93/L-5 ⓧ leert, Fokus bleibt', [await p.inputValue('#fKmDay'), await p.evaluate(() => document.activeElement?.id)], ['', 'fKmDay'], 'R-5.6');
   await editMoney(p, '#fKmDay', fieldNumber('#fKmDay'), KM_CASES);
-  // T-46 auch gespeichert: Häkchen, Wert der Reise lesen, Tag wieder öffnen
+  // APD-142/T-46 auch gespeichert: Häkchen, Wert der Reise lesen, Tag wieder öffnen
   await p.locator('#fKmDay').fill(''); await p.locator('#fKmDay').pressSequentially('0,8', { delay: 10 });
   await p.click('#dlgOk'); await p.waitForTimeout(400);
   t.ist('APD-142/T-46 ‚0,8‘ gespeichert', await p.evaluate(() => db.trips.find(x => x.id === 'a').days['2026-08-24'].km), 0.8, 'R-5.1');
