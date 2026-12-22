@@ -104,6 +104,9 @@ AppDesign `arbeit/0061 Entscheidungen Vorarbeit.md`; gebaut in den Sitzungen App
 
 - **Seitenleiste bleibt gleich breit (AppDesign APD-156):** Öffnest du ‚Zuletzt gelöscht‘ und hat die Hauptliste einen langen Titel, wurde die Seitenleiste schmaler und der Inhalt sprang. Jetzt bleiben
   beide gleich breit. Prüfung `ablauf-zuletzt-geloescht` APD-149/S-54 bis APD-149/S-56.
+- **Vorschau am iPad hoch lesbar (AppDesign APD-156, R-6.3):** Neben der breiten Seitenleiste zerrissen Wörter in der Vorschau oder ragten über ihre Zelle. Ist der Inhalt schmaler als 700 px,
+  behält die Vorschau eines gelöschten oder gesperrten Reiselogbuchs jetzt 960 px und du wischst sie seitlich, wie am iPhone. Bei gesperrten war der Fehler schon in 3.74.0. Prüfung
+  `ablauf-zuletzt-geloescht` APD-149/S-67. Der Hinweis ‚gesperrt‘ bricht dort um, das x stand halb außerhalb des Bildschirms (auch schon in 3.74.0).
 - **Seitenleiste auch ohne Reiselogbuch aus- und einblenden** (AppDesign APD-149/S-50, APD-149/S-64, Prüfung `ablauf-leer`).
 - **Ergebnis des Abgleichs geht nicht mehr verloren:** Gehst du zurück, solange ein Hinweis offen ist, bleibt der wartende stehen und erscheint danach (AppDesign APD-136/Y-21, Prüfung
   `ablauf-backup-kachel`).
@@ -158,6 +161,12 @@ zuerst die App ganz schließen und neu öffnen. Für P-147/2 und P-147/3 vorher 
 2. Rechts im Feld auf das ⓧ tippen. Erwartet: Das Feld ist leer, und an derselben Stelle steht ein Pfeil zum Zurückholen.
 3. Auf den Pfeil tippen.
 4. Erwartet: Der alte Text steht wieder da. Danach das Fenster mit ✕ schließen. Automatisch geprüft in `bausteine-pruefseite`.
+
+**P-147/7 – Vorschau am iPad hoch**
+1. Am iPad im Hochformat, hell, mit eingeblendeter Seitenleiste ein gesperrtes Reiselogbuch öffnen.
+2. Erwartet: Im Hinweis ‚gesperrt‘ steht ‚Entsperren‘ unter dem Text, und das x ist ganz zu sehen.
+3. Mit dem Finger auf der Vorschau nach links wischen.
+4. Erwartet: Die Vorschau rollt seitlich, kein Wort ragt über seine Zelle. Automatisch geprüft in `ablauf-zuletzt-geloescht`.
 
 ## 3.74.0 – 22.12.2026
 
