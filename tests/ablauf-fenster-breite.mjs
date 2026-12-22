@@ -31,7 +31,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'light'], 
   await p.reload(); await p.waitForTimeout(400);
   if (await p.locator('#side.page').isVisible()) { await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await p.waitForTimeout(600); await navFertig(p); }
   const offen = async (name, oeffnen) => { await t.schritt(p, name, async () => { await oeffnen(); await p.waitForTimeout(800); }); return rahmen(p); };
-  const zu = async () => { await p.evaluate(() => { AD.dlgDirty = () => false; AD.dlg.close('cancel'); }); await p.waitForTimeout(600); };
+  const zu = async () => { await p.evaluate(() => { AD.dlg.close('cancel'); }); await p.waitForTimeout(600); };
 
   // P-76/4 genau wie am Gerät: plus in der Seitenleiste, Reisetitel antippen, ‚Test‘ tippen
   if (!(await p.locator('#newTrip').isVisible())) await p.evaluate(() => toggleSidebar?.(true)).catch(() => {});

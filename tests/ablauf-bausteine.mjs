@@ -42,7 +42,7 @@ const start = async (p, liste = trips) => {
   }
 };
 const fensterAuf = async p => { await bis(p, `document.getElementById('dlg').open && ${RUHE}`, 'Fenster offen'); await navFertig(p); };
-const zuFenster = async p => { await p.evaluate(() => { AD.dlgDirty = () => false; AD.dlg.close(); }); await bis(p, `!dlg.open && ${RUHE}`, 'Fenster zu'); await navFertig(p); };
+const zuFenster = async p => { await p.evaluate(() => { AD.dlg.close(); }); await bis(p, `!dlg.open && ${RUHE}`, 'Fenster zu'); await navFertig(p); };
 const menuOffen = p => bis(p, `!!document.querySelector('.menu .mi') && ${RUHE}`, 'Menü offen');
 const ablauf = async (ansicht, opts, fn) => {
   const p = await t.seite(t.b, ansicht, opts);

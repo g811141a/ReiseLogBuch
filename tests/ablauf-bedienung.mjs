@@ -109,7 +109,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
       { name: 'F-4 Mehr → Reiselogbuch einstellen, Esc', auf: settings(p), zu: esc, knopf: '#mainMore' },
       { name: 'F-5/F-11 Tag weiter unten, Esc', auf: async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), TAG); await warte(p, 200);
         await p.locator(TAG + ' td').first().click(); }, zu: esc, knopf: TAG, rolle: '#rolle' },
-      { name: 'F-8 Meldung über eine Schaltfläche, App baut neu auf', auf: async () => { await p.focus('#mainMore'); await p.evaluate(() => { AD.inform('Backup', 'Text'); render(); }); }, zu: esc, knopf: '#mainMore' },
+      { name: 'F-8 Meldung über eine Schaltfläche, App baut neu auf', auf: async () => { await p.focus('#mainMore'); await p.evaluate(() => { AD.presentation.present('alert', { title: 'Backup', message: 'Text' }); render(); }); }, zu: esc, knopf: '#mainMore' },
       { name: 'F-12 Fenster offen, drehen, dann schließen', auf: tasteAuf('#newTrip'), zu: async () => {
         await p.setViewportSize({ width: vp.height, height: vp.width }); await warte(p, 500); await esc(); }, knopf: '#newTrip' },
       { name: 'F-6 Schaltfläche gibt es nicht mehr (Reiselogbuch gelöscht)', auf: () => p.evaluate(() => { AD.sourcehighlight.sourceItem = '#side .side-row[data-id="b"]'; openTripDialog(db.trips.find(x => x.id === 'b')); }),

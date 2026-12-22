@@ -121,7 +121,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
 // Seit 3.71.0 (AppDesign 5.14.0, APD-149/S-20, APD-150): Mehr-Menü offen, die App baut neu auf – die neue Schaltfläche ist getönt, trägt
 // aria-expanded="true" und das gekippte Mehr-Icon; nach dem Schließen ist sie frei und hat den Fokus. iPad quer (Seitenleiste und Kopfzeile), iPad hoch
 // (Kopfzeile), iPhone hoch (Kopfzeile). Rot gegen 3.70.0 (AppDesign 5.13.0): aria-expanded und Mehr-Icon der neuen Schaltfläche. Gegenprobe APD-149/S-25
-// (AppDesign --gegenprobe presentation, Fall alte-wege: die alten Wege ohne Stapel) macht S-20 rot.
+// (AppDesign --gegenprobe presentation, Fall ableitung) macht S-20 rot.
 for (const [ansicht, knopf, neu] of [['iPad quer', '#sideMore', 'renderSide'], ['iPad quer', '#mainMore', 'render'], ['iPad hoch', '#mainMore', 'render'], ['iPhone hoch', '#mainMore', 'render']]) {
   const p = await t.seite(b, ansicht, { theme: 'light' });
   await presentationGegenprobe(p);
