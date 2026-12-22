@@ -261,8 +261,8 @@ wie am iPad (R-1.1):
   Smiley-Zeilen.
 - **Dateinamen:** ‚Reiselogbuch <Titel> JJJJ.MM.TT-JJJJ.MM.TT V001‘ (ein gemeinsamer Zähler pro Reise für HTML und PDF, im Backup
   enthalten), z. B. ‚Reiselogbuch Australien 2026.08.24-2026.11.11 V003.pdf‘.
-- PDF über das Drucken-Menü von Safari (dort Teilen → ‚In Dateien sichern‘); nur das Reiselogbuch, ohne Seitenleiste; Hochformat
-  (Safari ignoriert die Querformat-Vorgabe).
+- PDF über das Drucken-Menü von Safari (dort Teilen → ‚In Dateien sichern‘); nur das Reiselogbuch, ohne Seitenleiste; Querformat
+  (am iPad in Safari bestätigt, P-146/2).
 
 ## 11. Backup, Abgleich, Offline, Messung
 
