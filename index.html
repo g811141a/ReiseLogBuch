@@ -108,9 +108,9 @@
   #app .lockpage { background: #fff; color: #000; color-scheme: light; border-radius: 16px; padding: 24px; overflow-x: auto; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
   #app .lockpage .rt { min-width: 0; }   /* iPad: die Seite passt in den Platz neben der Seitenleiste */
   html.phone #app .lockpage { padding: 16px; }
-  /* iPhone hoch (Muster 7): die Seite ist wie die Vorschau 960 px breit und wird seitlich gewischt, statt dass Wörter zerreißen; .compact seit 3.75.0
-     (AppDesign APD-156): iPad, Inhalt schmaler als 700 px (R-6.6) – Seite wie am iPhone hoch */
+  /* iPhone hoch (Muster 7): die Seite ist wie die Vorschau 960 px breit und wird seitlich gewischt, statt dass Wörter zerreißen */
   html.phone #app .lockpage .rt, #app .lockpage.compact .rt { min-width: 960px; }
+  /* .compact seit 3.75.0 (AppDesign APD-156): iPad, Inhalt schmaler als 700 px (R-6.6) – die Seite wie am iPhone hoch; der Hinweis (AD-Bean notice) bricht von selbst um */
 </style>
 </head>
 <body>

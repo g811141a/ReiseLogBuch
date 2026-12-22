@@ -379,19 +379,20 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
       : 'de'.includes(x.id) ? { ...x, days: { [x.start]: voll } } : x));
     const vorschau = () => p.evaluate(() => { const l = document.querySelector('.lockpage'), rechts = e => e.getBoundingClientRect().right;
       return [[...l.querySelectorAll('td, th')].filter(e => e.scrollWidth > e.clientWidth + 1 || [...e.querySelectorAll('*')].some(c => rechts(c) > rechts(e) + 1)).length, l.scrollWidth > l.clientWidth + 1]; });
+    // seit 3.76.0 (AppDesign 5.19.0, AD-Bean notice): die Hinweisleiste misst sich selbst – im schmalen Inhalt steht die Schaltfläche unter dem Text, bündig mit ihm
+    const hinweisUnter = () => p.evaluate(() => { const r = q => document.querySelector(`#app .ad-notice.bar ${q}`).getBoundingClientRect(), k = r('.ad-notice-buttons button'), x = r('.ad-notice-text'); return [k.top >= x.bottom - 0.5, Math.abs(k.left - x.left) <= 1]; });
     const pruefe = async was => {
       t.ist(`APD-149/S-67 ${was}: kein Text ragt über seine Zelle, seitlich rollen nur im schmalen Inhalt`, await vorschau(), [0, ansicht === 'iPad hoch'], 'R-6.3');
+      t.ist(`APD-149/S-98 ${was}: Schaltfläche des Hinweises nur im schmalen Inhalt unter dem Text, bündig`, await hinweisUnter(), ansicht === 'iPad hoch' ? [true, true] : [false, false], 'R-6.6');
       await t.schritt(p, `APD-149/S-67 ${was}: Seitenleiste aus`, async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await ruhig(p); });
       t.ist(`APD-149/S-67 ${was} ohne Seitenleiste: passt in den Platz`, await vorschau(), [0, false], 'R-6.3');
+      t.ist(`APD-149/S-98 ${was} ohne Seitenleiste: Schaltfläche des Hinweises neben dem Text`, await hinweisUnter(), [false, false], 'R-6.6');
       await t.schritt(p, `APD-149/S-67 ${was}: Seitenleiste ein`, async () => { await p.click('#bar [data-side-toggle]'); await p.waitForTimeout(500); await ruhig(p); });
       t.ist(`APD-149/S-67 ${was}, Seitenleiste wieder da`, await vorschau(), [0, ansicht === 'iPad hoch'], 'R-6.3');
     };
     await t.schritt(p, 'APD-149/S-67 gesperrtes öffnen', async () => { await p.click(zeile('e')); await p.waitForTimeout(500); await ruhig(p); });
-    t.ist('APD-149/S-67 gesperrt: ‚Entsperren‘ und x stehen im Hinweis', await p.evaluate(() => { const r = document.querySelector('#lockNotice .ad-notice-content').getBoundingClientRect();
-      return [...document.querySelectorAll('#lockNotice button')].map(k => k.getBoundingClientRect().right <= r.right); }), [true, true], 'R-6.3');
-    // seit 3.76.0 (AD-Bean notice, AppDesign 5.19.0): im schmalen Inhalt steht die Schaltfläche unter dem Text, bündig mit ihm; sonst daneben
-    t.ist('APD-149/S-67 gesperrt: ‚Entsperren‘ im schmalen Inhalt bündig unter dem Text, sonst daneben', await p.evaluate(() => { const r = s => document.querySelector(`#lockNotice ${s}`).getBoundingClientRect(), x = r('.ad-notice-text'), k = r('.ad-notice-buttons button');
-      return [k.top >= x.bottom, Math.abs(k.left - x.left) <= 1]; }), ansicht === 'iPad hoch' ? [true, true] : [false, false], 'R-6.3');
+    t.ist('APD-149/S-67 gesperrt: ‚Entsperren‘ und x stehen im Hinweis', await p.evaluate(() => { const r = document.querySelector('.ad-notice-content').getBoundingClientRect();
+      return [...document.querySelectorAll('.ad-notice-content button')].map(k => k.getBoundingClientRect().right <= r.right); }), [true, true], 'R-6.3');
     await pruefe('gesperrt');
     await t.schritt(p, 'APD-149/S-67 Ostsee löschen', () => loeschenKontext(p, 'd'));
     await t.schritt(p, 'APD-149/S-67 ‚Zuletzt gelöscht‘ öffnen', () => oeffneZl(p));
