@@ -4,9 +4,9 @@
 // Seit 3.64.0 (AppDesign 5.6.0, APD-142/Q-13) Gegenprobe: PRUEF_GEGENPROBE=suche:sprung (die AD-Bean searchfield springt ohne Tipp-Pause) – ‚Inhalt bleibt
 // während des Tippens stehen‘ wird rot.
 import * as pw from 'playwright';
-import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
-import { sucheAuf, searchfieldGegenprobe } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
+import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { sucheAuf, searchfieldGegenprobe } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-suche-tabelle', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 30 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok', quarter: 'Hotel', place: 'Ort' }; }
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, days, kosten: 4850 }];
@@ -31,7 +31,7 @@ for (const theme of ['light', 'dark']) {
   const lage = await p.evaluate(() => ({ row: Math.round(document.querySelector('mark.ad-searchfield-current').closest('tr').getBoundingClientRect().top), th: Math.round(document.querySelector('table.days thead').getBoundingClientRect().bottom) }));
   t.ist('Treffer nach der Pause direkt unter dem Tabellenkopf', Math.abs(lage.row - lage.th) <= 1, true, 'R-2.3');
   await t.schritt(p, 'Suche Sydney – Treffer', async () => {});
-  t.ist('Tag in der Ausgabe (Datum und Wetter in einer Zelle)', await p.evaluate(() => outputBody(db.trips[0], 1, nowStamp()).match(/<td class="nw">[^<]*<br>[^<]*<\/td>/)?.[0]), '<td class="nw">Mo, 24.08.<br>☀️</td>');
+  t.ist('Tag in der Ausgabe (Datum und Wetter in einer Zelle)', await p.evaluate(() => outputBody(db.trips[0], 1).match(/<td class="nw">[^<]*<br>[^<]*<\/td>/)?.[0]), '<td class="nw">Mo, 24.08.<br>☀️</td>');
   await p.emulateMedia({ media: 'print' });
   t.ist('Druck: kein Abstand für die Seitenleiste', await p.evaluate(() => getComputedStyle(document.body).paddingLeft), '0px');
   t.ist('Seitenleiste angedockt', await p.evaluate(() => document.body.classList.contains('docked')), true);
