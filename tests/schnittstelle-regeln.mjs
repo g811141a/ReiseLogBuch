@@ -2,6 +2,8 @@
 // ui.js nur AD.<Name> mit den Namen aus schnittstelle.json (seit 3.60.0, AppDesign 5.0.0: Namensraum AD, APD-145); keine Deklaration der App heißt AD.
 // Seit 3.72.0 (APD-149/T-15): index.html ohne die alten Wege (openMenu, openDialog, confirmPop, AD.inform, sourcehighlight, onDialogOpen, dlg.onclose, dlgDirty).
 // Seit 3.74.0 (AppDesign 5.17.0, APD-149/T-22): index.html ohne eigenen Druckbereich, Teilen und Drucken der Ausgabe (printout, shareFiles, window.print – AD-Bean quicklook).
+// Seit 3.76.0 (AppDesign 5.19.0, APD-149/S-101): index.html ohne eigene Hinweisleiste (lockinfo, lockbar – AD-Bean notice mit style 'bar') und
+// Smiley-Leiste (mountMoodRow, countMoods – AD-Bean emojibar).
 // Im Vorlauf von alle.mjs (einmal, im ersten Browser).
 // Aufruf im Repo-Ordner: node tests/schnittstelle-regeln.mjs. Meldet Fehler mit Rückgabewert (pruefe.mjs).
 import * as pw from 'playwright';
@@ -27,6 +29,11 @@ t.liste(await checkSchnittstelle(fileURLToPath(new URL('..', import.meta.url)), 
   for (const name of ['printout', 'shareFiles', 'window.print']) {
     const n = html.split('\n').findIndex(z => new RegExp(`\\b${name.replace('.', '\\.')}\\b`).test(z));
     t.wahr(`APD-149/T-22 index.html ohne ${name}${n >= 0 ? ` (Zeile ${n + 1})` : ''}`, n < 0, 'R-1.14');
+  }
+  // APD-149/S-101: die Hinweisleiste kommt aus der AD-Bean notice, die Smiley-Leiste aus emojibar
+  for (const name of ['lockinfo', 'lockbar', 'mountMoodRow', 'countMoods']) {
+    const n = html.split('\n').findIndex(z => new RegExp(`\\b${name}\\b`).test(z));
+    t.wahr(`APD-149/S-101 index.html ohne ${name}${n >= 0 ? ` (Zeile ${n + 1})` : ''}`, n < 0, 'R-1.14');
   }
   t.wahr('APD-149/T-22 index.html legt die AD-Bean quicklook an', /AD\.createQuicklook\(/.test(html), 'R-1.14');
 }
