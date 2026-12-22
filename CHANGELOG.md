@@ -13,6 +13,79 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.75.0 – 22.12.2026
+
+Reiselogbuch 3.75.0 · AppDesign 5.18.0 (Designrichtlinie allgemein 5.18.0) · Designrichtlinie Reiselogbuch 3.75.0 · Zusammenarbeit allgemein 3.30.0
+
+Kopfzeile, Liste, Spalten und Textfelder kommen jetzt aus AppDesign (Ja zum Bau und zur Veröffentlichung, Prüflauf voll, Vorprüfungen voll, 22.12.2026, Sitzung AppDesign 0061, im Fenster –
+AppDesign `arbeit/0061 Entscheidungen Vorarbeit.md`; gebaut in den Sitzungen AppDesign 0062 und 0063):
+
+- **Seitenleiste bleibt gleich breit (AppDesign APD-156):** Öffnest du ‚Zuletzt gelöscht‘ und hat die Hauptliste einen langen Titel, wurde die Seitenleiste schmaler und der Inhalt sprang. Jetzt bleiben
+  beide gleich breit. Prüfung `ablauf-zuletzt-geloescht` APD-149/S-54 bis APD-149/S-56.
+- **Vorschau am iPad hoch lesbar (AppDesign APD-156, R-6.3):** Neben der breiten Seitenleiste zerrissen Wörter in der Vorschau oder ragten über ihre Zelle. Ist der Inhalt schmaler als 700 px,
+  behält die Vorschau eines gelöschten oder gesperrten Reiselogbuchs jetzt 960 px und du wischst sie seitlich, wie am iPhone. Bei gesperrten war der Fehler schon in 3.74.0. Prüfung
+  `ablauf-zuletzt-geloescht` APD-149/S-67. Der Hinweis ‚gesperrt‘ bricht dort um, das x stand halb außerhalb des Bildschirms (auch schon in 3.74.0).
+- **Seitenleiste auch ohne Reiselogbuch aus- und einblenden** (AppDesign APD-149/S-50, APD-149/S-64, Prüfung `ablauf-leer`).
+- **Ergebnis des Abgleichs geht nicht mehr verloren:** Gehst du zurück, solange ein Hinweis offen ist, bleibt der wartende stehen und erscheint danach (AppDesign APD-136/Y-21, Prüfung
+  `ablauf-backup-kachel`).
+- **Zurückwischen vom linken Rand (AppDesign APD-155):** In der Vorschau eines gelöschten oder gesperrten Reiselogbuchs geht Zurückwischen jetzt auch, wenn du am linken Rand beginnst (24 px). Weiter
+  innen rollt die Vorschau wie bisher.
+- **Umbau ohne sichtbare Änderung:** Kopfzeile über die AD-Bean `navigationbar`, Liste und Inhalt über die AD-Bean `splitview`. `phoneList`, `startList` und `sideOpen` sind weg, `index.html` ist
+  rund 115 Zeilen kürzer. Fenster schmaler ziehen und zurück prüft jetzt `ablauf-iphone` (APD-149/S-65).
+- **Textfelder über die AD-Bean `field` (AppDesign APD-136 Paket 2):** Felder, Fehlermeldungen und das ⓧ verhalten sich wie bisher. Die App ruft `AD.field.setError`, `AD.field.focusFirstInvalid` und
+  `AD.field.sizeToFit` statt der alten Bausteine.
+- **Prüfungen:** `ablauf-preis-km` mit dem neuen Klassennamen.
+- **Fassung 5.17.0 → 5.18.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.18.0/`, `AD_NEEDED` = 5.18.0.
+
+Testfälle P-147 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Für P-147/2 und P-147/3 vorher ein Reiselogbuch ‚Test‘ anlegen und mit ‚…‘ (Mehr) › ‚Reiselogbuch löschen‘ löschen, falls ‚Zuletzt gelöscht‘ nicht in der Liste steht.
+
+**P-147/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.75.0 · erstellt am … · AppDesign 5.18.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-147/1 – Zurückwischen am iPhone**
+1. Am iPhone im Hochformat, hell, ein Reiselogbuch öffnen.
+2. Den Finger in die Mitte setzen, ein kurzes Stück nach rechts ziehen, wieder zurückziehen und loslassen.
+3. Erwartet: Das Reiselogbuch federt zurück und bleibt offen.
+4. Jetzt von links nach rechts über den Bildschirm wischen.
+5. Erwartet: Die Seite folgt dem Finger ohne Ruckeln, danach steht die Startliste da, und das Reiselogbuch ist dort blau. Automatisch geprüft in `ablauf-navigation`.
+
+**P-147/2 – Zurück vom linken Rand der Vorschau**
+1. Am iPhone im Hochformat, hell, in der Startliste unten ‚Zuletzt gelöscht‘ und dann ein gelöschtes Reiselogbuch antippen. Die Vorschau erscheint.
+2. Mit dem Daumen ganz am linken Rand der Vorschau ansetzen und nach rechts wischen.
+3. Erwartet: Es geht zurück zu ‚Zuletzt gelöscht‘, und die Vorschau ruckt vorher nicht zur Seite. Automatisch geprüft in `ablauf-zuletzt-geloescht`.
+
+**P-147/3 – Seitenleiste bleibt gleich breit**
+1. Am iPad im Querformat, hell, mit eingeblendeter Seitenleiste unten ‚Zuletzt gelöscht‘ antippen.
+2. Oben in der Seitenleiste auf ‹ (Zurück) tippen.
+3. Erwartet: Die Seitenleiste ist bei beiden Wechseln gleich breit, und der Inhalt rechts springt nicht. Automatisch geprüft in `ablauf-zuletzt-geloescht`.
+
+**P-147/4 – Seitenleiste hereinholen**
+1. Am iPad im Hochformat, hell, ein Reiselogbuch öffnen und die Seitenleiste mit der Schaltfläche oben links ausblenden.
+2. Im Inhalt nach rechts wischen.
+3. Erwartet: Die Seitenleiste folgt dem Finger, rastet links ein, und der Inhalt wird schmaler. Automatisch geprüft in `ablauf-navigation`.
+
+**P-147/5 – Drehen**
+1. Am iPad im Querformat, hell, ein Reiselogbuch mit vielen Tagen öffnen und bis zur Mitte rollen. Merken, welcher Tag ganz oben steht.
+2. Ins Hochformat drehen und wieder zurück.
+3. Erwartet: Derselbe Tag steht oben, Seitenleiste und Kopfzeile sind da wie vorher. Automatisch geprüft in `ablauf-drehen-luecke`.
+
+**P-147/6 – Feld leeren und zurückholen**
+1. Am iPhone im Hochformat, hell, ein Reiselogbuch öffnen, einen Tag bearbeiten und in ein Textfeld mit Inhalt tippen.
+2. Rechts im Feld auf das ⓧ tippen. Erwartet: Das Feld ist leer, und an derselben Stelle steht ein Pfeil zum Zurückholen.
+3. Auf den Pfeil tippen.
+4. Erwartet: Der alte Text steht wieder da. Danach das Fenster mit ✕ schließen. Automatisch geprüft in `bausteine-pruefseite`.
+
+**P-147/7 – Vorschau am iPad hoch**
+1. Am iPad im Hochformat, hell, mit eingeblendeter Seitenleiste ein gesperrtes Reiselogbuch öffnen.
+2. Erwartet: Im Hinweis ‚gesperrt‘ steht ‚Entsperren‘ unter dem Text, und das x ist ganz zu sehen.
+3. Mit dem Finger auf der Vorschau nach links wischen.
+4. Erwartet: Die Vorschau rollt seitlich, kein Wort ragt über seine Zelle. Automatisch geprüft in `ablauf-zuletzt-geloescht`.
+
 ## 3.74.0 – 22.12.2026
 
 Reiselogbuch 3.74.0 · AppDesign 5.17.0 (Designrichtlinie allgemein 5.17.0) · Designrichtlinie Reiselogbuch 3.74.0 · Zusammenarbeit allgemein 3.30.0

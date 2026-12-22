@@ -14,9 +14,9 @@
 // Seit 3.73.1 (AppDesign arbeit/APD-142 0061 Betragsfeld Testfall-Liste.md): APD-142/T-41 bis T-45 Betrag vorn und in der Mitte ändern (editMoney),
 // Gesamtausgaben und Preis, alle Ansichten.
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
-import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.18.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-preis-km', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 // 24.–28.08.: Quartier A 3 Nächte (Preis 300), Quartier B 2 Nächte (Preis 200); 29.08. Quartier C ohne Preis; km an 3 Tagen, ein Tag nur km
 const days = {
@@ -203,7 +203,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   // M-2 (APD-93 geändert): ohne Fokus bündig am rechten Rand (Innenabstand 16 px wie beim Preis), ‚99,9‘ passt auch mit ⓧ, das Feld ist schmal
   t.ist('RLB-111/M-2 ohne Fokus bündig rechts (Innenabstand 16 px)', await p.evaluate(() => getComputedStyle(document.getElementById('fKmDay')).paddingRight), '16px', 'R-5.1');
   await p.locator('#fKmDay').focus(); await p.locator('#fKmDay').fill('99,9'); await p.locator('#fKmDay').dispatchEvent('input'); await p.waitForTimeout(150);
-  t.wahr(`RLB-111/M-2 ‚99,9‘ passt mit ⓧ ins Feld (${km.breite} px breit)`, await p.evaluate(() => { const f = document.getElementById('fKmDay'); return !!document.querySelector('#fKmDay + .fclear') && f.scrollWidth <= f.clientWidth; }), 'R-5.1');
+  t.wahr(`RLB-111/M-2 ‚99,9‘ passt mit ⓧ ins Feld (${km.breite} px breit)`, await p.evaluate(() => { const f = document.getElementById('fKmDay'); return !!document.querySelector('#fKmDay + .ad-field-clear') && f.scrollWidth <= f.clientWidth; }), 'R-5.1');
   t.wahr(`APD-93/L-6 Feld schmal (${km.breite} px)`, km.breite < 160, 'R-5.1');
   // M-1: höchstens zwei Ziffern, Komma (Punkt wird Komma), eine Stelle danach
   for (const [ein, aus] of [['12,5', '12,5'], ['123', '12'], ['1,25', '1,2'], ['a', ''], ['07', '7'], ['12.5', '12,5']]) {
@@ -214,12 +214,12 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.locator('#fKmDay').fill('14'); await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(100);
   const vorher = await p.evaluate(() => getComputedStyle(document.getElementById('fKmDay')).paddingRight);
   await p.locator('#fKmDay').focus(); await p.waitForTimeout(150);
-  const x = await p.evaluate(() => ({ pad: getComputedStyle(document.getElementById('fKmDay')).paddingRight, x: !!document.querySelector('#fKmDay + .fclear') }));
+  const x = await p.evaluate(() => ({ pad: getComputedStyle(document.getElementById('fKmDay')).paddingRight, x: !!document.querySelector('#fKmDay + .ad-field-clear') }));
   t.ist('RLB-111/M-2 ⓧ erscheint, die Zahl rückt nach links', [x.x, parseFloat(x.pad) > parseFloat(vorher)], [true, true], 'R-5.6');
   await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(100);
   t.ist('RLB-111/M-3 beim Verlassen ‚14‘ → ‚14,0‘', await p.inputValue('#fKmDay'), '14,0');
   await p.locator('#fKmDay').focus(); await p.waitForTimeout(150);
-  await p.click('#fKmDay + .fclear'); await p.waitForTimeout(150);
+  await p.click('#fKmDay + .ad-field-clear'); await p.waitForTimeout(150);
   t.ist('APD-93/L-5 ⓧ leert, Fokus bleibt', [await p.inputValue('#fKmDay'), await p.evaluate(() => document.activeElement?.id)], ['', 'fKmDay'], 'R-5.6');
   await editMoney(p, '#fKmDay', fieldNumber('#fKmDay'), KM_CASES);
   // APD-142/T-46 auch gespeichert: Häkchen, Wert der Reise lesen, Tag wieder öffnen
@@ -240,7 +240,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   // Q-7: langer Betrag passt vollständig; ⓧ leert
   await p.locator('#fPrice').fill(''); await p.locator('#fPrice').pressSequentially('100000', { delay: 5 }); await p.locator('#fPlace').focus(); await p.waitForTimeout(100);
   t.ist('RLB-109/Q-7 ‚100.000,00‘ passt vollständig', await p.evaluate(() => { const f = document.getElementById('fPrice'); return [f.value, f.scrollWidth <= f.clientWidth]; }), ['100.000,00', true], 'R-5.1');
-  await p.locator('#fPrice').focus(); await p.waitForTimeout(100); await p.click('#fPrice + .fclear'); await p.waitForTimeout(150);
+  await p.locator('#fPrice').focus(); await p.waitForTimeout(100); await p.click('#fPrice + .ad-field-clear'); await p.waitForTimeout(150);
   t.ist('RLB-109/Q-7 ⓧ leert den Preis', await p.inputValue('#fPrice'), '', 'R-5.6');
   await editMoney(p, '#fPrice', `(() => { document.querySelector('#fPrice').blur(); return Number(document.querySelector('#fPrice').value.replace(/\\./g, '').replace(',', '.')); })()`);
   await p.locator('#fPrice').fill(''); await p.locator('#fPrice').pressSequentially('1240', { delay: 10 });

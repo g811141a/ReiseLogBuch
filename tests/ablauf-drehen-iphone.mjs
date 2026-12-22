@@ -18,10 +18,10 @@
 // PRUEF_GEGENPROBE=fenster:APD-168/T-2 node tests/ablauf-drehen-iphone.mjs – das Fenster gleitet bei jeder Meldung wie bis 5.11.0, APD-168/T-2 rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-drehen-iphone.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
-import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.17.0/tests/safari.mjs';
-import { fensterGegenprobe } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
+import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.18.0/tests/safari.mjs';
+import { fensterGegenprobe } from '../../AppDesign/fassung/5.18.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-drehen-iphone', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
@@ -50,7 +50,7 @@ const lage = (p, kopf, knopf) => p.evaluate(([kopf, knopf]) => {
     kopf: k ? Math.round(k.getBoundingClientRect().top) : null, trifft: !!(ziel && b && (ziel === b || b.contains(ziel))) };
 }, [kopf, knopf]);
 const ohneRest = vor => ({ sy: 0, vt: 0, vvtop: '0px', kopf: vor.kopf, trifft: true });
-const obersterTag = p => p.evaluate(() => { const r = document.querySelector('#app > .rolle'), oben = (document.querySelector('.nb')?.getBoundingClientRect().bottom ?? 0);
+const obersterTag = p => p.evaluate(() => { const r = document.querySelector('#app > .rolle'), oben = (document.querySelector('.ad-navigationbar')?.getBoundingClientRect().bottom ?? 0);
   return [...document.querySelectorAll('[data-day]')].find(e => e.getClientRects().length && e.getBoundingClientRect().bottom > oben + 1)?.dataset.day ?? null; });
 
 // APD-129/M-10 bis M-13: jedes Bild ab der Meldung der Fensterhöhe – Oberkante von kopf (und dem Tag tag) und Fensterhöhe; ein Bild, bevor der
@@ -110,15 +110,15 @@ try {
   await p.click('#side .side-row'); await navFertig(p); await wait(p, `!!document.querySelector('#back')?.getClientRects().length && !!document.querySelector('#app [data-day]') && ${RUHIG}`, 'Reiselogbuch offen');
   await navFertig(p); await ruhe(p);
   await rolle(p, 600); await rollRuht(p);
-  const vor2 = await lage(p, '.nb, .pnav', '#back'), tag2 = await obersterTag(p);
+  const vor2 = await lage(p, '.ad-navigationbar', '#back'), tag2 = await obersterTag(p);
   const tagOben2 = await p.evaluate(d => Math.round(document.querySelector(`[data-day="${d}"]`).getBoundingClientRect().top), tag2);
   let bilder2;
-  await t.schritt(p, 'M-2 Reiselogbuch gerollt, hoch → quer → hoch', async () => { bilder2 = await safariDrehenHoch(p, { bilder: bilderVon('.nb, .pnav', tag2) }); });
+  await t.schritt(p, 'M-2 Reiselogbuch gerollt, hoch → quer → hoch', async () => { bilder2 = await safariDrehenHoch(p, { bilder: bilderVon('.ad-navigationbar', tag2) }); });
   t.ist('M-11 Reiselogbuch: kein Sprung von Kopfzeile und oberstem Tag', sprung(bilder2, hoehe, vor2.kopf, tagOben2), keinSprung, 'R-8.1');
-  t.ist('M-2 Reiselogbuch: keine Verschiebung, Kopfzeile wie vorher, Zurück-Schaltfläche trifft', await lage(p, '.nb, .pnav', '#back'), ohneRest(vor2), 'R-8.1');
+  t.ist('M-2 Reiselogbuch: keine Verschiebung, Kopfzeile wie vorher, Zurück-Schaltfläche trifft', await lage(p, '.ad-navigationbar', '#back'), ohneRest(vor2), 'R-8.1');
   t.ist('M-2 oben bleibt derselbe Tag', await obersterTag(p), tag2, 'R-8.1');
   // APD-168/T-6: zweiter Durchgang mit 100 ms Zwischenphase
-  await t.schritt(p, 'APD-168/T-6 Reiselogbuch gerollt, hoch → quer → hoch, Zwischenphase 100 ms', async () => { bilder2 = await safariDrehenHoch(p, { bilder: bilderVon('.nb, .pnav', tag2), phase: 100 }); });
+  await t.schritt(p, 'APD-168/T-6 Reiselogbuch gerollt, hoch → quer → hoch, Zwischenphase 100 ms', async () => { bilder2 = await safariDrehenHoch(p, { bilder: bilderVon('.ad-navigationbar', tag2), phase: 100 }); });
   t.ist('APD-168/T-6 M-11 Reiselogbuch (Zwischenphase 100 ms): kein Sprung von Kopfzeile und oberstem Tag', sprung(bilder2, hoehe, vor2.kopf, tagOben2), keinSprung, 'R-8.1');
   t.ist('APD-168/T-6 M-2 Reiselogbuch (Zwischenphase 100 ms): oben bleibt derselbe Tag', await obersterTag(p), tag2, 'R-8.1');
 

@@ -5,12 +5,12 @@
 // Aufruf im Repo-Ordner: node tests/ablauf-abspielen.mjs
 import * as pw from 'playwright';
 import { readFileSync, readdirSync } from 'node:fs';
-import { pruefung } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.17.0/tests/safari.mjs';
-import { lies, ansicht, spieleAb, schritte } from '../../AppDesign/fassung/5.17.0/tests/abspielen.mjs';
-import { sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
-import { navFertig, ruhe } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.18.0/tests/safari.mjs';
+import { lies, ansicht, spieleAb, schritte } from '../../AppDesign/fassung/5.18.0/tests/abspielen.mjs';
+import { sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.18.0/tests/ablauf.mjs';
+import { navFertig, ruhe } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
 // seit 3.57.6 (AppDesign APD-135/Z-14, W-54): Grundregeln nach jedem Schritt (hig) – vorher prüfte t.schritt hier keine
 const t = pruefung('ablauf-abspielen', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href, ORDNER = new URL('../../AppDesign/tests/messungen/', import.meta.url);
@@ -132,7 +132,7 @@ for (const datei of dateien) {
     // ohne Grundregeln: bei offener Tastatur hat Safari die Seite absichtlich verschoben (scrollY 37, wie gemessen) – R-2.1 meldete das als Rollen der Seite
     await p.locator('#fPlace').tap(); await p.waitForTimeout(900);
     const ist = await p.evaluate(() => { const L = window.__t7, f = L.find(x => x.e === 'focus'), v = L.find(x => x.e === 'vv resize'), o = visualViewport.offsetTop;
-      return { dt: f && v ? Math.round(v.t - f.t) : null, vh: v?.vh ?? null, sy: v?.sy ?? null, kopf: Math.round(document.querySelector('#app .nb, #app .pnav').getBoundingClientRect().top - o),
+      return { dt: f && v ? Math.round(v.t - f.t) : null, vh: v?.vh ?? null, sy: v?.sy ?? null, kopf: Math.round(document.querySelector('#app .ad-navigationbar').getBoundingClientRect().top - o),
         vvtop: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vv-top')) || 0), oben: Math.round(o) }; });
     // ± 60 ms (seit dem 3. Start des Prüflaufs 3.69.0, Möglichkeit b im Fenster gewählt 17.12.2026, AppDesign arbeit/APD-169 0042 Ursache Prüflauf.md): nach dem Fokus
     // ist der Hauptthread 30–50 ms beschäftigt, jeder Zeitgeber kommt so viel später – mit ± 30 ms wackelte APD-169/T-7 an der Grenze (126–142 ms)

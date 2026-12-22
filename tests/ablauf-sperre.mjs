@@ -9,8 +9,8 @@
 // erstellen‘ (RLB-126/J-9); gesperrt bleibt unlöschbar. Grundregeln nach jedem Schritt.
 // Gegenprobe RLB-125/T-10: PRUEF_GEGENPROBE=sperre zeigt gesperrt die Tabelle – RLB-125/T-2 muss rot werden. Aufruf im Repo-Ordner: node tests/ablauf-sperre.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
 const t = pruefung('ablauf-sperre', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const GP = process.env.PRUEF_GEGENPROBE === 'sperre';
@@ -44,7 +44,7 @@ const lang = async (p, id) => { const bx = await p.locator(`#side .side-row[data
   await p.waitForSelector('.menu.kontext .mi', { timeout: 4000 }); await p.waitForTimeout(450); };
 const menueTexte = p => p.evaluate(() => [...document.querySelectorAll('.menu:not(.submenu) .mi')].map(m => ({ text: m.textContent.trim(), aus: m.disabled })));
 const esc = async p => { for (let n = 0; n < 4 && await p.evaluate(() => !!document.querySelector('.menu, .pop') || AD.msg.open || AD.dlg.open); n++) { await p.keyboard.press('Escape'); await p.waitForTimeout(500); } };
-const oeffne = async (p, id, phone) => { if (phone && !(await p.evaluate(() => phoneList))) { await p.click('#back'); await p.waitForTimeout(600); await navFertig(p); }
+const oeffne = async (p, id, phone) => { if (phone && !(await p.evaluate(() => AD.splitview.topColumn === 'primary'))) { await p.click('#back'); await p.waitForTimeout(600); await navFertig(p); }
   await p.click(`#side .side-row[data-id="${id}"]`); await p.waitForTimeout(600); await navFertig(p); };
 
 const b = await t.browser();
