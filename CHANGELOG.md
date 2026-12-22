@@ -27,7 +27,8 @@ AppDesign `arbeit/0061 Entscheidungen Vorarbeit.md`; gebaut in den Sitzungen App
 - **Smiley-Leisten aus der AD-Bean `emojibar`:** Aussehen, Verhalten und die Daten im Backup (`moodUsage`, `hiddenMoods`, `foodUsage`, `hiddenFood`) sind unverändert. VoiceOver nennt die Leisten jetzt
   ‚Smileys‘ und ‚Smileys Essen‘. Prüfung `ablauf-smiley-leiste` APD-149/S-96.
 - **Hinweis ‚gesperrt‘ aus der AD-Bean `notice`:** Aussehen bei normaler Schrift unverändert, eigenes CSS und Markup entfallen. Prüfung `schnittstelle-regeln` APD-149/S-101.
-- **Hinweis über einem gelöschten Reiselogbuch wie ‚gesperrt‘:** Das Symbol ist 26 statt 20 px groß, am iPhone steht ‚Wiederherstellen‘ bündig unter dem Text.
+- **Hinweis über einem gelöschten Reiselogbuch wie ‚gesperrt‘:** Das Symbol ist 26 statt 20 px groß, ‚Wiederherstellen‘ steht am
+  iPhone und am iPad hoch neben der Seitenleiste bündig unter dem Text.
 
 Selbst gefundene Fehler, behoben:
 
