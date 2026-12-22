@@ -19,10 +19,10 @@
 // Zurückdrehen nicht (iPad quer hell). Gegen Reiselogbuch 3.59.3 mit AppDesign 4.71.1 rot (RLB-133/T-2): PRUEF_APP=../<Datei mit 3.59.3>.
 // Aufruf im Repo-Ordner: node tests/ablauf-zuletzt-geloescht.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
-import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.18.0/tests/ablauf.mjs';
-import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.18.0/tests/safari.mjs';
+import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.19.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.19.0/tests/hig.mjs';
+import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.19.0/tests/ablauf.mjs';
+import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.19.0/tests/safari.mjs';
 const t = pruefung('ablauf-zuletzt-geloescht', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const KEY = 'reiselogbuch.v1', NOUNS = ['Reiselogbuch', 'Reiselogbücher'];
@@ -389,6 +389,9 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
     await t.schritt(p, 'APD-149/S-67 gesperrtes öffnen', async () => { await p.click(zeile('e')); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('APD-149/S-67 gesperrt: ‚Entsperren‘ und x stehen im Hinweis', await p.evaluate(() => { const r = document.querySelector('#lockNotice .ad-notice-content').getBoundingClientRect();
       return [...document.querySelectorAll('#lockNotice button')].map(k => k.getBoundingClientRect().right <= r.right); }), [true, true], 'R-6.3');
+    // seit 3.76.0 (AD-Bean notice, AppDesign 5.19.0): im schmalen Inhalt steht die Schaltfläche unter dem Text, bündig mit ihm; sonst daneben
+    t.ist('APD-149/S-67 gesperrt: ‚Entsperren‘ im schmalen Inhalt bündig unter dem Text, sonst daneben', await p.evaluate(() => { const r = s => document.querySelector(`#lockNotice ${s}`).getBoundingClientRect(), x = r('.ad-notice-text'), k = r('.ad-notice-buttons button');
+      return [k.top >= x.bottom, Math.abs(k.left - x.left) <= 1]; }), ansicht === 'iPad hoch' ? [true, true] : [false, false], 'R-6.3');
     await pruefe('gesperrt');
     await t.schritt(p, 'APD-149/S-67 Ostsee löschen', () => loeschenKontext(p, 'd'));
     await t.schritt(p, 'APD-149/S-67 ‚Zuletzt gelöscht‘ öffnen', () => oeffneZl(p));

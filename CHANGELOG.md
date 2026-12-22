@@ -13,6 +13,87 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.76.0 – 22.12.2026
+
+Reiselogbuch 3.76.0 · AppDesign 5.19.0 (Designrichtlinie allgemein 5.19.0) · Designrichtlinie Reiselogbuch 3.76.0 · Zusammenarbeit allgemein 3.30.0
+
+Zahlenfelder, Datum, Vorschläge, Smiley-Leisten und Hinweise kommen jetzt aus AppDesign (Ja zum Bau und zur Veröffentlichung, Prüflauf voll, 22.12.2026, Sitzung AppDesign 0061, im Fenster –
+AppDesign `arbeit/0061 Entscheidungen Vorarbeit.md`; gebaut in den Sitzungen AppDesign 0063 und 0064, AppDesign APD-149 Stufen 4 und 5):
+
+- **Zahlenfelder verhalten sich gleich (AD-Bean `decimal`):** Gesamtausgaben, Preis und Kilometer. Ein getippter Punkt gilt als Komma: Aus ‚12.50‘ wird im Preis 12,50, vorher 1.250. Im leeren
+  Kilometerfeld steht hellgrau ‚0,0‘, und eine Ziffer zu viel nimmt es auch in der Mitte nicht an. Prüfung `ablauf-preis-km` APD-149/S-75.
+- **Vorschläge und Smileys über die AD-Bean `textview`:** Sie kommen an dieselbe Stelle wie bisher.
+- **Datumsfelder und Datumstexte** kommen aus den AD-Beans `datepicker` und `dateformatter`. Sie sehen aus wie bisher.
+- **Smiley-Leisten aus der AD-Bean `emojibar`:** Aussehen, Verhalten und die Daten im Backup (`moodUsage`, `hiddenMoods`, `foodUsage`, `hiddenFood`) sind unverändert. VoiceOver nennt die Leisten jetzt
+  ‚Smileys‘ und ‚Smileys Essen‘. Prüfung `ablauf-smiley-leiste` APD-149/S-96.
+- **Hinweis ‚gesperrt‘ aus der AD-Bean `notice`:** Aussehen bei normaler Schrift unverändert, eigenes CSS und Markup entfallen. Prüfung `schnittstelle-regeln` APD-149/S-101.
+- **Hinweis über einem gelöschten Reiselogbuch wie ‚gesperrt‘:** Das Symbol ist 26 statt 20 px groß, am iPhone steht ‚Wiederherstellen‘ bündig unter dem Text.
+
+Selbst gefundene Fehler, behoben:
+
+- **Rückgängig nach dem ⓧ:** Hast du ‚Verlauf‘ oder ‚Wie war was?‘ mit dem ⓧ geleert und dann einen Vorschlag oder Smiley angetippt, blieb ‚Rückgängig‘ stehen, und ein Tipp darauf löschte den Vorschlag.
+  Jetzt steht wieder das ⓧ im Feld.
+- **Leere Zeile vor dem Smiley:** Stand der Cursor ganz am Anfang vor einer leeren Zeile, kam mit dem Smiley eine leere Zeile zu viel dazu.
+- **Betrag bei sehr großer Schrift:** Am iPhone ragte er über den Rand der Seite. Jetzt bleibt das Feld in der Seite.
+- **Hinweis ‚gesperrt‘ bei sehr großer Schrift:** Am iPad ragte ‚Entsperren‘ hinaus, bei der größten Schrift verdeckte der Hinweis die Vorschau. Jetzt bricht er um und rollt mit.
+- **Fassung 5.18.0 → 5.19.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.19.0/`, `AD_NEEDED` = 5.19.0.
+
+Testfälle P-148 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Vorher ein Reiselogbuch ‚Test‘ anlegen und in ‚Reiselogbuch einstellen‘ ‚Spalte 🚶🏽‍♂️km ‚Gegangene Kilometer‘‘ und ‚Preis der Quartiere erfassen‘ einschalten.
+
+**P-148/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.76.0 · erstellt am … · AppDesign 5.19.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-148/1 – Punkt gilt als Komma**
+1. Am iPhone im Hochformat, hell, ‚Test‘ öffnen, einen Tag antippen und unter ‚Quartier‘ in das Feld ‚Preis‘ tippen.
+2. ‚12.50‘ eingeben. Zeigt die Tastatur keinen Punkt, den Text ‚12.50‘ aus einer anderen App kopieren und einfügen.
+3. Neben das Feld tippen.
+4. Erwartet: Im Feld steht ‚12,50‘, rechts daneben ‚€‘. Automatisch geprüft in `bean-katalog`.
+
+**P-148/2 – Kilometer**
+1. Am iPhone im Hochformat, hell, denselben Tag öffnen und zu ‚Gegangene Kilometer‘ rollen.
+2. Erwartet: Im leeren Feld steht hellgrau ‚0,0‘, rechts daneben ‚km‘.
+3. ‚12,5‘ eingeben, den Cursor vor die 1 setzen und ‚3‘ tippen.
+4. Erwartet: Es bleibt bei ‚12,5‘. Automatisch geprüft in `ablauf-preis-km`.
+
+**P-148/3 – Datum einstellen**
+1. Am iPad im Querformat, hell, ‚Test‘ öffnen und im Mehr-Menü ‚Reiselogbuch einstellen‘ antippen.
+2. Auf das Datum bei ‚Bis‘ tippen und einen späteren Tag wählen.
+3. Erwartet: Das Datum steht ganz im Feld, daneben das Kalender-Icon.
+4. Das Häkchen antippen. Erwartet: In der Kachel links steht das neue Ende in der Form TT.MM.JJJJ. Automatisch geprüft in `bean-katalog`.
+
+**P-148/4 – Leeren und Vorschlag antippen**
+1. Am iPhone im Hochformat, hell, einen Tag öffnen, bei ‚Verlauf‘ etwas eingeben und rechts im Feld auf das ⓧ tippen.
+2. Einen Vorschlag bei ‚Verlauf‘ antippen.
+3. Erwartet: Der Vorschlag steht im Feld, und rechts ist wieder das ⓧ zu sehen, kein Pfeil. Automatisch geprüft in `bean-katalog`.
+
+**P-148/5 – Smiley-Leiste**
+1. Am iPhone im Hochformat, hell, einen Tag öffnen und bei ‚Wie war was?‘ einen Smiley antippen.
+2. Erwartet: Der Smiley steht im Feld.
+3. Einen anderen Smiley der Leiste etwa 1 Sekunde drücken.
+4. Erwartet: Eine Sprechblase fragt mit rotem ‚Entfernen‘ nach. ‚Abbrechen‘ antippen, der Smiley bleibt in der Leiste. Automatisch geprüft in `ablauf-smiley-leiste`.
+
+**P-148/6 – Hinweis ‚gesperrt‘**
+1. Am iPad im Hochformat, hell, mit eingeblendeter Seitenleiste ‚Test‘ lange drücken, ‚Reiselogbuch sperren‘ antippen und ‚Test‘ öffnen.
+2. Erwartet: Der Hinweis ‚Dieses Reiselogbuch ist gesperrt.‘ steht über der Vorschau, ‚Entsperren‘ unter dem Text, das x ganz im Kasten.
+3. Die Vorschau nach oben schieben. Erwartet: Der Hinweis bleibt unter der Kopfzeile stehen.
+4. ‚Entsperren‘ antippen. Erwartet: Die Tabelle mit den Tagen erscheint. Automatisch geprüft in `ablauf-zuletzt-geloescht` und `ablauf-sperre`.
+
+**P-148/7 – Hinweis ‚gelöscht‘**
+1. Am iPhone im Hochformat, hell, ‚Test‘ in der Startliste lange drücken und ‚Reiselogbuch löschen‘ antippen.
+2. Unten ‚Zuletzt gelöscht‘ und dann ‚Test‘ antippen.
+3. Erwartet: Der Hinweis sieht aus wie der bei ‚gesperrt‘, mit Papierkorb; ‚Wiederherstellen‘ steht unter dem Text.
+4. ‚Wiederherstellen‘ antippen. Erwartet: ‚Test‘ ist offen und steht wieder in der Startliste. Automatisch geprüft in `ablauf-zuletzt-geloescht`.
+
+**P-148/8 – Sehr große Schrift**
+1. Am iPhone in den Einstellungen unter Bedienungshilfen › Anzeige & Textgröße › Größerer Text den Regler ganz nach rechts schieben, die App ganz schließen und neu öffnen.
+2. ‚Test‘ öffnen und bei ‚Gesamtausgaben‘ ‚4850‘ eingeben, dann neben das Feld tippen.
+3. Erwartet: ‚4.850,00‘ steht ganz in der Seite, nichts ragt über den Rand. Danach die Schriftgröße zurückstellen. Automatisch geprüft in `bean-katalog`.
+
 ## 3.75.0 – 22.12.2026
 
 Reiselogbuch 3.75.0 · AppDesign 5.18.0 (Designrichtlinie allgemein 5.18.0) · Designrichtlinie Reiselogbuch 3.75.0 · Zusammenarbeit allgemein 3.30.0

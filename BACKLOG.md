@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 22.12.2026** · Aktuelle Version: Reiselogbuch 3.75.0 · AppDesign 5.18.0
+**Stand 22.12.2026** · Aktuelle Version: Reiselogbuch 3.76.0 · AppDesign 5.19.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -18,6 +18,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-148 | 1 | **Usertest Reiselogbuch 3.76.0 / AppDesign 5.19.0** – P-148/0 ‚Version prüfen‘ (App 3.76.0, AppDesign 5.19.0) auf iPad und iPhone, P-148/1 ‚Punkt gilt als Komma‘ (iPhone), P-148/2 ‚Kilometer‘ (iPhone), P-148/3 ‚Datum einstellen‘ (iPad), P-148/4 ‚Leeren und Vorschlag antippen‘ (iPhone), P-148/5 ‚Smiley-Leiste‘ (iPhone), P-148/6 ‚Hinweis ‚gesperrt‘‘ (iPad), P-148/7 ‚Hinweis ‚gelöscht‘‘ (iPhone), P-148/8 ‚Sehr große Schrift‘ (iPhone); Schritte im CHANGELOG 3.76.0 | prüfen |
 | P-147 | 1 | **Usertest Reiselogbuch 3.75.0 / AppDesign 5.18.0** – P-147/0 ‚Version prüfen‘ (App 3.75.0, AppDesign 5.18.0) auf iPad und iPhone, P-147/1 ‚Zurückwischen am iPhone‘, P-147/2 ‚Zurück vom linken Rand der Vorschau‘ (iPhone, AppDesign APD-155), P-147/3 ‚Seitenleiste bleibt gleich breit‘ (iPad, AppDesign APD-156), P-147/4 ‚Seitenleiste hereinholen‘ (iPad), P-147/5 ‚Drehen‘ (iPad), P-147/6 ‚Feld leeren und zurückholen‘ (iPhone); Schritte im CHANGELOG 3.75.0 | prüfen |
 | P-146 | 1 | **Usertest Reiselogbuch 3.74.0 / AppDesign 5.17.0** – P-146/0 ‚Version prüfen‘ (App 3.74.0, AppDesign 5.17.0) auf iPad und iPhone, P-146/1 ‚Aus der Vorschau teilen‘ (iPad), P-146/2 ‚PDF quer‘ (iPad, Safari), P-146/3 ‚Vorschau ganz nach rechts wischen‘ (iPhone), P-146/4 ‚Abgleichbericht teilen‘ (iPad und iPhone); Schritte im CHANGELOG 3.74.0 | prüfen |
 | P-145 | 1 | **Usertest Reiselogbuch 3.73.1 / AppDesign 5.16.1** – P-145/0 ‚Version prüfen‘ (App 3.73.1, AppDesign 5.16.1) auf iPad und iPhone, P-145/1 ‚Gesamtausgaben in der Mitte ändern‘, P-145/2 ‚Preis des Quartiers in der Mitte ändern‘ (RLB-138), P-145/3 ‚Menü schließt ganz oben‘ (AppDesign APD-118), P-145/4 ‚Bean-Katalog‘ (AppDesign APD-136), P-145/5 ‚Weniger als 1 km‘ (RLB-139). Schritte: `CHANGELOG.md` 3.73.1 | prüfen |
