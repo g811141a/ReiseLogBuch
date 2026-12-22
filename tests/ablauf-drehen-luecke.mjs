@@ -7,6 +7,7 @@
 import * as pw from 'playwright';
 import { pruefung, navFertig } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
+import { textGroesseSetzen } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-drehen-luecke', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const tage = {}; for (let i = 0; i < 30; i++) tage[new Date(Date.UTC(2026, 7, 1 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + (i >> 2), place: 'Cairns', km: i % 5 };
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-01', end: '2026-08-30', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, kmColumn: true, quarterList: true, days: tage }];
@@ -90,6 +91,27 @@ const b = await t.browser();
   await t.schritt(p, 'B-4 ganz oben drehen mit Lücke nach hoch', async () => { luecke = await dreheMitLuecke(p, HOCH); });
   l = await lage(p);
   t.ist('APD-133/B-4 hoch: Lücke bestand, bleibt ganz oben', [luecke, l.y], [true, 0], 'R-8.1');
+  await p.close();
+}
+// Seit 3.78.0 (AppDesign APD-136/Y-46): viele Einträge bei großer Schrift – 30 Tage, Text xxxl und ax5 (ab AX1 auch quer Kästen): in der Mitte bleibt der
+// oberste Tag beim Drehen oben, auch nach dem Zurückdrehen; am Ende bleibt Ende. iPad und iPhone.
+for (const [name, dev, groessen] of [['iPad', 'iPad hoch', [QUER, HOCH]], ['iPhone', 'iPhone hoch', [{ width: 874, height: 402 }, { width: 402, height: 812 }]]]) for (const stufe of ['xxxl', 'ax5']) {
+  const p = await t.seite(b, dev, { theme: 'light' }); t.ort = `${name} hell, Text ${stufe}`;
+  await start(p); await textGroesseSetzen(p, stufe); await navFertig(p);
+  t.ist('APD-136/Y-46 Vorbereitung: Textgröße gesetzt', await p.evaluate(() => document.documentElement.dataset.ts), stufe, 'R-8.1');
+  if (name === 'iPhone' && !(await p.locator('#app [data-day]').first().isVisible())) { await p.locator('#side .side-row').first().click(); await p.waitForTimeout(700); await navFertig(p); }
+  await rolleZu(p, '2026-08-20'); await p.waitForTimeout(400);
+  const vor = (await lage(p)).oben;
+  t.ist('APD-136/Y-46 Vorbereitung: oben steht der 20.08.', vor, '2026-08-20', 'R-8.1');
+  for (const [i, ziel] of [...groessen, ...groessen].entries()) {
+    await t.schritt(p, `Y-46 Text ${stufe}, Drehen ${i + 1}`, async () => { await p.setViewportSize(ziel); await p.waitForTimeout(800); });
+    t.ist(`APD-136/Y-46 nach Drehen ${i + 1} (${ziel.width} × ${ziel.height}): oberster Tag bleibt`, (await lage(p)).oben, vor, 'R-8.1');
+  }
+  await p.evaluate(() => AD.scrollview.to(1e6)); await p.waitForTimeout(400);
+  for (const [i, ziel] of groessen.entries()) {
+    await p.setViewportSize(ziel); await p.waitForTimeout(800);
+    const l = await lage(p); t.ist(`APD-136/Y-46 am Ende, Drehen ${i + 1}: Ende bleibt Ende`, [l.rest <= 2, l.y > 0], [true, true], 'R-8.1');
+  }
   await p.close();
 }
 await t.ende(b);

@@ -35,7 +35,7 @@ for (const theme of ['light', 'dark']) {
   t.ist('nach x: Fenster zu, Seitenleiste da, 3 Kacheln, keine Abfrage', await p.evaluate(() => [AD.dlg.open, side.hidden, side.querySelectorAll('.side-row').length, document.querySelectorAll('.pop').length]), [false, false, 3, 0]);
   await t.schritt(p, 'Toskana lange drücken', () => long('Toskana'));
   t.ist('kein ‚Öffnen‘ im Kontextmenü', await p.locator('.menu .mi:has-text("Öffnen")').count(), 0, 'R-4.2');
-  await p.mouse.click(1170, 810); await p.waitForTimeout(150);
+  await p.mouse.click(1184, 792); await p.waitForTimeout(150);
   // seit 3.59.0 (RLB-126): ‚Reiselogbuch löschen‘ verschiebt ohne Abfrage nach ‚Zuletzt gelöscht‘
   await t.schritt(p, 'Wien löschen', async () => { await long('Wien'); await p.click('.menu .mi:has-text("Reiselogbuch löschen")'); await p.waitForTimeout(400); });
   t.ist('Löschen ohne Abfrage (RLB-126)', await p.locator('.pop').count(), 0, 'R-4.12');

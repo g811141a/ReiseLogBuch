@@ -66,7 +66,7 @@ await p.locator('#pdays [data-day="2026-08-25"]').click(); await p.waitForTimeou
 check(await p.evaluate(() => document.activeElement?.id !== 'dlgX'), 'x hat den Fokus');
 check(await p.evaluate(() => document.documentElement.classList.contains('locked')), 'Seite hinter dem Fenster nicht gesperrt');
 const box = await p.locator('#dlg').boundingBox();
-check(Math.round(box.width) === 402 - 24 && Math.abs(box.x - (402 - box.x - box.width)) <= 2 && Math.round(box.y) >= 10 && Math.round(box.y + box.height) <= 852 - 10,
+check(Math.round(box.width) === 402 - 24 && Math.abs(box.x - (402 - box.x - box.width)) <= 2 && Math.round(box.y) >= 10 && Math.round(box.y + box.height) <= 812 - 10,
   `Fenster nicht in der Mitte, ganz sichtbar und ${402 - 24} px breit (R-4.6, APD-151): ${JSON.stringify(box)}`);
 check((await p.locator('#dlg h3').textContent()) === 'Di, 25.08.2026', 'Titel nicht kurz');
 await G('Tag 25.08. offen');

@@ -79,7 +79,7 @@ for (const [w, h, dev] of [[1194, 802, 'iPad quer'], [834, 1162, 'iPad hoch'], [
     check(g.rowVisible, `iPhone: Kachel (${which}) nach dem Verschieben nicht mehr sichtbar`);
     t.ort = 'iPhone hoch'; await G(p, `Kontextmenü ${which} Kachel`);
     if (which === 'unterste') await p.screenshot({ path: new URL('out/iphone-kontextmenue-unten.png', import.meta.url).pathname });
-    await p.mouse.click(380, 840); await p.waitForTimeout(200);
+    await p.mouse.click(380, 800); await p.waitForTimeout(200);
   }
   await p.close();
 }
