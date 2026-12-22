@@ -1,10 +1,10 @@
 // Allgemeine Prüfung ‚Backup erstellen‘ und ‚Backup laden‘ (AppDesign/tests/backup.mjs, R-9.1, R-9.2) – iPad und iPhone, hell und dunkel.
 // Aufruf im Repo-Ordner: node tests/backup-regeln.mjs. Meldet Fehler mit Rückgabewert (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
-import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, backupLaden } from '../../AppDesign/fassung/5.17.0/tests/backup.mjs';
-import { checkHinweisBreite } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, backupLaden } from '../../AppDesign/fassung/5.18.0/tests/backup.mjs';
+import { checkHinweisBreite } from '../../AppDesign/fassung/5.18.0/tests/ablauf.mjs';
 const trips = [{ id: 'a', title: 'Australien', participants: 'Anna', start: '2026-08-24', end: '2026-09-05', transport: ['flug'], days: { '2026-08-24': { program: 'Sydney' } } }];
 const hig = createCheck();
 const t = pruefung('backup-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
@@ -60,7 +60,7 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
   await p.goto(new URL('../index.html', import.meta.url).href);
   await p.evaluate(t => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now() }, trips: t })), [lang, ...trips]);
   await p.reload(); await p.waitForTimeout(500);
-  const lage = () => p.evaluate(() => ({ titel: document.querySelector('#bar .nb-title')?.textContent.trim() || '', top: Math.round(document.querySelector('#rolle')?.scrollTop ?? -1) }));
+  const lage = () => p.evaluate(() => ({ titel: document.querySelector('#bar .ad-navigationbar-title')?.textContent.trim() || '', top: Math.round(document.querySelector('#rolle')?.scrollTop ?? -1) }));
   const start = await lage();
   await p.evaluate(() => { const r = document.querySelector('#rolle'); r.scrollTop = r.scrollHeight; r.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(400);
   const unten = await lage();

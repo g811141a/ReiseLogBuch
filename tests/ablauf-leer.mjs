@@ -7,9 +7,9 @@
 // Kontrast (L-13) und Antippfläche (L-12) werden rot. Seit 3.48.1 (AppDesign APD-111): Symbol und Titel überall 36 pt bzw. 17 pt halbfett
 // (P-92/4 Schritt 2, 4, 5; P-92/5) – gegen 3.48.0 rot. Aufruf im Repo-Ordner: node tests/ablauf-leer.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.17.0/tests/safari.mjs';
+import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.18.0/tests/safari.mjs';
 const t = pruefung('ablauf-leer', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
@@ -83,6 +83,14 @@ for (const [ansicht, theme, opts] of [['iPad quer', 'light', {}], ['iPad quer', 
       // L-19: Seitenleiste aus – der Inhalt bleibt mittig im freien Bereich (Grundregeln R-7.7)
       if (await p.locator('#sideHide').isVisible()) await t.schritt(p, 'L-19 Seitenleiste aus', async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await navFertig(p); });
       if (await p.locator('[data-side-toggle]').first().isVisible().catch(() => false)) await t.schritt(p, 'L-19 Seitenleiste ein', async () => { await p.locator('[data-side-toggle]').first().click(); await p.waitForTimeout(500); await navFertig(p); });
+      // APD-149/S-50 (AppDesign 5.18.0, AD-Bean navigationbar): panel-left ohne Reiselogbuch – die Seitenleiste geht und kommt, der leere Zustand bleibt mittig
+      const s50 = () => p.evaluate(() => { const l = document.querySelector('#app .leer').getBoundingClientRect(), r = document.querySelector('#rolle').getBoundingClientRect();
+        return [!side.hidden, document.querySelectorAll('#bar [data-side-toggle]').length, Math.abs((l.left + l.right) / 2 - (r.left + r.right) / 2) <= 1]; });
+      t.ist('APD-149/S-50 mit Seitenleiste: kein panel-left, leerer Zustand mittig', await s50(), [true, 0, true], 'R-7.5');
+      await t.schritt(p, 'APD-149/S-50 Seitenleiste aus', async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await navFertig(p); });
+      t.ist('APD-149/S-50 ohne Seitenleiste: panel-left, leerer Zustand mittig', await s50(), [false, 1, true], 'R-7.5');
+      await t.schritt(p, 'APD-149/S-50 Seitenleiste ein', async () => { await p.click('#bar [data-side-toggle]'); await p.waitForTimeout(500); await navFertig(p); });
+      t.ist('APD-149/S-50 wieder mit Seitenleiste: kein panel-left, leerer Zustand mittig', await s50(), [true, 0, true], 'R-7.5');
     }
     // L-4, L-17: ein Reiselogbuch kommt dazu (anlegen bzw. Abgleich) – der leere Zustand verschwindet ohne Neuladen
     await t.schritt(p, 'L-4 erstes Reiselogbuch anlegen', async () => {
@@ -93,6 +101,17 @@ for (const [ansicht, theme, opts] of [['iPad quer', 'light', {}], ['iPad quer', 
     await t.schritt(p, 'L-5 letztes Reiselogbuch löschen', async () => {
       await p.evaluate(() => { deleteTrip(db.trips[0]); }); await p.waitForTimeout(800); await dialogZu(p); await navFertig(p); });
     t.ist('L-5 nach dem Löschen wieder der leere Zustand', (await leer(p, 'body')).map(x => x.titel), phone ? [S1] : [S1, S1], 'R-7.7');
+    // APD-149/S-64 (seit 3.75.0, AppDesign 5.18.0, AD-Bean splitview): nach dem Löschen des letzten – iPad: Seitenleiste aus und ein, der leere Zustand bleibt;
+    // iPhone: die Startliste mit dem leeren Zustand
+    if (phone) t.ist('APD-149/S-64 iPhone: Startliste mit dem leeren Zustand', await p.evaluate(() => [AD.splitview.topColumn, !!side.getClientRects().length, !!document.querySelector('#side .leer')]), ['primary', true, true], 'R-7.7');
+    else {
+      const s64 = async () => [await p.evaluate(() => AD.splitview.displayMode), await p.evaluate(() => !side.hidden), (await leer(p, '#app')).map(x => x.titel).join()];
+      t.ist('APD-149/S-64 iPad: beide Spalten, leerer Zustand', await s64(), ['twoBesideSecondary', true, S1], 'R-7.7');
+      await t.schritt(p, 'APD-149/S-64 Seitenleiste aus', async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await navFertig(p); });
+      t.ist('APD-149/S-64 iPad: Seitenleiste aus, leerer Zustand bleibt', await s64(), ['secondaryOnly', false, S1], 'R-7.7');
+      await t.schritt(p, 'APD-149/S-64 Seitenleiste ein', async () => { await p.click('#bar [data-side-toggle]'); await p.waitForTimeout(500); await navFertig(p); });
+      t.ist('APD-149/S-64 iPad: Seitenleiste wieder da', await s64(), ['twoBesideSecondary', true, S1], 'R-7.7');
+    }
     // L-17: Abgleich bringt Reiselogbücher (wie nach dem Laden von iCloud: Daten ändern sich, die App baut neu auf)
     await t.schritt(p, 'L-17 Abgleich bringt Reiselogbücher', async () => {
       await p.evaluate(x => { db.trips = x; save(); showTrip(x[0].id); }, DREI); await p.waitForTimeout(500); await navFertig(p); });

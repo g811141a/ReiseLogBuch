@@ -5,9 +5,9 @@
 // mit Maus (L8); Grundregeln nach jedem Schritt (L9). L7 (Zurückwischen, Blatt ziehen) prüfen ablauf-navigation und ablauf-blatt.
 // Aufruf im Repo-Ordner: node tests/ablauf-smiley-leiste.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
-import { checkLangDruecken, langDruecken } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { checkLangDruecken, langDruecken } from '../../AppDesign/fassung/5.18.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-smiley-leiste', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
 const days = {}; for (let i = 0; i < 10; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' };
@@ -54,7 +54,7 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer', 'iPad quer']) {
       s = await st();
       t.wahr(`${w}: Sprechblase zu, Fenster bleibt, Quelle frei, Fokus auf ihr (${JSON.stringify(s)})`, !s.pop && s.dlg && !s.on && s.fokus && s.stack === 'sheet', 'R-3.3');
     }
-    await p.evaluate(() => { AD.dlgDirty = () => false; document.getElementById('dlg').close(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { document.getElementById('dlg').close(); }); await p.waitForTimeout(500);
   }
   await p.close();
 }

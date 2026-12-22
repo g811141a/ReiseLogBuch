@@ -16,10 +16,10 @@
 // Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
 // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
 import * as pw from 'playwright';
-import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
-import { createCheck, checkGlas } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
-import { presentationGegenprobe } from '../../AppDesign/fassung/5.17.0/tests/presentation.mjs';
+import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
+import { createCheck, checkGlas } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { langDruecken } from '../../AppDesign/fassung/5.18.0/tests/ablauf.mjs';
+import { presentationGegenprobe } from '../../AppDesign/fassung/5.18.0/tests/presentation.mjs';
 import { readFileSync } from 'node:fs';
 const t = pruefung('ablauf-markierung-menues', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -112,7 +112,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
     await t.schritt(p, `Mehr offen, dann drehen (${wie})`, async () => { await p.click('#mainMore'); await wait(p, MENU_OPEN, 'Mehr-Menü offen');
       await rotate(p, { width: nach[0], height: nach[1] }); });
     t.ist(`APD-87 APD-87/E-7: nach dem Drehen (${wie}) mit offenem Menü noch senkrecht`, await senkrecht(), true, 'R-4.1');
-    t.ist(`AppDesign APD-94: nach dem Drehen (${wie}) mit offenem Menü keine Abdunkelung`, await p.evaluate(() => !document.querySelector('.side-shade')), true, 'R-1.4');
+    t.ist(`AppDesign APD-94: nach dem Drehen (${wie}) mit offenem Menü steht die Seitenleiste neben dem Inhalt`, await p.evaluate(() => AD.splitview.displayMode), 'twoBesideSecondary', 'R-1.4');
     await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu');
     t.ist(`APD-87 APD-87/E-7: nach dem Schließen (${wie}) wieder waagrecht`, await waagrecht(), true, 'R-4.1');
   }
@@ -121,7 +121,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
 // Seit 3.71.0 (AppDesign 5.14.0, APD-149/S-20, APD-150): Mehr-Menü offen, die App baut neu auf – die neue Schaltfläche ist getönt, trägt
 // aria-expanded="true" und das gekippte Mehr-Icon; nach dem Schließen ist sie frei und hat den Fokus. iPad quer (Seitenleiste und Kopfzeile), iPad hoch
 // (Kopfzeile), iPhone hoch (Kopfzeile). Rot gegen 3.70.0 (AppDesign 5.13.0): aria-expanded und Mehr-Icon der neuen Schaltfläche. Gegenprobe APD-149/S-25
-// (AppDesign --gegenprobe presentation, Fall alte-wege: die alten Wege ohne Stapel) macht S-20 rot.
+// (AppDesign --gegenprobe presentation, Fall ableitung) macht S-20 rot.
 for (const [ansicht, knopf, neu] of [['iPad quer', '#sideMore', 'renderSide'], ['iPad quer', '#mainMore', 'render'], ['iPad hoch', '#mainMore', 'render'], ['iPhone hoch', '#mainMore', 'render']]) {
   const p = await t.seite(b, ansicht, { theme: 'light' });
   await presentationGegenprobe(p);
