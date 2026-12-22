@@ -295,7 +295,7 @@ const b = await t.browser();
     await t.schritt(p, 'RLB-126/T-4 iPhone: ‹', async () => { await p.click('#back'); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-4 iPhone: ‹ führt zur Liste ‚Zuletzt gelöscht‘', (await kopf(p))[0], 'Zuletzt gelöscht', 'R-7.5');
     await t.schritt(p, 'RLB-126/T-4 iPhone: wieder Australien', async () => { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); });
-    // auf dem Hinweis (die Vorschau selbst rollt seitlich – dort gehört das Wischen ihr, wie bei einem gesperrten, RLB-125/T-11)
+    // auf dem Hinweis (die Vorschau selbst rollt seitlich – dort gehört das Wischen ihr, wie bei einem gesperrten, RLB-125/T-11; am linken Rand geht es zurück, APD-155)
     await t.schritt(p, 'RLB-126/T-4 iPhone: zurückwischen (auf dem Hinweis)', async () => { const { width: w } = p.viewportSize();
       const y = await p.evaluate(() => { const r = document.querySelector('#app .ad-recentlydeleted-text').getBoundingClientRect(); return r.top + r.height / 2; });
       await mausWieFinger(p); await mausKlickSpaet(p);
@@ -365,6 +365,72 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) {
     const ende = await breiten();
     t.wahr(`APD-149/S-56 zurückgedreht: wie am Anfang (${vorher.join(' / ')} → ${ende.join(' / ')}; gedreht ${haupt[0]})`, gleich(vorher, ende), 'R-8.1');
   } catch (e) { t.fehler('R-7.1', `APD-149/S-54 Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+  await p.close();
+}
+
+// ---------- Zurückwischen vom linken Rand über der Vorschau (APD-155/T-1 bis APD-155/T-6, seit 3.75.0, AppDesign 5.18.0, R-7.5) ----------
+// Die Vorschau (.lockpage) rollt am iPhone seitlich: in den 24 px am linken Rand geht der Finger zurück bzw. holt am iPad die Seitenleiste, weiter innen rollt sie.
+// Die Karte beginnt bei 16 px – 12 px liegt noch auf der Seite daneben, 20 px schon auf ihr (dort rot gegen 3.74.0). Mit der Maus wie mit dem Finger in beiden
+// Browsern, in Chromium dazu mit echten Berührungen: nur dort rollt der Browser den Inhalt wirklich mit. Gegenprobe zuletzt:edge (Rand 100 px)
+for (const ansicht of ['iPhone hoch', 'iPad hoch', 'iPad quer']) {
+  const p = await t.seite(b, ansicht, { theme: 'light' }), phone = ansicht.startsWith('iPhone');
+  try {
+    await lade(p);
+    await t.schritt(p, 'APD-155 Australien löschen und ansehen', async () => { await loeschenKontext(p, 'a'); await oeffneZl(p);
+      if (phone) { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); } });
+    const y = await p.evaluate(() => { const r = document.querySelector('.lockpage').getBoundingClientRect(); return Math.round(Math.min(r.top + r.height / 2, innerHeight * 0.7)); });
+    const lage = () => p.evaluate(() => [AD.splitview.topColumn, AD.splitview.displayMode, Math.round(document.querySelector('.lockpage')?.scrollLeft ?? -1)]);
+    // wege: Punkte [dx, dy] nach dem Aufsetzen bei x0, je in 12 kleinen Schritten
+    const punkte = (x0, wege) => { const l = []; let [x, z] = [x0, y]; for (const [dx, dy] of wege) { for (let i = 1; i <= 12; i++) l.push([x + dx * i / 12, z + dy * i / 12]); x += dx; z += dy; } return l; };
+    const maus = async (x0, ...wege) => { await mausWieFinger(p); await mausKlickSpaet(p); await p.mouse.move(x0, y); await p.mouse.down();
+      for (const [x, z] of punkte(x0, wege)) { await p.mouse.move(x, z); await p.waitForTimeout(16); }
+      await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(600); await ruhig(p); await mausKlickSpaet(p, false); };
+    const finger = async (x0, ...wege) => { const cdp = await p.context().newCDPSession(p), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+      await touch('touchStart', [{ x: x0, y }]);
+      for (const [x, z] of punkte(x0, wege)) { await touch('touchMove', [{ x: Math.round(x), y: Math.round(z) }]); await p.waitForTimeout(16); }
+      await p.waitForTimeout(150); await touch('touchEnd', []); await cdp.detach(); await p.waitForTimeout(600); await ruhig(p); };
+    const arten = t.browserName === 'chromium' ? [['Maus', maus], ['Berührung', finger]] : [['Maus', maus]];
+    if (!phone) {
+      // am iPad passt die Vorschau in den Platz; breiter gemacht rollt sie auch dort
+      for (const breit of [false, true]) for (const [art, zieh] of arten) {
+        const was = `APD-155/T-6 ${breit ? 'Vorschau rollt seitlich' : 'Vorschau passt'}, ${art}`;
+        await t.schritt(p, `${was}: Seitenleiste aus`, async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await ruhig(p); });
+        await p.evaluate(an => { document.querySelector('.lockpage .rt').style.minWidth = an ? '1600px' : ''; }, breit);
+        t.ist(`${was}: rollt seitlich`, await p.evaluate(() => { const l = document.querySelector('.lockpage'); return l.scrollWidth > l.clientWidth + 1; }), breit, 'R-7.5');
+        await zieh(20, [400, 0]);
+        t.ist(`${was}: vom Rand kommt die Seitenleiste herein, die Vorschau rollt nicht`, (await lage()).slice(1), ['twoBesideSecondary', 0], 'R-7.5');
+      }
+    } else {
+      const wieder = async () => { if ((await lage())[0] === 'primary') { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); } };
+      for (const [art, zieh] of arten) {
+        for (const x0 of [12, 20]) {
+          await t.schritt(p, `APD-155/T-1 ${art}: ab ${x0} px nach rechts wischen`, () => zieh(x0, [270, 0]));
+          t.ist(`APD-155/T-1 ${art}: ab ${x0} px zurück zur Liste ‚Zuletzt gelöscht‘`, [(await lage())[0], (await kopf(p))[0]], ['primary', 'Zuletzt gelöscht'], 'R-7.5');
+          await wieder();
+        }
+        await p.evaluate(() => { document.querySelector('.lockpage').scrollLeft = 200; }); await p.waitForTimeout(150);
+        await zieh(20, [270, 0]);
+        t.ist(`APD-155/T-2 ${art}: Vorschau nach rechts gerollt, vom Rand trotzdem zurück`, (await lage())[0], 'primary', 'R-7.5');
+        await wieder();
+        await p.evaluate(() => { document.querySelector('.lockpage').scrollLeft = 200; }); await p.waitForTimeout(150);
+        await zieh(60, [270, 0]);
+        const innen = await lage();
+        t.ist(`APD-155/T-3 ${art}: ab 60 px kein Zurück`, innen[0], 'secondary', 'R-7.5');
+        if (art === 'Berührung') t.wahr(`APD-155/T-3 Berührung: ab 60 px rollt die Vorschau (200 → ${innen[2]} px)`, innen[2] >= 0 && innen[2] < 100, 'R-7.5');
+        await wieder();
+        const oben = () => p.evaluate(() => Math.round(document.querySelector('#rolle').scrollTop)), vor = await oben();
+        await zieh(20, [4, -160]);
+        t.ist(`APD-155/T-4 ${art}: am Rand senkrecht kein Zurück`, (await lage())[0], 'secondary', 'R-7.5');
+        if (art === 'Berührung') t.wahr(`APD-155/T-4 Berührung: die Seite rollt (${vor} → ${await oben()} px)`, await oben() > vor + 40, 'R-7.5');
+        await p.evaluate(() => { document.querySelector('#rolle').scrollTop = 0; }); await p.waitForTimeout(200);
+        await wieder();
+        await p.evaluate(() => { document.querySelector('.lockpage').scrollLeft = 0; });
+        await zieh(20, [30, 0], [-26, 0]);
+        t.ist(`APD-155/T-5 ${art}: 30 px und zurückgezogen – federt zurück, nichts verschoben`, [...await lage(), await p.evaluate(() => getComputedStyle(app).transform)], ['secondary', 'twoBesideSecondary', 0, 'none'], 'R-7.5');
+        await wieder();
+      }
+    }
+  } catch (e) { t.fehler('R-7.5', `APD-155 Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
   await p.close();
 }
 
