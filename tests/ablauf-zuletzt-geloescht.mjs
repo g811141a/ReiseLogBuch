@@ -383,7 +383,7 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
     const hinweisUnter = () => p.evaluate(() => { const r = q => document.querySelector(`#app .ad-notice.bar ${q}`).getBoundingClientRect(), k = r('.ad-notice-buttons button'), x = r('.ad-notice-text'); return [k.top >= x.bottom - 0.5, Math.abs(k.left - x.left) <= 1]; });
     const pruefe = async was => {
       t.ist(`APD-149/S-67 ${was}: kein Text ragt über seine Zelle, seitlich rollen nur im schmalen Inhalt`, await vorschau(), [0, ansicht === 'iPad hoch'], 'R-6.3');
-      if (was === 'gesperrt') t.ist(`APD-149/S-98 ${was}: Schaltfläche des Hinweises nur im schmalen Inhalt unter dem Text, bündig`, await hinweisUnter(), ansicht === 'iPad hoch' ? [true, true] : [false, false], 'R-6.6');
+      t.ist(`APD-149/S-98 ${was}: Schaltfläche des Hinweises nur im schmalen Inhalt unter dem Text, bündig`, await hinweisUnter(), ansicht === 'iPad hoch' ? [true, true] : [false, false], 'R-6.6');
       await t.schritt(p, `APD-149/S-67 ${was}: Seitenleiste aus`, async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await ruhig(p); });
       t.ist(`APD-149/S-67 ${was} ohne Seitenleiste: passt in den Platz`, await vorschau(), [0, false], 'R-6.3');
       t.ist(`APD-149/S-98 ${was} ohne Seitenleiste: Schaltfläche des Hinweises neben dem Text`, await hinweisUnter(), [false, false], 'R-6.6');
