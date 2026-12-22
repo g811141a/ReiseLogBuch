@@ -13,6 +13,70 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.77.0 – 22.12.2026
+
+Reiselogbuch 3.77.0 · AppDesign 5.20.0 (Designrichtlinie allgemein 5.20.0) · Designrichtlinie Reiselogbuch 3.77.0 · Zusammenarbeit allgemein 3.30.0
+
+Neues Reisemittel ‚🚌 Bus‘ und ein behobener Fehler im Teilen-Menü (beides mit eigenem Ja, Nutzer 22.12.2026, Sitzung AppDesign 0064, im Chat); Rollen, Offline-Hinweis und ganzer Titel kommen aus AppDesign
+(Ja zum Bau und zur Veröffentlichung, Prüflauf voll, 22.12.2026, Sitzung AppDesign 0061, im Fenster – AppDesign `arbeit/0061 Entscheidungen Vorarbeit.md`; AppDesign APD-136 Pakete 3 und 4):
+
+- **Neues Reisemittel ‚🚌 Bus‘ (RLB-140):** steht zwischen Schiff und Wohnmobil – in ‚Neues Reiselogbuch‘, ‚Reiselogbuch einstellen‘, im Kopf des Reiselogbuchs und in der Ausgabe. Bestehende Reiselogbücher
+  bleiben unverändert. Prüfungen `ablauf-reisemittel-zeile` RLB-140/T-1 bis RLB-140/T-4.
+- **Infotext im Menü mit Abstand (AppDesign APD-190):** Im Teilen-Menü klebte der graue Text unter ‚PDF (mit iOS 27 zurzeit nicht möglich)‘ an der zweiten Zeile. Jetzt steht er mit Abstand darunter.
+- **Rollen und Drehen aus der AD-Bean `scrollview`:** auch die Kapsel ‚Nach oben / Ans Ende‘, ohne sichtbare Änderung. Markup und Code der Kapsel und `isAx()` sind aus `index.html` weg. Prüfung `ablauf-leer`
+  APD-136/Y-37.
+- **Fassung 5.19.0 → 5.20.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.20.0/`, `AD_NEEDED` = 5.20.0.
+
+Testfälle P-149 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Vor dem Wählen von ‚Bus‘ beide Geräte aktualisieren: Eine ältere Version kennt ihn nicht und lässt ihn beim Sichern von ‚Reiselogbuch einstellen‘ weg.
+Für /4 bis /7 ein langes Reiselogbuch nehmen (mindestens 14 Tage mit Einträgen).
+
+**P-149/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.77.0 · erstellt am … · AppDesign 5.20.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-149/1 – Reisemittel ‚Bus‘ wählen**
+1. Am iPhone im Hochformat, hell, ein Reiselogbuch öffnen und im Mehr-Menü ‚Reiselogbuch einstellen‘ antippen.
+2. Bei ‚Reisemittel‘ nach links wischen. Erwartet: ‚🚌 Bus‘ steht zwischen ‚🚢 Schiff‘ und ‚🚐 Wohnmobil‘.
+3. ‚🚌 Bus‘ und dann das Häkchen antippen.
+4. Erwartet: Im Kopf steht bei ‚Reisemittel:‘ auch ‚🚌 Bus‘. Automatisch geprüft in `ablauf-reisemittel-zeile`.
+
+**P-149/2 – ‚Bus‘ in der Vorschau**
+1. Am iPad im Querformat, hell, ein Reiselogbuch öffnen, in ‚Reiselogbuch einstellen‘ ‚🚌 Bus‘ wählen und das Häkchen antippen.
+2. ‚Teilen‘ und dann ‚Vorschau‘ antippen.
+3. Erwartet: ‚🚌 Bus‘ steht auch dort bei ‚Reisemittel:‘. Automatisch geprüft in `ablauf-reisemittel-zeile`.
+
+**P-149/3 – Abstand im Teilen-Menü**
+1. Am iPhone im Hochformat, hell, ein Reiselogbuch öffnen und ‚Teilen‘ antippen.
+2. Erwartet: Unter ‚PDF (mit iOS 27 zurzeit nicht möglich)‘ steht der graue Text mit sichtbarem Abstand, wie unter ‚HTML‘. Automatisch geprüft in `hig`.
+
+**P-149/4 – Rollen und Griff**
+1. Am iPhone im Hochformat, hell, das lange Reiselogbuch öffnen und nach unten rollen.
+2. Den Griff am rechten Rand halten und nach unten ziehen.
+3. Erwartet: Der Inhalt springt mit, links neben dem Griff steht der Tag. Automatisch geprüft in `bausteine-pruefseite`.
+
+**P-149/5 – Titel antippen**
+1. Am iPhone im Hochformat, hell, im langen Reiselogbuch in die Mitte rollen und oben den Titel antippen.
+2. Erwartet: Der Inhalt rollt ganz nach oben. Automatisch geprüft in `bausteine-pruefseite`.
+
+**P-149/6 – Drehen**
+1. Am iPad im Querformat, hell, im langen Reiselogbuch in die Mitte rollen und den obersten Tag merken.
+2. Das iPad ins Hochformat drehen.
+3. Erwartet: Derselbe Tag steht oben. Automatisch geprüft in `hig`.
+
+**P-149/7 – Fenster mit Tastatur**
+1. Am iPhone im Hochformat, dunkel, im langen Reiselogbuch in die Mitte rollen, einen Tag antippen und in ‚Verlauf‘ tippen, bis die Tastatur da ist.
+2. Das Fenster mit dem x schließen.
+3. Erwartet: Die Liste steht noch an derselben Stelle. Automatisch geprüft in `ablauf-liste-still`.
+
+**P-149/8 – Ohne Netz**
+1. Am iPhone im Hochformat, hell, die Startliste zeigen und den Flugmodus einschalten.
+2. Erwartet: Unten erscheint kurz ‚Du bist offline‘, danach steht unten grau ‚Offline – alles bleibt auf diesem Gerät‘.
+3. Den Flugmodus ausschalten. Erwartet: ‚Wieder online‘ erscheint, die graue Zeile ist weg. Automatisch geprüft in `bean-katalog` und `offline-regeln`.
+
 ## 3.76.0 – 22.12.2026
 
 Reiselogbuch 3.76.0 · AppDesign 5.19.0 (Designrichtlinie allgemein 5.19.0) · Designrichtlinie Reiselogbuch 3.76.0 · Zusammenarbeit allgemein 3.30.0
