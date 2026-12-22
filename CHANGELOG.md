@@ -17,17 +17,20 @@ Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste 
 
 Reiselogbuch 3.73.1 · AppDesign 5.16.1 (Designrichtlinie allgemein 5.16.1) · Designrichtlinie Reiselogbuch 3.73.1 · Zusammenarbeit allgemein 3.29.0
 
-Zwei Korrekturen (Bau-Frage mit Ja, Prüflauf voll, Vorprüfungen voll, 22.12.2026, Sitzung AppDesign 0061, im Fenster – AppDesign `arbeit/0060 Entscheidungen Vorarbeit.md`):
+Drei Korrekturen (Bau-Frage mit Ja, Prüflauf voll, Vorprüfungen voll, 22.12.2026, Sitzung AppDesign 0061, im Fenster – AppDesign `arbeit/0060 Entscheidungen Vorarbeit.md`):
 
 - **RLB-138 – Betragsfeld verliert keine Ziffern mehr:** Hast du einen Betrag vorn oder in der Mitte geändert, sprang der Cursor beim Setzen des Tausenderpunkts ans Ende. Die nächste Ziffer ging verloren,
   und der falsche Betrag wurde ohne Meldung gespeichert (aus 234,00 mit 15 davor wurde 1.234,00 statt 15.234,00). Jetzt bleibt der Cursor an seiner Ziffer (`bindMoney`). Es betraf die Gesamtausgaben und den
   Preis des Quartiers. Löschst du die 1 von 1.000,00 und tippst 5, stehen jetzt auch 5.000,00 da. Durchgerutscht ist der Fehler, weil die Prüfungen das Feld immer zuerst leerten; das prüft jetzt
   `ablauf-preis-km` (AppDesign APD-142/T-41 bis T-45, `arbeit/APD-142 0061 Betragsfeld Testfall-Liste.md`).
+- **RLB-139 – Gegangene Kilometer unter 1:** Aus 0,8 wurden 8 km und aus ,5 wurden 5 km, ohne Meldung gespeichert, weil die App jede führende 0 strich. Auch eine Ziffer vorn oder in der Mitte schnitt den Rest
+  ab (aus 12,5 mit 3 davor wurde 31). Jetzt bleibt 0,8 stehen, und eine dritte Ziffer vor dem Komma nimmt das Feld nicht an. Selbst gefunden in der Vorarbeit zu Stufe 4 und ohne Frage behoben (Nutzer
+  22.12.2026, Sitzung AppDesign 0061, im Fenster: selbst gefundene Fehler). Durchgerutscht, weil keine Prüfung eine Zahl unter 1 tippte; das prüft jetzt `ablauf-preis-km` (AppDesign APD-142/T-46 bis T-50).
 - **Menü schließt auch ganz oben (iPhone quer):** Ist ‚Mehr‘ offen und tippst du ganz oben am Rand auf ‚Teilen‘, blieb das Menü offen. Jetzt schließt es, etwas tiefer getippt öffnet wie bisher das Teilen-Menü
   (AppDesign APD-118, Prüfung `ablauf-bausteine` APD-118/X-10 und X-11).
 - **Fassung 5.16.0 → 5.16.1:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.16.1/`, `AD_NEEDED` = 5.16.1.
 
-Bitte schau deine Beträge einmal durch, wenn du früher einen in der Mitte geändert hast: Falsch gespeicherte Werte kann die App nicht erkennen.
+Bitte schau deine Beträge einmal durch, wenn du früher einen in der Mitte geändert hast, und die Tage mit weniger als 1 km: Falsch gespeicherte Werte kann die App nicht erkennen.
 
 Testfälle P-145 (Schritt für Schritt, Zusammenarbeit allgemein 3.29.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
 zuerst die App ganz schließen und neu öffnen.
@@ -62,6 +65,12 @@ zuerst die App ganz schließen und neu öffnen.
 3. Erwartet: Die Bean erscheint rechts, und die Liste bleibt stehen, wo sie war.
 4. Oben in der Liste auf ‚…‘ (Mehr) tippen.
 5. Erwartet: Das Menü zeigt ‚Darstellung‘ und unten grau die Version mit ‚AppDesign 5.16.1‘. Automatisch geprüft in `bean-katalog`.
+
+**P-145/5 – Weniger als 1 km**
+1. Am iPhone im Hochformat, hell, ein Reiselogbuch mit ‚Gegangene Kilometer‘ öffnen und einen Tag bearbeiten. Den heutigen Wert merken.
+2. Das Feld ‚Gegangene Kilometer‘ leeren und 0,8 tippen.
+3. Oben auf das Häkchen tippen und denselben Tag noch einmal öffnen.
+4. Erwartet: Im Feld steht ‚0,8‘. Danach den gemerkten Wert wieder eintragen und mit dem Häkchen sichern. Automatisch geprüft in `ablauf-preis-km`.
 
 ## 3.73.0 – 21.12.2026
 

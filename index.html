@@ -1695,7 +1695,21 @@ function openDayDialog(trip, iso, handle = null) {
   // Gegangene Kilometer (seit 3.41.0, RLB-110, AppDesign APD-93; seit 3.42.0, RLB-111, mit einer Nachkommastelle): höchstens zwei Ziffern,
   // Komma (Punkt wird Komma) und eine Stelle danach; beim Verlassen ‚6‘ → ‚6,0‘
   if (fKmDay) {
-    fKmDay.oninput = () => { const m = fKmDay.value.replace(/\./g, ',').match(/^0*(\d{0,2})(,\d?)?/), v = m ? m[1] + (m[1] ? m[2] || '' : '') : ''; if (v !== fKmDay.value) fKmDay.value = v; };
+    // höchstens zwei Ziffern vor und eine nach dem Komma. Seit 3.73.1 (RLB-139, AppDesign APD-142/T-46 bis T-50) bleiben ‚0,8‘ und der Rest hinter dem Cursor
+    // stehen: führende Nullen fallen nur vor dem Cursor und vor einer Ziffer weg, eine dritte Ziffer vor dem Komma wird nicht angenommen
+    fKmDay.oninput = () => {
+      const digits = s => s.replace(/\./g, ',').replace(/[^\d,]/g, ''), raw = digits(fKmDay.value), hasComma = raw.includes(',');
+      let before = digits(fKmDay.value.slice(0, fKmDay.selectionStart ?? fKmDay.value.length)).length;
+      let [int, ...dec] = raw.split(',');
+      const zeros = Math.min(before, int.length - int.replace(/^0+(?=\d)/, '').length);
+      int = int.slice(zeros); before -= zeros;
+      while (int.length > 2) { const at = Math.max(1, Math.min(before, int.length)); int = int.slice(0, at - 1) + int.slice(at); if (before >= at) before--; }
+      if (!int && hasComma) { int = '0'; before++; }
+      const v = int + (hasComma ? ',' + dec.join('').slice(0, 1) : '');
+      if (v === fKmDay.value) return;
+      fKmDay.value = v;
+      if (document.activeElement === fKmDay) { const pos = Math.min(before, v.length); fKmDay.setSelectionRange(pos, pos); }
+    };
     fKmDay.addEventListener('blur', () => { const n = Number(fKmDay.value.replace(',', '.')); fKmDay.value = n > 0 ? fmtKm(n) : ''; });
   }
 
