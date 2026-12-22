@@ -109,7 +109,8 @@
   #app .lockpage .rt { min-width: 0; }   /* iPad: die Seite passt in den Platz neben der Seitenleiste */
   html.phone #app .lockpage { padding: 16px; }
   /* iPhone hoch (Muster 7): die Seite ist wie die Vorschau 960 px breit und wird seitlich gewischt, statt dass Wörter zerreißen */
-  html.phone #app .lockpage .rt { min-width: 960px; }
+  html.phone #app .lockpage .rt, #app .lockpage.compact .rt { min-width: 960px; }
+  /* .compact seit 3.75.0 (AppDesign APD-156): iPad, Inhalt schmaler als 700 px (R-6.6) – die Seite wie am iPhone hoch; der Hinweis (AD-Bean notice) bricht von selbst um */
 </style>
 </head>
 <body>
@@ -765,7 +766,7 @@ function renderLocked(trip) {
     <div class="rolle" id="rolle">
       ${hint ? '<div id="lockNotice"></div>' : ''}
       <p class="lockcap">Vorschau · ${AD.esc(outputName(trip, version))}</p>
-      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version)}</div>
+      <div class="lockpage${AD.compactWidth(app) ? ' compact' : ''}"><style>${OUTPUT_CSS}</style>${outputBody(trip, version)}</div>
     </div>`);
   if (hint) {
     const notice = AD.createNotice(app.querySelector('#lockNotice'), { style: 'bar', icon: 'lock', closable: true,
@@ -794,7 +795,7 @@ function renderDeleted(x) {
     <div class="rolle" id="rolle">
       ${recentlyDeleted.noticeHtml(x.id)}
       <p class="lockcap">Vorschau · ${AD.esc(outputName(trip, version))}</p>
-      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version)}</div>
+      <div class="lockpage${AD.compactWidth(app) ? ' compact' : ''}"><style>${OUTPUT_CSS}</style>${outputBody(trip, version)}</div>
     </div>`);
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   fab.hidden = false;
@@ -863,6 +864,7 @@ function renderPhone(trip, { scrollToGap = false } = {}) {
     <dl class="meta">${tripStats(trip).map(([k, v]) => `<dt>${k}:</dt><dd>${statHtml(v)}</dd>`).join('')}</dl>
     </div>`);
   AD.segmentedcontrol.refresh(app);   // seit 3.38.0 (AppDesign APD-86): Verlauf und Pfeile der Zeile Reisemittel; seit 3.70.0 AD-Bean segmentedcontrol (AppDesign 5.13.0)
+  fab.hidden = false;
   bar.refresh();
   bindTripEnd(trip);
   app.querySelectorAll('#pdays [data-day]').forEach(b => b.onclick = () => openDayDialog(trip, b.dataset.day));

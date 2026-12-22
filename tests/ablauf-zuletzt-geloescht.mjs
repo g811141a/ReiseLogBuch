@@ -368,6 +368,35 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) {
   await p.close();
 }
 
+// ---------- Vorschau im schmalen Inhalt (APD-149/S-67, seit 3.75.0, AppDesign 5.18.0, APD-156, R-6.3) ----------
+// iPad hoch neben der breiten Seitenleiste: die Vorschau eines gelöschten und eines gesperrten Reiselogbuchs behält 960 px und rollt seitlich (wie am iPhone),
+// kein Wort ragt über seine Zelle; quer und ohne Seitenleiste passt sie in den Platz. Rot gegen den Stand ohne .lockpage.compact
+for (const ansicht of ['iPad hoch', 'iPad quer']) {
+  const p = await t.seite(b, ansicht, { theme: 'light' });
+  try {
+    const voll = { program: '🍽️📍Fischmarkt – gut', comment: 'a'.repeat(100), food: '😋📍Harrys Café – Pie', quarter: 'Hotel Rocks, Sydney', place: 'Sydney' };
+    await lade(p, TRIPS.map(x => x.id === 'a' ? { ...x, title: 'Australien, Neuseeland, Tasmanien und die Fidschi-Inseln im Frühling' }
+      : 'de'.includes(x.id) ? { ...x, days: { [x.start]: voll } } : x));
+    const vorschau = () => p.evaluate(() => { const l = document.querySelector('.lockpage'), rechts = e => e.getBoundingClientRect().right;
+      return [[...l.querySelectorAll('td, th')].filter(e => e.scrollWidth > e.clientWidth + 1 || [...e.querySelectorAll('*')].some(c => rechts(c) > rechts(e) + 1)).length, l.scrollWidth > l.clientWidth + 1]; });
+    const pruefe = async was => {
+      t.ist(`APD-149/S-67 ${was}: kein Text ragt über seine Zelle, seitlich rollen nur im schmalen Inhalt`, await vorschau(), [0, ansicht === 'iPad hoch'], 'R-6.3');
+      await t.schritt(p, `APD-149/S-67 ${was}: Seitenleiste aus`, async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await ruhig(p); });
+      t.ist(`APD-149/S-67 ${was} ohne Seitenleiste: passt in den Platz`, await vorschau(), [0, false], 'R-6.3');
+      await t.schritt(p, `APD-149/S-67 ${was}: Seitenleiste ein`, async () => { await p.click('#bar [data-side-toggle]'); await p.waitForTimeout(500); await ruhig(p); });
+      t.ist(`APD-149/S-67 ${was}, Seitenleiste wieder da`, await vorschau(), [0, ansicht === 'iPad hoch'], 'R-6.3');
+    };
+    await t.schritt(p, 'APD-149/S-67 gesperrtes öffnen', async () => { await p.click(zeile('e')); await p.waitForTimeout(500); await ruhig(p); });
+    t.ist('APD-149/S-67 gesperrt: ‚Entsperren‘ und x stehen im Hinweis', await p.evaluate(() => { const r = document.querySelector('.ad-notice-content').getBoundingClientRect();
+      return [...document.querySelectorAll('.ad-notice-content button')].map(k => k.getBoundingClientRect().right <= r.right); }), [true, true], 'R-6.3');
+    await pruefe('gesperrt');
+    await t.schritt(p, 'APD-149/S-67 Ostsee löschen', () => loeschenKontext(p, 'd'));
+    await t.schritt(p, 'APD-149/S-67 ‚Zuletzt gelöscht‘ öffnen', () => oeffneZl(p));
+    await pruefe('gelöscht');
+  } catch (e) { t.fehler('R-6.3', `APD-149/S-67 Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+  await p.close();
+}
+
 // ---------- Zurückwischen vom linken Rand über der Vorschau (APD-155/T-1 bis APD-155/T-6, seit 3.75.0, AppDesign 5.18.0, R-7.5) ----------
 // Die Vorschau (.lockpage) rollt am iPhone seitlich: in den 24 px am linken Rand geht der Finger zurück bzw. holt am iPad die Seitenleiste, weiter innen rollt sie.
 // Die Karte beginnt bei 16 px – 12 px liegt noch auf der Seite daneben, 20 px schon auf ihr (dort rot gegen 3.74.0). Mit der Maus wie mit dem Finger in beiden
