@@ -132,7 +132,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
   if (ansicht === 'iPhone hoch') {
     // V12: Eintrag öffnen → Fokus auf den Seitentitel; zurück → auf die blaue Zeile bzw. den Titel der Startliste
     await G(p, 'Eintrag öffnen', async () => { await p.click('#side .side-row[data-id="a"]'); await warte(p, 500); });
-    t.ist('Fokus nach dem Öffnen auf dem Seitentitel', await p.evaluate(() => !!document.activeElement?.matches('.pnav')), true, 'R-1.8');
+    t.ist('Fokus nach dem Öffnen auf dem Seitentitel', await p.evaluate(() => !!document.activeElement?.matches('.ad-navigationbar')), true, 'R-1.8');
     await G(p, 'zurück', async () => { await p.click('#back'); await warte(p, 500); });
     t.ist('Fokus nach dem Zurück auf der blauen Zeile bzw. dem Titel', await p.evaluate(() => !!document.activeElement?.closest('#side') && document.activeElement.matches('.current, h2, .pnav-head')), true, 'R-1.8');
     // M5: Blatt ohne Verkleinerung der Seite

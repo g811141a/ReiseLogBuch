@@ -56,7 +56,7 @@ try {
 for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) for (const theme of ['light', 'dark']) {
   const p = await t.seite(b, ansicht, { theme });
   await start(p, SIEBEN, { last: 'a' });
-  if (ansicht === 'iPad hoch') await p.evaluate(() => { if (side.hidden) toggleSide(); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
+  if (ansicht === 'iPad hoch') await p.evaluate(() => { if (side.hidden) AD.navSidebar(true); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
   await t.schritt(p, 'Y-1 Liste ansehen', async () => {});
   t.ist('RLB-114/Y-1 Köpfe und Reiselogbücher in dieser Reihenfolge, Silvester unter 2025', await folge(p), FOLGE, 'R-7.6');
   t.ist('RLB-114/Y-1 der erste Eintrag der Liste ist ein Kopf', await p.evaluate(() => document.querySelector('#side .side-list').firstElementChild?.matches('.side-sec')), true, 'R-7.6');
@@ -69,7 +69,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
   // Y-5: ein Reiselogbuch · zwei im selben Jahr · keins
   for (const [daten, soll] of [[[SIEBEN[1]], ['2026']], [[SIEBEN[1], SIEBEN[2]], ['2026']], [[], []]]) {
     await p.evaluate(x => { db.trips = x; currentTripId = x[0]?.id ?? null; save(); render(); }, daten); await ruhig(p);
-    if (ansicht === 'iPad hoch' && daten.length) await p.evaluate(() => { if (side.hidden) toggleSide(); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
+    if (ansicht === 'iPad hoch' && daten.length) await p.evaluate(() => { if (side.hidden) AD.navSidebar(true); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
     t.ist(`RLB-114/Y-5 ${daten.length} Reiselogbücher: Köpfe`, await koepfe(p), soll, 'R-7.6');
     if (!daten.length) t.ist('RLB-114/Y-5 keins: leerer Zustand (seit 3.48.0, R-7.7)', await p.evaluate(() => document.querySelector('#side .leer h3')?.textContent ?? null), 'Noch kein Reiselogbuch');
   }
@@ -82,7 +82,7 @@ for (const ansicht of ['iPad hoch', 'iPhone hoch']) {
   await p.addInitScript(() => { const s = () => { const e = document.createElement('style'); e.textContent = 'html { font-size: 53px !important; }'; document.documentElement.prepend(e); };
     if (document.documentElement) s(); else new MutationObserver((m, o) => { if (document.documentElement) { o.disconnect(); s(); } }).observe(document, { childList: true }); });
   await start(p, SIEBEN, { last: 'a' });
-  if (ansicht === 'iPad hoch') await p.evaluate(() => { if (side.hidden) toggleSide(); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
+  if (ansicht === 'iPad hoch') await p.evaluate(() => { if (side.hidden) AD.navSidebar(true); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
   await t.schritt(p, 'Y-3 größte Textgröße', async () => {});
   t.ist('RLB-114/Y-3 ts-gross aktiv', await p.evaluate(() => document.documentElement.classList.contains('ts-gross')), true);
   const s = await schrift(p);
@@ -109,7 +109,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   t.ist('RLB-114/Y-4 nach dem Leeren wieder alle Köpfe', await koepfe(p), ['2027', '2026', '2025', '2024'], 'R-7.6');
   await t.schritt(p, 'Y-4 Suche beenden', async () => { await p.click('#lsclose'); await bis(p, `!listSearch.active && ${RUHE}`, 'Suche beendet'); });
   // Y-9: Kopf antippen und lange drücken – nichts geschieht; die Kachel zeigt weiter das Kontextmenü
-  const offen = () => p.evaluate(() => [document.querySelector('.nb-title')?.textContent ?? null, !document.querySelector('#side').hidden, document.querySelectorAll('.menu').length, AD.dlg.open]);
+  const offen = () => p.evaluate(() => [document.querySelector('.ad-navigationbar-title')?.textContent ?? null, !document.querySelector('#side').hidden, document.querySelectorAll('.menu').length, AD.dlg.open]);
   const vorher = await offen();
   await t.schritt(p, 'Y-9 Kopf antippen', async () => { await p.locator('#side .side-sec', { hasText: '2025' }).click(); await p.waitForTimeout(400); });
   t.ist('RLB-114/Y-9 Kopf antippen: nichts geschieht', await offen(), vorher, 'R-7.6');

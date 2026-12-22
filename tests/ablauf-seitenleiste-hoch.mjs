@@ -31,7 +31,7 @@ const lageDa = async p => { let l = await lage(p); for (let i = 0; i < 30 && l.o
     const th = a.querySelector('table thead th'), bar = document.querySelector('#bar');
     return JSON.stringify({ tage: d.length, sichtbar: d.filter(x => x.getClientRects().length).length, ersterUnten: d[0] ? Math.round(d[0].getBoundingClientRect().bottom) : null, letzterUnten: d.length ? Math.round(d.at(-1).getBoundingClientRect().bottom) : null,
       roll: r ? [Math.round(r.scrollTop), r.scrollHeight, r.clientHeight] : null, scrollY: Math.round(scrollY), leiste: bar ? Math.round(bar.getBoundingClientRect().bottom) : null, kopf: th ? [getComputedStyle(th).position, Math.round(th.getBoundingClientRect().bottom)] : null,
-      fenster: [innerWidth, innerHeight], klassen: document.documentElement.className, titel: document.querySelector('.nb-title')?.textContent }); }));
+      fenster: [innerWidth, innerHeight], klassen: document.documentElement.className, titel: document.querySelector('.ad-navigationbar-title')?.textContent }); }));
   return l; };
 const lage = p => p.evaluate(() => {
   const s = document.querySelector('#side'), a = document.querySelector('#app'), sr = s && !s.hidden && s.getClientRects().length ? s.getBoundingClientRect() : null;
@@ -60,7 +60,7 @@ for (const theme of ['light', 'dark']) {
   // L-2: anderen Eintrag wählen – die Seitenleiste bleibt stehen
   await t.schritt(p, 'L-2 Leer wählen', async () => { await p.locator('#side .side-row[data-id="b"]').click(); await p.waitForTimeout(400); await navFertig(p); });
   l = await lage(p);
-  t.ist('APD-97/L-2 nach der Auswahl bleibt die Seitenleiste, Leer offen', [l.fest, await p.textContent('.nb-title')], [true, 'Leer'], 'R-7.5');
+  t.ist('APD-97/L-2 nach der Auswahl bleibt die Seitenleiste, Leer offen', [l.fest, await p.textContent('.ad-navigationbar-title')], [true, 'Leer'], 'R-7.5');
   // D-10: viele Tage, langes Programm – Kästen ohne Überlauf (hig R-6.3), letzter Tag erreichbar
   await t.schritt(p, 'D-10 Viele wählen', async () => { await p.locator('#side .side-row[data-id="c"]').click(); await p.waitForTimeout(400); await navFertig(p); });
   await t.schritt(p, 'D-10 ans Ende', async () => { await p.evaluate(() => AD.scrollView.to(1e6)); await p.waitForTimeout(400); });

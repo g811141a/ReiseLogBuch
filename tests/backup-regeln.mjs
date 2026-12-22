@@ -60,7 +60,7 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
   await p.goto(new URL('../index.html', import.meta.url).href);
   await p.evaluate(t => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now() }, trips: t })), [lang, ...trips]);
   await p.reload(); await p.waitForTimeout(500);
-  const lage = () => p.evaluate(() => ({ titel: document.querySelector('#bar .nb-title')?.textContent.trim() || '', top: Math.round(document.querySelector('#rolle')?.scrollTop ?? -1) }));
+  const lage = () => p.evaluate(() => ({ titel: document.querySelector('#bar .ad-navigationbar-title')?.textContent.trim() || '', top: Math.round(document.querySelector('#rolle')?.scrollTop ?? -1) }));
   const start = await lage();
   await p.evaluate(() => { const r = document.querySelector('#rolle'); r.scrollTop = r.scrollHeight; r.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(400);
   const unten = await lage();

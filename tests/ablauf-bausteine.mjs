@@ -27,7 +27,7 @@ const days = {}; for (let i = 0; i < 40; i++) days[iso(i)] = { weather: '☀️'
 const TITEL = 'Australien und Neuseeland';
 const trips = [{ id: 'a', title: TITEL, participants: 'G & A', start: iso(0), end: iso(39), transport: ['flug'], days },
   ...Array.from({ length: 30 }, (_, i) => ({ id: `t${i}`, title: `Toskana ${i + 1}`, participants: 'G', start: `${2000 + i}-06-03`, end: `${2000 + i}-06-17`, transport: ['pkw'], days: {} }))];
-const KOPF = '#bar .nb-title, #bar .pnav-title', FTITEL = '#dlg .dlg-head h3';
+const KOPF = '#bar .ad-navigationbar-title', FTITEL = '#dlg .dlg-head h3';
 const RUHE = '!document.getAnimations().some(a => a.playState === "running")';
 const groesse = px => { const s = () => { const e = document.createElement('style'); e.textContent = `html { font-size: ${px}px !important; }`; document.documentElement.prepend(e); };
   if (document.documentElement) s(); else new MutationObserver((m, o) => { if (document.documentElement) { o.disconnect(); s(); } }).observe(document, { childList: true }); };
@@ -159,7 +159,7 @@ await ablauf('iPad quer', { theme: 'light' }, async p => {
     }
     await p.evaluate(() => document.querySelectorAll('[data-pruef-gross]').forEach(k => delete k.dataset.pruefGross));
   };
-  await t.schritt(p, 'Kopfzeile und Seitenleiste', () => jeder('.nb, .pnav, .side-head, #side .ad-searchfield', 'Kopfzeile und Seitenleiste'));
+  await t.schritt(p, 'Kopfzeile und Seitenleiste', () => jeder('.ad-navigationbar, .side-head, #side .ad-searchfield', 'Kopfzeile und Seitenleiste'));
   await t.schritt(p, 'Mehr echt auslösen', async () => {
     await finger(p, '#mainMore', [['warte', 700]], { fangen: false }); await p.waitForTimeout(300);
     t.ist('L-8 Loslassen über ‚Mehr‘ öffnet das Menü der Reise', await p.locator('.menu .mi', { hasText: 'Reiselogbuch löschen' }).count(), 1, 'R-2.6');

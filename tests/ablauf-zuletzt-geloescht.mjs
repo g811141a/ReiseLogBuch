@@ -51,7 +51,7 @@ const menueTexte = p => p.evaluate(() => [...document.querySelectorAll('.menu:no
 const zeile = id => `#side .side-row[data-id="${id}"]`;
 const kopf = p => p.evaluate(() => [side.querySelector('.side-head h2')?.textContent.trim() || '', side.querySelector('.side-head .ttl small')?.textContent.trim() || '']);
 const reihen = p => p.evaluate(() => [...side.querySelectorAll('.side-list [data-id]')].map(r => r.dataset.id).join());
-const titel = p => p.evaluate(() => document.querySelector('#app .nb-title, #app .pnav-title')?.textContent.trim() || '');
+const titel = p => p.evaluate(() => document.querySelector('#app .ad-navigationbar-title')?.textContent.trim() || '');
 const kachelZl = p => p.evaluate(() => { const e = side.querySelector('.ad-recentlydeleted-entry'); if (!e) return null;
   return { letzte: e.parentElement.lastElementChild === e, zahl: e.querySelector('.ad-recentlydeleted-count')?.textContent.trim() }; });
 // RLB-133 (seit 3.61.0): keine Kachel der Liste blau (Klasse on, R-3.3) – die gewählte in ‚Zuletzt gelöscht‘ trägt current, nicht on
@@ -96,7 +96,7 @@ const b = await t.browser();
     t.ist('RLB-126/T-1 Australien ist offen', await titel(p), 'Australien', 'R-7.10');
     await t.schritt(p, 'RLB-126/T-1 Mehr → ‚Reiselogbuch löschen‘', () => loeschenMehr(p));
     await geloescht(p, 'a', 'aus Mehr');
-    t.ist('RLB-126/T-1 danach die Startreise (pickStartTrip)', await p.evaluate(() => [currentTripId === pickStartTrip()?.id, document.querySelector('.nb-title')?.textContent.trim() === getTrip(currentTripId)?.title]), [true, true], 'R-7.10');
+    t.ist('RLB-126/T-1 danach die Startreise (pickStartTrip)', await p.evaluate(() => [currentTripId === pickStartTrip()?.id, document.querySelector('.ad-navigationbar-title')?.textContent.trim() === getTrip(currentTripId)?.title]), [true, true], 'R-7.10');
     t.wahr(`RLB-126/T-1 Ansage für VoiceOver nach dem Löschen (${await ansage(p, 200)})`, /‚Australien‘ nach ‚Zuletzt gelöscht‘ verschoben/.test(await ansage(p) || ''), 'R-1.8');
     const aktiv = await p.evaluate(() => currentTripId), aktivTitel = await titel(p);
     // RLB-126/T-1 aus dem Kontextmenü und mit Wischen: ein anderes als das aktive – die Liste bleibt stehen, das aktive bleibt
@@ -118,7 +118,7 @@ const b = await t.browser();
     t.ist('RLB-126/T-3 Seitenleiste nicht breiter; Backup-Kachel bzw. Offline-Zeile unten (R-1.5)', await p.evaluate(w => { const f = side.querySelector('.side-foot'), l = side.querySelector('.side-list');
       return [side.offsetWidth <= w + 1, !!f && l.compareDocumentPosition(f) === Node.DOCUMENT_POSITION_FOLLOWING && f.getBoundingClientRect().bottom >= l.getBoundingClientRect().bottom - 1]; }, breite), [true, true], 'R-1.5');
     // RLB-126/T-4 iPad: das zuletzt gelöschte gleich offen – nur die Vorschau mit Hinweis
-    const vorschau = () => p.evaluate(() => ({ offen: deletedOpen, blau: side.querySelector('.side-row.current')?.dataset.id || null, titel: document.querySelector('#app .nb-title, #app .pnav-title')?.textContent.trim(),
+    const vorschau = () => p.evaluate(() => ({ offen: deletedOpen, blau: side.querySelector('.side-row.current')?.dataset.id || null, titel: document.querySelector('#app .ad-navigationbar-title')?.textContent.trim(),
       hinweis: !!document.querySelector('#app .ad-recentlydeleted-notice .ad-recentlydeleted-restore'), seite: !!document.querySelector('#app .lockpage .rt'),
       ohne: !document.querySelector('#app #mainMore, #app #shareBtn, #app #pdfBtn, #app table.days, #app #pdays, #app textarea, #app input') }));
     t.ist('RLB-126/T-4 iPad: das zuletzt gelöschte (Ostsee) gleich offen, blau; nur die Vorschau mit Hinweis, keine Felder, kein Mehr, keine Ausgabe',
@@ -186,7 +186,7 @@ const b = await t.browser();
     await t.schritt(p, 'RLB-126/T-5 ‚Wiederherstellen‘ (Toskana)', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(400); await ruhig(p); });
     t.ist('RLB-126/T-5 Toskana offen, Seitenleiste ‚Reiselogbücher‘, unter 2027, ‚geändert am …‘, aus deleted entfernt', await p.evaluate(t0 => {
       const r = side.querySelector('.side-row[data-id="b"]'); let h = r?.previousElementSibling; while (h && !h.matches('.side-sec')) h = h.previousElementSibling;
-      return [currentTripId, document.querySelector('.nb-title')?.textContent.trim(), side.querySelector('.side-head h2')?.textContent.trim(), h?.textContent.trim(),
+      return [currentTripId, document.querySelector('.ad-navigationbar-title')?.textContent.trim(), side.querySelector('.side-head h2')?.textContent.trim(), h?.textContent.trim(),
         /^geändert am /.test(r?.querySelector('.chg')?.textContent || ''), getTrip('b')?.changedAt >= t0, db.deleted.some(x => x.id === 'b'), !!document.querySelector('#app .ad-recentlydeleted-notice')]; }, t0),
       ['b', 'Toskana', 'Reiselogbücher', '2027', true, true, false, false], 'R-7.10');
     t.ist('RLB-126/T-2 nach dem Wiederherstellen: ‚2‘', await kachelZl(p), { letzte: true, zahl: '2' }, 'R-7.10');
@@ -288,7 +288,7 @@ const b = await t.browser();
     t.ist('RLB-126/T-2 iPhone: Kachel ‚Zuletzt gelöscht‘ als letzte mit ‚1‘', await kachelZl(p), { letzte: true, zahl: '1' }, 'R-7.10');
     await t.schritt(p, 'RLB-126/T-3 iPhone: ‚Zuletzt gelöscht‘ antippen', () => oeffneZl(p));
     t.ist('RLB-126/T-3 iPhone: eigene Seite ‚Zuletzt gelöscht‘, nichts gewählt', [await kopf(p), await p.evaluate(() => [deletedOpen, !!side.querySelector('.side-row.current')])], [['Zuletzt gelöscht', '1 Reiselogbuch'], [null, false]], 'R-7.10');
-    const seite = () => p.evaluate(() => [document.querySelector('#app #back')?.getAttribute('aria-label') || null, document.querySelector('#app .pnav-title')?.textContent.trim() || null,
+    const seite = () => p.evaluate(() => [document.querySelector('#app #back')?.getAttribute('aria-label') || null, document.querySelector('#app .ad-navigationbar-title')?.textContent.trim() || null,
       !!document.querySelector('#app .ad-recentlydeleted-notice .ad-recentlydeleted-restore'), !document.querySelector('#app #mainMore, #app #shareBtn, #app #pdfBtn')]);
     await t.schritt(p, 'RLB-126/T-4 iPhone: Australien antippen', async () => { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-4 iPhone: eigene Seite mit ‹ ‚Zuletzt gelöscht‘, Hinweis, ohne Mehr und Ausgabe', await seite(), ['Zuletzt gelöscht', 'Australien', true, true], 'R-7.10');
@@ -324,7 +324,7 @@ const b = await t.browser();
     // RLB-126/T-5 iPhone: Wiederherstellen aus der Vorschau öffnet das Reiselogbuch (die Liste ‚Zuletzt gelöscht‘ ist schon offen, RLB-133/T-1)
     await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p);
     await t.schritt(p, 'RLB-126/T-5 iPhone: ‚Wiederherstellen‘', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(500); await ruhig(p); });
-    t.ist('RLB-126/T-5 iPhone: Australien offen (Kästen), nicht mehr gelöscht', await p.evaluate(() => [phoneList, currentTripId, document.querySelector('#app .pnav-title')?.textContent.trim(), !!document.querySelector('#app #pdays'), recentlyDeleted.items.length]),
+    t.ist('RLB-126/T-5 iPhone: Australien offen (Kästen), nicht mehr gelöscht', await p.evaluate(() => [phoneList, currentTripId, document.querySelector('#app .ad-navigationbar-title')?.textContent.trim(), !!document.querySelector('#app #pdays'), recentlyDeleted.items.length]),
       [false, 'a', 'Australien', true, 0], 'R-7.10');
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
   await p.close();

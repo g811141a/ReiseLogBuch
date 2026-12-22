@@ -80,9 +80,9 @@ for (const ansicht of ['iPad quer', 'iPhone hoch'].filter(a => !geraet || a.star
   await abschnitt(t.ort, async () => {
   await start(p, DREI);
   if (!phone) {
-    const titel = await p.textContent('.nb-title');
+    const titel = await p.textContent('.ad-navigationbar-title');
     await t.schritt(p, 'W-10 gewählte Kachel wischen', () => zug(p, `${W}[data-id="a"]`, -150));
-    t.ist('W-10 gewählte Kachel offen, blau, Inhalt unverändert', [await offen(p), await p.evaluate(() => document.querySelector('#side .side-row[data-id="a"]').classList.contains('current')), await p.textContent('.nb-title')], ['a', true, titel], 'R-7.8');
+    t.ist('W-10 gewählte Kachel offen, blau, Inhalt unverändert', [await offen(p), await p.evaluate(() => document.querySelector('#side .side-row[data-id="a"]').classList.contains('current')), await p.textContent('.ad-navigationbar-title')], ['a', true, titel], 'R-7.8');
     await p.keyboard.press('Escape'); await ruhig(p);
   }
   await zug(p, `${W}[data-id="c"]`, -150);

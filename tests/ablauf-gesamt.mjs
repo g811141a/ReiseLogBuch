@@ -66,7 +66,7 @@ const S = (p, name, fn) => t.schritt(p, name, fn);
 for (const theme of ['light', 'dark']) {
   let p = await page('iPad quer', { theme });
   t.ist('Seitenleiste sichtbar, 3 Kacheln, Australien gewählt', [await p.isVisible('#side'), await p.locator('.side-row').count(), await p.textContent('.side-row.current b')], [true, 3, 'Australien'], 'R-7.1');
-  t.ist('Titel und angedockte Seitenleiste', [await p.textContent('.nb-title'), await p.evaluate(() => document.body.classList.contains('docked'))], ['Australien', true], 'R-2.2');
+  t.ist('Titel und angedockte Seitenleiste', [await p.textContent('.ad-navigationbar-title'), await p.evaluate(() => document.body.classList.contains('docked'))], ['Australien', true], 'R-2.2');
   // Mehr-Menü
   await S(p, 'Mehr-Menü', () => p.click('#mainMore'));
   // seit 3.41.0: ‚Suchen‘ zuerst (AppDesign APD-91), ‚Darstellung‘ nicht mehr hier (RLB-108, APD-92/D-3)
@@ -150,7 +150,7 @@ for (const theme of ['light', 'dark']) {
   await S(p, 'Seitenleiste einblenden', () => p.click('#bar [data-side-toggle]'));
   t.ist('wieder da', await p.isVisible('#side'), true);
   await S(p, 'Toskana öffnen', () => p.click('.side-row:has-text("Toskana")'));
-  t.ist('Toskana offen', await p.textContent('.nb-title'), 'Toskana');
+  t.ist('Toskana offen', await p.textContent('.ad-navigationbar-title'), 'Toskana');
   await S(p, 'Menü der Seitenleiste', () => p.click('#sideMore'));
   t.ist('Menü der Seitenleiste', [await p.locator('.menu .mi').allTextContents(), await p.locator('.menu .note').first().textContent(), await p.locator('.menu .sub').first().textContent()],
     [['Suchen', 'Backup erstellen', 'Backup laden', 'DarstellungAutomatisch'], new RegExp(`^Reiselogbuch · Version ${APP_VERSION.replace(/\./g, '\\.')} · .+ · AppDesign ${AD_NEEDED.replace(/\./g, '\\.')}$`), 'Noch kein Backup erstellt.'], 'R-9.1');
@@ -159,7 +159,7 @@ for (const theme of ['light', 'dark']) {
   // Löschen – seit 3.59.0 (RLB-126) ohne Abfrage nach ‚Zuletzt gelöscht‘
   await S(p, 'Löschen', async () => { await p.click('#mainMore'); await p.click('.menu .mi:has-text("Reiselogbuch löschen")'); await p.waitForTimeout(300); });
   t.ist('Löschen ohne Abfrage', await p.locator('.pop').count(), 0, 'R-4.12');
-  t.ist('gelöscht, Australien offen, Toskana in ‚Zuletzt gelöscht‘', [await p.evaluate(() => db.trips.length), await p.textContent('.nb-title'), await p.evaluate(() => recentlyDeleted.items.map(x => x.item.title).join())], [2, 'Australien', 'Toskana'], 'R-7.10');
+  t.ist('gelöscht, Australien offen, Toskana in ‚Zuletzt gelöscht‘', [await p.evaluate(() => db.trips.length), await p.textContent('.ad-navigationbar-title'), await p.evaluate(() => recentlyDeleted.items.map(x => x.item.title).join())], [2, 'Australien', 'Toskana'], 'R-7.10');
   // Neu
   await S(p, 'Neues Reiselogbuch', () => p.click('#newTrip'));
   t.ist('Fenster Neues Reiselogbuch, plus blau', [await p.textContent('#dlg h3'), await cls(p, '#newTrip', 'on')], ['Neues Reiselogbuch', true], 'R-3.3');
@@ -174,7 +174,7 @@ for (const theme of ['light', 'dark']) {
   // seit 3.48.0 (AppDesign APD-30, R-7.7): der leere Zustand S-1 statt des grauen Hinweises
   t.ist('leere Hauptansicht', [await p.textContent('#app .leer'), await p.evaluate(() => !AD.dlg.open)], ['Noch kein ReiselogbuchEin neues mit ‚plus‘ in der Seitenleiste anlegen.Neues Reiselogbuch', true], 'R-7.7');
   await S(p, 'anlegen', async () => { await p.click('#newTrip'); await bis(p, `dlg.open && ${RUHE}`, 'Fenster offen und ruhig'); await p.fill('#fTitle', 'Neu'); await p.fill('#fPeople', 'X'); await p.click('#transport button >> nth=0'); await p.click('#dlgOk'); await bis(p, `!dlg.open && ${RUHE}`, 'Fenster zu'); });
-  t.ist('angelegt', await p.textContent('.nb-title'), 'Neu');
+  t.ist('angelegt', await p.textContent('.ad-navigationbar-title'), 'Neu');
   await p.close();
 
   // Hoch (seit 3.43.0, AppDesign APD-97): Seitenleiste fest neben dem Inhalt, ohne Abdunkelung; die Auswahl lässt sie stehen; Tage als Kästen (R-6.6)
@@ -182,7 +182,7 @@ for (const theme of ['light', 'dark']) {
   t.ist('hoch: Seitenleiste fest ohne Abdunkelung', [await p.evaluate(() => side.classList.contains('over')), await p.locator('.side-shade').count(), await p.evaluate(() => document.body.classList.contains('docked'))], [false, 0, true], 'R-8.1');
   await ausgabeDateiname(p, `iPad hoch ${theme === 'dark' ? 'dunkel' : 'hell'}`);   // APD-116: Australien ist gewählt
   await S(p, 'Wien antippen', () => p.click('.side-row:has-text("Wien")'));
-  t.ist('Seitenleiste bleibt, Wien offen, Kästen', [await p.isVisible('#side'), await p.textContent('.nb-title'), await p.locator('#app table.days:not(.static)').count() === 0], [true, 'Wien Kurztrip', true], 'R-6.6');
+  t.ist('Seitenleiste bleibt, Wien offen, Kästen', [await p.isVisible('#side'), await p.textContent('.ad-navigationbar-title'), await p.locator('#app table.days:not(.static)').count() === 0], [true, 'Wien Kurztrip', true], 'R-6.6');
   await p.close();
 
   // Kosten, Statistik, Backup aus dem Menü
@@ -222,7 +222,7 @@ for (const theme of ['light', 'dark']) {
     t.liste(await checkFilterAlle(p, { where: 'iPad quer',
       setzen: () => S(p, 'Nur erfasste Tage', async () => { await p.click('#mainMore'); await p.click('.menu .mi:has-text("Nur erfasste Tage")'); await bis(p, `db.settings.hideEmpty && ${RUHE}`, 'Filter gesetzt'); }),
       neustart: () => S(p, 'neu starten', async () => { await p.reload(); await bis(p, `document.readyState === 'complete' && !!document.querySelector('#side .side-row') && ${RUHE}`, 'App aufgebaut'); }),
-      oeffnen: () => S(p, 'Toskana öffnen', async () => { await p.click('.side-row:has-text("Toskana")'); await bis(p, `document.querySelector('.nb-title')?.textContent === 'Toskana' && ${RUHE}`, 'Toskana offen'); }),
+      oeffnen: () => S(p, 'Toskana öffnen', async () => { await p.click('.side-row:has-text("Toskana")'); await bis(p, `document.querySelector('.ad-navigationbar-title')?.textContent === 'Toskana' && ${RUHE}`, 'Toskana offen'); }),
       alle: () => p.evaluate(() => !db.settings.hideEmpty) }));
     await p.close();
   }

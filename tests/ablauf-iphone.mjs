@@ -32,10 +32,10 @@ check(await p.locator('#side.page').isVisible(), 'Start nicht in der Startliste'
 check(await p.locator('#side .side-row.current').count() === 0, 'Eintrag in der Startliste beim Start blau');
 await G('Startliste beim Start');
 await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await p.waitForTimeout(300); await navFertig(p);
-check(await p.locator('.pnav-title').textContent() === 'Australien', 'Laufendes Reiselogbuch öffnet nicht');
+check(await p.locator('.ad-navigationbar-title').textContent() === 'Australien', 'Laufendes Reiselogbuch öffnet nicht');
 check(await p.locator('#side').isHidden(), 'Seitenleiste sichtbar');
 check(await p.locator('#pdays .box.gap').count() === 1, 'erster offener Tag nicht markiert');
-check(await p.locator('.pnav .grp button[aria-label="Suchen"]').count() === 0, 'eigene Lupe in der Kapsel (seit 3.41.0 im Mehr-Menü, APD-91)');
+check(await p.locator('.ad-navigationbar .grp button[aria-label="Suchen"]').count() === 0, 'eigene Lupe in der Kapsel (seit 3.41.0 im Mehr-Menü, APD-91)');
 await G('Start');
 
 // Suche wie am iPad: ‚Suchen‘ im Mehr-Menü, Suchzeile unter der Leiste, ‚1 von n‘, ⌃ ⌄, ⓧ; x ‚Suche beenden‘ schließt
@@ -52,7 +52,7 @@ check(await p.locator('#search').count() === 0, 'Suche nicht beendet');
 
 // Großer Titel wandert beim Hochschieben in die Leiste
 await rolle(p, 0); await p.waitForTimeout(100);
-check(await p.locator('.pnav').evaluate(e => e.classList.contains('titled')), 'Name des Reiselogbuchs nicht in der Leiste');
+check(await p.locator('.ad-navigationbar').evaluate(e => e.classList.contains('titled')), 'Name des Reiselogbuchs nicht in der Leiste');
 check(await p.locator('.ltitle').count() === 0, 'großer Titel noch da');
 check(await p.locator('.meta.trip dt').first().textContent() === 'Reiseteilnehmer:', 'Bezeichnungen fehlen');
 await rolle(p, 0); await p.waitForTimeout(100);
@@ -130,7 +130,7 @@ await p.click('#dlgX'); await p.waitForTimeout(200);
 
 // Reiselogbuch öffnen und löschen → zurück zur Startliste (seit 3.59.0, RLB-126: ohne Abfrage nach ‚Zuletzt gelöscht‘)
 await row.click(); await p.waitForTimeout(250); await navFertig(p);
-check((await p.locator('.pnav-title').textContent()) === 'Toskana', 'Öffnen aus der Liste geht nicht');
+check((await p.locator('.ad-navigationbar-title').textContent()) === 'Toskana', 'Öffnen aus der Liste geht nicht');
 await p.click('#mainMore'); await p.locator('.menu .mi', { hasText: 'löschen' }).click(); await p.waitForTimeout(400);
 check(!(await p.locator('.pop').count()), 'Löschen fragt (soll ohne Abfrage nach ‚Zuletzt gelöscht‘, R-4.12)');
 check(!!(await db()).recentlyDeleted?.some(x => x.item.title === 'Toskana'), 'Toskana nicht in ‚Zuletzt gelöscht‘');
@@ -144,7 +144,7 @@ await p.fill('#fTitle', 'Island'); await p.fill('#fPeople', 'Anna');
 await p.fill('#fStart', '2027-07-01'); await p.fill('#fEnd', '2027-07-10');
 await p.locator('#transport button').first().click();
 await p.click('#dlgOk'); await p.waitForTimeout(300); await navFertig(p);   // seit 3.35.0: bei großer Schrift dauert der Aufbau länger
-check((await p.locator('.pnav-title').textContent()) === 'Island', 'Neues Reiselogbuch nicht geöffnet');
+check((await p.locator('.ad-navigationbar-title').textContent()) === 'Island', 'Neues Reiselogbuch nicht geöffnet');
 await G('Island angelegt');
 
 // Wechsel iPhone → iPad hoch → iPhone quer

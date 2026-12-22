@@ -132,7 +132,7 @@ for (const datei of dateien) {
     // ohne Grundregeln: bei offener Tastatur hat Safari die Seite absichtlich verschoben (scrollY 37, wie gemessen) – R-2.1 meldete das als Rollen der Seite
     await p.locator('#fPlace').tap(); await p.waitForTimeout(900);
     const ist = await p.evaluate(() => { const L = window.__t7, f = L.find(x => x.e === 'focus'), v = L.find(x => x.e === 'vv resize'), o = visualViewport.offsetTop;
-      return { dt: f && v ? Math.round(v.t - f.t) : null, vh: v?.vh ?? null, sy: v?.sy ?? null, kopf: Math.round(document.querySelector('#app .nb, #app .pnav').getBoundingClientRect().top - o),
+      return { dt: f && v ? Math.round(v.t - f.t) : null, vh: v?.vh ?? null, sy: v?.sy ?? null, kopf: Math.round(document.querySelector('#app .ad-navigationbar').getBoundingClientRect().top - o),
         vvtop: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vv-top')) || 0), oben: Math.round(o) }; });
     // ± 60 ms (seit dem 3. Start des Prüflaufs 3.69.0, Möglichkeit b im Fenster gewählt 17.12.2026, AppDesign arbeit/APD-169 0042 Ursache Prüflauf.md): nach dem Fokus
     // ist der Hauptthread 30–50 ms beschäftigt, jeder Zeitgeber kommt so viel später – mit ± 30 ms wackelte APD-169/T-7 an der Grenze (126–142 ms)

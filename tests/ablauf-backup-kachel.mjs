@@ -25,7 +25,7 @@ const fuss = p => p.evaluate(() => {
       const ok = lr.bottom <= grenze + 1; liste.scrollTop = alt; return ok; })() };
 });
 const startliste = async p => { if (await p.locator('#back').count() && !(await p.locator('#side.page').count())) { await p.click('#back'); await p.waitForTimeout(300); await navFertig(p); } };
-const sicht = async p => { await startliste(p); if (await p.evaluate(() => side.hidden)) { await p.evaluate(() => toggleSide()); await p.waitForTimeout(400); } };
+const sicht = async p => { await startliste(p); if (await p.evaluate(() => side.hidden)) { await p.evaluate(() => AD.navSidebar(true)); await p.waitForTimeout(400); } };
 const kachelBackup = async p => {
   const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click('#hintBackup')]);
   await p.waitForTimeout(300); await p.click('#msg [data-x]'); await p.waitForTimeout(250); return d;
