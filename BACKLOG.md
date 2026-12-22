@@ -18,7 +18,6 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-144 | 2 | **Usertest Reiselogbuch 3.73.0 / AppDesign 5.16.0** – P-144/0 ‚Version prüfen‘ (App 3.73.0, AppDesign 5.16.0) auf iPad und iPhone, P-144/1 ‚Pfeil über der Tastatur am iPhone quer‘, P-144/2 ‚Pfeil zu einem langen Text‘ (AppDesign APD-161). Schritte: `CHANGELOG.md` 3.73.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -40,6 +39,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-144 | Geprüft: P-144/0 bis /2 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0056, im Fenster: ‚P-144: alles ok‘) – damit auch AppDesign APD-161 am Gerät bestätigt | 3.73.0 | 22.12.2026 |
 | P-143 | Geprüft: P-143/0 bis /5 in Ordnung (Rückmeldung 21.12.2026, Sitzung AppDesign 0053, im Fenster: ‚P-143: alles ok‘) – damit auch P-142/4 (RLB-137) bestätigt | 3.72.0 | 21.12.2026 |
 | 3.72.0, RLB-137 | **AppDesign APD-149 Stufe 1 – Kopfzeilen, Menüs und Fenster über die AD-Beans `commands` und `presentation`** (AppDesign 5.15.0): Befehle und Menüs über `commands`, Kopfzeilen über `commands.toolbar` (Durchlass: bei offenem Mehr ein Tipp auf Teilen), Fenster und Sprechblasen über `presentation.present`, Tag-Fenster blättert mit `replace`; keine alten Wege mehr in `index.html` (APD-149/T-15) · **RLB-137:** Teilen als laufende Aktion – Teilen bleibt blau, solange das Teilen-Menü offen ist (APD-149/T-1 bis T-6); Fassung 5.15.0; Usertest P-143 | 3.72.0 | 20.12.2026 |
 | P-142 | Geprüft: P-142/0 bis /3 und /5 in Ordnung; **P-142/4 nicht ok** (Teilen während des Teilen-Menüs nicht blau) → RLB-137, behoben in 3.72.0, noch einmal geprüft in P-143/1 (Rückmeldung 19.12.2026, Sitzung AppDesign 0050) | 3.71.0 | 19.12.2026 |
