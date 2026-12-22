@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 21.12.2026** · Aktuelle Version: Reiselogbuch 3.72.0 · AppDesign 5.15.0
+**Stand 22.12.2026** · Aktuelle Version: Reiselogbuch 3.73.0 · AppDesign 5.16.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -18,6 +18,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-144 | 2 | **Usertest Reiselogbuch 3.73.0 / AppDesign 5.16.0** – P-144/0 ‚Version prüfen‘ (App 3.73.0, AppDesign 5.16.0) auf iPad und iPhone, P-144/1 ‚Pfeil über der Tastatur am iPhone quer‘, P-144/2 ‚Pfeil zu einem langen Text‘ (AppDesign APD-161). Schritte: `CHANGELOG.md` 3.73.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
