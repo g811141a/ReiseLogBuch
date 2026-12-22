@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 22.12.2026** · Aktuelle Version: Reiselogbuch 3.73.1 · AppDesign 5.16.1
+**Stand 22.12.2026** · Aktuelle Version: Reiselogbuch 3.74.0 · AppDesign 5.17.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -18,7 +18,8 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-145 | 1 | **Usertest Reiselogbuch 3.73.1 / AppDesign 5.16.1** – P-145/0 ‚Version prüfen‘ (App 3.73.1, AppDesign 5.16.1) auf iPad und iPhone, P-145/1 ‚Gesamtausgaben in der Mitte ändern‘, P-145/2 ‚Preis des Quartiers in der Mitte ändern‘ (RLB-138), P-145/3 ‚Menü schließt ganz oben‘ (AppDesign APD-118), P-145/4 ‚Bean-Katalog‘ (AppDesign APD-136). Schritte: `CHANGELOG.md` 3.73.1 | prüfen |
+| P-146 | 1 | **Usertest Reiselogbuch 3.74.0 / AppDesign 5.17.0** – P-146/0 ‚Version prüfen‘ (App 3.74.0, AppDesign 5.17.0) auf iPad und iPhone, P-146/1 ‚Aus der Vorschau teilen‘ (iPad), P-146/2 ‚PDF quer‘ (iPad, Safari), P-146/3 ‚Vorschau ganz nach rechts wischen‘ (iPhone), P-146/4 ‚Abgleichbericht teilen‘ (iPad und iPhone); Schritte im CHANGELOG 3.74.0 | prüfen |
+| P-145 | 1 | **Usertest Reiselogbuch 3.73.1 / AppDesign 5.16.1** – P-145/0 ‚Version prüfen‘ (App 3.73.1, AppDesign 5.16.1) auf iPad und iPhone, P-145/1 ‚Gesamtausgaben in der Mitte ändern‘, P-145/2 ‚Preis des Quartiers in der Mitte ändern‘ (RLB-138), P-145/3 ‚Menü schließt ganz oben‘ (AppDesign APD-118), P-145/4 ‚Bean-Katalog‘ (AppDesign APD-136), P-145/5 ‚Weniger als 1 km‘ (RLB-139). Schritte: `CHANGELOG.md` 3.73.1 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -41,6 +42,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
 | 3.73.1, RLB-138 | **Betragsfeld verliert keine Ziffern mehr** (Gesamtausgaben und Preis des Quartiers; Priorität 1, übernommen Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster): der Cursor bleibt beim Setzen der Tausenderpunkte an seiner Ziffer (`bindMoney`); Prüfungen AppDesign APD-142/T-41 bis T-45 in `ablauf-preis-km`; dazu Fassung 5.16.1 (AppDesign APD-118); Usertest P-145 | 3.73.1 | 22.12.2026 |
+| 3.73.1, RLB-139 | **Gegangene Kilometer unter 1 richtig gespeichert** (aus 0,8 wurden 8 km; eine Ziffer in der Mitte schnitt den Rest ab) – selbst gefunden und behoben (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster: selbst gefundene Fehler); Prüfungen AppDesign APD-142/T-46 bis T-50 in `ablauf-preis-km`; Usertest P-145/5 | 3.73.1 | 22.12.2026 |
 | P-144 | Geprüft: P-144/0 bis /2 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0056, im Fenster: ‚P-144: alles ok‘) – damit auch AppDesign APD-161 am Gerät bestätigt | 3.73.0 | 22.12.2026 |
 | P-143 | Geprüft: P-143/0 bis /5 in Ordnung (Rückmeldung 21.12.2026, Sitzung AppDesign 0053, im Fenster: ‚P-143: alles ok‘) – damit auch P-142/4 (RLB-137) bestätigt | 3.72.0 | 21.12.2026 |
 | 3.72.0, RLB-137 | **AppDesign APD-149 Stufe 1 – Kopfzeilen, Menüs und Fenster über die AD-Beans `commands` und `presentation`** (AppDesign 5.15.0): Befehle und Menüs über `commands`, Kopfzeilen über `commands.toolbar` (Durchlass: bei offenem Mehr ein Tipp auf Teilen), Fenster und Sprechblasen über `presentation.present`, Tag-Fenster blättert mit `replace`; keine alten Wege mehr in `index.html` (APD-149/T-15) · **RLB-137:** Teilen als laufende Aktion – Teilen bleibt blau, solange das Teilen-Menü offen ist (APD-149/T-1 bis T-6); Fassung 5.15.0; Usertest P-143 | 3.72.0 | 20.12.2026 |
