@@ -119,7 +119,7 @@ const b = await t.browser();
       return [side.offsetWidth <= w + 1, !!f && l.compareDocumentPosition(f) === Node.DOCUMENT_POSITION_FOLLOWING && f.getBoundingClientRect().bottom >= l.getBoundingClientRect().bottom - 1]; }, breite), [true, true], 'R-1.5');
     // RLB-126/T-4 iPad: das zuletzt gelöschte gleich offen – nur die Vorschau mit Hinweis
     const vorschau = () => p.evaluate(() => ({ offen: deletedOpen, blau: side.querySelector('.side-row.current')?.dataset.id || null, titel: document.querySelector('#app .nb-title, #app .pnav-title')?.textContent.trim(),
-      hinweis: !!document.querySelector('#app .ad-recentlydeleted-notice .ad-recentlydeleted-restore'), seite: !!document.querySelector('#app .lockpage .rt'),
+      hinweis: !!document.querySelector('#app .ad-recentlydeleted-notice .ad-notice-buttons button'), seite: !!document.querySelector('#app .lockpage .rt'),
       ohne: !document.querySelector('#app #mainMore, #app #shareBtn, #app #pdfBtn, #app table.days, #app #pdays, #app textarea, #app input') }));
     t.ist('RLB-126/T-4 iPad: das zuletzt gelöschte (Ostsee) gleich offen, blau; nur die Vorschau mit Hinweis, keine Felder, kein Mehr, keine Ausgabe',
       await vorschau(), { offen: 'd', blau: 'd', titel: 'Ostsee', hinweis: true, seite: true, ohne: true }, 'R-7.10');
@@ -183,7 +183,7 @@ const b = await t.browser();
     await bleibt('RLB-133/T-2 nach dem Zurückdrehen');
     // RLB-126/T-5 Wiederherstellen aus der Vorschau: öffnet, an seinem Platz, ‚geändert am …‘ neu
     const t0 = await p.evaluate(() => Date.now());
-    await t.schritt(p, 'RLB-126/T-5 ‚Wiederherstellen‘ (Toskana)', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(400); await ruhig(p); });
+    await t.schritt(p, 'RLB-126/T-5 ‚Wiederherstellen‘ (Toskana)', async () => { await p.click('#app .ad-recentlydeleted-notice .ad-notice-buttons button'); await p.waitForTimeout(400); await ruhig(p); });
     t.ist('RLB-126/T-5 Toskana offen, Seitenleiste ‚Reiselogbücher‘, unter 2027, ‚geändert am …‘, aus deleted entfernt', await p.evaluate(t0 => {
       const r = side.querySelector('.side-row[data-id="b"]'); let h = r?.previousElementSibling; while (h && !h.matches('.side-sec')) h = h.previousElementSibling;
       return [currentTripId, document.querySelector('.nb-title')?.textContent.trim(), side.querySelector('.side-head h2')?.textContent.trim(), h?.textContent.trim(),
@@ -289,7 +289,7 @@ const b = await t.browser();
     await t.schritt(p, 'RLB-126/T-3 iPhone: ‚Zuletzt gelöscht‘ antippen', () => oeffneZl(p));
     t.ist('RLB-126/T-3 iPhone: eigene Seite ‚Zuletzt gelöscht‘, nichts gewählt', [await kopf(p), await p.evaluate(() => [deletedOpen, !!side.querySelector('.side-row.current')])], [['Zuletzt gelöscht', '1 Reiselogbuch'], [null, false]], 'R-7.10');
     const seite = () => p.evaluate(() => [document.querySelector('#app #back')?.getAttribute('aria-label') || null, document.querySelector('#app .pnav-title')?.textContent.trim() || null,
-      !!document.querySelector('#app .ad-recentlydeleted-notice .ad-recentlydeleted-restore'), !document.querySelector('#app #mainMore, #app #shareBtn, #app #pdfBtn')]);
+      !!document.querySelector('#app .ad-recentlydeleted-notice .ad-notice-buttons button'), !document.querySelector('#app #mainMore, #app #shareBtn, #app #pdfBtn')]);
     await t.schritt(p, 'RLB-126/T-4 iPhone: Australien antippen', async () => { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-4 iPhone: eigene Seite mit ‹ ‚Zuletzt gelöscht‘, Hinweis, ohne Mehr und Ausgabe', await seite(), ['Zuletzt gelöscht', 'Australien', true, true], 'R-7.10');
     await t.schritt(p, 'RLB-126/T-4 iPhone: ‹', async () => { await p.click('#back'); await p.waitForTimeout(500); await ruhig(p); });
@@ -297,7 +297,7 @@ const b = await t.browser();
     await t.schritt(p, 'RLB-126/T-4 iPhone: wieder Australien', async () => { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); });
     // auf dem Hinweis (die Vorschau selbst rollt seitlich – dort gehört das Wischen ihr, wie bei einem gesperrten, RLB-125/T-11)
     await t.schritt(p, 'RLB-126/T-4 iPhone: zurückwischen (auf dem Hinweis)', async () => { const { width: w } = p.viewportSize();
-      const y = await p.evaluate(() => { const r = document.querySelector('#app .ad-recentlydeleted-text').getBoundingClientRect(); return r.top + r.height / 2; });
+      const y = await p.evaluate(() => { const r = document.querySelector('#app .ad-recentlydeleted-notice .ad-notice-text').getBoundingClientRect(); return r.top + r.height / 2; });
       await mausWieFinger(p); await mausKlickSpaet(p);
       await p.mouse.move(w * 0.3, y); await p.mouse.down();
       for (let i = 1; i <= 16; i++) { await p.mouse.move(w * 0.3 + w * 0.65 * i / 16, y); await p.waitForTimeout(16); }
@@ -323,7 +323,7 @@ const b = await t.browser();
     await keineBlau(p, 'RLB-133/T-1', 'iPhone hoch dunkel, ‚Abbrechen‘ nach dem Wischen');
     // RLB-126/T-5 iPhone: Wiederherstellen aus der Vorschau öffnet das Reiselogbuch (die Liste ‚Zuletzt gelöscht‘ ist schon offen, RLB-133/T-1)
     await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p);
-    await t.schritt(p, 'RLB-126/T-5 iPhone: ‚Wiederherstellen‘', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(500); await ruhig(p); });
+    await t.schritt(p, 'RLB-126/T-5 iPhone: ‚Wiederherstellen‘', async () => { await p.click('#app .ad-recentlydeleted-notice .ad-notice-buttons button'); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-5 iPhone: Australien offen (Kästen), nicht mehr gelöscht', await p.evaluate(() => [phoneList, currentTripId, document.querySelector('#app .pnav-title')?.textContent.trim(), !!document.querySelector('#app #pdays'), recentlyDeleted.items.length]),
       [false, 'a', 'Australien', true, 0], 'R-7.10');
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
@@ -344,14 +344,14 @@ for (const ansicht of ['iPad hoch', 'iPhone quer']) {
     await t.schritt(p, 'RLB-126/T-3 ‚Zuletzt gelöscht‘ antippen', () => oeffneZl(p));
     t.ist('RLB-126/T-3 Kopf und Reihenfolge', [await kopf(p), await reihen(p)], [['Zuletzt gelöscht', '2 Reiselogbücher'], 'b,c'], 'R-7.10');
     await t.schritt(p, 'RLB-126/T-4 Wien antippen', async () => { await p.click(zeile('c')); await p.waitForTimeout(500); await ruhig(p); });
-    t.wahr('RLB-126/T-4 Vorschau mit Hinweis und ‚Wiederherstellen‘', await p.evaluate(() => !!document.querySelector('#app .ad-recentlydeleted-notice .ad-recentlydeleted-restore')), 'R-7.10');
+    t.wahr('RLB-126/T-4 Vorschau mit Hinweis und ‚Wiederherstellen‘', await p.evaluate(() => !!document.querySelector('#app .ad-recentlydeleted-notice .ad-notice-buttons button')), 'R-7.10');
     if (!phone) {
       const vp = p.viewportSize();
       await t.schritt(p, 'RLB-126/T-11 drehen (quer)', async () => { await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(700); await ruhig(p); });
       t.ist('RLB-126/T-11 nach dem Drehen: Vorschau bleibt, Wien gewählt', await p.evaluate(() => [deletedView, deletedOpen, !!document.querySelector('#app .ad-recentlydeleted-notice')]), [true, 'c', true], 'R-8.1');
       await t.schritt(p, 'RLB-126/T-11 zurückdrehen', async () => { await p.setViewportSize(vp); await p.waitForTimeout(700); await ruhig(p); });
     }
-    await t.schritt(p, 'RLB-126/T-5 ‚Wiederherstellen‘', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(500); await ruhig(p); });
+    await t.schritt(p, 'RLB-126/T-5 ‚Wiederherstellen‘', async () => { await p.click('#app .ad-recentlydeleted-notice .ad-notice-buttons button'); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-5 Wien offen, noch 1 gelöscht', await p.evaluate(() => [currentTripId, recentlyDeleted.items.map(x => x.id).join()]), ['c', 'b'], 'R-7.10');
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
   await p.close();
@@ -384,7 +384,7 @@ for (const ansicht of ['iPad hoch', 'iPhone quer']) {
   const wiederherstellen = async p => {
     await S(p, 'APD-152 iPad: ‚Zuletzt gelöscht‘ antippen', () => oeffneZl(p));
     await S(p, 'APD-152 iPad: Wien antippen', async () => { await p.click(zeile('c')); await p.waitForTimeout(400); await ruhig(p); });
-    await S(p, 'APD-152 iPad: ‚Wiederherstellen‘ (Wien)', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(400); await ruhig(p); });
+    await S(p, 'APD-152 iPad: ‚Wiederherstellen‘ (Wien)', async () => { await p.click('#app .ad-recentlydeleted-notice .ad-notice-buttons button'); await p.waitForTimeout(400); await ruhig(p); });
   };
   try {
     // APD-152/T-8 (wie APD-152/T-1): das iPhone kannte die Löschung nicht
