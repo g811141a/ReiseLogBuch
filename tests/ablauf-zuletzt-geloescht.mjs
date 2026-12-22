@@ -284,7 +284,7 @@ const b = await t.browser();
     await t.schritt(p, 'RLB-126/T-1 Australien öffnen', async () => { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); });
     await t.schritt(p, 'RLB-126/T-1 Mehr → ‚Reiselogbuch löschen‘', () => loeschenMehr(p));
     await geloescht(p, 'a', 'iPhone aus Mehr');
-    t.ist('RLB-126/T-1 iPhone: danach die Startliste', await p.evaluate(() => [phoneList, side.classList.contains('page'), side.querySelector('.side-head h2')?.textContent.trim()]), [true, true, 'Reiselogbücher'], 'R-7.10');
+    t.ist('RLB-126/T-1 iPhone: danach die Startliste', await p.evaluate(() => [AD.splitview.topColumn === 'primary', side.classList.contains('page'), side.querySelector('.side-head h2')?.textContent.trim()]), [true, true, 'Reiselogbücher'], 'R-7.10');
     t.ist('RLB-126/T-2 iPhone: Kachel ‚Zuletzt gelöscht‘ als letzte mit ‚1‘', await kachelZl(p), { letzte: true, zahl: '1' }, 'R-7.10');
     await t.schritt(p, 'RLB-126/T-3 iPhone: ‚Zuletzt gelöscht‘ antippen', () => oeffneZl(p));
     t.ist('RLB-126/T-3 iPhone: eigene Seite ‚Zuletzt gelöscht‘, nichts gewählt', [await kopf(p), await p.evaluate(() => [deletedOpen, !!side.querySelector('.side-row.current')])], [['Zuletzt gelöscht', '1 Reiselogbuch'], [null, false]], 'R-7.10');
@@ -324,9 +324,47 @@ const b = await t.browser();
     // RLB-126/T-5 iPhone: Wiederherstellen aus der Vorschau öffnet das Reiselogbuch (die Liste ‚Zuletzt gelöscht‘ ist schon offen, RLB-133/T-1)
     await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p);
     await t.schritt(p, 'RLB-126/T-5 iPhone: ‚Wiederherstellen‘', async () => { await p.click('#app .ad-recentlydeleted-restore'); await p.waitForTimeout(500); await ruhig(p); });
-    t.ist('RLB-126/T-5 iPhone: Australien offen (Kästen), nicht mehr gelöscht', await p.evaluate(() => [phoneList, currentTripId, document.querySelector('#app .ad-navigationbar-title')?.textContent.trim(), !!document.querySelector('#app #pdays'), recentlyDeleted.items.length]),
+    t.ist('RLB-126/T-5 iPhone: Australien offen (Kästen), nicht mehr gelöscht', await p.evaluate(() => [AD.splitview.topColumn === 'primary', currentTripId, document.querySelector('#app .ad-navigationbar-title')?.textContent.trim(), !!document.querySelector('#app #pdays'), recentlyDeleted.items.length]),
       [false, 'a', 'Australien', true, 0], 'R-7.10');
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+  await p.close();
+}
+
+// ---------- Breite der Seitenleiste (APD-149/S-54 bis APD-149/S-56, seit 3.75.0, AppDesign 5.18.0, APD-156, R-7.1) ----------
+// ein langer Titel macht die Hauptliste breit, in ‚Zuletzt gelöscht‘ steht nur ein kurzer: Seitenleiste und Inhalt behalten ihre Breite, bei Text 17, 33 und 53;
+// gedreht wird sie auf Mindest- und Höchstwert begrenzt, zurück in der Hauptliste wieder gemessen. Rot gegen 3.74.0 (420 auf 340 px)
+for (const ansicht of ['iPad quer', 'iPad hoch']) {
+  const p = await t.seite(b, ansicht, { theme: 'light' });
+  try {
+    await lade(p, TRIPS.map(x => x.id === 'a' ? { ...x, title: 'Australien, Neuseeland, Tasmanien und die Fidschi-Inseln im Frühling' } : x));
+    await t.schritt(p, 'APD-149/S-54 Ostsee löschen', () => loeschenKontext(p, 'd'));
+    const breiten = () => p.evaluate(() => [side.getBoundingClientRect().width, document.querySelector('#rolle').getBoundingClientRect().width]);
+    const gleich = (a, b) => a.every((x, i) => Math.abs(x - b[i]) <= 0.5);
+    const zurueck = async () => { await p.click('#side .ad-recentlydeleted-back'); await p.waitForTimeout(400); await ruhig(p); };
+    for (const [nr, stufe] of [['S-54', ''], ['S-55', 'ax2'], ['S-55', 'ax5']]) {
+      if (stufe) { await textGroesseSetzen(p, stufe); await p.waitForTimeout(400); await ruhig(p); }
+      const vor = await breiten();
+      await t.schritt(p, `APD-149/${nr} ‚Zuletzt gelöscht‘ öffnen ${stufe}`, () => oeffneZl(p));
+      const offen = await breiten();
+      t.wahr(`APD-149/${nr} ${stufe} ‚Zuletzt gelöscht‘: Breite von Seitenleiste und Inhalt bleibt (${vor.join(' / ')} → ${offen.join(' / ')})`, gleich(vor, offen), 'R-7.1');
+      t.ist(`APD-149/${nr} ${stufe} nichts ragt aus der Seitenleiste`, await p.evaluate(() => { const r = side.getBoundingClientRect();
+        return [...side.querySelectorAll('.side-list *, .side-head *')].filter(e => e.getClientRects().length && e.getBoundingClientRect().right > r.right + 1).length; }), 0, 'R-6.3');
+      await t.schritt(p, `APD-149/${nr} zurück ${stufe}`, zurueck);
+      const nach = await breiten();
+      t.wahr(`APD-149/${nr} ${stufe} zurück: Breite wie vorher (${vor.join(' / ')} → ${nach.join(' / ')})`, gleich(vor, nach), 'R-7.1');
+    }
+    await textGroesseSetzen(p, 'l'); await p.waitForTimeout(400); await ruhig(p);
+    const vorher = await breiten(), vp = p.viewportSize();
+    await t.schritt(p, 'APD-149/S-56 ‚Zuletzt gelöscht‘ öffnen und drehen', async () => { await oeffneZl(p); await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(700); await ruhig(p); });
+    const [w, min, max] = await p.evaluate(() => { const c = getComputedStyle(side), z = document.createElement('div'); z.style.cssText = `position:absolute;visibility:hidden;width:${c.maxWidth}`; document.body.append(z);
+      const m = z.getBoundingClientRect().width; z.remove(); return [side.getBoundingClientRect().width, parseFloat(c.minWidth), m]; });
+    t.wahr(`APD-149/S-56 gedreht: Breite ${w} zwischen ${min} und ${max}`, w >= min - 0.5 && w <= max + 0.5, 'R-8.1');
+    await t.schritt(p, 'APD-149/S-56 zurück zur Hauptliste', zurueck);
+    const haupt = await breiten();
+    await t.schritt(p, 'APD-149/S-56 zurückdrehen', async () => { await p.setViewportSize(vp); await p.waitForTimeout(700); await ruhig(p); });
+    const ende = await breiten();
+    t.wahr(`APD-149/S-56 zurückgedreht: wie am Anfang (${vorher.join(' / ')} → ${ende.join(' / ')}; gedreht ${haupt[0]})`, gleich(vorher, ende), 'R-8.1');
+  } catch (e) { t.fehler('R-7.1', `APD-149/S-54 Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
   await p.close();
 }
 

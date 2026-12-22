@@ -57,7 +57,7 @@ const lang = async (p, id) => { const bx = await p.locator(`#side .side-row[data
   await p.mouse.move(bx.x + 40, bx.y + bx.height / 2); await p.mouse.down(); await p.waitForTimeout(750); await p.mouse.up();
   await p.waitForSelector('.menu.kontext .mi', { timeout: 4000 }); await p.waitForTimeout(450); };
 const menuePunkt = async (p, text) => { await p.locator('.menu.kontext .mi', { hasText: text }).click(); await p.waitForTimeout(600); await navFertig(p); };
-const zurStartliste = async p => { if (await p.evaluate(() => AD.isPhone() && !phoneList)) { await p.click('#back'); await p.waitForTimeout(600); await navFertig(p); } };
+const zurStartliste = async p => { if (await p.evaluate(() => AD.isPhone() && AD.splitview.topColumn === 'secondary')) { await p.click('#back'); await p.waitForTimeout(600); await navFertig(p); } };
 const oeffne = async (p, id) => { await zurStartliste(p); await p.click(`#side .side-row[data-id="${id}"]`); await p.waitForTimeout(600); await navFertig(p); };
 const listeOben = p => p.evaluate(() => { const l = document.querySelector('#side .side-list'); l.scrollTop = 0; l.dispatchEvent(new Event('scroll')); });
 const auswahl = p => p.evaluate(() => getSelection().toString().trim());

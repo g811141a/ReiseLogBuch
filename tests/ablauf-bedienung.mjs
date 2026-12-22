@@ -126,7 +126,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
     // K7 (seit 3.43.0, AppDesign APD-97): hoch steht die Seitenleiste fest wie quer – Esc lässt sie stehen, ohne Abdunkelung
     await p.locator('#side .side-row').first().focus();
     await p.keyboard.press('Escape'); await warte(p, 600);
-    t.ist('Esc lässt die feste Seitenleiste stehen', await p.evaluate(() => !!side.getClientRects().length && !side.hidden && !document.querySelector('.side-shade')), true, 'R-4.7');
+    t.ist('Esc lässt die feste Seitenleiste stehen', await p.evaluate(() => !!side.getClientRects().length && !side.hidden), true, 'R-4.7');
   }
 
   if (ansicht === 'iPhone hoch') {

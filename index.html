@@ -294,11 +294,11 @@ let deletedView = false;   // Seitenleiste bzw. Startliste zeigt ‚Zuletzt gel�
 let deletedOpen = null;    // id des gelöschten Reiselogbuchs in der Vorschau
 const deletedEntry = id => id ? recentlyDeleted.items.find(x => x.id === id) : undefined;
 recentlyDeleted.on('change', () => save());
-recentlyDeleted.on('open', () => AD.navPush(openDeletedView));
+recentlyDeleted.on('open', openDeletedView);
 recentlyDeleted.on('close', closeDeletedView);
 // Wiederherstellen aus der Vorschau: das Reiselogbuch öffnet; aus Kontextmenü oder Wischen: die Liste bleibt stehen (beim letzten zurück zu ‚Reiselogbücher‘)
 recentlyDeleted.on('restore', ({ id, origin }) => {
-  if (origin === 'notice') { showTrip(id); if (AD.isPhone()) render(); return; }
+  if (origin === 'notice') { showTrip(id); return; }
   afterDeletedChange(id);
 });
 recentlyDeleted.on('purge', ({ id }) => afterDeletedChange(id));
@@ -329,10 +329,6 @@ listSearch.on('input', ({ text }) => {
   sideListAnchor.reset();
   if (both()) { tripSearch.text = text; render(); tripSearch.scrollToResult({ pause: true }); } else renderSide();
 });
-// R-8.1 (seit 3.11.0): ein einziger Zustand für quer und hoch – sichtbar bleibt beim Drehen sichtbar (quer fest links,
-// hoch über den Inhalt gelegt), ausgeblendet bleibt ausgeblendet. Nur Tippen ändert ihn, nie das Drehen.
-let sideOpen = true;
-let wasSchmal = false;   // R-6.6: Breite des Inhalts beim letzten Aufbau (render)
 let emptyPrompted = false; // Ohne Reiselogbuch öffnet sich "Neues Reiselogbuch" einmal von selbst
 
 /* ---------- Datum ---------- */
@@ -710,14 +706,28 @@ function insertEmoji(ta, emoji) {
 
 /* ---------- Hauptansicht ---------- */
 
-function render({ scrollToGap = false, kaesten = false } = {}) {
-  if (AD.isPhone()) return renderPhone({ scrollToGap });
+// Seit 3.75.0 (AppDesign 5.18.0, APD-149 Stufe 3): die Spalten führt die AD-Bean splitview – sie kennt, was am iPhone zu sehen ist und ob die Seitenleiste da
+// ist, und ruft renderList (Seitenleiste bzw. Startliste) und renderContent (Inhalt). render baut beide neu, renderSide nur die Liste; solange ‚Zuletzt
+// gelöscht‘ zu sehen ist, behält die Seitenleiste die Breite der Hauptliste (keepWidth, AppDesign APD-156).
+let contentOptions = {};   // scrollToGap für den nächsten Aufbau des Inhalts
+const inDeleted = () => deletedView && recentlyDeleted.items.length > 0;
+function render(options = {}) {
+  contentOptions = options;
+  AD.splitview.render({ keepWidth: inDeleted() });
+  contentOptions = {};
+  if (AD.isPhone() && !db.trips.length && AD.splitview.topColumn === 'primary') promptEmpty();
+}
+function renderSide() { AD.splitview.render({ primary: true, keepWidth: inDeleted() }); }
+// Ohne Reiselogbuch öffnet sich ‚Neues Reiselogbuch‘ einmal von selbst
+function promptEmpty() { if (!emptyPrompted && !sheetHandle()) { emptyPrompted = true; openTripDialog(null); } }
+
+function renderContent({ scrollToGap = false, kaesten = false } = contentOptions) {
   if (deletedEntry(deletedOpen)) return renderDeleted(deletedEntry(deletedOpen));   // RLB-126/J-3: gelöscht nur die Vorschau
   const trip = getTrip(currentTripId);
   if (!trip) return renderEmpty();
   if (trip.locked) return renderLocked(trip);   // RLB-125/J-7: gesperrt nur die Vorschau
+  if (AD.isPhone()) return renderPhone(trip, { scrollToGap });
   emptyPrompted = false;
-  renderSide();
   const today = todayISO();
   const days = tripDays(trip);
   const { top: startTop, mark: gap } = startDay(trip, today);
@@ -754,7 +764,7 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
   }).join('');
 
   const progress = progressText(trip);
-  // Kästen ab AX1 – und schon vorher, wenn die Tabelle bei großer Schrift nicht in ihren Platz passt (render mit kaesten: true)
+  // Kästen ab AX1 – und schon vorher, wenn die Tabelle bei großer Schrift nicht in ihren Platz passt (renderContent mit kaesten: true)
   const ax = isAx() || kaesten;
 
   const transport = transportText(trip);
@@ -799,16 +809,14 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
     <dl class="meta">${tripStats(trip).map(([k, v]) => `<dt>${k}:</dt><dd>${statHtml(v)}</dd>`).join('')}</dl>
     </div>`);
   // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Teilen und Mehr gleich nach dem Aufbau – ein offenes Menü findet seine Schaltfläche in jedem Zwischenstand
-  // (der zweite Aufbau mit Kästen baut zuerst die Seitenleiste neu, der Stapel leitet dabei ab)
   fab.hidden = false;
   bar.refresh();
 
   const tabelle = app.querySelector('table.days:not(.static)');
   // R-6.6 (seit 3.43.0, AppDesign APD-97): schmaler Inhalt (z. B. iPad hoch neben der Seitenleiste) zeigt die Tage als Kästen
-  wasSchmal = AD.compactWidth(app);
-  if (!ax && tabelle && wasSchmal) return render({ scrollToGap, kaesten: true });
+  if (!ax && tabelle && AD.compactWidth(app)) return renderContent({ scrollToGap, kaesten: true });
   if (!ax && tabelle && (tabelle.offsetWidth > tabelle.parentElement.clientWidth + 1 || [...tabelle.querySelectorAll('td')].some(td => td.scrollWidth > td.clientWidth + 1)))
-    return render({ scrollToGap, kaesten: true });
+    return renderContent({ scrollToGap, kaesten: true });
   AD.presentation.refresh();
   app.querySelectorAll('tbody tr, #pdays [data-day]').forEach(tr => tr.onclick = () => openDayDialog(trip, tr.dataset.day));
   bindTripEnd(trip);
@@ -901,10 +909,8 @@ function activateFromList(trip) {
 // sie bleibt nach jeder Ausgabe, nach Backup, Wechsel, Drehen und Neustart. Oben ‚PDF‘ und Teilen wie in der Vorschau, ohne Mehr; darüber der Hinweis
 // mit ‚Entsperren‘ (J-5 oranges Schloss, J-6 hell mit blauer Schrift). Fazit und Gesamtausgaben stehen nur in der Vorschau.
 function renderLocked(trip) {
-  const phone = AD.isPhone();
   emptyPrompted = false;
   tripSearch.active = false; tripSearch.text = '';
-  if (phone) { side.hidden = true; side.classList.remove('page'); } else renderSide();
   const version = (trip.outputCounter || 0) + 1;
   const hint = lockHintHidden !== trip.id;
   setBar(trip.title, { titleSymbol: hint ? null : { icon: 'lock', label: 'Gesperrt' }, trailingItems: LOCKED_ITEMS });
@@ -934,10 +940,9 @@ function renderLocked(trip) {
 // Seit 3.59.0 (RLB-126/J-3): ein gelöschtes Reiselogbuch öffnet als Vorschau nur zum Lesen – wie ein gesperrtes (renderLocked), darüber der Hinweis
 // der AD-Bean recentlydeleted mit Löschdatum, Restzeit und ‚Wiederherstellen‘; keine Felder, keine Ausgabe, kein Mehr.
 function renderDeleted(x) {
-  const phone = AD.isPhone(), trip = x.item;
+  const trip = x.item;
   emptyPrompted = false;
   tripSearch.active = false; tripSearch.text = '';
-  if (phone) { side.hidden = true; side.classList.remove('page'); } else renderSide();
   const version = (trip.outputCounter || 0) + 1;
   setBar(trip.title, { backTitle: 'Zuletzt gelöscht' });
   AD.setHtml(app, `
@@ -975,38 +980,18 @@ function renderDeletedSide(page) {
   AD.setHtml(side, `${recentlyDeleted.listHtml({ current: page ? null : deletedOpen,
     end: '<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">' + AD.ic('panel-left') + '</button>' })}
     ${backup.tileHtml()}`);
-  side.querySelector('#sideHide').onclick = hideSide;
+  side.querySelector('#sideHide').onclick = () => AD.splitview.hide('primary');
   AD.presentation.refresh();
   side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);   // seit 3.69.0 AD-Bean longpress (AppDesign APD-135/B-3.3)
     l.on('longpress', () => tripContextMenu(b));
-    l.on('tap', () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); deletedOpen = b.dataset.id; phoneList = false; render(); })); });
-  document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
-  sideListAnchor.restore();
+    l.on('tap', () => AD.splitview.show('secondary', () => { deletedOpen = b.dataset.id; render(); })); });
 }
 
 /* ---------- iPhone ---------- */
 
 // Wie Apple (Notizen, iOS 26): Startliste ‚Reiselogbücher‘ als eigene Seite; ein Reiselogbuch zeigt die Tage als Kästen,
 // die Suche steht unten. Fenster sind bildschirmfüllend (AppDesign, html.phone).
-let phoneList = false;   // iPhone: Startliste statt eines Reiselogbuchs
-let startList = false;   // R-7.2: Startliste nach dem Neuladen – noch nichts geöffnet, daher kein Eintrag blau
-
-function renderPhone({ scrollToGap = false } = {}) {
-  if (!phoneList && deletedEntry(deletedOpen)) return renderDeleted(deletedEntry(deletedOpen));   // RLB-126/J-3
-  const trip = getTrip(currentTripId);
-  // Seit 3.19.0 (AppDesign APD-15, R-3.2): ‚Nach oben / Ans Ende‘ auch auf dem iPhone – im Reiselogbuch, nicht in der Startliste.
-  fab.hidden = phoneList || !trip;
-  // Startliste = Seitenleiste als ganze Seite (derselbe Baustein wie am iPad, R-1.1)
-  if (phoneList || !trip) {
-    tripSearch.active = false;
-    app.innerHTML = '';
-    renderSide();
-    if (!db.trips.length && !emptyPrompted && !sheetHandle()) { emptyPrompted = true; openTripDialog(null); }
-    return;
-  }
-  if (trip.locked) return renderLocked(trip);   // RLB-125/J-7
-  side.hidden = true;
-  side.classList.remove('page');
+function renderPhone(trip, { scrollToGap = false } = {}) {
   emptyPrompted = false;
   const today = todayISO();
   const { top: startTop, mark: gap } = startDay(trip, today);
@@ -1080,32 +1065,34 @@ const bindLeerNeu = (wo, id) => { const b = wo.querySelector('#' + id); if (b) b
 function renderEmpty() {
   fab.hidden = true;
   tripSearch.active = false;
-  renderSide();
   setBar('');
   app.innerHTML = `
     ${bar.html()}
     <div class="rolle" id="rolle">${leerKeinBuch('leerNeu')}</div>`;
   bar.refresh();
   bindLeerNeu(app, 'leerNeu');
-  if (!emptyPrompted && !sheetHandle()) { emptyPrompted = true; openTripDialog(null); }
+  promptEmpty();
 }
 
-function showTrip(id, term = '') {
+// Reiselogbuch öffnen, ohne Bewegung; aus der Startliste schiebt es sich herein (renderList: AD.splitview.show mit openTrip)
+const showTrip = (id, term) => AD.splitview.show('secondary', () => openTrip(id, term), { animated: false });
+function openTrip(id, term = '') {
+  selectTrip(id, term);
+  render({ scrollToGap: !term });
+  if (term) tripSearch.scrollToResult();
+}
+function selectTrip(id, term = '') {
   currentTripId = id;
   deletedView = false; deletedOpen = null;   // RLB-126
   lockHintHidden = null;   // P-120/F-4: beim Öffnen steht der Hinweis ‚gesperrt‘ wieder
   lockedShown = null;      // P-121/F-1: die Vorschau beginnt oben
   // RLB-88: zuletzt verwendetes Reiselogbuch merken (je Gerät, wie lastBackup) – beim nächsten Start öffnet es (iPad-Aufbau).
   if (id && db.settings.lastTrip !== id) { db.settings.lastTrip = id; save(); }
-  phoneList = false;
-  startList = false;
   // Beim Öffnen eines Reiselogbuchs (und beim Start) immer alle Tage zeigen.
   db.settings.hideEmpty = false;
   // RLB-92: aus der gefilterten Liste geöffnet – Suche gefüllt, erster Treffer unter der Suchzeile.
   tripSearch.active = Boolean(term);
   tripSearch.text = term;
-  render({ scrollToGap: !term });
-  if (term) tripSearch.scrollToResult();
 }
 
 /* ---------- Seitenleiste ---------- */
@@ -1113,19 +1100,8 @@ function showTrip(id, term = '') {
 // Seit 3.43.0 (AppDesign APD-97): am iPad steht die Seitenleiste quer und hoch fest links neben dem Inhalt (Apple ‚tile‘) und lässt sich
 // mit panel-left aus- und einblenden; keine Abdunkelung, die Auswahl lässt sie stehen. Ist der Inhalt daneben schmaler als 700 px,
 // zeigt er die Tage als Kästen (render, AD.compactWidth aus ui.js, R-6.6).
-const isWide = () => !AD.isPhone();
-const sideOver = () => !AD.isPhone() && !isWide() && Boolean(getTrip(currentTripId));   // seit 3.43.0 (APD-97) nie: hoch steht sie fest wie quer
-const sideFest = () => !AD.isPhone() && isWide();   // iPad: fest links – seit AppDesign 5.18.0 auch ohne Reiselogbuch (sie gleitet dort ebenso)
-const sideVisible = () => sideOpen;
-
-// R-8.1 (seit 3.20.0, RLB-90): beim Ein- und Ausblenden bleibt oben derselbe Tag stehen.
-// Seit 3.28.0 (AppDesign APD-61): am iPad hoch gleitet die darübergelegte Seitenleiste herein und hinaus (AD.navSidebar);
-// seit 3.29.0 (AppDesign APD-68) auch quer – der Inhalt rückt mit und wird beim Einrasten schmaler.
-// Einblenden: panel-left der Kopfzeile (AD-Bean navigationbar, seit AppDesign 5.18.0); seitdem gleitet sie auch ohne Reiselogbuch.
-function hideSide() {
-  swipe.close();   // seit 3.57.0 (AppDesign APD-30, R-7.8): beim Ausblenden ist keine Kachel offen – das sieht die Bean nicht selbst
-  AD.navSidebar(false);
-}
+// R-8.1 (seit 3.20.0, RLB-90): beim Ein- und Ausblenden bleibt oben derselbe Tag stehen; seit 3.29.0 (AppDesign APD-68) rückt der Inhalt mit. Ob sie da ist, wie
+// breit sie ist und die Gesten übernimmt seit 3.75.0 die AD-Bean splitview.
 
 // Anzahl unter dem Titel der Seitenleiste bzw. Startliste: ‚3 Reiselogbücher‘.
 const tripCount = n => n ? `${n} Reiselogb${n === 1 ? 'uch' : 'ücher'}` : '';
@@ -1140,25 +1116,11 @@ function tripState(t, today) {
 // RLB-105 (AppDesign APD-74): um 0:00 und bei der Rückkehr am nächsten Tag die Liste neu zeichnen – die Backup-Kachel kommt wieder.
 AD.onDayChange(() => { if (AD.isPhone()) render(); else renderSide(); });
 
-function renderSide() {
-  // iPhone: die Seitenleiste ist die Startliste und füllt den Bildschirm (.page); im Reiselogbuch ist sie aus.
+function renderList() {
+  // iPhone: die Seitenleiste ist die Startliste und füllt den Bildschirm (.page); im Reiselogbuch ist sie aus (AD-Bean splitview).
   const page = AD.isPhone();
-  if (page && !(phoneList || !getTrip(currentTripId))) { side.hidden = true; side.classList.remove('page'); return; }
-  const show = page || sideVisible();
-  const wide = isWide();
-  side.hidden = !show;
-  side.classList.toggle('page', page);
-  side.classList.toggle('over', show && !wide && !page);
-  document.body.classList.toggle('docked', show && wide && !page);
-  document.querySelector('.side-shade')?.remove();
-  if (!show) return;
-  if (!wide && !page) {
-    const shade = document.createElement('div');
-    shade.className = 'side-shade';
-    shade.onclick = () => AD.navSidebar(false);
-    side.before(shade);
-  }
-  if (deletedView && recentlyDeleted.items.length) return renderDeletedSide(page);   // RLB-126
+  if (page && AD.splitview.topColumn === 'primary') tripSearch.active = false;
+  if (inDeleted()) return renderDeletedSide(page);   // RLB-126
   const today = todayISO();
   const all = [...db.trips].sort((a, b) => b.start.localeCompare(a.start));
   if (!all.length) { listSearch.active = false; listSearch.text = ''; }
@@ -1175,28 +1137,26 @@ function renderSide() {
       <button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>
     </div>
     ${listSearch.html()}
-    <div class="side-list">${trips.length ? trips.map((t, i) => `${jahrKopf(t, i)}<button type="button" class="side-row ${t.id === currentTripId && !(page && startList) ? 'current' : ''}" data-id="${t.id}">
+    <div class="side-list">${trips.length ? trips.map((t, i) => `${jahrKopf(t, i)}<button type="button" class="side-row ${t.id === currentTripId && !(page && !AD.splitview.opened) ? 'current' : ''}" data-id="${t.id}">
         <span class="t"><b>${t.locked ? `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>` : ''}${AD.esc(t.title)}</b><small>${fullDate(t.start)} - ${fullDate(t.end)} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(hits.get(t.id))}</small>` : sync.changedLine(t)}</span>${AD.ic('chevron-right')}</button>`).join('')
       : term ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone()) : AD.isPhone() ? leerKeinBuch('leerNeuListe') : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', compact: true })}${term ? '' : recentlyDeleted.entryHtml()}</div>
     ${backup.tileHtml()}`);
   // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): ‚+‘ und Mehr aus den Befehlen in der Kapsel des Kopfes (Mehr links bündig)
   toolbar('side', side.querySelector('.side-head .grp'), [{ command: 'trip.add', id: 'newTrip' }, { command: 'side.more', id: 'sideMore', align: 'left' }], { label: 'Reiselogbücher' });
   bindLeerNeu(side, 'leerNeuListe');
-  side.querySelector('#sideHide').onclick = hideSide;
+  side.querySelector('#sideHide').onclick = () => AD.splitview.hide('primary');
   AD.presentation.refresh();   // seit 3.72.0 der Stapel (AppDesign 5.15.0); seit 4.67.0 (AppDesign APD-136) bis 3.71.0 die AD-Bean für die Quelle
   // Kurz tippen öffnet; lange drücken zeigt das Kontextmenü (Reiselogbuch einstellen · Reiselogbuch löschen); die Köpfe (.side-sec) tun nichts.
   side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);   // seit 3.69.0 AD-Bean longpress (AppDesign APD-135/B-3.3)
     l.on('longpress', () => tripContextMenu(b));
-    l.on('tap', () => AD.navPush(() => { if (!isWide()) sideOpen = false; if (AD.isPhone()) AD.scrollView.to(0); showTrip(b.dataset.id, term ? listSearch.text : ''); })); });
+    l.on('tap', () => AD.splitview.show('secondary', () => openTrip(b.dataset.id, term ? listSearch.text : ''))); });
   listSearch.refresh();
-  document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
-  sideListAnchor.restore();
 }
 
 // Die Liste der Seitenleiste (iPhone: Startliste) behält beim Neuaufbau ihre Position; der gewählte Eintrag bleibt sichtbar (nicht unter Kopf oder
 // Backup-Kachel), beim Drehen bleibt oben derselbe Eintrag – seit 3.67.0 (AppDesign 5.10.0, APD-142 Schritt 3) die AD-Bean scrollanchor (Designrichtlinie
 // 15.4 ‚Lage der Liste‘, 13); bis 3.66.0 stand das Verhalten hier (keepSideScroll, sideHold seit 3.58.1, RLB-128 seit 3.59.1, RLB-129 seit 3.59.2, RLB-130
-// seit 3.59.3, RLB-132 seit 3.61.0). Nach jedem Aufbau restore(); hold(render) – die Liste bleibt genau stehen (Einstellen abgebrochen, anderes
+// seit 3.59.3, RLB-132 seit 3.61.0). Nach jedem Aufbau restore() (seit 3.75.0 über die AD-Bean splitview); hold(render) – die Liste bleibt genau stehen (Einstellen abgebrochen, anderes
 // Reiselogbuch gelöscht, in ‚Zuletzt gelöscht‘ wiederhergestellt oder endgültig gelöscht); reset() – beim nächsten Aufbau ganz nach oben.
 const sideListAnchor = AD.createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' });
 
@@ -1268,7 +1228,7 @@ function deleteTrip(trip) {
   if (trip.id !== currentTripId && getTrip(currentTripId)) { sideListAnchor.hold(render); return; }
   showTrip(pickStartTrip()?.id);
   // iPhone: nach dem Löschen zurück zur Startliste.
-  if (AD.isPhone()) { phoneList = true; render(); }
+  if (AD.isPhone()) AD.splitview.show('primary', null, { animated: false });
 }
 
 
@@ -1278,28 +1238,21 @@ document.getElementById('toEnd').innerHTML = AD.ic('arrow-down-to-line');
 // Nach oben / Ans Ende rollen den Inhalt (Rollbereich, AppDesign APD-28).
 document.getElementById('toTop').onclick = AD.fabTop;
 document.getElementById('toEnd').onclick = AD.fabEnd;
-// Seit 3.28.0 (AppDesign APD-61 Teil 1): Seitenwechsel als Schieben, Zurückwischen am iPhone, Seitenleiste am iPad hoch per Wischen;
-// seit 3.29.0 (AppDesign APD-68) die ausgeblendete Seitenleiste auch am iPad quer.
-// darunter: die Startliste unter dem Inhalt aufbauen, ohne den Zustand zu ändern (phoneList nur für renderSide).
-AD.navRegister({
-  back: {
-    shown: () => AD.isPhone() && !phoneList && (Boolean(getTrip(currentTripId)) || Boolean(deletedEntry(deletedOpen))),
-    below: an => {
-      if (an) { phoneList = true; renderSide(); phoneList = false; }
-      else if (!phoneList && AD.isPhone()) { side.hidden = true; side.classList.remove('page'); }
-    },
-    go: () => { phoneList = true; deletedOpen = null; tripSearch.active = false; tripSearch.text = ''; AD.scrollView.to(0); render(); },
-  },
-  sidebar: { possible: sideOver, fixed: sideFest, shown: () => sideOpen, show: an => { sideOpen = an; renderSide(); }, refresh: () => render() },
-});
+// Spalten, Seitenwechsel als Schieben, Zurückwischen am iPhone (seit 3.28.0, AppDesign APD-61) und Seitenleiste per Wischen (seit 3.29.0, AppDesign APD-68):
+// seit 3.75.0 die AD-Bean splitview (AppDesign 5.18.0, APD-149 Stufe 3) – sie baut auch beim Wechsel iPad ↔ iPhone-Aufbau, der Textgröße über AX1 (RLB-101)
+// und der Grenze von 700 px (R-6.6) neu auf.
+AD.createSplitview({ primary: renderList, secondary: renderContent, scrollanchor: sideListAnchor,
+  hasDetail: () => Boolean(getTrip(currentTripId)) || Boolean(deletedEntry(deletedOpen)) });
+// Zurück in die Startliste beendet die Suche im Reiselogbuch und die Vorschau eines gelöschten
+AD.splitview.on('willShow', ({ column }) => { if (column === 'primary' && AD.isPhone()) { deletedOpen = null; tripSearch.active = false; tripSearch.text = ''; } });
 // Seit 3.57.0 (AppDesign APD-30, APD-136, R-7.8): Wischaktionen der Kacheln – dieselben Aktionen wie im Kontextmenü, einmal beim Start
 const swipe = AD.createSwipeactions(side, { rows: '[data-id]', actions: tripActions });
-// Seit 3.41.0 (AppDesign APD-91, R-4.7): ⌘F sucht im offenen Reiselogbuch, ohne offenes (iPhone-Startliste) in allen; liegt am iPad hoch
-// die Seitenleiste über dem Reiselogbuch, in der Seitenleiste (nur sie ist bedienbar).
+AD.splitview.on('willHide', ({ column }) => { if (column === 'primary') swipe.close(); });   // R-7.8: beim Ausblenden ist keine Kachel offen – das sieht die Bean nicht selbst
+// Seit 3.41.0 (AppDesign APD-91, R-4.7): ⌘F sucht im offenen Reiselogbuch, ohne offenes (iPhone-Startliste) in allen.
 AD.searchRegister(() => {
   if (deletedView || deletedEntry(deletedOpen)) return;   // RLB-126/T-12: ⌘F wirkt in ‚Zuletzt gelöscht‘ nicht
   const trip = getTrip(currentTripId);
-  const inListe = !trip || (AD.isPhone() ? phoneList : sideOver() && sideOpen);
+  const inListe = !trip || (AD.isPhone() && AD.splitview.topColumn === 'primary');
   if (!inListe) tripSearch.present();
   else if (db.trips.length) listSearch.present();
 });
@@ -1960,32 +1913,11 @@ AD.appearance.on('change', render);
 // seit 3.62.0 (AppDesign APD-142/J-3): Darstellung, Anfang der Seite (der Sprung zum ersten offenen Tag kommt von der App, nicht von Safari) und
 // Service Worker (nur unter https) übernimmt die AD-Bean application
 application.launch();
-// Beim Start ist die Seitenleiste immer eingeblendet (im Hochformat über den Inhalt gelegt).
-sideOpen = true;
 // R-7.2 (seit 3.15.0, RLB-84): Im iPhone-Aufbau (auch iPad im schmalen Fenster) beginnt jedes Neuladen in der Startliste,
 // ohne blauen Eintrag; der iPad-Aufbau öffnet wie bisher die laufende (sonst zuletzt beendete, sonst nächste) Reise.
 // Die Startreise bleibt gewählt, damit ein breiteres Fenster sie mit der Seitenleiste zeigt.
-showTrip(pickStartTrip()?.id);
-if (AD.isPhone()) { phoneList = true; startList = true; AD.scrollView.to(0); render(); }
-// Wechsel quer/hoch: Seitenleiste fest oder darübergelegt; sonst nur Höhen und Breiten nachführen.
-let wasWide = isWide();
-let wasPhone = AD.isPhone(), wasAx = isAx();
-window.addEventListener('resize', () => {
-  // R-8.1: Ist ein Menü oder eine Abfrage aus der Seitenleiste offen, bleibt sie in jedem Fall sichtbar.
-  if (document.querySelector('#side .on') && document.querySelector('.menu, .pop')) sideOpen = true;
-  // Wechsel fest ↔ darübergelegt bzw. iPad- ↔ iPhone-Aufbau: neu aufbauen; der Zustand sideOpen bleibt (R-8.1).
-  // seit 3.35.0 (RLB-101, AppDesign APD-43 W1): ebenso beim Wechsel der Textgröße über AX1 (Tabelle ↔ Kästen, oberster Tag bleibt – ui.js)
-  // seit 3.43.0 (AppDesign APD-97, R-6.6): ebenso, wenn der Inhalt die Grenze 700 px überschreitet (Tabelle ↔ Kästen)
-  if (AD.isPhone() !== wasPhone || isWide() !== wasWide || isAx() !== wasAx || (!AD.isPhone() && AD.compactWidth(app) !== wasSchmal)) {
-    wasPhone = AD.isPhone(); wasWide = isWide(); wasAx = isAx();
-    // seit 3.59.1 (RLB-128): die Liste der Seitenleiste bleibt stehen; nur die Kachel eines offenen Menüs bzw. einer Sprechblase bleibt im Bild
-    // (seit 3.67.0 AD-Bean scrollanchor: hold, während gedreht wird – turning)
-    sideListAnchor.hold(render);
-    return;
-  }
-  if (!side.hidden) document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
-  // seit 3.59.1 (RLB-128): ohne Neuaufbau bleibt die Liste ebenso stehen – seit 3.67.0 im resize-Hörer und ResizeObserver der AD-Bean scrollanchor
-});
+selectTrip(pickStartTrip()?.id);
+render({ scrollToGap: true });
 // Beim Scrollen bekommt die Kopfzeile eine Haarlinie, auf dem iPhone wandert der große Titel in die Leiste (AD-Bean navigationbar).
 
 </script>

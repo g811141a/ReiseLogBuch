@@ -179,7 +179,7 @@ for (const theme of ['light', 'dark']) {
 
   // Hoch (seit 3.43.0, AppDesign APD-97): Seitenleiste fest neben dem Inhalt, ohne Abdunkelung; die Auswahl lässt sie stehen; Tage als Kästen (R-6.6)
   p = await page('iPad hoch', { theme });
-  t.ist('hoch: Seitenleiste fest ohne Abdunkelung', [await p.evaluate(() => side.classList.contains('over')), await p.locator('.side-shade').count(), await p.evaluate(() => document.body.classList.contains('docked'))], [false, 0, true], 'R-8.1');
+  t.ist('hoch: Seitenleiste fest ', [await p.evaluate(() => AD.splitview.displayMode), await p.evaluate(() => document.body.classList.contains('docked'))], ['twoBesideSecondary', true], 'R-8.1');
   await ausgabeDateiname(p, `iPad hoch ${theme === 'dark' ? 'dunkel' : 'hell'}`);   // APD-116: Australien ist gewählt
   await S(p, 'Wien antippen', () => p.click('.side-row:has-text("Wien")'));
   t.ist('Seitenleiste bleibt, Wien offen, Kästen', [await p.isVisible('#side'), await p.textContent('.ad-navigationbar-title'), await p.locator('#app table.days:not(.static)').count() === 0], [true, 'Wien Kurztrip', true], 'R-6.6');

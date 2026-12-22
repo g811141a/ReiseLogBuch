@@ -157,7 +157,7 @@ await G('iPhone quer');
 await p.screenshot({ path: SHOT('iphone-3-quer.png') });
 // Backup laden: Text mit ‚Reiselogbüchern‘ und Zeilenumbruch; ‚Letztes Backup‘ bleibt das dieses Geräts
 await p.setViewportSize({ width: 393, height: 852 }); await p.waitForTimeout(200);
-await p.evaluate(() => { db.settings.lastBackup = new Date('2026-08-20T10:00:00').getTime(); save(); phoneList = true; render(); });
+await p.evaluate(() => { db.settings.lastBackup = new Date('2026-08-20T10:00:00').getTime(); save(); AD.splitview.show('primary', null, { animated: false }); render(); });
 const other = { settings: { lastBackup: new Date('2026-08-01T09:00:00').getTime() }, trips };
 await p.click('#sideMore'); await p.waitForTimeout(150);
 const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
@@ -169,5 +169,24 @@ await G('Abfrage Backup laden');
 await p.locator('.pop button', { hasText: 'Ersetzen' }).click(); await p.waitForTimeout(300);
 check((await db()).settings.lastBackup === new Date('2026-08-20T10:00:00').getTime(), 'Letztes Backup vom anderen Gerät übernommen');
 await p.close();
+}
+// APD-149/S-65 (seit 3.75.0, AppDesign 5.18.0, AD-Bean splitview): iPad-Fenster von 1180 auf 690 px und zurück, Eintrag offen – erst der iPhone-Aufbau mit dem
+// Eintrag, dann wieder beide Spalten; oben steht derselbe Tag (R-8.1)
+{
+  const p = await t.seite(b, 'iPad quer', { theme: 'light' });
+  await p.goto(APP);
+  await p.evaluate(t => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastTrip: 'b' }, trips: t })), trips);
+  await p.reload(); await p.waitForTimeout(400); await navFertig(p);
+  const stand = () => p.evaluate(() => [AD.isPhone(), AD.splitview.topColumn, !side.hidden, document.querySelector('.ad-navigationbar-title')?.textContent.trim()]);
+  const oben = () => p.evaluate(() => { const k = document.querySelector('#bar').getBoundingClientRect().bottom + (document.querySelector('table.days thead')?.offsetHeight || 0);
+    return [...document.querySelectorAll('#app [data-day]')].find(e => e.getBoundingClientRect().bottom > k + 4)?.dataset.day; });
+  await p.evaluate(() => { const e = document.querySelector('#app [data-day="2027-05-08"]'); AD.openAt(e); }); await p.waitForTimeout(300);
+  const tag = await oben();
+  t.ist('APD-149/S-65 breit: beide Spalten', await stand(), [false, 'secondary', true, 'Toskana'], 'R-8.1');
+  await t.schritt(p, 'APD-149/S-65 Fenster 690 px', async () => { await p.setViewportSize({ width: 690, height: 820 }); await p.waitForTimeout(600); await navFertig(p); });
+  t.ist('APD-149/S-65 schmal: iPhone-Aufbau mit dem Eintrag, derselbe Tag oben', [...await stand(), await oben()], [true, 'secondary', false, 'Toskana', tag], 'R-8.1');
+  await t.schritt(p, 'APD-149/S-65 Fenster 1180 px', async () => { await p.setViewportSize({ width: 1180, height: 820 }); await p.waitForTimeout(600); await navFertig(p); });
+  t.ist('APD-149/S-65 wieder breit: beide Spalten, derselbe Tag oben', [...await stand(), await oben()], [false, 'secondary', true, 'Toskana', tag], 'R-8.1');
+  await p.close();
 }
 await t.ende(b);

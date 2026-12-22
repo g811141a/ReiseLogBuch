@@ -38,7 +38,7 @@ const start = async (p, liste = trips) => {
   await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), liste);
   await p.reload(); await bis(p, `document.readyState === 'complete' && ${RUHE}`, 'App aufgebaut'); await navFertig(p);
   if (liste.length && await p.evaluate(() => AD.isPhone()) && await p.locator('#side.page').isVisible()) {
-    await p.locator('#side .side-row[data-id="a"]').click(); await bis(p, `currentTripId === 'a' && !phoneList && ${RUHE}`, 'Reiselogbuch offen'); await navFertig(p);
+    await p.locator('#side .side-row[data-id="a"]').click(); await bis(p, `currentTripId === 'a' && AD.splitview.topColumn === 'secondary' && ${RUHE}`, 'Reiselogbuch offen'); await navFertig(p);
   }
 };
 const fensterAuf = async p => { await bis(p, `document.getElementById('dlg').open && ${RUHE}`, 'Fenster offen'); await navFertig(p); };

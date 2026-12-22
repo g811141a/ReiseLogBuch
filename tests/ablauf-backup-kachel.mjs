@@ -25,7 +25,7 @@ const fuss = p => p.evaluate(() => {
       const ok = lr.bottom <= grenze + 1; liste.scrollTop = alt; return ok; })() };
 });
 const startliste = async p => { if (await p.locator('#back').count() && !(await p.locator('#side.page').count())) { await p.click('#back'); await p.waitForTimeout(300); await navFertig(p); } };
-const sicht = async p => { await startliste(p); if (await p.evaluate(() => side.hidden)) { await p.evaluate(() => AD.navSidebar(true)); await p.waitForTimeout(400); } };
+const sicht = async p => { await startliste(p); if (await p.evaluate(() => side.hidden)) { await p.evaluate(() => AD.splitview.show('primary')); await p.waitForTimeout(400); } };
 const kachelBackup = async p => {
   const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click('#hintBackup')]);
   await p.waitForTimeout(300); await p.click('#msg [data-x]'); await p.waitForTimeout(250); return d;
@@ -97,7 +97,7 @@ for (const [ansicht, theme, voll] of [['iPad quer', 'light', true], ['iPad quer'
       await sicht(p);
       t.wahr('B9 Kachel nach dem Abgleich verschwunden (Backup des anderen Geräts zählt nicht)', (await fuss(p)).kachel !== null, 'R-9.1');
     });
-    // APD-136/Y-21 (seit 3.75.0, AppDesign 5.18.0): Abgleich fertig, Hinweis mit dem Ergebnis offen, dann Zurück am iPhone (navPop) – das Ergebnis war zu sehen,
+    // APD-136/Y-21 (seit 3.75.0, AppDesign 5.18.0): Abgleich fertig, Hinweis mit dem Ergebnis offen, dann Zurück am iPhone (AD.splitview.show) – das Ergebnis war zu sehen,
     // danach liegt nichts mehr auf dem Stapel und die Startliste ist frei
     if (ansicht === 'iPhone hoch') await t.schritt(p, 'APD-136/Y-21 Ergebnis offen, Zurück', async () => {
       const fremd = await p.evaluate(() => JSON.stringify({ ...db, settings: {}, savedAt: Date.now(), savedOn: 'iPad' }));
@@ -107,7 +107,7 @@ for (const [ansicht, theme, voll] of [['iPad quer', 'light', true], ['iPad quer'
       await p.locator('.pop button', { hasText: 'Abgleichen' }).click(); await p.waitForTimeout(400);
       const vor = await p.evaluate(() => ({ offen: AD.msg.open, titel: AD.msg.querySelector('h3')?.textContent || '', stapel: AD.presentation.stack.at(-1)?.kind || '', liste: side.classList.contains('page') && !side.hidden }));
       t.wahr(`APD-136/Y-21 das Ergebnis des Abgleichs ist nicht zu sehen (${JSON.stringify(vor)})`, vor.offen && vor.stapel === 'alert' && !vor.liste, 'R-1.13');
-      await p.evaluate(() => AD.navPop()); await navFertig(p); await p.waitForTimeout(500);
+      await p.evaluate(() => AD.splitview.show('primary')); await navFertig(p); await p.waitForTimeout(500);
       const nach = await p.evaluate(() => ({ stapel: AD.presentation.stack.map(h => h.kind).join(), msg: AD.msg.open, dlg: AD.dlg.open, rest: document.querySelectorAll('.menu, .pop, .layer').length, inert: side.inert, liste: side.classList.contains('page') && !side.hidden }));
       t.wahr(`APD-136/Y-21 nach Zurück ist noch etwas offen oder die Startliste fehlt (${JSON.stringify(nach)})`, !nach.stapel && !nach.msg && !nach.dlg && !nach.rest && !nach.inert && nach.liste, 'R-1.13');
     });

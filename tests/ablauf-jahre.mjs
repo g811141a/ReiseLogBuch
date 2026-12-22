@@ -56,7 +56,7 @@ try {
 for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) for (const theme of ['light', 'dark']) {
   const p = await t.seite(b, ansicht, { theme });
   await start(p, SIEBEN, { last: 'a' });
-  if (ansicht === 'iPad hoch') await p.evaluate(() => { if (side.hidden) AD.navSidebar(true); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
+  if (ansicht === 'iPad hoch') await p.evaluate(() => { if (side.hidden) AD.splitview.show('primary'); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
   await t.schritt(p, 'Y-1 Liste ansehen', async () => {});
   t.ist('RLB-114/Y-1 Köpfe und Reiselogbücher in dieser Reihenfolge, Silvester unter 2025', await folge(p), FOLGE, 'R-7.6');
   t.ist('RLB-114/Y-1 der erste Eintrag der Liste ist ein Kopf', await p.evaluate(() => document.querySelector('#side .side-list').firstElementChild?.matches('.side-sec')), true, 'R-7.6');
@@ -69,7 +69,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
   // Y-5: ein Reiselogbuch · zwei im selben Jahr · keins
   for (const [daten, soll] of [[[SIEBEN[1]], ['2026']], [[SIEBEN[1], SIEBEN[2]], ['2026']], [[], []]]) {
     await p.evaluate(x => { db.trips = x; currentTripId = x[0]?.id ?? null; save(); render(); }, daten); await ruhig(p);
-    if (ansicht === 'iPad hoch' && daten.length) await p.evaluate(() => { if (side.hidden) AD.navSidebar(true); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
+    if (ansicht === 'iPad hoch' && daten.length) await p.evaluate(() => { if (side.hidden) AD.splitview.show('primary'); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
     t.ist(`RLB-114/Y-5 ${daten.length} Reiselogbücher: Köpfe`, await koepfe(p), soll, 'R-7.6');
     if (!daten.length) t.ist('RLB-114/Y-5 keins: leerer Zustand (seit 3.48.0, R-7.7)', await p.evaluate(() => document.querySelector('#side .leer h3')?.textContent ?? null), 'Noch kein Reiselogbuch');
   }
@@ -82,7 +82,7 @@ for (const ansicht of ['iPad hoch', 'iPhone hoch']) {
   await p.addInitScript(() => { const s = () => { const e = document.createElement('style'); e.textContent = 'html { font-size: 53px !important; }'; document.documentElement.prepend(e); };
     if (document.documentElement) s(); else new MutationObserver((m, o) => { if (document.documentElement) { o.disconnect(); s(); } }).observe(document, { childList: true }); });
   await start(p, SIEBEN, { last: 'a' });
-  if (ansicht === 'iPad hoch') await p.evaluate(() => { if (side.hidden) AD.navSidebar(true); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
+  if (ansicht === 'iPad hoch') await p.evaluate(() => { if (side.hidden) AD.splitview.show('primary'); }), await bis(p, `!side.hidden && ${RUHE}`, 'Seitenleiste ein');
   await t.schritt(p, 'Y-3 größte Textgröße', async () => {});
   t.ist('RLB-114/Y-3 ts-gross aktiv', await p.evaluate(() => document.documentElement.classList.contains('ts-gross')), true);
   const s = await schrift(p);
@@ -149,8 +149,8 @@ for (const [ansicht, quer] of [['iPad quer', 'iPad hoch'], ['iPhone hoch', 'iPho
   t.ist('RLB-114/Y-6 der erste Kopf rollt mit (300 px nach oben)', Math.round(y0 - y1), 300, 'R-7.6');
   t.ist('RLB-114/Y-6 Liste läuft unter dem Kopf und hinter der Backup-Kachel durch', await p.evaluate(() => { const s = document.querySelector('#side'), l = s.querySelector('.side-list').getBoundingClientRect(), h = s.querySelector('.side-head').getBoundingClientRect(), f = s.querySelector('.side-foot');
     return l.top <= h.bottom + 1 && (!f || l.bottom >= f.getBoundingClientRect().bottom - 2); }), true, 'R-7.1');
-  if (ansicht.startsWith('iPhone')) { await p.locator('#side .side-row[data-id="z9"]').click(); await bis(p, `currentTripId === 'z9' && !phoneList && ${RUHE}`, 'Eintrag offen'); await navFertig(p);
-    await p.click('#back'); await bis(p, `phoneList && ${RUHE}`, 'Startliste'); await navFertig(p);
+  if (ansicht.startsWith('iPhone')) { await p.locator('#side .side-row[data-id="z9"]').click(); await bis(p, `currentTripId === 'z9' && AD.splitview.topColumn === 'secondary' && ${RUHE}`, 'Eintrag offen'); await navFertig(p);
+    await p.click('#back'); await bis(p, `AD.splitview.topColumn === 'primary' && ${RUHE}`, 'Startliste'); await navFertig(p);
     await p.evaluate(() => { const l = document.querySelector('#side .side-list'); l.scrollTop = 300; l.dispatchEvent(new Event('scroll')); }); await ruhig(p); }
   const vor = await oberster(p);
   await t.schritt(p, `Y-7 drehen nach ${quer}`, async () => { await p.evaluate(() => { window.__gedreht = 0; }); await p.setViewportSize(quer.startsWith('iPad') ? { width: 820, height: 1180 } : { width: 852, height: 393 }); await bis(p, `innerWidth !== ${ansicht.startsWith('iPad') ? 1180 : 393} && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`, 'gedreht'); await navFertig(p); });
@@ -178,12 +178,12 @@ for (const [ansicht, quer] of [['iPad quer', 'iPad hoch'], ['iPhone hoch', 'iPho
   await start(B, [reise('k', 'Kreta', '2023-05-01', '2023-05-05')]);
   const abgleich = async (von, nach) => {
     const datei = await von.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);
-    await nach.evaluate(() => { if (AD.isPhone()) { phoneList = true; render(); } }); await ruhig(nach);
+    await nach.evaluate(() => { if (AD.isPhone()) AD.splitview.show('primary', null, { animated: false }); }); await ruhig(nach);
     await nach.click('#sideMore'); await bis(nach, `!!document.querySelector('.menu') && ${RUHE}`, 'Menü offen');
     const [chooser] = await Promise.all([nach.waitForEvent('filechooser'), nach.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
     await chooser.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(datei) }); await bis(nach, `!!document.querySelector('.pop') && ${RUHE}`, 'Frage Abgleichen');
     await nach.locator('.pop button', { hasText: 'Abgleichen' }).click(); await bis(nach, `!document.querySelector('.pop') && (msg.open || dlg.open) && ${RUHE}`, 'abgeglichen');
-    await nach.evaluate(() => { const m = document.querySelector('#msg'); if (m?.open) m.close(); if (AD.isPhone()) { phoneList = true; render(); } }); await bis(nach, `!msg.open && ${RUHE}`, 'Meldung zu');
+    await nach.evaluate(() => { const m = document.querySelector('#msg'); if (m?.open) m.close(); if (AD.isPhone()) AD.splitview.show('primary', null, { animated: false }); }); await bis(nach, `!msg.open && ${RUHE}`, 'Meldung zu');
   };
   await t.schritt(A, 'Y-11 iPad gleicht mit dem Backup des iPhones ab', () => abgleich(B, A));
   t.ist('RLB-114/Y-11 iPad nach dem Abgleich: Köpfe 2026 und 2023', await folge(A), ['2026', 'Australien', '2023', 'Kreta'], 'R-7.6');

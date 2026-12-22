@@ -112,7 +112,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
     await t.schritt(p, `Mehr offen, dann drehen (${wie})`, async () => { await p.click('#mainMore'); await wait(p, MENU_OPEN, 'Mehr-Menü offen');
       await rotate(p, { width: nach[0], height: nach[1] }); });
     t.ist(`APD-87 APD-87/E-7: nach dem Drehen (${wie}) mit offenem Menü noch senkrecht`, await senkrecht(), true, 'R-4.1');
-    t.ist(`AppDesign APD-94: nach dem Drehen (${wie}) mit offenem Menü keine Abdunkelung`, await p.evaluate(() => !document.querySelector('.side-shade')), true, 'R-1.4');
+    t.ist(`AppDesign APD-94: nach dem Drehen (${wie}) mit offenem Menü steht die Seitenleiste neben dem Inhalt`, await p.evaluate(() => AD.splitview.displayMode), 'twoBesideSecondary', 'R-1.4');
     await p.keyboard.press('Escape'); await wait(p, ALL_CLOSED, 'Menü zu');
     t.ist(`APD-87 APD-87/E-7: nach dem Schließen (${wie}) wieder waagrecht`, await waagrecht(), true, 'R-4.1');
   }
