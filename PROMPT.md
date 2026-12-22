@@ -57,7 +57,7 @@ steht in `README - Designrichtlinie Reiselogbuch.md`; Einstieg für Claude: `CLA
 - **Icons** (Lucide, Zuordnung der Designrichtlinie allgemein 5): Ausgabe/Teilen `share`, ‚Reiselogbuch einstellen‘
   `settings`, Filter ‚Alle Tage‘ `list-chevrons-up-down` / ‚Nur erfasste Tage‘ `fold-vertical`, Vortag/Folgetag `chevron-left` /
   `chevron-right`, Smileys zurücksetzen `rotate-ccw`.
-- **Emojis als Inhalt:** Wetter ☀️ 🌤 🌦 🌧 ☁️ ⛈ ❄️ · Reisemittel 🚗 🚆 🚲 ✈️ 🚙 🚢 🚐 🚶 · 📍 vor Maps-Links (8) · ▫️ vor mehreren
+- **Emojis als Inhalt:** Wetter ☀️ 🌤 🌦 🌧 ☁️ ⛈ ❄️ · Reisemittel 🚗 🚆 🚲 ✈️ 🚙 🚢 🚌 🚐 🚶 · 📍 vor Maps-Links (8) · ▫️ vor mehreren
   Punkten im Verlauf · ⊘ am Zeilenanfang = ohne Maps-Link · Spaltenköpfe 🙂☹️😉 (Wie war was?), 🍽️🍷☕️ (Essen und Trinken),
   😴💤 (Quartier).
 
@@ -77,7 +77,7 @@ steht in `README - Designrichtlinie Reiselogbuch.md`; Einstieg für Claude: `CLA
   änderbar).
   - Liegt das Bis-Datum vor dem Von-Datum, wird es auf das Von-Datum gesetzt – und umgekehrt.
   - Reisemittel per Antippen, Mehrfachauswahl, gewählte eingeschaltet (R-5.4), in dieser Reihenfolge:
-    🚗 PKW · 🚆 Zug · 🚲 Fahrrad · ✈️ Flugzeug · 🚙 Leihwagen · 🚢 Schiff · 🚐 Wohnmobil · 🚶 Fuß; ausgegeben mit Symbol und Namen.
+    🚗 PKW · 🚆 Zug · 🚲 Fahrrad · ✈️ Flugzeug · 🚙 Leihwagen · 🚢 Schiff · 🚌 Bus · 🚐 Wohnmobil · 🚶 Fuß; ausgegeben mit Symbol und Namen.
   - **Konfiguration Tabellenspalten:** Hinweis ‚Die Spalten ‚Tag‘ und ‚Verlauf‘ werden immer angezeigt.‘; Schalter in
     Tabellenreihenfolge ‚Spalte 🙂☹️😉 ‚Wie war was?‘‘, ‚Spalte 🚶🏽‍♂️km ‚Gegangene Kilometer‘‘, ‚Spalte 🍽️🍷☕️ ‚Essen
     und Trinken‘‘, ‚Spalte 😴💤 ‚Quartier‘‘, beim Anlegen alle außer ‚Gegangene Kilometer‘ eingeschaltet (bestehende Reiselogbücher: Wie

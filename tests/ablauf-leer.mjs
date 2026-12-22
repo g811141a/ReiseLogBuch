@@ -33,6 +33,10 @@ const leer = (p, wo) => p.evaluate(wo => [...document.querySelectorAll(`${wo} .l
 // seit 3.48.1 (AppDesign APD-111, Usertest P-92/4 und P-92/5 nicht ok): Symbol 36 pt und Titel 17 pt halbfett überall – wie die Suche in der Seitenleiste
 const MASSE = [36, 17, 600];
 const S1 = 'Noch kein Reiselogbuch', S1SATZ = 'Ein neues mit ‚plus‘ in der Seitenleiste anlegen.', SUCHSATZ = 'Schreibweise prüfen oder nach etwas anderem suchen.';
+// AppDesign APD-136/Y-37 (seit 3.77.0): die Kapsel ‚Nach oben / Ans Ende‘ und der Schnellroll-Griff sind ohne rollbaren Inhalt von selbst weg (AD-Bean scrollview) –
+// hidden, nicht nur unsichtbar; die App setzt dafür nichts mehr
+const kapselWeg = async (p, wo) => t.ist(`APD-136/Y-37 ${wo}: keine Kapsel, kein Schnellroll-Griff`, await p.evaluate(() => { const k = document.querySelector('#toTop')?.parentElement, g = document.querySelector('.ad-scrollview-fastscroll');
+  return { kapsel: k ? (k.hidden ? 'weg' : 'da') : 'fehlt', griff: !g || g.hidden ? 'weg' : 'da' }; }), { kapsel: 'weg', griff: 'weg' }, 'R-3.2');
 const dialogZu = async p => { if (await p.evaluate(() => AD.dlg.open)) { await p.click('#dlgX'); await p.waitForTimeout(400); await navFertig(p); } };
 
 const b = await t.browser();
@@ -45,6 +49,7 @@ for (const [ansicht, theme, opts] of [['iPad quer', 'light', {}], ['iPad quer', 
     await t.schritt(p, 'L-1 Start ohne Reiselogbuch, Fenster mit x schließen', () => dialogZu(p));
     const phone = await p.evaluate(() => AD.isPhone());
     const knopfId = phone ? 'leerNeuListe' : 'leerNeu';
+    await kapselWeg(p, 'ohne Reiselogbuch');
     if (phone) {
       const s = await leer(p, '#side');
       t.ist('APD-111 iPhone-Startliste: S-1 Symbol und Titel wie in der Seitenleiste', s.map(x => x.masse), [MASSE], 'R-7.7');
@@ -66,14 +71,15 @@ for (const [ansicht, theme, opts] of [['iPad quer', 'light', {}], ['iPad quer', 
     // L-12: Textgröße xS und AX3 (die größte der App) – Titel und Satz brechen um, nichts ragt hinaus; Schaltfläche mindestens 44 hoch (Grundregeln)
     for (const ts of ['xs', 'ax3']) {
       await t.schritt(p, `L-12 Textgröße ${ts}`, async () => { await p.evaluate(ts => { document.documentElement.dataset.ts = ts; }, ts); await p.waitForTimeout(200); });
+      await kapselWeg(p, `ohne Reiselogbuch, Textgröße ${ts}`);
       t.wahr(`L-12 Textgröße ${ts}: nichts ragt über den leeren Zustand hinaus`, !(await leer(p, 'body')).some(x => x.ueber), 'R-1.10');
     }
     await p.evaluate(() => { delete document.documentElement.dataset.ts; });
     // L-18: Offline-Zeile bei leerer Liste – bleibt unten, überdeckt den leeren Zustand nicht
-    await t.schritt(p, 'L-18 offline', async () => { await p.evaluate(() => { AD.netState = 'aus'; renderSide(); }); await p.waitForTimeout(200); });
-    t.wahr('L-18 Offline-Zeile unter dem leeren Zustand, ohne Überdeckung', await p.evaluate(() => { const o = document.querySelector('#side .offl:not([hidden])'), l = [...document.querySelectorAll('#side .leer')].find(e => e.getClientRects().length);
+    await t.schritt(p, 'L-18 offline', async () => { await p.evaluate(() => { dispatchEvent(new Event('offline')); renderSide(); }); await p.waitForTimeout(200); });
+    t.wahr('L-18 Offline-Zeile unter dem leeren Zustand, ohne Überdeckung', await p.evaluate(() => { const o = document.querySelector('#side .ad-pathmonitor-line:not([hidden])'), l = [...document.querySelectorAll('#side .leer')].find(e => e.getClientRects().length);
       return !!o && !!l && o.getBoundingClientRect().top >= l.querySelector('h3').getBoundingClientRect().bottom; }), 'R-7.7');
-    await p.evaluate(() => { AD.netState = 'an'; renderSide(); });
+    await p.evaluate(() => { dispatchEvent(new Event('online')); renderSide(); });
     // L-15: Drehen (iPad) – Zustand bleibt; Grundregeln danach
     if (!phone) {
       const vp = p.viewportSize();

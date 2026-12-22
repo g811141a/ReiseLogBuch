@@ -116,10 +116,6 @@
 <body>
 <aside id="side" hidden></aside>
 <main id="app"></main>
-<div class="fab" id="fab" hidden>
-  <button id="toTop" aria-label="Nach oben"></button>
-  <button id="toEnd" aria-label="Ans Ende"></button>
-</div>
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
@@ -141,7 +137,6 @@ const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VE
 
 const app = document.getElementById('app');
 const side = document.getElementById('side');
-const fab = document.getElementById('fab');
 
 const WEATHER = ['☀️', '🌤', '🌦', '🌧', '☁️', '⛈', '❄️'];
 const TRANSPORT = [
@@ -151,6 +146,7 @@ const TRANSPORT = [
   { id: 'flug', icon: '✈️', name: 'Flugzeug' },
   { id: 'leihwagen', icon: '🚙', name: 'Leihwagen' },
   { id: 'schiff', icon: '🚢', name: 'Schiff' },
+  { id: 'bus', icon: '🚌', name: 'Bus' },   // seit 3.77.0 (RLB-140)
   { id: 'wohnmobil', icon: '🚐', name: 'Wohnmobil' },
   { id: 'fuss', icon: '🚶', name: 'Fuß' },
 ];
@@ -637,7 +633,7 @@ function renderContent({ scrollToGap = false, kaesten = false } = contentOptions
 
   const progress = progressText(trip);
   // Kästen ab AX1 – und schon vorher, wenn die Tabelle bei großer Schrift nicht in ihren Platz passt (renderContent mit kaesten: true)
-  const ax = isAx() || kaesten;
+  const ax = AD.scrollview.contentSizeCategory === 'ax' || kaesten;   // ab AX1 zeigt auch das iPad die Tage als Kästen und die Quartierliste als Liste (R-1.10)
 
   const transport = transportText(trip);
   const stays = c.quarter ? quarterStays(trip) : [];
@@ -681,7 +677,6 @@ function renderContent({ scrollToGap = false, kaesten = false } = contentOptions
     <dl class="meta">${tripStats(trip).map(([k, v]) => `<dt>${k}:</dt><dd>${statHtml(v)}</dd>`).join('')}</dl>
     </div>`);
   // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): Teilen und Mehr gleich nach dem Aufbau – ein offenes Menü findet seine Schaltfläche in jedem Zwischenstand
-  fab.hidden = false;
   bar.refresh();
 
   const tabelle = app.querySelector('table.days:not(.static)');
@@ -694,7 +689,7 @@ function renderContent({ scrollToGap = false, kaesten = false } = contentOptions
   bindTripEnd(trip);
 
   // R-7.4 (seit 3.20.0, RLB-89; seit 3.30.0 RLB-98): beim Öffnen steht der Starttag direkt unter dem Tabellenkopf; sonst ganz oben.
-  if (scrollToGap) AD.openAt(startTop && app.querySelector(`tr[data-day="${startTop}"], #pdays [data-day="${startTop}"]`));
+  if (scrollToGap) AD.scrollview.open(startTop && app.querySelector(`tr[data-day="${startTop}"], #pdays [data-day="${startTop}"]`));
 }
 
 function progressText(trip) {
@@ -776,7 +771,6 @@ function renderLocked(trip) {
     notice.on('close', () => { lockHintHidden = trip.id; render(); });
   }
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
-  fab.hidden = false;
   bar.refresh();
   AD.presentation.refresh();
   if (lockedShown !== trip.id) { lockedShown = trip.id; app.querySelector('#rolle').scrollTop = 0; }   // P-121/F-1
@@ -798,7 +792,6 @@ function renderDeleted(x) {
       <div class="lockpage${AD.compactWidth(app) ? ' compact' : ''}"><style>${OUTPUT_CSS}</style>${outputBody(trip, version)}</div>
     </div>`);
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
-  fab.hidden = false;
   bar.refresh();
   AD.presentation.refresh();
   app.querySelector('#rolle').scrollTop = 0;
@@ -864,12 +857,11 @@ function renderPhone(trip, { scrollToGap = false } = {}) {
     <dl class="meta">${tripStats(trip).map(([k, v]) => `<dt>${k}:</dt><dd>${statHtml(v)}</dd>`).join('')}</dl>
     </div>`);
   AD.segmentedcontrol.refresh(app);   // seit 3.38.0 (AppDesign APD-86): Verlauf und Pfeile der Zeile Reisemittel; seit 3.70.0 AD-Bean segmentedcontrol (AppDesign 5.13.0)
-  fab.hidden = false;
   bar.refresh();
   bindTripEnd(trip);
   app.querySelectorAll('#pdays [data-day]').forEach(b => b.onclick = () => openDayDialog(trip, b.dataset.day));
   AD.presentation.refresh();
-  if (scrollToGap) AD.openAt(startTop && app.querySelector(`#pdays [data-day="${startTop}"]`));   // R-7.4, RLB-98: direkt unter der Leiste, sonst ganz oben
+  if (scrollToGap) AD.scrollview.open(startTop && app.querySelector(`#pdays [data-day="${startTop}"]`));   // R-7.4, RLB-98: direkt unter der Leiste, sonst ganz oben
 }
 
 // Tage als Kästen (AppDesign .box) – auf dem iPhone immer, am iPad ab AX1 (seit 3.35.0, RLB-101, AppDesign APD-43 U3/U4): dieselbe
@@ -893,8 +885,6 @@ function dayBoxesHtml(trip, visible, { today, gap, term, nr }) {
     </div>`;
   }).join('');
 }
-// Ab AX1 (html.ts-ax, ui.js textStufe) zeigt auch das iPad die Tage als Kästen und die Quartierliste als Liste (R-1.10)
-function isAx() { return document.documentElement.classList.contains('ts-ax'); }
 
 // Quartierliste als Liste: Quartier mit Maps-Link, darunter Zeitraum und Nächte.
 function phoneStaysHtml(trip) {
@@ -909,7 +899,6 @@ const leerKeinBuch = id => AD.contentUnavailableHtml({ icon: 'book-open', title:
   actions: { id, label: 'Neues Reiselogbuch' } });
 const bindLeerNeu = (wo, id) => { const b = wo.querySelector('#' + id); if (b) b.onclick = () => openTripDialog(null, { sourceItem: '#' + id }); };
 function renderEmpty() {
-  fab.hidden = true;
   tripSearch.active = false;
   setBar('');
   app.innerHTML = `
@@ -1079,11 +1068,6 @@ function deleteTrip(trip) {
 
 
 
-document.getElementById('toTop').innerHTML = AD.ic('arrow-up-to-line');
-document.getElementById('toEnd').innerHTML = AD.ic('arrow-down-to-line');
-// Nach oben / Ans Ende rollen den Inhalt (Rollbereich, AppDesign APD-28).
-document.getElementById('toTop').onclick = AD.fabTop;
-document.getElementById('toEnd').onclick = AD.fabEnd;
 // Spalten, Seitenwechsel als Schieben, Zurückwischen am iPhone (seit 3.28.0, AppDesign APD-61) und Seitenleiste per Wischen (seit 3.29.0, AppDesign APD-68):
 // seit 3.75.0 die AD-Bean splitview (AppDesign 5.18.0, APD-149 Stufe 3) – sie baut auch beim Wechsel iPad ↔ iPhone-Aufbau, der Textgröße über AX1 (RLB-101)
 // und der Grenze von 700 px (R-6.6) neu auf.

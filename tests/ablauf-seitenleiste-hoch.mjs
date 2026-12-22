@@ -63,7 +63,7 @@ for (const theme of ['light', 'dark']) {
   t.ist('APD-97/L-2 nach der Auswahl bleibt die Seitenleiste, Leer offen', [l.fest, await p.textContent('.ad-navigationbar-title')], [true, 'Leer'], 'R-7.5');
   // D-10: viele Tage, langes Programm – Kästen ohne Überlauf (hig R-6.3), letzter Tag erreichbar
   await t.schritt(p, 'D-10 Viele wählen', async () => { await p.locator('#side .side-row[data-id="c"]').click(); await p.waitForTimeout(400); await navFertig(p); });
-  await t.schritt(p, 'D-10 ans Ende', async () => { await p.evaluate(() => AD.scrollView.to(1e6)); await p.waitForTimeout(400); });
+  await t.schritt(p, 'D-10 ans Ende', async () => { await p.evaluate(() => AD.scrollview.to(1e6)); await p.waitForTimeout(400); });
   t.ist('APD-97/D-10 letzter Tag erreichbar', await p.evaluate(() => { const e = document.querySelector('#app [data-day="2026-05-30"]'); const r = e?.getBoundingClientRect(); return !!r && r.bottom <= innerHeight + 1 && r.top >= 0; }), true, 'R-6.6');
   await p.locator('#side .side-row[data-id="a"]').click(); await p.waitForTimeout(400); await navFertig(p);
   // D-4, L-3: panel-left – die Seitenleiste geht, der Inhalt wird breit und zeigt die Tabelle; oben bleibt derselbe Tag; und zurück

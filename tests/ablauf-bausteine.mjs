@@ -109,7 +109,7 @@ await ablauf('iPhone hoch', { theme: 'light' }, async p => {
   await p.evaluate(d => openDayDialog(db.trips[0], d), iso(3)); await fensterAuf(p);
   t.ist('L-3 Titel des Tages', await p.textContent(FTITEL), 'Do, 27.08.2026', 'R-2.5');
   await t.schritt(p, 'L-3 Fenster eines Tages: langes Drücken', async () => titelLang(p, FTITEL));
-  t.ist('L-3 die Sprechblase zeigt das ganze Datum', await p.evaluate(() => document.querySelector('.titel-blase')?.textContent ?? null), 'Do, 27.08.2026', 'R-2.5');
+  t.ist('L-3 die Sprechblase zeigt das ganze Datum', await p.evaluate(() => document.querySelector('.ad-expansiontooltip')?.textContent ?? null), 'Do, 27.08.2026', 'R-2.5');
   await p.keyboard.press('Escape');
   await zuFenster(p);
 });
