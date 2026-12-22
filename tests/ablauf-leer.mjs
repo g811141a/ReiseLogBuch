@@ -35,7 +35,7 @@ const MASSE = [36, 17, 600];
 const S1 = 'Noch kein Reiselogbuch', S1SATZ = 'Ein neues mit ‚plus‘ in der Seitenleiste anlegen.', SUCHSATZ = 'Schreibweise prüfen oder nach etwas anderem suchen.';
 // AppDesign APD-136/Y-37 (seit 3.77.0): die Kapsel ‚Nach oben / Ans Ende‘ und der Schnellroll-Griff sind ohne rollbaren Inhalt von selbst weg (AD-Bean scrollview) –
 // hidden, nicht nur unsichtbar; die App setzt dafür nichts mehr
-const kapselWeg = async (p, wo) => t.ist(`APD-136/Y-37 ${wo}: keine Kapsel, kein Schnellroll-Griff`, await p.evaluate(() => { const k = document.querySelector('#toTop')?.parentElement, g = document.querySelector('.schnell');
+const kapselWeg = async (p, wo) => t.ist(`APD-136/Y-37 ${wo}: keine Kapsel, kein Schnellroll-Griff`, await p.evaluate(() => { const k = document.querySelector('#toTop')?.parentElement, g = document.querySelector('.ad-scrollview-fastscroll');
   return { kapsel: k ? (k.hidden ? 'weg' : 'da') : 'fehlt', griff: !g || g.hidden ? 'weg' : 'da' }; }), { kapsel: 'weg', griff: 'weg' }, 'R-3.2');
 const dialogZu = async p => { if (await p.evaluate(() => AD.dlg.open)) { await p.click('#dlgX'); await p.waitForTimeout(400); await navFertig(p); } };
 
