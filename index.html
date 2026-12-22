@@ -651,21 +651,6 @@ function mapsUrl({ name, place }) {
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
 }
 
-// Seit 3.55.0 (RLB-123, Muster AppDesign arbeit/APD-126/index.html): ein Vorschlag kommt als neue Zeile nach der letzten Zeile, auch wenn der
-// Cursor woanders steht; danach steht der Cursor am Ende, es geht klein weiter (AppDesign APD-126/W-4). ‚Sonstiges …‘ (text leer) hängt nur eine
-// leere Zeile an – ist die letzte Zeile schon leer, keine zweite (ersetzt die leere erste Zeile oben, RLB-94). Das Feld wächst mit (AD-Bean field);
-// liegt die neue letzte Zeile unter dem Fensterinhalt (bei offener Tastatur endet er über ihr), rollt er so weit, dass sie zu sehen ist (R-4.5).
-function appendLine(ta, text) {
-  const v = ta.value, neu = (v && !v.endsWith('\n') ? '\n' : '') + text;
-  if (neu) ta.value = v + neu;
-  ta.focus({ preventScroll: true });
-  ta.selectionStart = ta.selectionEnd = ta.value.length;
-  AD.field.sizeToFit(ta);
-  const c = ta.closest('.dlg-body'), d = c ? ta.getBoundingClientRect().bottom - (c.getBoundingClientRect().bottom - 16) : 0;
-  if (d > 0) c.scrollTop += d;
-}
-
-
 // Datumsfeld so breit wie das Datum, mit kurzem Abstand zum eigenen Kalender-Icon (auf allen Geräten gleich).
 const dateBox = (id, value, label) => `<span class="datebox"><input type="date" id="${id}" value="${value}" aria-label="${label}">${AD.ic('calendar')}</span>`;
 function fitDate(inp) {
@@ -687,28 +672,6 @@ function fitMoney(inp) {
   const w = Math.max(ctx.measureText('100.000,00').width, ctx.measureText(inp.value).width);
   inp.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6) + 'px';
 }
-
-function insertEmoji(ta, emoji) {
-  const v = ta.value;
-  const pos = ta.selectionStart ?? v.length;
-  const lineStart = v.lastIndexOf('\n', pos - 1) + 1;
-  const head = v.slice(lineStart, pos);
-  const onlyEmojis = graphemes(head).every(g => EMOJI_RE.test(g) || /^\s+$/.test(g));
-  let before, ins;
-  if (onlyEmojis) {
-    before = v.slice(0, lineStart) + head.trimEnd();
-    ins = emoji + ' ';
-  } else {
-    before = v.slice(0, pos);
-    ins = '\n' + emoji + ' ';
-  }
-  ta.value = before + ins + v.slice(pos);
-  ta.focus();
-  ta.selectionStart = ta.selectionEnd = before.length + ins.length;
-  AD.field.sizeToFit(ta);
-}
-
-
 
 /* ---------- Hauptansicht ---------- */
 
@@ -1360,7 +1323,7 @@ const micHint = () => '<div class="hint" style="margin-top:12px">🎤 Zum Diktie
 const confirm = (el, message, label) => AD.presentation.present('popover', { message, buttons: [{ label, cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] },
   { sourceItem: el }).result.then(v => v === true);
 function mountMoodRow(row, ta, onReset, kind = 'mood') {
-  const set = EMOJI_SETS[kind];
+  const set = EMOJI_SETS[kind], view = AD.createTextview(ta);   // seit 3.76.0 AD-Bean textview: Smiley einfügen
   // Einzeilige Leiste zum Wischen; ↺ steht fest rechts daneben. Der Verlauf am Rand zeigt, wo es weitergeht.
   row.classList.add('strip');
   const draw = () => {
@@ -1380,7 +1343,7 @@ function mountMoodRow(row, ta, onReset, kind = 'mood') {
         save();
         draw();
       });
-      l.on('tap', () => insertEmoji(ta, b.dataset.m)); });
+      l.on('tap', () => view.insertSymbol(b.dataset.m)); });
     row.querySelector('.reset').onclick = async e => {
       if (!await confirm(e.currentTarget, 'Standard-Smileys wiederherstellen und alle Zähler auf null setzen?', 'Zurücksetzen')) return;
       db[set.usage] = {};
@@ -1649,10 +1612,11 @@ function openDayDialog(trip, iso, handle = null) {
     on ? weather.add(b.dataset.w) : weather.delete(b.dataset.w);
   });
 
-  // Schritt 2: Vorschläge als neue Zeile nach der letzten Zeile (RLB-123, seit 3.55.0); die Schaltfläche nimmt dem Feld den Fokus nicht (Tastatur bleibt)
+  // Schritt 2: Vorschläge als neue Zeile nach der letzten Zeile (RLB-123, seit 3.55.0; seit 3.76.0 AD-Bean textview); die Schaltfläche nimmt dem Feld den Fokus nicht (Tastatur bleibt)
+  const program = AD.createTextview(fProgram);
   d.querySelectorAll('#suggest button').forEach(b => {
     b.addEventListener('mousedown', ev => ev.preventDefault());
-    b.onclick = () => appendLine(fProgram, PROGRAM_SUGGESTIONS[b.dataset.s].text);
+    b.onclick = () => program.appendLine(PROGRAM_SUGGESTIONS[b.dataset.s].text);
   });
 
   // Schritt 3: Smiley-Schnellauswahl
