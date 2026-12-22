@@ -82,11 +82,11 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
     if (a4 !== '1 von 2 Reiselogbüchern') t.fehler('R-1.8', `Seitenleiste: Ansage ‚${a4}‘ statt ‚1 von 2 Reiselogbüchern‘`);
     await p.click('#lsclose'); await warte(p, 200);
     // V13: offline und wieder online – angesagt, auch bei offenem Fenster (dort im Fenster)
-    await p.evaluate(() => AD.setNet('aus'));
+    await p.evaluate(() => dispatchEvent(new Event('offline')));
     const a5 = await ansage(p, 200);
     if (!/offline/.test(a5 || '')) t.fehler('R-1.8', `Offline: Ansage ‚${a5}‘ statt ‚Du bist offline …‘`);
     await settings(p)(); await warte(p, 300);
-    await p.evaluate(() => AD.setNet('an'));
+    await p.evaluate(() => dispatchEvent(new Event('online')));
     const a6 = await ansage(p, 200);
     if (a6 !== 'Wieder online') t.fehler('R-1.8', `Wieder online bei offenem Fenster: Ansage ‚${a6}‘ im Fenster statt ‚Wieder online‘`);
     await p.evaluate(() => AD.dlg.close()); await warte(p);

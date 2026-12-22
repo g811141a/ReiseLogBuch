@@ -70,10 +70,10 @@ for (const [ansicht, theme, opts] of [['iPad quer', 'light', {}], ['iPad quer', 
     }
     await p.evaluate(() => { delete document.documentElement.dataset.ts; });
     // L-18: Offline-Zeile bei leerer Liste – bleibt unten, überdeckt den leeren Zustand nicht
-    await t.schritt(p, 'L-18 offline', async () => { await p.evaluate(() => { AD.netState = 'aus'; renderSide(); }); await p.waitForTimeout(200); });
-    t.wahr('L-18 Offline-Zeile unter dem leeren Zustand, ohne Überdeckung', await p.evaluate(() => { const o = document.querySelector('#side .offl:not([hidden])'), l = [...document.querySelectorAll('#side .leer')].find(e => e.getClientRects().length);
+    await t.schritt(p, 'L-18 offline', async () => { await p.evaluate(() => { dispatchEvent(new Event('offline')); renderSide(); }); await p.waitForTimeout(200); });
+    t.wahr('L-18 Offline-Zeile unter dem leeren Zustand, ohne Überdeckung', await p.evaluate(() => { const o = document.querySelector('#side .ad-pathmonitor-line:not([hidden])'), l = [...document.querySelectorAll('#side .leer')].find(e => e.getClientRects().length);
       return !!o && !!l && o.getBoundingClientRect().top >= l.querySelector('h3').getBoundingClientRect().bottom; }), 'R-7.7');
-    await p.evaluate(() => { AD.netState = 'an'; renderSide(); });
+    await p.evaluate(() => { dispatchEvent(new Event('online')); renderSide(); });
     // L-15: Drehen (iPad) – Zustand bleibt; Grundregeln danach
     if (!phone) {
       const vp = p.viewportSize();

@@ -17,7 +17,7 @@ const GESTERN = new Date('2026-10-23T21:05:00').getTime();
 // Zustand unten in der Seitenleiste bzw. Startliste
 const fuss = p => p.evaluate(() => {
   const s = document.getElementById('side'), r = e => e && !e.hidden && e.getBoundingClientRect().height ? e.getBoundingClientRect() : null;
-  const b = s.querySelector('.side-foot .bhint'), l = s.querySelector('.side-foot .offl'), liste = s.querySelector('.side-list');
+  const b = s.querySelector('.side-foot .bhint'), l = s.querySelector('.side-foot .ad-pathmonitor-line'), liste = s.querySelector('.side-list');
   return { sichtbar: !s.hidden, kachel: b ? b.textContent.replace(/\s+/g, ' ').trim() : null, fuss: !!s.querySelector('.side-foot'), zeile: !!r(l),
     fokus: document.activeElement?.id || document.activeElement?.tagName, zeilen: s.querySelectorAll('.side-row').length,
     ende: (() => { const rows = s.querySelectorAll('.side-row'); if (!rows.length) return null; const alt = liste.scrollTop; liste.scrollTop = liste.scrollHeight;
@@ -62,14 +62,14 @@ for (const [ansicht, theme, voll] of [['iPad quer', 'light', true], ['iPad quer'
   });
   // B15, B22: offline ohne Kachel – Zeile allein unten, letzter Eintrag darüber, Meldung verdeckt die Zeile nicht
   await t.schritt(p, 'B15 offline ohne Kachel', async () => {
-    await p.evaluate(() => AD.setNet('aus')); await p.waitForTimeout(300);
+    await p.evaluate(() => dispatchEvent(new Event('offline'))); await p.waitForTimeout(300);
     const f = await fuss(p);
     t.wahr('B15 Offline-Zeile fehlt ohne Kachel', f.zeile, 'R-1.5');
     t.wahr('B15 letzter Eintrag endet nicht über der Offline-Zeile', f.ende, 'R-1.5');
-    const ueber = await p.evaluate(() => { const a = document.querySelector('.nettoast')?.getBoundingClientRect(), z = document.querySelector('#side .offl')?.getBoundingClientRect();
+    const ueber = await p.evaluate(() => { const a = document.querySelector('.ad-pathmonitor-toast')?.getBoundingClientRect(), z = document.querySelector('#side .ad-pathmonitor-line')?.getBoundingClientRect();
       return !!a && !!z && a.left < z.right && z.left < a.right && a.top < z.bottom && z.top < a.bottom; });
     t.wahr('B22 Meldung ‚Du bist offline‘ verdeckt die Offline-Zeile', !ueber, 'R-1.5');
-    await p.clock.runFor(5000); await p.evaluate(() => AD.setNet('an')); await p.clock.runFor(5000); await p.waitForTimeout(200);
+    await p.clock.runFor(5000); await p.evaluate(() => dispatchEvent(new Event('online'))); await p.clock.runFor(5000); await p.waitForTimeout(200);
   });
   // B20: Kontextmenü ohne Kachel ganz sichtbar (über dem Rand bzw. der Zeile)
   if (voll) await t.schritt(p, 'B20 Kontextmenü ohne Kachel', async () => t.liste(await checkContextMenus(p, `${t.ort} ohne Kachel`)));
@@ -118,9 +118,9 @@ for (const [ansicht, theme, voll] of [['iPad quer', 'light', true], ['iPad quer'
       await p.click('#sideMore'); await p.waitForTimeout(150);
       t.wahr('B11 ‚Backup erstellen‘ im Mehr-Menü nicht grau', await p.locator('.menu .mi', { hasText: 'Backup erstellen' }).isDisabled(), 'R-9.1');
       await p.keyboard.press('Escape'); await p.waitForTimeout(150); if (await p.locator('.menu').count()) { await p.mouse.click(5, 5); await p.waitForTimeout(150); }
-      await p.evaluate(() => AD.setNet('aus')); await p.waitForTimeout(300);
+      await p.evaluate(() => dispatchEvent(new Event('offline'))); await p.waitForTimeout(300);
       t.wahr('B12 leere Liste offline: Offline-Zeile fehlt', (await fuss(p)).zeile, 'R-1.5');
-      await p.clock.runFor(5000); await p.evaluate(() => AD.setNet('an')); await p.clock.runFor(5000);
+      await p.clock.runFor(5000); await p.evaluate(() => dispatchEvent(new Event('online'))); await p.clock.runFor(5000);
     });
     // B13: erster Eintrag (heute kein Backup) – Kachel erscheint
     await t.schritt(p, 'B13 erster Eintrag', async () => {
