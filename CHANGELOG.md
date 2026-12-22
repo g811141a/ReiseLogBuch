@@ -13,6 +13,55 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.74.0 – 22.12.2026
+
+Reiselogbuch 3.74.0 · AppDesign 5.17.0 (Designrichtlinie allgemein 5.17.0) · Designrichtlinie Reiselogbuch 3.74.0 · Zusammenarbeit allgemein 3.30.0
+
+Vorschau, Teilen und PDF kommen jetzt aus AppDesign (Bau-Frage mit Ja, Prüflauf voll, Vorprüfungen voll, 22.12.2026, Sitzung AppDesign 0061, im Fenster – AppDesign `arbeit/0060 Entscheidungen
+Vorarbeit.md`):
+
+- **Ausgabe über die AD-Bean `quicklook` (AppDesign APD-149 Stufe 2):** Vorschau, HTML, PDF, die Meldung danach und die Erinnerung ans Backup arbeiten wie bisher, der eigene Code der App
+  dafür entfällt. Die App gibt nur noch Inhalt und Dateinamen und zählt die Ausgaben. Das PDF bleibt quer.
+- **Vorschau am iPhone im Querformat:** Wischst du ganz nach rechts, endet die Tabelle jetzt vor der Aussparung. Vorher lag ihr Rand darunter.
+- **Abgleichbericht als PDF:** Geht das Drucken-Menü nicht auf (App vom Home-Bildschirm mit iOS 27), heißt die App danach wieder ‚Reiselogbuch‘. Vorher blieb der Name des Berichts als Titel stehen.
+- **Prüfungen:** `ablauf-p120`, `ablauf-markierung-menues`, `ablauf-abgleich`, `regeln-ablauf` und `schnittstelle-regeln` (AppDesign APD-149/T-18 bis APD-149/T-22).
+- **Fassung 5.16.1 → 5.17.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.17.0/`, `AD_NEEDED` = 5.17.0.
+
+Testfälle P-146 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Nur P-146/2 läuft in Safari.
+
+**P-146/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.74.0 · erstellt am … · AppDesign 5.17.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-146/1 – Aus der Vorschau teilen**
+1. Am iPad im Querformat, hell, ein Reiselogbuch öffnen, oben auf ‚Teilen‘ und dann auf ‚Vorschau‘ tippen.
+2. Im Fenster ‚Vorschau‘ oben rechts auf ‚Teilen‘ tippen, ‚In Dateien sichern‘ wählen und sichern.
+3. Erwartet: Die Meldung ‚Ausgabe V…‘ mit dem Dateinamen steht über der Vorschau, und ‚Teilen‘ in der Vorschau ist getönt.
+4. Die Meldung mit ✕ schließen. Erwartet: Die Vorschau ist noch offen, und ‚Teilen‘ ist nicht mehr getönt. Automatisch geprüft in `ablauf-markierung-menues`.
+
+**P-146/2 – PDF quer**
+1. Am iPad im Querformat, hell, https://g811141a.github.io/ReiseLogBuch/ in **Safari** öffnen (in der App vom Home-Bildschirm öffnet iOS 27 das Drucken-Menü nicht). In Safari liegen eigene
+   Daten: Ist die Liste leer, in ‚…‘ (Mehr) ‚Backup laden‘ wählen oder ein Reiselogbuch anlegen.
+2. Ein Reiselogbuch öffnen, oben auf ‚Teilen‘ und dann auf ‚PDF‘ tippen. Das Drucken-Menü öffnet sich.
+3. Erwartet: Die Seiten in der Druckvorschau sind quer, und die Tabelle passt in die Breite. Automatisch geprüft in `regeln-ablauf`.
+
+**P-146/3 – Vorschau ganz nach rechts wischen**
+1. Am iPhone im Querformat, hell, die Aussparung rechts, ein Reiselogbuch öffnen.
+2. Oben auf ‚Teilen‘ und dann auf ‚Vorschau‘ tippen.
+3. Die Tabelle ganz nach rechts wischen.
+4. Erwartet: Der rechte Rand der Tabelle ist ganz zu sehen und liegt nicht unter der Aussparung. Automatisch geprüft in `regeln-ablauf`.
+
+**P-146/4 – Abgleichbericht teilen**
+1. Am iPad ein Backup erstellen und in iCloud Drive sichern.
+2. Am iPhone im Hochformat, hell, in der Startliste ‚…‘ (Mehr) › ‚Backup laden‘ wählen, die Datei antippen und ‚Abgleichen‘ wählen.
+3. In der Meldung auf ‚Abgleichbericht anzeigen‘ tippen. Steht die Zeile nicht da, hat der Abgleich nichts geändert: am iPad einen Tag ändern und bei 1 beginnen.
+4. Im Fenster ‚Abgleichbericht‘ oben rechts auf ‚Teilen‘ tippen und das Teilen-Menü wieder schließen.
+5. Erwartet: Die Meldung ‚Teilen-Menü abgebrochen‘ mit dem Dateinamen; ‚Teilen‘ bleibt getönt, bis du sie schließt. Automatisch geprüft in `ablauf-abgleich`.
+
 ## 3.73.1 – 22.12.2026
 
 Reiselogbuch 3.73.1 · AppDesign 5.16.1 (Designrichtlinie allgemein 5.16.1) · Designrichtlinie Reiselogbuch 3.73.1 · Zusammenarbeit allgemein 3.29.0
