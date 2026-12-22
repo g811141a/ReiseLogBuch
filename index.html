@@ -123,11 +123,12 @@
   html.phone #app .lockpage { padding: 16px; }
   /* iPhone hoch (Muster 7): der Hinweis bricht um – ‚Entsperren‘ unter dem Text, bündig mit ihm; die Seite ist wie die Vorschau 960 px breit und
      wird seitlich gewischt, statt dass Wörter zerreißen */
-  html.phone #app .lockinfo { flex-wrap: wrap; align-items: flex-start; }
-  html.phone #app .lockinfo .li-t { flex: 1 1 calc(100% - 38px); }
-  html.phone #app .lockinfo button { margin-left: 38px; }
-  html.phone #app .lockinfo .li-x { margin-left: auto; }
-  html.phone #app .lockpage .rt { min-width: 960px; }
+  #app:is(html.phone *, :has(.lockpage.compact)) .lockinfo { flex-wrap: wrap; align-items: flex-start; }
+  #app:is(html.phone *, :has(.lockpage.compact)) .lockinfo .li-t { flex: 1 1 calc(100% - 38px); }
+  #app:is(html.phone *, :has(.lockpage.compact)) .lockinfo button { margin-left: 38px; }
+  #app:is(html.phone *, :has(.lockpage.compact)) .lockinfo .li-x { margin-left: auto; }
+  html.phone #app .lockpage .rt, #app .lockpage.compact .rt { min-width: 960px; }
+  /* .compact seit 3.75.0 (AppDesign APD-156): iPad, Inhalt schmaler als 700 px (R-6.6) – Hinweis und Seite wie am iPhone hoch */
 </style>
 </head>
 <body>
@@ -924,7 +925,7 @@ function renderLocked(trip) {
         <button type="button" class="round li-x" id="lockHide" aria-label="Hinweis ausblenden">${AD.ic('x')}</button>
       </div></div>` : ''}
       <p class="lockcap">Vorschau · ${AD.esc(outputName(trip, version))}</p>
-      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version, nowStamp())}</div>
+      <div class="lockpage${AD.compactWidth(app) ? ' compact' : ''}"><style>${OUTPUT_CSS}</style>${outputBody(trip, version, nowStamp())}</div>
     </div>`);
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   fab.hidden = false;
@@ -950,7 +951,7 @@ function renderDeleted(x) {
     <div class="rolle" id="rolle">
       <div class="lockbar">${recentlyDeleted.noticeHtml(x.id)}</div>
       <p class="lockcap">Vorschau · ${AD.esc(outputName(trip, version))}</p>
-      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version, nowStamp())}</div>
+      <div class="lockpage${AD.compactWidth(app) ? ' compact' : ''}"><style>${OUTPUT_CSS}</style>${outputBody(trip, version, nowStamp())}</div>
     </div>`);
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   fab.hidden = false;
@@ -1019,6 +1020,7 @@ function renderPhone(trip, { scrollToGap = false } = {}) {
     <dl class="meta">${tripStats(trip).map(([k, v]) => `<dt>${k}:</dt><dd>${statHtml(v)}</dd>`).join('')}</dl>
     </div>`);
   AD.segmentedcontrol.refresh(app);   // seit 3.38.0 (AppDesign APD-86): Verlauf und Pfeile der Zeile Reisemittel; seit 3.70.0 AD-Bean segmentedcontrol (AppDesign 5.13.0)
+  fab.hidden = false;
   bar.refresh();
   bindTripEnd(trip);
   app.querySelectorAll('#pdays [data-day]').forEach(b => b.onclick = () => openDayDialog(trip, b.dataset.day));
