@@ -13,6 +13,7 @@
 // Quartiere (M-15 in ablauf-abgleich-faelle, M-17 hig nach jedem Schritt).
 // Seit 3.73.1 (AppDesign arbeit/APD-142 0061 Betragsfeld Testfall-Liste.md): APD-142/T-41 bis T-45 Betrag vorn und in der Mitte ändern (editMoney),
 // Gesamtausgaben und Preis, alle Ansichten.
+// Seit 3.76.0 (AppDesign APD-149 Stufe 4, AD-Bean decimal): APD-149/S-75 Muster ‚0,0‘ im leeren Kilometerfeld; alle Eingaben prüft bean-katalog.
 import * as pw from 'playwright';
 import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
 import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
@@ -197,14 +198,17 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   // B-1 bis B-3 (APD-95, R-5.8): Bezeichnungen und Einheiten normal – Gegenprobe APD-95/B-5: mit halbfetten Bezeichnungen meldet die Prüfung
   t.ist('APD-95/B-1, B-3 Bezeichnungen und Einheiten normal', await p.evaluate(bezeichnungen), [], 'R-5.8');
   t.ist('APD-95/B-2 Schritt-Überschrift bleibt halbfett', await p.evaluate(() => getComputedStyle(document.querySelector('label[for="fKmDay"]')).fontWeight), '600', 'R-5.8');
-  await p.evaluate(() => { const s = document.createElement('style'); s.id = 'gp58'; s.textContent = 'label { font-weight: 600 !important } .kosten > span { font-size: 20px }'; document.head.append(s); });
+  await p.evaluate(() => { const s = document.createElement('style'); s.id = 'gp58'; s.textContent = 'label { font-weight: 600 !important } .ad-decimal-unit { font-size: 20px }'; document.head.append(s); });
   t.wahr('APD-95/B-5 Gegenprobe: halbfette Bezeichnung und große Einheit werden gemeldet', (await p.evaluate(bezeichnungen)).some(x => x.startsWith('Bezeichnung ‚Preis‘')) && (await p.evaluate(bezeichnungen)).some(x => x.startsWith('Einheit ‚€‘')), 'R-5.8');
   await p.evaluate(() => document.getElementById('gp58').remove());
   // M-2 (APD-93 geändert): ohne Fokus bündig am rechten Rand (Innenabstand 16 px wie beim Preis), ‚99,9‘ passt auch mit ⓧ, das Feld ist schmal
   t.ist('RLB-111/M-2 ohne Fokus bündig rechts (Innenabstand 16 px)', await p.evaluate(() => getComputedStyle(document.getElementById('fKmDay')).paddingRight), '16px', 'R-5.1');
   await p.locator('#fKmDay').focus(); await p.locator('#fKmDay').fill('99,9'); await p.locator('#fKmDay').dispatchEvent('input'); await p.waitForTimeout(150);
-  t.wahr(`RLB-111/M-2 ‚99,9‘ passt mit ⓧ ins Feld (${km.breite} px breit)`, await p.evaluate(() => { const f = document.getElementById('fKmDay'); return !!document.querySelector('#fKmDay + .fclear') && f.scrollWidth <= f.clientWidth; }), 'R-5.1');
+  t.wahr(`RLB-111/M-2 ‚99,9‘ passt mit ⓧ ins Feld (${km.breite} px breit)`, await p.evaluate(() => { const f = document.getElementById('fKmDay'); return !!document.querySelector('#fKmDay + .ad-field-clear') && f.scrollWidth <= f.clientWidth; }), 'R-5.1');
   t.wahr(`APD-93/L-6 Feld schmal (${km.breite} px)`, km.breite < 160, 'R-5.1');
+  // APD-149/S-75 (seit 3.76.0, AD-Bean decimal): leer steht hellgrau ‚0,0‘ im Feld, wie beim Preis ‚0,00‘
+  await p.locator('#fKmDay').fill(''); await p.waitForTimeout(80);
+  t.ist('APD-149/S-75 Kilometerfeld leer: Muster ‚0,0‘', await p.evaluate(() => { const f = document.getElementById('fKmDay'); return [f.placeholder, f.matches(':placeholder-shown')]; }), ['0,0', true], 'R-5.1');
   // M-1: höchstens zwei Ziffern, Komma (Punkt wird Komma), eine Stelle danach
   for (const [ein, aus] of [['12,5', '12,5'], ['123', '12'], ['1,25', '1,2'], ['a', ''], ['07', '7'], ['12.5', '12,5']]) {
     await p.locator('#fKmDay').fill(''); await p.locator('#fKmDay').pressSequentially(ein, { delay: 10 });
@@ -214,12 +218,12 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.locator('#fKmDay').fill('14'); await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(100);
   const vorher = await p.evaluate(() => getComputedStyle(document.getElementById('fKmDay')).paddingRight);
   await p.locator('#fKmDay').focus(); await p.waitForTimeout(150);
-  const x = await p.evaluate(() => ({ pad: getComputedStyle(document.getElementById('fKmDay')).paddingRight, x: !!document.querySelector('#fKmDay + .fclear') }));
+  const x = await p.evaluate(() => ({ pad: getComputedStyle(document.getElementById('fKmDay')).paddingRight, x: !!document.querySelector('#fKmDay + .ad-field-clear') }));
   t.ist('RLB-111/M-2 ⓧ erscheint, die Zahl rückt nach links', [x.x, parseFloat(x.pad) > parseFloat(vorher)], [true, true], 'R-5.6');
   await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(100);
   t.ist('RLB-111/M-3 beim Verlassen ‚14‘ → ‚14,0‘', await p.inputValue('#fKmDay'), '14,0');
   await p.locator('#fKmDay').focus(); await p.waitForTimeout(150);
-  await p.click('#fKmDay + .fclear'); await p.waitForTimeout(150);
+  await p.click('#fKmDay + .ad-field-clear'); await p.waitForTimeout(150);
   t.ist('APD-93/L-5 ⓧ leert, Fokus bleibt', [await p.inputValue('#fKmDay'), await p.evaluate(() => document.activeElement?.id)], ['', 'fKmDay'], 'R-5.6');
   await editMoney(p, '#fKmDay', fieldNumber('#fKmDay'), KM_CASES);
   // APD-142/T-46 auch gespeichert: Häkchen, Wert der Reise lesen, Tag wieder öffnen
@@ -240,7 +244,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   // Q-7: langer Betrag passt vollständig; ⓧ leert
   await p.locator('#fPrice').fill(''); await p.locator('#fPrice').pressSequentially('100000', { delay: 5 }); await p.locator('#fPlace').focus(); await p.waitForTimeout(100);
   t.ist('RLB-109/Q-7 ‚100.000,00‘ passt vollständig', await p.evaluate(() => { const f = document.getElementById('fPrice'); return [f.value, f.scrollWidth <= f.clientWidth]; }), ['100.000,00', true], 'R-5.1');
-  await p.locator('#fPrice').focus(); await p.waitForTimeout(100); await p.click('#fPrice + .fclear'); await p.waitForTimeout(150);
+  await p.locator('#fPrice').focus(); await p.waitForTimeout(100); await p.click('#fPrice + .ad-field-clear'); await p.waitForTimeout(150);
   t.ist('RLB-109/Q-7 ⓧ leert den Preis', await p.inputValue('#fPrice'), '', 'R-5.6');
   await editMoney(p, '#fPrice', `(() => { document.querySelector('#fPrice').blur(); return Number(document.querySelector('#fPrice').value.replace(/\\./g, '').replace(',', '.')); })()`);
   await p.locator('#fPrice').fill(''); await p.locator('#fPrice').pressSequentially('1240', { delay: 10 });
@@ -255,7 +259,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.locator('label:has(#fSame)').click(); await p.waitForTimeout(100);
   await zu(p);
   // Q-6, L-11: Ausgabe – Quartierliste mit ‚Preis‘, Statistik mit allen Zeilen, Spaltenanteile 28 · 28 · 8 · 22 · 22 (von 108)
-  const out = await p.evaluate(() => outputBody(db.trips.find(x => x.id === 'a'), 1, nowStamp()));
+  const out = await p.evaluate(() => outputBody(db.trips.find(x => x.id === 'a'), 1));
   t.wahr('RLB-109/Q-6 Ausgabe: Quartierliste mit ‚Preis‘', /<th class="num">Nächte<\/th><th class="num">Preis<\/th>/.test(out) && out.includes('1.240,00 €'), 'R-6.2');
   t.wahr('RLB-111/H-7 Ausgabe: Statistik ohne Ø-Zeilen, Ø in Klammern', ['Quartierkosten:', 'Gegangene Kilometer:'].every(k => out.includes(`<b>${k}</b>`)) && !out.includes('Ø je') && out.includes('(Ø\u00a0') && !out.includes('(Ø\u00a0\u00a0'), 'R-6.2');
   t.ist('RLB-112/U-4 Ausgabe zu schmal: Umbruch vor der Klammer, Ø linksbündig unter dem Wert', await p.evaluate(([fn, out]) => { const d = document.createElement('div'); d.style.width = '230px';
@@ -307,7 +311,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
       t.liste(await checkAufzaehlung(p, { sel: '.dlg-body.ad-quicklook .rt .stats td:has(.ict)', groessen: ['l'], texte: soll, fenster: false, where: `${t.ort} Vorschau` }));
       await zu(p);
       await p.evaluate(() => { const d = document.createElement('div'); d.id = 'gpAus'; d.style.cssText = 'position:absolute;left:0;top:0;width:230px;background:#fff';
-        d.innerHTML = `<style>${OUTPUT_CSS}</style>${outputBody(db.trips[0], 1, nowStamp())}`; document.body.append(d); });
+        d.innerHTML = `<style>${OUTPUT_CSS}</style>${outputBody(db.trips[0], 1)}`; document.body.append(d); });
       t.liste(await checkAufzaehlung(p, { sel: '#gpAus .stats td:has(.ict)', groessen: ['l'], texte: soll, umbruch: true, where: `${t.ort} Ausgabe` }));
       // B-6 Gegenprobe: der bisherige Text (fmt bis 3.54.0) bricht zwischen Anzahl und Zeichen bzw. vor dem ‚·‘ um
       await p.evaluate(() => { document.getElementById('gpAus').remove(); window.__az = AD.listHtml; AD.listHtml = l => AD.esc(l.join(' · ')); render(); });
@@ -404,7 +408,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
       await zu(p);
       for (const w of [718, 230]) {
         await p.evaluate(w => { const d = document.createElement('div'); d.id = 'gpAus'; d.style.cssText = `position:absolute;left:0;top:0;width:${w}px;background:#fff`;
-          d.innerHTML = `<style>${OUTPUT_CSS}</style>${outputBody(db.trips.find(x => x.id === 'c'), 1, nowStamp())}`; document.body.append(d); }, w);
+          d.innerHTML = `<style>${OUTPUT_CSS}</style>${outputBody(db.trips.find(x => x.id === 'c'), 1)}`; document.body.append(d); }, w);
         t.ist(`RLB-121/M-16 Ausgabe ${w} px: dieselben Zeilen, 11 pt`, [await td('#gpAus .stats td'), await p.evaluate(() => Math.round(parseFloat(getComputedStyle(document.querySelector('#gpAus .rt')).fontSize) * 10) / 10)], [SOLL.c, 14.7], 'R-6.2');   // 11 pt = 14,67 px
         t.liste(await checkAufzaehlung(p, { sel: '#gpAus .stats td:has(.az-n)', groessen: ['l'], umbruch: w < 300, fenster: w < 300, where: `${t.ort} Ausgabe ${w} px` }));   // das Blatt mit 718 px ist breiter als das iPhone
         await p.evaluate(() => document.getElementById('gpAus').remove());

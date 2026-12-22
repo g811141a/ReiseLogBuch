@@ -31,7 +31,7 @@ for (const theme of ['light', 'dark']) {
   const lage = await p.evaluate(() => ({ row: Math.round(document.querySelector('mark.ad-searchfield-current').closest('tr').getBoundingClientRect().top), th: Math.round(document.querySelector('table.days thead').getBoundingClientRect().bottom) }));
   t.ist('Treffer nach der Pause direkt unter dem Tabellenkopf', Math.abs(lage.row - lage.th) <= 1, true, 'R-2.3');
   await t.schritt(p, 'Suche Sydney – Treffer', async () => {});
-  t.ist('Tag in der Ausgabe (Datum und Wetter in einer Zelle)', await p.evaluate(() => outputBody(db.trips[0], 1, nowStamp()).match(/<td class="nw">[^<]*<br>[^<]*<\/td>/)?.[0]), '<td class="nw">Mo, 24.08.<br>☀️</td>');
+  t.ist('Tag in der Ausgabe (Datum und Wetter in einer Zelle)', await p.evaluate(() => outputBody(db.trips[0], 1).match(/<td class="nw">[^<]*<br>[^<]*<\/td>/)?.[0]), '<td class="nw">Mo, 24.08.<br>☀️</td>');
   await p.emulateMedia({ media: 'print' });
   t.ist('Druck: kein Abstand für die Seitenleiste', await p.evaluate(() => getComputedStyle(document.body).paddingLeft), '0px');
   t.ist('Seitenleiste angedockt', await p.evaluate(() => document.body.classList.contains('docked')), true);
