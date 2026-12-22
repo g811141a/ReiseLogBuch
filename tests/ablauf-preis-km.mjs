@@ -244,7 +244,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.locator('label:has(#fSame)').click(); await p.waitForTimeout(100);
   await zu(p);
   // Q-6, L-11: Ausgabe – Quartierliste mit ‚Preis‘, Statistik mit allen Zeilen, Spaltenanteile 28 · 28 · 8 · 22 · 22 (von 108)
-  const out = await p.evaluate(() => outputBody(db.trips.find(x => x.id === 'a'), 1, nowStamp()));
+  const out = await p.evaluate(() => outputBody(db.trips.find(x => x.id === 'a'), 1));
   t.wahr('RLB-109/Q-6 Ausgabe: Quartierliste mit ‚Preis‘', /<th class="num">Nächte<\/th><th class="num">Preis<\/th>/.test(out) && out.includes('1.240,00 €'), 'R-6.2');
   t.wahr('RLB-111/H-7 Ausgabe: Statistik ohne Ø-Zeilen, Ø in Klammern', ['Quartierkosten:', 'Gegangene Kilometer:'].every(k => out.includes(`<b>${k}</b>`)) && !out.includes('Ø je') && out.includes('(Ø\u00a0') && !out.includes('(Ø\u00a0\u00a0'), 'R-6.2');
   t.ist('RLB-112/U-4 Ausgabe zu schmal: Umbruch vor der Klammer, Ø linksbündig unter dem Wert', await p.evaluate(([fn, out]) => { const d = document.createElement('div'); d.style.width = '230px';
@@ -296,7 +296,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
       t.liste(await checkAufzaehlung(p, { sel: '.dlg-body.ad-quicklook .rt .stats td:has(.ict)', groessen: ['l'], texte: soll, fenster: false, where: `${t.ort} Vorschau` }));
       await zu(p);
       await p.evaluate(() => { const d = document.createElement('div'); d.id = 'gpAus'; d.style.cssText = 'position:absolute;left:0;top:0;width:230px;background:#fff';
-        d.innerHTML = `<style>${OUTPUT_CSS}</style>${outputBody(db.trips[0], 1, nowStamp())}`; document.body.append(d); });
+        d.innerHTML = `<style>${OUTPUT_CSS}</style>${outputBody(db.trips[0], 1)}`; document.body.append(d); });
       t.liste(await checkAufzaehlung(p, { sel: '#gpAus .stats td:has(.ict)', groessen: ['l'], texte: soll, umbruch: true, where: `${t.ort} Ausgabe` }));
       // B-6 Gegenprobe: der bisherige Text (fmt bis 3.54.0) bricht zwischen Anzahl und Zeichen bzw. vor dem ‚·‘ um
       await p.evaluate(() => { document.getElementById('gpAus').remove(); window.__az = AD.listHtml; AD.listHtml = l => AD.esc(l.join(' · ')); render(); });
@@ -393,7 +393,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
       await zu(p);
       for (const w of [718, 230]) {
         await p.evaluate(w => { const d = document.createElement('div'); d.id = 'gpAus'; d.style.cssText = `position:absolute;left:0;top:0;width:${w}px;background:#fff`;
-          d.innerHTML = `<style>${OUTPUT_CSS}</style>${outputBody(db.trips.find(x => x.id === 'c'), 1, nowStamp())}`; document.body.append(d); }, w);
+          d.innerHTML = `<style>${OUTPUT_CSS}</style>${outputBody(db.trips.find(x => x.id === 'c'), 1)}`; document.body.append(d); }, w);
         t.ist(`RLB-121/M-16 Ausgabe ${w} px: dieselben Zeilen, 11 pt`, [await td('#gpAus .stats td'), await p.evaluate(() => Math.round(parseFloat(getComputedStyle(document.querySelector('#gpAus .rt')).fontSize) * 10) / 10)], [SOLL.c, 14.7], 'R-6.2');   // 11 pt = 14,67 px
         t.liste(await checkAufzaehlung(p, { sel: '#gpAus .stats td:has(.az-n)', groessen: ['l'], umbruch: w < 300, fenster: w < 300, where: `${t.ort} Ausgabe ${w} px` }));   // das Blatt mit 718 px ist breiter als das iPhone
         await p.evaluate(() => document.getElementById('gpAus').remove());

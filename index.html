@@ -158,8 +158,6 @@ const app = document.getElementById('app');
 const side = document.getElementById('side');
 const fab = document.getElementById('fab');
 
-const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-const WEEKDAYS_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const WEATHER = ['☀️', '🌤', '🌦', '🌧', '☁️', '⛈', '❄️'];
 const TRANSPORT = [
   { id: 'pkw', icon: '🚗', name: 'PKW' },
@@ -285,7 +283,7 @@ const backup = AD.createBackup({ app: 'Reiselogbuch', sync, list: 'trips', perDe
 // Seit 3.59.0 (RLB-126, AppDesign 4.71.0, R-7.10): AD-Bean recentlydeleted – ‚Reiselogbuch löschen‘ verschiebt ohne Abfrage nach ‚Zuletzt gelöscht‘
 // (30 Tage, RLB-126/J-2); nur ‚Endgültig löschen‘ fragt (RLB-126/J-9: ohne ‚Erst Backup erstellen‘). Wortlaut freigegeben (RLB-126/J-10).
 const recentlyDeleted = AD.createRecentlydeleted(side, { data: () => db, list: 'trips', days: 30, nouns: ['Reiselogbuch', 'Reiselogbücher', 'Dieses Reiselogbuch'],
-  detail: t => `${fullDate(t.start)} - ${fullDate(t.end)}`,
+  detail: t => `${dateText(t.start, 'date')} - ${dateText(t.end, 'date')}`,
   question: t => { const n = tripDays(t).filter(iso => isRecorded(t, iso)).length, q = `‚${AD.esc(t.title)}‘`;
     return `${n ? `${q} mit ${n === 1 ? '1 Eintrag' : `allen ${n} Einträgen`}` : `${q} ohne Einträge`} endgültig löschen? Das kann nicht rückgängig gemacht werden.`; } });
 let deletedView = false;   // Seitenleiste bzw. Startliste zeigt ‚Zuletzt gelöscht‘
@@ -350,38 +348,17 @@ function addDays(iso, n) {
   d.setUTCDate(d.getUTCDate() + n);
   return toISO(d);
 }
-const pad = (n, len = 2) => String(n).padStart(len, '0');
-function dayLabel(iso) {
-  const d = parseISO(iso);
-  return `${WEEKDAYS[d.getUTCDay()]}, ${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.`;
-}
+// Datumstexte seit 3.76.0 aus der AD-Bean dateformatter
+const { string: dateText } = AD.dateformatter;
+const versionText = version => `V${String(version).padStart(3, '0')}`;   // V001
 // Seit 3.28.0 (AppDesign APD-37): Marke für den Schnellroll-Griff – ‚Tag 19 · Fr 20.03.‘ (Nummer im ganzen Reisezeitraum)
 const dayNumbers = days => new Map(days.map((iso, i) => [iso, i + 1]));
-const dayMark = (iso, nr) => `Tag ${nr.get(iso)} · ${dayLabel(iso).replace(',', '')}`;
-function longDayLabel(iso) {
-  return `${WEEKDAYS_LONG[parseISO(iso).getUTCDay()]}, ${fullDate(iso)}`;
-}
-function fullDate(iso) {
-  const [y, m, d] = iso.split('-');
-  return `${d}.${m}.${y}`;
-}
-function shortDate(iso) {
-  const [, m, d] = iso.split('-');
-  return `${d}.${m}.`;
-}
+const dayMark = (iso, nr) => `Tag ${nr.get(iso)} · ${dateText(iso, 'weekday').replace(',', '')}`;
 function tripDays(trip) {
   const days = [];
   if (!trip.start || !trip.end || trip.end < trip.start) return days;
   for (let d = trip.start; d <= trip.end; d = addDays(d, 1)) days.push(d);
   return days;
-}
-function nowStamp() {
-  const n = new Date();
-  return {
-    date: `${pad(n.getDate())}.${pad(n.getMonth() + 1)}.${n.getFullYear()}`,
-    time: `${pad(n.getHours())}:${pad(n.getMinutes())}`,
-    file: `${n.getFullYear()}.${pad(n.getMonth() + 1)}.${pad(n.getDate())} ${pad(n.getHours())}.${pad(n.getMinutes())}`,
-  };
 }
 
 /* ---------- Reisen ---------- */
@@ -683,7 +660,7 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
     const link = withPrice(trip, iso, q, quarterHtml(q, term, true));
     const cls = [i % 2 ? 'alt' : '', iso === gap ? 'gap' : ''].join(' ').trim();
     return `<tr data-day="${iso}" data-marke="${dayMark(iso, nr)}" class="${cls}">
-      <td class="day">${dayLabel(iso)}${tags}${wx}</td>
+      <td class="day">${dateText(iso, 'weekday')}${tags}${wx}</td>
       <td>${linesHtml(programItems(e.program), term)}</td>
       ${c.mood ? `<td>${linesHtml(commentItems(e.comment), term)}</td>` : ''}
       ${c.km ? `<td class="num">${e.km != null ? fmtKm(e.km) : ''}</td>` : ''}
@@ -711,7 +688,7 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
     <div class="rolle" id="rolle">
     <dl class="meta trip">
       <dt>Reiseteilnehmer:</dt><dd>${AD.esc(trip.participants)}</dd>
-      <dt>Reisezeitraum:</dt><dd>${fullDate(trip.start)} - ${fullDate(trip.end)}</dd>
+      <dt>Reisezeitraum:</dt><dd>${dateText(trip.start, 'date')} - ${dateText(trip.end, 'date')}</dd>
       ${transport ? `<dt>Reisemittel:</dt><dd>${transportHtml(trip)}</dd>` : ''}
     </dl>
     <p class="progress">${progress}</p>
@@ -733,7 +710,7 @@ function render({ scrollToGap = false, kaesten = false } = {}) {
           <thead><tr><th>Quartier</th><th>Zeitraum</th><th class="num">Nächte</th>${trip.priceOn ? '<th class="num">Preis</th>' : ''}</tr></thead>
           <tbody>${stays.map((st, i) => `<tr class="${i % 2 ? 'alt' : ''}">
             <td>${quarterHtml(st.q, '', true)}</td>
-            <td class="nw">${shortDate(st.firstNight)} - ${fullDate(addDays(st.lastNight, 1))}</td>
+            <td class="nw">${dateText(st.firstNight, 'dayMonth')} - ${dateText(addDays(st.lastNight, 1), 'date')}</td>
             <td class="num">${st.nights}</td>
             ${trip.priceOn ? `<td class="num">${st.price == null ? '' : AD.formatEuro(st.price)}</td>` : ''}
           </tr>`).join('')}</tbody>
@@ -855,7 +832,7 @@ function renderLocked(trip) {
         <button type="button" class="round li-x" id="lockHide" aria-label="Hinweis ausblenden">${AD.ic('x')}</button>
       </div></div>` : ''}
       <p class="lockcap">Vorschau · ${AD.esc(outputName(trip, version))}</p>
-      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version, nowStamp())}</div>
+      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version)}</div>
     </div>`);
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   fab.hidden = false;
@@ -895,7 +872,7 @@ function renderDeleted(x) {
     <div class="rolle" id="rolle">
       <div class="lockbar">${recentlyDeleted.noticeHtml(x.id)}</div>
       <p class="lockcap">Vorschau · ${AD.esc(outputName(trip, version))}</p>
-      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version, nowStamp())}</div>
+      <div class="lockpage"><style>${OUTPUT_CSS}</style>${outputBody(trip, version)}</div>
     </div>`);
   app.querySelectorAll('.lockpage a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   fab.hidden = false;
@@ -979,7 +956,7 @@ function renderPhone({ scrollToGap = false } = {}) {
     <div class="rolle" id="rolle">
     <dl class="meta trip">
       <dt>Reiseteilnehmer:</dt><dd>${AD.esc(trip.participants)}</dd>
-      <dt>Reisezeitraum:</dt><dd>${fullDate(trip.start)} - ${fullDate(trip.end)}</dd>
+      <dt>Reisezeitraum:</dt><dd>${dateText(trip.start, 'date')} - ${dateText(trip.end, 'date')}</dd>
       ${transport ? `<dt>Reisemittel:</dt><dd>${AD.segmentedcontrol.html(AD.esc(transport), { id: 'reisemittel', row: true })}</dd>` : ''}
     </dl>
     <p class="progress">${progressText(trip)}</p>
@@ -1012,7 +989,7 @@ function dayBoxesHtml(trip, visible, { today, gap, term, nr }) {
     const tags = (iso === today ? '<span class="tag today">heute</span>' : '')
       + (!isRecorded(trip, iso) && iso < today ? '<span class="tag miss">fehlt</span>' : '');
     return `<div class="box day ${iso === gap && !term ? 'gap' : ''}" data-day="${iso}" data-marke="${dayMark(iso, nr)}" role="button" tabindex="0">
-      <div class="h">${dayLabel(iso)}${tags}${e.weather ? `<span class="wx">${AD.esc(e.weather)}</span>` : '<span class="wx empty">☀️🌤🌦🌧</span>'}</div>
+      <div class="h">${dateText(iso, 'weekday')}${tags}${e.weather ? `<span class="wx">${AD.esc(e.weather)}</span>` : '<span class="wx empty">☀️🌤🌦🌧</span>'}</div>
       ${line('Verlauf', e.program ? linesHtml(programItems(e.program), term) : '', true)}
       ${c.mood ? line('🙂☹️😉', e.comment ? linesHtml(commentItems(e.comment), term) : '') : ''}
       ${c.km ? line('🚶🏽‍♂️km', e.km ? fmtKm(e.km) : '') : ''}
@@ -1028,7 +1005,7 @@ function isAx() { return document.documentElement.classList.contains('ts-ax'); }
 function phoneStaysHtml(trip) {
   const stays = cols(trip).quarter ? quarterStays(trip) : [];
   return stays.length ? `<h2 data-marke="Quartierliste">Quartierliste</h2><div class="ilist">${stays.map(st => `<div class="irow"><span class="t">${quarterHtml(st.q, '', true)}
-    <small>${shortDate(st.firstNight)} - ${fullDate(addDays(st.lastNight, 1))} · ${st.nights} ${st.nights === 1 ? 'Nacht' : 'Nächte'}${!trip.priceOn || st.price == null ? '' : ` · ${AD.formatEuro(st.price)}`}</small></span></div>`).join('')}</div>` : '';
+    <small>${dateText(st.firstNight, 'dayMonth')} - ${dateText(addDays(st.lastNight, 1), 'date')} · ${st.nights} ${st.nights === 1 ? 'Nacht' : 'Nächte'}${!trip.priceOn || st.price == null ? '' : ` · ${AD.formatEuro(st.price)}`}</small></span></div>`).join('')}</div>` : '';
 }
 
 
@@ -1137,7 +1114,7 @@ function renderSide() {
     </div>
     ${listSearch.html()}
     <div class="side-list">${trips.length ? trips.map((t, i) => `${jahrKopf(t, i)}<button type="button" class="side-row ${t.id === currentTripId && !(page && startList) ? 'current' : ''}" data-id="${t.id}">
-        <span class="t"><b>${t.locked ? `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>` : ''}${AD.esc(t.title)}</b><small>${fullDate(t.start)} - ${fullDate(t.end)} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(hits.get(t.id))}</small>` : sync.changedLine(t)}</span>${AD.ic('chevron-right')}</button>`).join('')
+        <span class="t"><b>${t.locked ? `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>` : ''}${AD.esc(t.title)}</b><small>${dateText(t.start, 'date')} - ${dateText(t.end, 'date')} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(hits.get(t.id))}</small>` : sync.changedLine(t)}</span>${AD.ic('chevron-right')}</button>`).join('')
       : term ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone()) : AD.isPhone() ? leerKeinBuch('leerNeuListe') : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', compact: true })}${term ? '' : recentlyDeleted.entryHtml()}</div>
     ${backup.tileHtml()}`);
   // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): ‚+‘ und Mehr aus den Befehlen in der Kapsel des Kopfes (Mehr links bündig)
@@ -1375,7 +1352,7 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
     dates: { box: warn, fields: [from.element, until.element], touched: false, text: () => {
       if (!from.value || !until.value) return 'Bitte Beginn und Ende der Reise wählen.';
       const other = overlappingTrip(from.value, until.value, trip?.id);
-      return other ? `Wähle einen Zeitraum, der sich nicht mit ‚${other.title}‘ (${fullDate(other.start)} - ${fullDate(other.end)}) überschneidet.` : '';
+      return other ? `Wähle einen Zeitraum, der sich nicht mit ‚${other.title}‘ (${dateText(other.start, 'date')} - ${dateText(other.end, 'date')}) überschneidet.` : '';
     } },
     transport: { box: d.querySelector('#transportWarn'), fields: [], touched: false,
       text: () => transport.size ? '' : 'Bitte mindestens ein Reisemittel wählen.' },
@@ -1490,7 +1467,7 @@ function openDayDialog(trip, iso, handle = null) {
   let dirty = () => false;
   const html = `
     <form method="dialog">
-      ${AD.dlgHead(AD.isPhone() ? `${WEEKDAYS[parseISO(iso).getUTCDay()]}, ${fullDate(iso)}` : longDayLabel(iso), { right: `<span class="grp">
+      ${AD.dlgHead(AD.isPhone() ? dateText(iso, 'weekday') + iso.slice(0, 4) : dateText(iso, 'full'), { right: `<span class="grp">
         <button type="button" data-nav="-1" ${isFirst ? 'disabled' : ''} aria-label="Vortag">${AD.ic('chevron-left')}</button>
         <button type="button" data-nav="1" ${idx >= days.length - 1 ? 'disabled' : ''} aria-label="Folgetag">${AD.ic('chevron-right')}</button></span>` })}
       <div class="dlg-body">
@@ -1639,7 +1616,7 @@ function openDayDialog(trip, iso, handle = null) {
     if (next) trip.days[iso] = next; else delete trip.days[iso];
     if (save()) {
       lastSnapshot = snapshot;
-      savedInfo.textContent = `Automatisch gespeichert um ${nowStamp().time}`;
+      savedInfo.textContent = `Automatisch gespeichert um ${dateText(Date.now(), 'time')}`;
     }
   };
 
@@ -1698,7 +1675,7 @@ function openFazitDialog(trip) {
     countMoods(lastSaved, value);
     lastSaved = value;
     trip.fazit = value;
-    if (save()) savedInfo.textContent = `Automatisch gespeichert um ${nowStamp().time}`;
+    if (save()) savedInfo.textContent = `Automatisch gespeichert um ${dateText(Date.now(), 'time')}`;
   };
   const restore = () => {
     countMoods(lastSaved, original);
@@ -1721,7 +1698,7 @@ function openFazitDialog(trip) {
 function outputName(trip, version) {
   const title = trip.title.replace(/[\\/:*?"<>|]/g, '-');
   const range = `${trip.start.replace(/-/g, '.')}-${trip.end.replace(/-/g, '.')}`;
-  return `Reiselogbuch ${title} ${range} V${pad(version, 3)}`.replace(/\s+/g, ' ').trim();
+  return `Reiselogbuch ${title} ${range} ${versionText(version)}`.replace(/\s+/g, ' ').trim();
 }
 
 // Alle Regeln gelten nur innerhalb von .rt, damit sie beim Drucken nicht in die App durchschlagen.
@@ -1826,13 +1803,13 @@ function quarterStays(trip) {
 }
 
 // Inhalt der Ausgabe: nur erfasste Tage, ohne Wetter-Platzhalter.
-function outputBody(trip, version, stamp) {
+function outputBody(trip, version) {
   const c = cols(trip);
   const rows = tripDays(trip).filter(iso => isRecorded(trip, iso)).map(iso => {
     const e = rawEntry(trip, iso);
     const q = quarterOf(trip, iso);
     return `<tr>
-      <td class="nw">${dayLabel(iso)}${e.weather ? `<br>${AD.esc(e.weather)}` : ''}</td>
+      <td class="nw">${dateText(iso, 'weekday')}${e.weather ? `<br>${AD.esc(e.weather)}` : ''}</td>
       <td>${linesHtml(programItems(e.program))}</td>
       ${c.mood ? `<td>${linesHtml(commentItems(e.comment))}</td>` : ''}
       ${c.km ? `<td class="num">${e.km != null ? fmtKm(e.km) : ''}</td>` : ''}
@@ -1846,7 +1823,7 @@ function outputBody(trip, version, stamp) {
     <h1>Reiselogbuch – ${AD.esc(trip.title)}</h1>
     <table class="meta">
       <tr><td><b>Reiseteilnehmer:</b></td><td>${AD.esc(trip.participants)}</td></tr>
-      <tr><td><b>Reisezeitraum:</b></td><td>${fullDate(trip.start)} - ${fullDate(trip.end)}</td></tr>
+      <tr><td><b>Reisezeitraum:</b></td><td>${dateText(trip.start, 'date')} - ${dateText(trip.end, 'date')}</td></tr>
       ${transport ? `<tr><td><b>Reisemittel:</b></td><td>${transportHtml(trip)}</td></tr>` : ''}
     </table>
     <table class="grid">
@@ -1864,7 +1841,7 @@ function outputBody(trip, version, stamp) {
         <thead><tr><th>Quartier</th><th>Zeitraum</th><th class="num">Nächte</th>${trip.priceOn ? '<th class="num">Preis</th>' : ''}</tr></thead>
         <tbody>${stays.map(s => `<tr>
           <td>${quarterHtml(s.q)}</td>
-          <td class="nw">${shortDate(s.firstNight)} - ${fullDate(addDays(s.lastNight, 1))}</td>
+          <td class="nw">${dateText(s.firstNight, 'dayMonth')} - ${dateText(addDays(s.lastNight, 1), 'date')}</td>
           <td class="num">${s.nights}</td>
           ${trip.priceOn ? `<td class="num">${s.price == null ? '' : AD.formatEuro(s.price)}</td>` : ''}
         </tr>`).join('')}</tbody>
@@ -1873,7 +1850,7 @@ function outputBody(trip, version, stamp) {
     <table class="stats">
       ${tripStats(trip).map(([k, v]) => `<tr><td><b>${k}:</b></td><td>${statHtml(v)}</td></tr>`).join('')}
     </table>
-    <p class="created">Ausgabe V${pad(version, 3)} erstellt am ${stamp.date} um ${stamp.time}</p>
+    <p class="created">Ausgabe ${versionText(version)} erstellt am ${dateText(Date.now(), 'dateTime')}</p>
   </div>`;
 }
 
@@ -1886,7 +1863,7 @@ const quicklook = AD.createQuicklook({ item: tripOutput, commands, orientation: 
 function tripOutput() {
   const trip = commands.context.trip; if (!trip) return null;
   const version = (trip.outputCounter || 0) + 1;
-  return { title: `Ausgabe V${pad(version, 3)}`, name: outputName(trip, version), html: outputBody(trip, version, nowStamp()), css: OUTPUT_CSS, trip, version };
+  return { title: `Ausgabe ${versionText(version)}`, name: outputName(trip, version), html: outputBody(trip, version), css: OUTPUT_CSS, trip, version };
 }
 // Seit 3.58.1 (P-120/F-3): die Vorschau nennt nur die Nummer der nächsten Ausgabe; gezählt wird erst, wenn sie übergeben ist – ein abgebrochenes oder
 // gescheitertes Teilen zählt nicht, PDF zählt, sobald das Drucken-Menü wirklich aufgeht (complete der Bean).
