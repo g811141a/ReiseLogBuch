@@ -15,9 +15,9 @@
 // Gesamtausgaben und Preis, alle Ansichten.
 // Seit 3.76.0 (AppDesign APD-149 Stufe 4, AD-Bean decimal): APD-149/S-75 Muster ‚0,0‘ im leeren Kilometerfeld; alle Eingaben prüft bean-katalog.
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.16.1/tests/pruefe.mjs';
-import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.16.1/tests/hig.mjs';
-import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.16.1/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.17.0/tests/pruefe.mjs';
+import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.17.0/tests/hig.mjs';
+import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.17.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-preis-km', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 // 24.–28.08.: Quartier A 3 Nächte (Preis 300), Quartier B 2 Nächte (Preis 200); 29.08. Quartier C ohne Preis; km an 3 Tagen, ein Tag nur km
 const days = {
@@ -57,8 +57,17 @@ const MONEY_CASES = [
   ['APD-142/T-44 von leer ‚,5‘', '', 0, [...',5'], '0,5', 0.5],
   ['APD-142/T-45 die 1 vor Nullen löschen, dann 5', '1.000,00', 1, ['Backspace', '5'], '5.000,00', 5000],
 ];
-const editMoney = async (p, sel, get) => {
-  for (const [name, text, at, keys, shown, saved] of MONEY_CASES) {
+// APD-142/T-46 bis T-50 (seit 3.73.1, RLB-139): Gegangene Kilometer unter 1 und Ändern vorn bzw. in der Mitte
+const KM_CASES = [
+  ['APD-142/T-46 ‚0,8‘', '', 0, [...'0,8'], '0,8', 0.8],
+  ['APD-142/T-47 ‚,5‘', '', 0, [...',5'], '0,5', 0.5],
+  ['APD-142/T-48 dritte Ziffer vor die 1', '12,5', 0, ['3'], '12,5', 12.5],
+  ['APD-142/T-49 dritte Ziffer hinter die 2', '12,5', 2, ['3'], '12,5', 12.5],
+  ['APD-142/T-50 die 6 löschen, dann 7', '6,5', 1, ['Backspace', '7'], '7,5', 7.5],
+];
+const fieldNumber = sel => `(() => { const f = document.querySelector('${sel}'); f.blur(); return Number(f.value.replace(/\\./g, '').replace(',', '.')); })()`;
+const editMoney = async (p, sel, get, cases = MONEY_CASES) => {
+  for (const [name, text, at, keys, shown, saved] of cases) {
     await p.locator(sel).scrollIntoViewIfNeeded(); await p.evaluate(() => document.activeElement?.blur());
     await p.evaluate(([s, v]) => { const f = document.querySelector(s); f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); }, [sel, text]);
     await p.focus(sel);
@@ -216,7 +225,13 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.locator('#fKmDay').focus(); await p.waitForTimeout(150);
   await p.click('#fKmDay + .ad-field-clear'); await p.waitForTimeout(150);
   t.ist('APD-93/L-5 ⓧ leert, Fokus bleibt', [await p.inputValue('#fKmDay'), await p.evaluate(() => document.activeElement?.id)], ['', 'fKmDay'], 'R-5.6');
-  await p.locator('#fKmDay').pressSequentially('12', { delay: 10 });
+  await editMoney(p, '#fKmDay', fieldNumber('#fKmDay'), KM_CASES);
+  // APD-142/T-46 auch gespeichert: Häkchen, Wert der Reise lesen, Tag wieder öffnen
+  await p.locator('#fKmDay').fill(''); await p.locator('#fKmDay').pressSequentially('0,8', { delay: 10 });
+  await p.click('#dlgOk'); await p.waitForTimeout(400);
+  t.ist('APD-142/T-46 ‚0,8‘ gespeichert', await p.evaluate(() => db.trips.find(x => x.id === 'a').days['2026-08-24'].km), 0.8, 'R-5.1');
+  await tag(p, '2026-08-24');
+  await p.locator('#fKmDay').fill(''); await p.locator('#fKmDay').pressSequentially('12', { delay: 10 });
   // Q-1: Preis unter ‚Ort‘, € rechts daneben, rechtsbündig, beim Tippen ‚1.240‘, beim Verlassen ‚1.240,00‘
   await p.locator('#fPrice').scrollIntoViewIfNeeded();
   const pr = await p.evaluate(() => { const f = document.getElementById('fPrice'), o = document.getElementById('fPlace').getBoundingClientRect(), r = f.getBoundingClientRect(), e = f.nextElementSibling.getBoundingClientRect();
