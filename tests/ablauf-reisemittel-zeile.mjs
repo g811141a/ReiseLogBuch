@@ -13,7 +13,7 @@ import { checkKapsel, checkIconText } from '../../AppDesign/fassung/5.19.0/tests
 const t = pruefung('ablauf-reisemittel-zeile', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
 const days = {}; for (let i = 0; i < 6; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' };
-const ALLE = ['pkw', 'zug', 'rad', 'flug', 'leihwagen', 'schiff', 'wohnmobil', 'fuss'];
+const ALLE = ['pkw', 'zug', 'rad', 'flug', 'leihwagen', 'schiff', 'bus', 'wohnmobil', 'fuss'];
 const reise = transport => [{ id: 'a', title: 'Australien', participants: 'G & A', start: iso(0), end: iso(5), transport, foodColumn: true, moodColumn: true, days }];
 // Die Zeile ‚Reisemittel‘: die Rollfläche darin (dd selbst oder ein Kind, das seitlich überläuft) mit Verlauf und Pfeilen daneben
 const zeile = p => p.evaluate(() => {
@@ -28,6 +28,47 @@ const zeile = p => p.evaluate(() => {
     sl: Math.round(roll.scrollLeft), max: Math.round(roll.scrollWidth - roll.clientWidth),
     sel: roll.id ? `#${roll.id}` : null };
 });
+// RLB-140 (seit 3.77.0): Reisemittel ‚🚌 Bus‘ zwischen Schiff und Wohnmobil – Ablauf des Nutzers: ein altes Reiselogbuch ohne Bus einstellen, Bus wählen, sichern,
+// neu starten; Reihenfolge im Fenster, im Kopf und in der Ausgabe. Ein altes Reiselogbuch bleibt beim Sichern ohne Wahl unverändert (RLB-140/T-4).
+const NAMEN = ['🚗 PKW', '🚆 Zug', '🚲 Fahrrad', '✈️ Flugzeug', '🚙 Leihwagen', '🚢 Schiff', '🚌 Bus', '🚐 Wohnmobil', '🚶 Fuß'];
+async function checkBus(b, ansicht, theme) {
+  const p = await t.seite(b, ansicht, { theme });
+  t.ort = `${t.ort} · RLB-140 Bus`;
+  const gespeichert = () => p.evaluate(() => JSON.parse(localStorage.getItem('reiselogbuch.v1')).trips[0].transport);
+  const kopf = () => p.evaluate(() => [...document.querySelectorAll('#app .meta.trip dt')].find(d => d.textContent.startsWith('Reisemittel'))?.nextElementSibling.textContent.replace(/\s+/g, ' ').trim());
+  const oeffnen = async () => { if (await p.locator('#side.page').isVisible()) { await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await p.waitForTimeout(600); await navFertig(p); } };
+  const einstellen = async () => { await p.click('#mainMore'); await p.locator('.menu .mi', { hasText: 'Reiselogbuch einstellen' }).click(); await p.waitForSelector('#dlg[open] #transport'); await p.waitForTimeout(500); };
+  const sichern = async () => { await p.click('#dlgOk'); await p.waitForTimeout(700); };
+  await p.clock.setFixedTime(new Date('2026-09-02T10:00:00'));
+  await p.goto(new URL('../index.html', import.meta.url).href);
+  await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), reise(['schiff', 'wohnmobil']));
+  await p.reload(); await p.waitForTimeout(400); await oeffnen();
+  await t.schritt(p, 'RLB-140/T-1 Reiselogbuch einstellen', async () => {
+    await einstellen();
+    t.ist('RLB-140/T-1 Reisemittel im Fenster', await p.locator('#transport button').evaluateAll(l => l.map(x => x.textContent.trim())), NAMEN, 'R-5.4');
+  });
+  await t.schritt(p, 'RLB-140/T-4 Titel ändern, ohne Bus sichern', async () => {
+    await p.fill('#fTitle', 'Australien 2'); await sichern();
+    t.ist('RLB-140/T-4 altes Reiselogbuch unverändert', await gespeichert(), ['schiff', 'wohnmobil'], 'R-9.1');
+  });
+  const bus = p.locator('#transport button[data-t="bus"]');
+  await t.schritt(p, 'RLB-140/T-2 Bus wählen und sichern', async () => {
+    await einstellen();
+    if (!t.wahr('RLB-140/T-2: ‚🚌 Bus‘ fehlt im Fenster ‚Reiselogbuch einstellen‘', await bus.count() === 1, 'R-5.4')) return;
+    await bus.click();
+    t.ist('RLB-140/T-2 Bus gewählt', await bus.getAttribute('aria-pressed'), 'true', 'R-5.4');
+    await sichern();
+    t.ist('RLB-140/T-2 gespeichert', await gespeichert(), ['schiff', 'bus', 'wohnmobil'], 'R-9.1');
+    t.ist('RLB-140/T-2 Kopf des Reiselogbuchs', await kopf(), '🚢 Schiff, 🚌 Bus, 🚐 Wohnmobil', 'R-10.5');
+  });
+  await t.schritt(p, 'RLB-140/T-3 neu starten, Vorschau', async () => {
+    await p.reload(); await p.waitForTimeout(500); await oeffnen();
+    t.ist('RLB-140/T-3 Kopf nach dem Neustart', await kopf(), '🚢 Schiff, 🚌 Bus, 🚐 Wohnmobil', 'R-10.5');
+    await p.evaluate(() => quicklook.preview()); await p.waitForTimeout(600);
+    t.ist('RLB-140/T-3 Ausgabe', await p.evaluate(() => [...document.querySelectorAll('.rt td')].find(d => d.textContent.trim() === 'Reisemittel:')?.nextElementSibling.textContent.replace(/\s+/g, ' ').trim()), '🚢 Schiff, 🚌 Bus, 🚐 Wohnmobil', 'R-10.5');
+  });
+  await p.close();
+}
 const b = await t.browser();
 for (const [ansicht, theme, ruhig, transport, soll, gross] of [
   ['iPhone hoch', 'light', false, ALLE, 'wischt'],              // W1–W4, W6: der Ablauf des Nutzers
@@ -80,4 +121,5 @@ for (const [ansicht, theme, ruhig, transport, soll, gross] of [
   });
   await p.close();
 }
+for (const [ansicht, theme] of [['iPhone hoch', 'light'], ['iPhone quer', 'dark'], ['iPad quer', 'light'], ['iPad hoch', 'dark']]) await checkBus(b, ansicht, theme);
 await t.ende(b);
