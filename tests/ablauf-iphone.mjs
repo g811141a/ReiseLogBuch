@@ -180,7 +180,7 @@ await p.close();
   const stand = () => p.evaluate(() => [AD.isPhone(), AD.splitview.topColumn, !side.hidden, document.querySelector('.ad-navigationbar-title')?.textContent.trim()]);
   const oben = () => p.evaluate(() => { const k = document.querySelector('#bar').getBoundingClientRect().bottom + (document.querySelector('table.days thead')?.offsetHeight || 0);
     return [...document.querySelectorAll('#app [data-day]')].find(e => e.getBoundingClientRect().bottom > k + 4)?.dataset.day; });
-  await p.evaluate(() => { const e = document.querySelector('#app [data-day="2027-05-08"]'); AD.openAt(e); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { const e = document.querySelector('#app [data-day="2027-05-08"]'); AD.scrollview.open(e); }); await p.waitForTimeout(300);
   const tag = await oben();
   t.ist('APD-149/S-65 breit: beide Spalten', await stand(), [false, 'secondary', true, 'Toskana'], 'R-8.1');
   await t.schritt(p, 'APD-149/S-65 Fenster 690 px', async () => { await p.setViewportSize({ width: 690, height: 820 }); await p.waitForTimeout(600); await navFertig(p); });
