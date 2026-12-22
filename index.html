@@ -869,16 +869,23 @@ function bindTripEnd(trip) {
   bindMoney(app.querySelector('#kosten'), () => trip.kosten, v => { trip.kosten = v; save(); });
 }
 // Betragsfeld (R-5.1; Gesamtausgaben, seit 3.41.0 auch der Preis des Quartiers): Tausenderpunkt beim Tippen, Komma für Cent (höchstens
-// zwei Stellen); beim Verlassen wird ",00" ergänzt.
+// zwei Stellen); beim Verlassen wird ",00" ergänzt. Seit 3.73.1 (AppDesign APD-142/T-41 bis T-45) bleibt der Cursor beim Neusetzen der Punkte
+// an seiner Ziffer – vorher sprang er ans Ende, und die nächste Ziffer ging hinter den Cent verloren. Führende Nullen fallen nur vor dem Cursor weg:
+// bei ‚1.000,00‘ die 1 durch 5 ersetzen ergibt 5.000,00.
 function bindMoney(inp, get, set) {
   inp.oninput = () => {
+    const before = inp.value.slice(0, inp.selectionStart ?? inp.value.length).replace(/[^\d,]/g, '').length;   // Ziffern und Komma vor dem Cursor
     const raw = inp.value.replace(/[^\d,]/g, '');
     const [i, ...rest] = raw.split(',');
-    const int = i.replace(/^0+(?=\d)/, '').slice(0, 9);
+    const zeros = Math.min(before, i.length - i.replace(/^0+(?=\d)/, '').length);
+    const int = i.slice(zeros, zeros + 9);
     const dec = rest.join('').slice(0, 2);
     const hasComma = raw.includes(',');
     set(int || dec ? Number(`${int || 0}.${dec || 0}`) : null);
-    inp.value = int || hasComma ? `${int ? AD.thousands(int) : '0'}${hasComma ? ',' + dec : ''}` : '';
+    inp.value = int || hasComma ? `${int ? int.replace(/\B(?=(\d{3})+$)/g, '.') : '0'}${hasComma ? ',' + dec : ''}` : '';
+    let pos = 0;
+    for (let left = before - zeros + (int ? 0 : 1); left > 0 && pos < inp.value.length; pos++) if (inp.value[pos] !== '.') left--;
+    if (document.activeElement === inp) inp.setSelectionRange(pos, pos);
     fitMoney(inp);
   };
   inp.onblur = () => { inp.value = get() == null ? '' : AD.money(get()); fitMoney(inp); };
