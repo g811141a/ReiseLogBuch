@@ -166,7 +166,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
     t.ist('RLB-111/H-4 Kachel: Klammer nur am Tag des Eintrags', await p.evaluate(() => ['2026-08-24', '2026-08-25'].map(d => [...document.querySelectorAll(`#pdays [data-day="${d}"] .kv .v`)].pop().textContent.replace(/\s+/g, ' ').includes('(300,00 €)'))), [true, false]);
     t.ist('RLB-109/Q-3 Quartierliste (iPhone): Preis hinter den Nächten', await p.locator('.ilist .irow small').allTextContents(), [/3 Nächte · 300,00 €$/, /2 Nächte · 200,00 €$/, /1 Nacht$/]);
     // RLB-134/T-1 bis T-4 (seit 3.78.0, AppDesign 5.21.0): die Liste ist so breit wie ihre breiteste Zeile (Text endet 16 px vor dem Rand), höchstens so breit wie der Inhalt; Linien links und
-    // rechts 16 px eingerückt; ein langer Name bricht um; auch in großer Schrift. Gegenprobe (T-5): ganze Breite und Linie bis zum Rand (wie bis 3.77.0) werden gemeldet
+    // rechts 16 px eingerückt; ein langer Name bricht um; auch in großer Schrift. Gegenprobe (RLB-134/T-5): ganze Breite und Linie bis zum Rand (wie bis 3.77.0) werden gemeldet
     const stayList = () => { const l = document.querySelector('#app .ilist'), r = l.getBoundingClientRect(), h = l.previousElementSibling.getBoundingClientRect(), out = [], g = document.createRange(), rows = [...l.querySelectorAll('.irow')];
       const rechts = rows.map(z => { const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); let m = 0; for (let n; (n = w.nextNode());) if (n.data.trim()) { g.selectNodeContents(n); for (const c of g.getClientRects()) if (c.width) m = Math.max(m, c.right); } return m; });
       const luft = r.right - Math.max(...rechts), voll = Math.abs(r.width - h.width) <= 1;
