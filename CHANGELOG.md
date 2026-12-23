@@ -100,11 +100,13 @@ zuerst die App ganz schließen und neu öffnen. Vorher ein Reiselogbuch ‚Test�
 3. Erwartet: ‚4.850,00‘ steht ganz in der Seite, nichts ragt über den Rand. Danach die Schriftgröße zurückstellen. Automatisch geprüft in `bean-katalog`.
 
 **P-148/9 – Feld leeren beim ersten Tippen**
-1. Am iPhone im Hochformat, hell, einen Tag öffnen und bei ‚Verlauf‘ in ein Feld mit Text tippen.
-2. Sofort, noch während die Tastatur aufgeht, rechts im Feld einmal auf das ⓧ tippen.
-3. Erwartet: Das Feld ist gleich leer, kein Menü erscheint, und an derselben Stelle steht ein Pfeil.
-4. Auf den Pfeil tippen. Erwartet: Der Text steht wieder da.
-5. Kurz warten und das ⓧ noch einmal antippen. Erwartet: wie in Schritt 3. Automatisch geprüft in `regeln-ablauf`.
+1. Tastatur geschlossen: Am iPhone im Hochformat, hell, einen Tag öffnen und bei ‚Verlauf‘ in das Feld mit Text tippen. Sofort, noch während die Tastatur aufgeht, rechts im Feld einmal auf
+   das ⓧ tippen.
+2. Erwartet: Das Feld ist gleich leer, und an derselben Stelle steht ein Pfeil. Erscheint ein Menü zum Kopieren oder Löschen? Erwartet: nein.
+3. Auf den Pfeil tippen. Erwartet: Der Text steht wieder da, die Tastatur bleibt offen.
+4. Tastatur offen: Etwa 3 Sekunden warten und einmal auf das ⓧ tippen.
+5. Erwartet: wie in Schritt 2. Erscheint jetzt ein Menü zum Kopieren oder Löschen? Erwartet: nein.
+6. Mit drei Fingern nach links wischen. Erwartet: Der Text steht wieder da. Automatisch geprüft in `regeln-ablauf`, außer dem Menü und den drei Fingern.
 
 ## 3.75.0 – 22.12.2026
 
