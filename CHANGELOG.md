@@ -27,8 +27,6 @@ AppDesign 0063, im Chat):
 - **Prüfgrößen wie am Gerät:** iPad 1194 × 802 und 834 × 1162, iPhone 402 × 812 und 874 × 402.
 - **Gegenproben `PRUEF_V` greifen wieder (RLB-135):** `ablauf-feld-rollen`, `ablauf-feld-cursor` und `regeln-ablauf` setzen das alte Verhalten in jeder Fassung ein und melden, wenn eine Stelle fehlt.
 - **Drehen mit vielen Einträgen bei großer Schrift (AppDesign APD-136/Y-46):** `ablauf-drehen-luecke` prüft 30 Tage in Text xxxl und ax5 am iPad und iPhone: oberster Tag bleibt oben, Ende bleibt Ende.
-- **Drehen bei großer Schrift (AppDesign APD-192):** Am iPad konnte bei Schriftgröße 23 nach dem Drehen ein anderer Tag oben stehen. Jetzt bleibt der oberste Tag oben. Prüfung
-  `ablauf-drehen-luecke` APD-192/T-1 und APD-192/T-2. Am Gerät nicht gemessen.
 - **Fassung 5.20.0 → 5.21.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.21.0/`, `AD_NEEDED` = 5.21.0.
 
 Testfälle P-150 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
@@ -73,6 +71,9 @@ Neues Reisemittel ‚🚌 Bus‘ und ein behobener Fehler im Teilen-Menü (beide
 - **Infotext im Menü mit Abstand (AppDesign APD-190):** Im Teilen-Menü klebte der graue Text unter ‚PDF (mit iOS 27 zurzeit nicht möglich)‘ an der zweiten Zeile. Jetzt steht er mit Abstand darunter.
 - **Rollen und Drehen aus der AD-Bean `scrollview`:** auch die Kapsel ‚Nach oben / Ans Ende‘, ohne sichtbare Änderung. Markup und Code der Kapsel und `isAx()` sind aus `index.html` weg. Prüfung `ablauf-leer`
   APD-136/Y-37.
+- **Drehen bei großer Schrift (selbst gefunden, AppDesign APD-192, R-8.1):** Am iPad konnte bei Schriftgröße 23 nach dem Drehen ein anderer Tag oben stehen, seit 3.56.0 (AppDesign 4.59.0).
+  Ursache: Der Aufbau schaltete um, bevor die App vom Drehen wusste, und sie merkte sich den falschen Tag. Jetzt bleibt der oberste Tag oben. Prüfung `ablauf-drehen-luecke` APD-192/T-1 und
+  APD-192/T-2 (ohne die Behebung rot). Gefunden in der Prüfumgebung unter Last, am Gerät nicht gemessen.
 - **Fassung 5.19.0 → 5.20.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.20.0/`, `AD_NEEDED` = 5.20.0.
 
 Testfälle P-149 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
@@ -124,6 +125,12 @@ Für /4 bis /7 ein langes Reiselogbuch nehmen (mindestens 14 Tage mit Einträgen
 1. Am iPhone im Hochformat, hell, die Startliste zeigen und den Flugmodus einschalten.
 2. Erwartet: Unten erscheint kurz ‚Du bist offline‘, danach steht unten grau ‚Offline – alles bleibt auf diesem Gerät‘.
 3. Den Flugmodus ausschalten. Erwartet: ‚Wieder online‘ erscheint, die graue Zeile ist weg. Automatisch geprüft in `bean-katalog` und `offline-regeln`.
+
+**P-149/9 – Drehen bei großer Schrift**
+1. Am iPad in den Einstellungen unter ‚Anzeige & Helligkeit‘ › ‚Textgröße‘ den Regler ganz nach rechts schieben, die App ganz schließen und neu öffnen.
+2. Das iPad im Hochformat halten, hell, mit eingeblendeter Seitenleiste das lange Reiselogbuch öffnen, in die Mitte rollen und den obersten Tag merken.
+3. Ins Querformat drehen. Erwartet: Derselbe Tag steht oben.
+4. Zurück ins Hochformat drehen. Erwartet: Derselbe Tag steht oben. Danach die Textgröße zurückstellen. Automatisch geprüft in `ablauf-drehen-luecke`.
 
 ## 3.76.0 – 22.12.2026
 

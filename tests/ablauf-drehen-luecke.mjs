@@ -69,7 +69,7 @@ const b = await t.browser();
   t.ist('APD-133/B-2 danach ohne Lücke nach quer: oberster Tag bleibt', [l.tabelle, l.oben], [true, vor], 'R-8.1');
   await p.close();
 }
-{ // APD-192 (seit 3.78.0, Wackler hig Text 23 in WebKit): bei Text 23 schaltet die neue Breite den Aufbau um (ts-um, ResizeObserver → keepPlace), bevor resize
+{ // APD-192 (seit 3.77.0, Wackler hig Text 23 in WebKit): bei Text 23 schaltet die neue Breite den Aufbau um (ts-um, ResizeObserver → keepPlace), bevor resize
   // ankommt – oben bleibt der gemerkte Tag, nicht der, der in der schon gedrehten Seite gerade oben liegt. APD-192/T-1 hoch → quer, APD-192/T-2 zurück
   const p = await t.seite(b, 'iPad hoch', { theme: 'dark' }); t.ort = 'iPad hoch dunkel, Text 23';
   await start(p); await textGroesseSetzen(p, 'xxxl'); await p.waitForTimeout(500);
