@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 22.12.2026** · Aktuelle Version: Reiselogbuch 3.76.0 · AppDesign 5.19.0
+**Stand 23.12.2026** · Aktuelle Version: Reiselogbuch 3.76.1 · AppDesign 5.19.1
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -18,6 +18,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| P-154 | 1 | **Usertest Reiselogbuch 3.76.1 / AppDesign 5.19.1** – P-154/0 ‚Version prüfen‘ (App 3.76.1, AppDesign 5.19.1) auf iPad und iPhone, P-154/1 ‚Preis mit Punkt‘ (iPhone), P-154/2 ‚ⓧ und Pfeil in Preis und Kilometer‘ (iPhone), P-154/3 ‚Verlauf leeren und zurückholen‘ (iPhone), P-154/4 ‚Leeren und Vorschlag antippen‘ (iPhone), P-154/5 ‚Andere Felder am iPad‘, P-154/6 ‚Kilometer‘ (iPhone), P-154/7 ‚Smiley-Leiste‘ (iPhone), P-154/8 ‚Hinweis ‚gelöscht‘‘ (iPhone), P-154/9 ‚Sehr große Schrift‘ (iPhone); die iPhone-Punkte aus P-148 noch einmal, weil das iPhone dort noch mit 3.75.0 lief; Schritte im CHANGELOG 3.76.1 | prüfen |
 | P-148 | 1 | **Usertest Reiselogbuch 3.76.0 / AppDesign 5.19.0** – P-148/0 ‚Version prüfen‘ (App 3.76.0, AppDesign 5.19.0) auf iPad und iPhone, P-148/1 ‚Punkt gilt als Komma‘ (iPhone), P-148/2 ‚Kilometer‘ (iPhone), P-148/3 ‚Datum einstellen‘ (iPad), P-148/4 ‚Leeren und Vorschlag antippen‘ (iPhone), P-148/5 ‚Smiley-Leiste‘ (iPhone), P-148/6 ‚Hinweis ‚gesperrt‘‘ (iPad), P-148/7 ‚Hinweis ‚gelöscht‘‘ (iPhone), P-148/8 ‚Sehr große Schrift‘ (iPhone), P-148/9 ‚Feld leeren beim ersten Tippen‘ (iPhone), P-148/10 ‚Gesperrtes Reiselogbuch drehen‘ (iPad), P-148/11 ‚Offenes Reiselogbuch drehen‘ (iPad); Schritte im CHANGELOG 3.76.0 | prüfen |
 | P-147 | 1 | **Usertest Reiselogbuch 3.75.0 / AppDesign 5.18.0** – P-147/0 ‚Version prüfen‘ (App 3.75.0, AppDesign 5.18.0) auf iPad und iPhone, P-147/1 ‚Zurückwischen am iPhone‘, P-147/2 ‚Zurück vom linken Rand der Vorschau‘ (iPhone, AppDesign APD-155), P-147/3 ‚Seitenleiste bleibt gleich breit‘ (iPad, AppDesign APD-156), P-147/4 ‚Seitenleiste hereinholen‘ (iPad), P-147/5 ‚Drehen‘ (iPad), P-147/6 ‚Feld leeren und zurückholen‘ (iPhone), P-147/7 ‚Vorschau am iPad hoch‘; Schritte im CHANGELOG 3.75.0 | prüfen |
 
