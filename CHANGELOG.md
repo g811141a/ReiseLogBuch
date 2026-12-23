@@ -30,6 +30,10 @@ AppDesign `arbeit/0061 Entscheidungen Vorarbeit.md`; gebaut in den Sitzungen App
 - **Hinweis über einem gelöschten Reiselogbuch wie ‚gesperrt‘:** Das Symbol ist 26 statt 20 px groß, ‚Wiederherstellen‘ steht am
   iPhone und am iPad hoch neben der Seitenleiste bündig unter dem Text.
 
+Rückmeldung aus dem Usertest P-147, behoben:
+
+- **ⓧ im Textfeld (P-147/6, AppDesign APD-124):** Einmal tippen leert das Feld, auch während die Tastatur noch aufgeht. Prüfung `regeln-ablauf` APD-124/B-12 bis APD-124/B-14.
+
 Selbst gefundene Fehler, behoben:
 
 - **Rückgängig nach dem ⓧ:** Hast du ‚Verlauf‘ oder ‚Wie war was?‘ mit dem ⓧ geleert und dann einen Vorschlag oder Smiley angetippt, blieb ‚Rückgängig‘ stehen, und ein Tipp darauf löschte den Vorschlag.
@@ -94,6 +98,13 @@ zuerst die App ganz schließen und neu öffnen. Vorher ein Reiselogbuch ‚Test�
 1. Am iPhone in den Einstellungen unter Bedienungshilfen › Anzeige & Textgröße › Größerer Text den Regler ganz nach rechts schieben, die App ganz schließen und neu öffnen.
 2. ‚Test‘ öffnen und bei ‚Gesamtausgaben‘ ‚4850‘ eingeben, dann neben das Feld tippen.
 3. Erwartet: ‚4.850,00‘ steht ganz in der Seite, nichts ragt über den Rand. Danach die Schriftgröße zurückstellen. Automatisch geprüft in `bean-katalog`.
+
+**P-148/9 – Feld leeren beim ersten Tippen**
+1. Am iPhone im Hochformat, hell, einen Tag öffnen und bei ‚Verlauf‘ in ein Feld mit Text tippen.
+2. Sofort, noch während die Tastatur aufgeht, rechts im Feld einmal auf das ⓧ tippen.
+3. Erwartet: Das Feld ist gleich leer, kein Menü erscheint, und an derselben Stelle steht ein Pfeil.
+4. Auf den Pfeil tippen. Erwartet: Der Text steht wieder da.
+5. Kurz warten und das ⓧ noch einmal antippen. Erwartet: wie in Schritt 3. Automatisch geprüft in `regeln-ablauf`.
 
 ## 3.75.0 – 22.12.2026
 
