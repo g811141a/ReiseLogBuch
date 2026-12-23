@@ -9,8 +9,8 @@
 // erstellen‘ (RLB-126/J-9); gesperrt bleibt unlöschbar. Grundregeln nach jedem Schritt.
 // Gegenprobe RLB-125/T-10: PRUEF_GEGENPROBE=sperre zeigt gesperrt die Tabelle – RLB-125/T-2 muss rot werden. Aufruf im Repo-Ordner: node tests/ablauf-sperre.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.19.0/tests/hig.mjs';
 const t = pruefung('ablauf-sperre', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const GP = process.env.PRUEF_GEGENPROBE === 'sperre';
@@ -34,7 +34,7 @@ const lade = async (p, { lastBackup = JETZT.getTime() } = {}) => {
   }, GP);
 };
 const zustand = p => p.evaluate(() => ({ vorschau: !!document.querySelector('#app .lockpage .rt'), tabelle: !!document.querySelector('#app table.days, #app #pdays'),
-  fenster: AD.dlg.open, mehr: !!document.querySelector('#app #mainMore'), hinweis: document.querySelector('#app .lockinfo .li-t')?.textContent || '' }));
+  fenster: AD.dlg.open, mehr: !!document.querySelector('#app #mainMore'), hinweis: document.querySelector('#app #lockNotice .ad-notice-text')?.textContent || '' }));
 const nurVorschau = (z, was) => {
   t.ist(`RLB-125/T-2 ${was}: nur die Vorschau-Seite (keine Tabelle, keine Kästen, kein Fenster)`, [z.vorschau, z.tabelle, z.fenster], [true, false, false], 'R-1.1');
   t.ist(`RLB-125/T-2 ${was}: Hinweis`, z.hinweis, 'Dieses Reiselogbuch ist gesperrt.Es lässt sich lesen und ausgeben, aber nicht ändern oder löschen.', 'R-10.1');
@@ -79,7 +79,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad quer', 'dark'], [
     nurVorschau(await zustand(p), 'nach PDF');
     // RLB-125/T-11 iPhone hoch (und quer): Hinweis ganz im Bildschirm, ‚Entsperren‘ unter dem Text; Vorschau 960 px, seitlich wischen nur in der Seite
     if (phone) {
-      const m = await p.evaluate(() => { const i = document.querySelector('.lockinfo').getBoundingClientRect(), tx = document.querySelector('.lockinfo .li-t').getBoundingClientRect(),
+      const m = await p.evaluate(() => { const i = document.querySelector('#lockNotice .ad-notice-content').getBoundingClientRect(), tx = document.querySelector('#lockNotice .ad-notice-text').getBoundingClientRect(),
         bt = document.querySelector('#lockUnlock').getBoundingClientRect(), pg = document.querySelector('.lockpage'), rt = pg.querySelector('.rt');
         return { drin: i.left >= 0 && i.right <= innerWidth + 0.5, unter: bt.top >= tx.bottom - 1 && bt.right <= i.right + 0.5, breite: Math.round(rt.getBoundingClientRect().width),
           seite: pg.scrollWidth > pg.clientWidth, app: document.scrollingElement.scrollWidth <= innerWidth + 1 }; });

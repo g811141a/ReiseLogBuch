@@ -26,8 +26,8 @@
 // P-124/F-2 (seit 3.58.5) nach jeder Ausgabe – direkt, aus der Vorschau, gesperrte Seite, Neuaufbau bei offenem Teilen-Menü – ist nichts mehr getönt (R-3.3) · iPad quer, iPhone hoch.
 // Grundregeln nach jedem Schritt. Aufruf im Repo-Ordner: node tests/ablauf-p120.mjs (PRUEF_TEIL=F-1 … nur ein Teil)
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.18.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.18.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.19.0/tests/hig.mjs';
 const t = pruefung('ablauf-p120', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const TEIL = process.env.PRUEF_TEIL || '';
@@ -93,7 +93,7 @@ if (teil('F-1')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     t.ist('P-120/F-1 Seitenleiste bzw. Startliste: kein Text außerhalb von Eingabefeldern wählbar', await waehlbar(p), [], 'R-1.15');
     // c) gesperrtes Reiselogbuch: Hinweis nicht wählbar, die Vorschau (Lesetext) bleibt wählbar
     await t.schritt(p, 'P-120/F-1 gesperrtes Reiselogbuch öffnen', () => oeffne(p, 'a'));
-    await t.schritt(p, 'P-120/F-1 Doppeltippen auf den Hinweis ‚gesperrt‘', async () => { await leeren(p); await p.dblclick('#app .lockinfo .li-t b'); await p.waitForTimeout(300); });
+    await t.schritt(p, 'P-120/F-1 Doppeltippen auf den Hinweis ‚gesperrt‘', async () => { await leeren(p); await p.dblclick('#app #lockNotice .ad-notice-text b'); await p.waitForTimeout(300); });
     t.ist('P-120/F-1 Hinweis ‚gesperrt‘ wird nicht markiert', await auswahl(p), '', 'R-1.15');
     t.ist('P-120/F-1 gesperrtes Reiselogbuch: kein Text außerhalb von Eingabefeldern und Vorschau wählbar', await waehlbar(p), [], 'R-1.15');
     // d) offenes Reiselogbuch und Fenster ‚Tag‘: Felder bleiben wählbar
@@ -229,7 +229,7 @@ if (teil('F-4')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   try {
     await lade(p, { lastTrip: 'a' });
     if (await p.evaluate(() => AD.isPhone())) await t.schritt(p, 'P-120/F-4 ‚Australien‘ öffnen', () => oeffne(p, 'a'));
-    const hinweis = () => p.evaluate(() => { const i = document.querySelector('#app .lockinfo'), bar = document.querySelector('#app #bar').getBoundingClientRect(), ro = document.querySelector('#app #rolle');
+    const hinweis = () => p.evaluate(() => { const i = document.querySelector('#app #lockNotice'), bar = document.querySelector('#app #bar').getBoundingClientRect(), ro = document.querySelector('#app #rolle');
       if (!i) return { da: false }; const r = i.getBoundingClientRect(), o = ro.getBoundingClientRect();
       return { da: true, sichtbar: r.top >= bar.bottom - 1 && r.bottom <= Math.min(innerHeight, o.bottom) + 1 && r.height > 0, gerollt: ro.scrollTop,
         x: !!i.querySelector('button[aria-label="Hinweis ausblenden"]') }; });
@@ -238,13 +238,13 @@ if (teil('F-4')) for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     t.ist('P-120/F-4 nach dem Rollen steht der Hinweis weiter unter der Kopfzeile (Seite gerollt)', [h.da, h.sichtbar, h.gerollt > 100], [true, true, true], 'R-2.1');
     t.ist('P-120/F-4 der Hinweis hat x ‚Hinweis ausblenden‘', h.x, true, 'R-1.8');
     if (!h.x) throw new Error('ohne x – Rest von F-4 entfällt');
-    await t.schritt(p, 'P-120/F-4 x ‚Hinweis ausblenden‘', async () => { await p.click('#app .lockinfo button[aria-label="Hinweis ausblenden"]'); await p.waitForTimeout(500); });
-    t.ist('P-120/F-4 nach x ist der Hinweis weg, die Vorschau bleibt', await p.evaluate(() => [!!document.querySelector('#app .lockinfo'), !!document.querySelector('#app .lockpage .rt')]), [false, true], 'R-1.1');
+    await t.schritt(p, 'P-120/F-4 x ‚Hinweis ausblenden‘', async () => { await p.click('#app #lockNotice button[aria-label="Hinweis ausblenden"]'); await p.waitForTimeout(500); });
+    t.ist('P-120/F-4 nach x ist der Hinweis weg, die Vorschau bleibt', await p.evaluate(() => [!!document.querySelector('#app #lockNotice'), !!document.querySelector('#app .lockpage .rt')]), [false, true], 'R-1.1');
     await t.schritt(p, 'P-120/F-4 drehen bzw. Neuaufbau', async () => { await p.evaluate(() => render()); await p.waitForTimeout(300); });
-    t.ist('P-120/F-4 nach einem Neuaufbau bleibt der Hinweis weg', await p.evaluate(() => !!document.querySelector('#app .lockinfo')), false, 'R-1.1');
+    t.ist('P-120/F-4 nach einem Neuaufbau bleibt der Hinweis weg', await p.evaluate(() => !!document.querySelector('#app #lockNotice')), false, 'R-1.1');
     await t.schritt(p, 'P-120/F-4 ‚Toskana‘ öffnen und wieder ‚Australien‘', async () => { await oeffne(p, 'b'); await oeffne(p, 'a'); });
     t.ist('P-120/F-4 beim nächsten Öffnen ist der Hinweis wieder da', (await hinweis()).da, true, 'R-1.1');
-    await t.schritt(p, 'P-120/F-4 x, dann Neustart', async () => { await p.click('#app .lockinfo button[aria-label="Hinweis ausblenden"]'); await p.waitForTimeout(300); await p.reload(); await p.waitForTimeout(500); await navFertig(p);
+    await t.schritt(p, 'P-120/F-4 x, dann Neustart', async () => { await p.click('#app #lockNotice button[aria-label="Hinweis ausblenden"]'); await p.waitForTimeout(300); await p.reload(); await p.waitForTimeout(500); await navFertig(p);
       if (await p.evaluate(() => AD.isPhone())) await oeffne(p, 'a'); });
     t.ist('P-120/F-4 nach dem Neustart ist der Hinweis wieder da', (await hinweis()).da, true, 'R-1.1');
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
