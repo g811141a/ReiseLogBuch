@@ -93,7 +93,7 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer']) {
   await laden(p, 'light');
   // nach dem Laden: p.clock setzt beim Laden eigene Zeitgeber ein und überschriebe ein Init-Skript
   await p.evaluate(() => { const ci = window.clearInterval; window.__geleert = []; window.clearInterval = id => { window.__geleert.push(id); return ci(id); }; });
-  const ruhig = () => p.waitForFunction(() => !document.querySelector('.blatt-geist, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
+  const ruhig = () => p.waitForFunction(() => !document.querySelector('.sheet-ghost, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
   const fenster = () => p.evaluate(() => ({ stack: AD.presentation.stack.map(h => h.kind).join(' › '), titel: document.querySelector('#dlg[open] .dlg-head h3')?.textContent || '',
     pop: document.querySelector('.pop p')?.textContent || '', knoepfe: [...document.querySelectorAll('.pop button')].map(x => x.textContent.trim()).join(' / ') }));
   const quelle = sel => p.evaluate(sel => { const e = document.querySelector(sel); return { da: !!e, on: !!e?.classList.contains('on'), fokus: !!e && document.activeElement === e,
@@ -124,7 +124,7 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer']) {
   const alt = await p.evaluate(() => autosaveTimer);
   let anim = null;
   await t.schritt(p, 'APD-149/T-11 Folgetag', async () => { await p.click('#dlg [data-nav="1"]');
-    anim = await p.evaluate(() => ({ geist: !!document.querySelector('.blatt-geist'), laeuft: AD.dlg.getAnimations().filter(a => a.playState === 'running').length, offen: AD.dlg.open }));
+    anim = await p.evaluate(() => ({ geist: !!document.querySelector('.sheet-ghost'), laeuft: AD.dlg.getAnimations().filter(a => a.playState === 'running').length, offen: AD.dlg.open }));
     await p.waitForTimeout(300); await ruhig(); });
   let f = await fenster();
   const nach = await p.evaluate(() => ({ timer: autosaveTimer, geleert: window.__geleert.slice(), on: [...document.querySelectorAll('#app [data-day].on')].map(e => e.dataset.day).join() }));

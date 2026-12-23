@@ -32,7 +32,7 @@ const RUHIG = `!(${ANIMATION_ACTIVE})`;   // auch eine beendete Animation, deren
 const MENU_OPEN = `!!document.querySelector('.menu:not(.submenu) .mi') && !document.querySelector('.zu-geist') && ${RUHIG}`;
 const ALL_CLOSED = `!document.querySelector('.menu, .pop, .zu-geist, .layer') && ${RUHIG}`;
 const DIALOG_OPEN = `!!document.querySelector('dialog[open]') && ${RUHIG}`;
-const DIALOG_CLOSED = `!document.querySelector('dialog[open], .blatt-geist') && ${RUHIG}`;
+const DIALOG_CLOSED = `!document.querySelector('dialog[open], .sheet-ghost') && ${RUHIG}`;
 const APP_READY = `!!document.querySelector('#side .side-row') && ${RUHIG}`;
 const wait = async (p, condition, what) => { const m = await warteBis(p, condition, { was: what, max: 10000 }); if (m) throw new Error(m); };
 const rotate = async (p, size) => { const m = await rotateTo(p, size, { max: 10000 }); if (m) throw new Error(m); };
@@ -85,7 +85,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
   await t.schritt(p, 'nächster Tag', async () => { const vor = await p.evaluate(() => document.querySelector('#dlg')?.innerText);
     await p.locator('dialog [data-nav="1"]').click(); await wait(p, `!!document.querySelector('dialog[open]') && document.querySelector('#dlg')?.innerText !== ${JSON.stringify(vor ?? '')} && ${RUHIG}`, 'nächster Tag offen'); });
   t.ist('Markierung wandert mit', await p.locator('#app table.days tbody tr.on, #app .box.day.on').evaluateAll(es => es.map(e => e.dataset.day)), ['2026-08-27'], 'R-3.3');
-  await t.schritt(p, 'Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .blatt-geist')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
+  await t.schritt(p, 'Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .sheet-ghost')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
     if (await p.locator('.pop').count()) { await p.locator('.pop button').first().click(); await wait(p, `!document.querySelector('.pop') && ${DIALOG_CLOSED}`, 'Sprechblase und Tag zu'); } });
   t.ist('keine Markierung nach dem Schließen', await p.locator('#app table.days tbody tr.on, #app .box.day.on').count(), 0, 'R-3.3');
   await t.schritt(p, 'Fazit öffnen', async () => { await p.locator('#fazit').scrollIntoViewIfNeeded(); await p.click('#fazit'); await wait(p, DIALOG_OPEN, 'Fazit offen'); });
@@ -346,7 +346,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     await t.schritt(p, 'APD-149/T-13 Zurücksetzen bestätigen', async () => { await p.click('.pop [data-i="0"]'); await wait(p, `!document.querySelector('.pop') && ${RUHIG}`, 'Sprechblase zu'); });
     q = await pop();
     t.wahr(`APD-149/T-13 nach dem Zurücksetzen: ${erster} wieder da, nichts getönt (${JSON.stringify(q)})`, (await smileys()).includes(erster) && !q.on && q.stack === 'sheet', 'R-3.3');
-    await t.schritt(p, 'APD-149/T-13 Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .blatt-geist')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
+    await t.schritt(p, 'APD-149/T-13 Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .sheet-ghost')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
       if (await p.locator('.pop').count()) { await p.locator('.pop button').first().click(); await wait(p, `!document.querySelector('.pop') && ${DIALOG_CLOSED}`, 'Sprechblase und Tag zu'); } });
     // APD-149/T-9 Menübilder wie in 3.71.0
     const bilder = {};
