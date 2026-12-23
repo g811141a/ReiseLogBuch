@@ -19,7 +19,6 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
 | P-149 | 1 | **Usertest Reiselogbuch 3.77.0 / AppDesign 5.20.0** – P-149/0 ‚Version prüfen‘ (App 3.77.0, AppDesign 5.20.0) auf iPad und iPhone, P-149/1 ‚Reisemittel ‚Bus‘ wählen‘ (iPhone), P-149/2 ‚‚Bus‘ in der Vorschau‘ (iPad), P-149/3 ‚Abstand im Teilen-Menü‘ (iPhone), P-149/4 ‚Rollen und Griff‘ (iPhone), P-149/5 ‚Titel antippen‘ (iPhone), P-149/6 ‚Drehen‘ (iPad), P-149/7 ‚Fenster mit Tastatur‘ (iPhone), P-149/8 ‚Ohne Netz‘ (iPhone), P-149/9 ‚Drehen bei großer Schrift‘ (iPad); Schritte im CHANGELOG 3.77.0 | prüfen |
-| P-155 | 1 | **Usertest Reiselogbuch 3.76.2 / AppDesign 5.19.2** – P-155/0 ‚Version prüfen‘ (App 3.76.2, AppDesign 5.19.2) auf iPad und iPhone, P-155/1 ‚ⓧ und Pfeil gleich nach dem Neustart‘ (iPad), P-155/2 ‚ⓧ und Pfeil nach längerer Benutzung‘ (iPad), P-155/3 ‚Länger drücken‘ (iPad), P-155/4 ‚Finger wegziehen‘ (iPad), P-155/5 ‚ⓧ der Suche‘ (iPad), P-155/6 ‚ⓧ und Pfeil am iPhone‘; Schritte im CHANGELOG 3.76.2 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -43,6 +42,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 |---|---|---|---|
 | P-148 | Geprüft: P-148/0, /2, /3, /5 bis /8, /10 und /11 in Ordnung (Rückmeldung 23.12.2026, Sitzung AppDesign 0061, im Chat); /1 Punkt im Preis, /4 ⓧ nach dem Vorschlag und /9 Pfeil nicht in Ordnung, behoben in 3.76.1, Usertest P-154 | 3.76.0 | 23.12.2026 |
 | P-147 | Geprüft: P-147/0 bis /5 in Ordnung, zwei Abweichungen (Rückmeldung 23.12.2026, Sitzung AppDesign 0061, im Chat): /6 ⓧ leerte erst beim zweiten Tippen, /7 ‚Entsperren‘ stand am iPad hoch neben dem Text; beide mit 3.76.0 behoben, nachgeprüft mit P-148: /10 und /11 in Ordnung, /9 nicht | 3.75.0 | 23.12.2026 |
+| P-155 | **Usertest Reiselogbuch 3.76.2 / AppDesign 5.19.2:** alle Testfälle ok (Nutzer 23.12.2026, Sitzung AppDesign 0067, im Chat). Die Rückmeldung kam am Tag der Veröffentlichung, der Auslöser aus P-154/5 ist unbekannt: Wirken ⓧ oder Pfeil nach längerer Benutzung wieder nicht, gehört das zu APD-124 | 3.76.2 | 23.12.2026 |
 | P-154 | **Usertest Reiselogbuch 3.76.1 / AppDesign 5.19.1:** P-154/5 nicht ok (ⓧ und Pfeil am iPad), behoben in 3.76.2, Usertest P-155; die übrigen Testfälle ok (Nutzer 23.12.2026, Sitzung AppDesign 0066) | 3.76.2 | 23.12.2026 |
 | P-146 | Geprüft: P-146/0 bis /4 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚P-146 ok‘) – damit auch AppDesign APD-149 Stufe 2 (`quicklook`) am Gerät bestätigt; das PDF kommt in Safari am iPad quer (P-146/2) | 3.74.0 | 22.12.2026 |
 | P-145 | Geprüft: P-145/0 bis /5 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚Alles ok‘) – damit auch AppDesign APD-118 und APD-136 (Vorlage und Katalog) am Gerät bestätigt | 3.73.1 | 22.12.2026 |
