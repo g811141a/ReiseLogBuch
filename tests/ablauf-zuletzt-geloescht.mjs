@@ -411,11 +411,17 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
 {
   const QUER = { width: 1194, height: 802 }, HOCH = { width: 834, height: 1162 };
   const p = await t.seite(b, 'iPad quer', { theme: 'light' });
-  const dreheSpaet = async g => {
-    await p.evaluate(() => { const st = document.createElement('style'); document.head.append(st);
+  // sehrSpaet (APD-193/T-1, seit 3.78.0, AppDesign 5.21.0): der Inhalt bekommt seine neue Breite erst, nachdem der Rollbereich den obersten Eintrag zum letzten Mal
+  // eingestellt hat (zwei Bilder und 350 ms nach resize) – so geschah es in WebKit unter Last. Damit das ohne Last und sicher in dieser Folge geschieht, laufen die
+  // 350 ms des Rollbereichs hier als 10 ms; die Breite folgt danach, weit vor dem Ende des Drehens (600 ms)
+  const dreheSpaet = async (g, sehrSpaet = false) => {
+    await p.evaluate(sehrSpaet => { const st = document.createElement('style'); document.head.append(st);
       st.textContent = ['#app', '#side'].map(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return !r.width || getComputedStyle(e).position !== 'fixed' ? ''
         : `${s} { left: ${r.left}px !important; right: auto !important; bottom: auto !important; box-sizing: border-box !important; width: ${r.width}px !important; height: ${r.height}px !important; }`; }).join(' ');
-      window.__spaet = 0; addEventListener('resize', () => { window.__spaet = document.querySelector('#app').clientWidth; setTimeout(() => st.remove(), 4); }, { once: true }); });
+      window.__spaet = 0;
+      const echt = window.setTimeout, bild = n => n ? requestAnimationFrame(() => bild(n - 1)) : st.remove();
+      if (sehrSpaet) window.setTimeout = (f, ms, ...x) => echt(f, ms === 350 ? 10 : ms, ...x);   // bis zum Ende des resize (dieser Hörer läuft nach denen der App)
+      addEventListener('resize', () => { window.__spaet = document.querySelector('#app').clientWidth; window.setTimeout = echt; if (sehrSpaet) echt(() => bild(4), 40); else echt(() => st.remove(), 4); }, { once: true }); }, sehrSpaet);
     await p.setViewportSize(g); await p.waitForTimeout(800); await ruhig(p);
   };
   try {
@@ -435,6 +441,11 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
           const u = document.querySelector('.ad-notice-text').getBoundingClientRect().bottom - 2;
           return [!!document.querySelector('.lockpage.compact'), ...[...document.querySelectorAll('#lockNotice button')].map(k => k.getBoundingClientRect().top >= u)]; }), [schmal, schmal, schmal], 'R-6.3');
         else t.ist(`APD-149/S-79 ${was} ${lage}: ${schmal ? 'Kästen' : 'Tabelle'}, oben derselbe Tag`, [await p.evaluate(() => !!document.querySelector('#app table.days:not(.static)')), await oben()], [!schmal, tag], 'R-6.6');
+      }
+      if (id === 'a') await p.addStyleTag({ content: '* { overflow-anchor: none !important; }' });   // Chromium hielte die Stelle selbst, Safari hat keinen Scroll-Anker
+      if (id === 'a') for (const [g, lage] of [[QUER, 'quer'], [HOCH, 'hoch'], [QUER, 'wieder quer']]) {   // APD-193/T-1
+        await t.schritt(p, `APD-193/T-1 Breite kommt nach dem letzten Einstellen: ${lage}`, () => dreheSpaet(g, true));
+        t.ist(`APD-193/T-1 Breite kommt nach dem letzten Einstellen, ${lage}: ${g === HOCH ? 'Kästen' : 'Tabelle'}, oben derselbe Tag`, [await p.evaluate(() => !!document.querySelector('#app table.days:not(.static)')), await oben()], [g === QUER, tag], 'R-8.1');
       }
       await p.setViewportSize(QUER); await p.waitForTimeout(700); await ruhig(p);
     }
