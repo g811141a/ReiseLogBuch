@@ -5,6 +5,9 @@
 // 0069/F-4 Tag öffnen, ohne etwas zu ändern: nichts wird gespeichert, keine Meldung – auch bei ‚Quartier wie Vortag‘ am ersten Tag (Beginn nach hinten gerückt) und bei Wetter in anderer Schreibweise.
 // 0069/F-5 Abgleich: drüben ‚Quartier wie Vortag‘, hier danach ein anderes Quartier – das neuere Quartier gilt, auf beiden Geräten.
 // 0069/F-6 Abgleich: drüben gelöscht, hier vorher geändert – in ‚Zuletzt gelöscht‘ steht der ganze Inhalt samt den Änderungen von hier.
+// 0069/F-7 Abgleich: hier geändert und gelöscht, drüben danach geändert – der Eintrag bleibt mit den Änderungen beider Geräte; hier entsperrt und gelöscht, drüben noch gesperrt: gelöscht.
+// Viele Reihenfolgen: ablauf-abgleich-gewuerfelt.
+// 0069/F-8 Backup mit einem Reiselogbuch ohne brauchbares Datum: nach dem Laden und nach einem Neustart sind alle Reiselogbücher da (vorher blieb die App bei jedem Start leer).
 // Aufruf im Repo-Ordner: node tests/ablauf-fehlersuche.mjs · nur ein Fund: PRUEF_FUND=F-1
 import * as pw from 'playwright';
 import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
@@ -141,5 +144,40 @@ await fund('F-6', async () => {
   });
   t.ist('0069/F-6 in ‚Zuletzt gelöscht‘ steht auch, was nur auf dem anderen Gerät geschrieben war (beide Richtungen)', r, [[0, 1, 'Anreise,Nur hier geschrieben'], [0, 1, 'Anreise,Nur hier geschrieben']], 'R-7.10');
   await p.close();
+});
+await fund('F-7', async () => {
+  const p = await lade('iPad quer', []);
+  const r = await p.evaluate(() => {
+    const jetzt = Date.now(), eintrag = (days, dayAt, changedAt, mehr = {}) => ({ id: 'a', title: 'Donau', start: '2026-02-01', end: '2026-02-06', transport: ['pkw'], days, dayAt, metaAt: {}, changedAt, changedOn: 'x', ...mehr });
+    const geloescht = item => normalize({ trips: [], deleted: [{ id: 'a', at: jetzt - 3000, on: 'iPhone' }], recentlyDeleted: [{ id: 'a', item, at: jetzt - 3000, on: 'iPhone' }] });
+    const iphone = () => geloescht(eintrag({ '2026-02-02': { program: 'Am iPhone' } }, { '2026-02-02': { program: jetzt - 5000 } }, jetzt - 5000));
+    const ipad = () => normalize({ trips: [eintrag({ '2026-02-03': { program: 'Am iPad' } }, { '2026-02-03': { program: jetzt - 1000 } }, jetzt - 1000)] });
+    const inhalt = d => [d.trips.map(x => Object.values(x.days).map(e => e.program).join()).join('|'), d.recentlyDeleted.length];
+    const entsperrt = () => geloescht(eintrag({ '2026-02-02': { program: 'x' } }, {}, jetzt - 4000, { metaAt: { locked: jetzt - 4000 } })), gesperrt = () => normalize({ trips: [eintrag({ '2026-02-02': { program: 'x' } }, {}, jetzt - 9000, { locked: true, metaAt: { locked: jetzt - 9000 } })] });
+    return [inhalt(sync.merge(iphone(), ipad()).data), inhalt(sync.merge(ipad(), iphone()).data), inhalt(sync.merge(entsperrt(), gesperrt()).data), inhalt(sync.merge(gesperrt(), entsperrt()).data)];
+  });
+  t.ist('0069/F-7 Änderungen beider Geräte bleiben; entsperrt und gelöscht bleibt gelöscht (je beide Richtungen)', r, [['Am iPhone,Am iPad', 0], ['Am iPhone,Am iPad', 0], ['', 1], ['', 1]], 'R-9.3');
+  await p.close();
+});
+await fund('F-8', async () => {
+  const kaputt = [{ id: 'q', title: 'Ohne Datum', participants: 'Anna', transport: ['pkw'], days: { '2026-06-03': { program: 'Da' }, '2026-06-05': { program: 'Dort' } } }, { id: 'r', title: 'Falsches Datum', participants: 'Anna', start: '1.7.2026', end: '3.7.2026', transport: ['pkw'], days: {} }];
+  for (const wie of ['Abgleichen', 'Ersetzen']) {
+    const p = await lade('iPad quer', [REISE]);
+    const laden = async trips => { await p.click('#sideMore'); await p.waitForSelector('.menu .mi'); await ruhig(p);
+      const [ch] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
+      await ch.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ trips, savedAt: Date.now() })) }); await p.waitForSelector('.pop, #msg[open]'); await ruhig(p); };
+    const titel = () => p.evaluate(() => [...document.querySelectorAll('#side .side-row[data-id]')].map(r => r.querySelector('b').textContent).sort());
+    await laden([null, 'x']);
+    t.ist(`0069/F-8 ${wie}: eine Datei mit unlesbaren Einträgen wird abgelehnt`, await p.evaluate(() => [AD.msg.open, !!document.querySelector('.pop')]), [true, false], 'R-9.2');
+    await p.click('#msg [data-x]'); await ruhig(p);
+    await laden(kaputt); await p.locator('.pop button', { hasText: wie }).click(); await ruhig(p); await p.waitForTimeout(200);
+    const soll = [...(wie === 'Abgleichen' ? ['Donau'] : []), 'Falsches Datum', 'Ohne Datum'].sort();
+    t.ist(`0069/F-8 ${wie}: alle Reiselogbücher stehen in der Liste`, await titel(), soll, 'R-9.2');
+    await p.reload(); await p.waitForTimeout(400); await ruhig(p);
+    t.ist(`0069/F-8 ${wie}: ebenso nach einem Neustart`, await titel(), soll, 'R-9.2');
+    t.ist(`0069/F-8 ${wie}: der Zeitraum kommt aus den erfassten Tagen`, await p.evaluate(() => { const x = db.trips.find(y => y.id === 'q'); return [x.start, x.end]; }), ['2026-06-03', '2026-06-05'], 'R-9.2');
+    await t.schritt(p, `${wie}, nach dem Neustart`, async () => {});
+    await p.close();
+  }
 });
 await t.ende(b);

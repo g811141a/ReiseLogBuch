@@ -169,8 +169,46 @@ function nurEmoji(k) {
   return typeof k === 'string' && !/[<>&"']/.test(k) && /\p{Extended_Pictographic}/u.test(k)
     && [...new Intl.Segmenter('de', { granularity: 'grapheme' }).segment(k)].length === 1;
 }
+// Ein Reiselogbuch, auch eines in ‚Zuletzt gelöscht‘: Standardwerte, Unbrauchbares weg
+const isDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
+function normalizeTrip(t) {
+  if (!t.days || typeof t.days !== 'object' || Array.isArray(t.days)) t.days = {};
+  // Ohne brauchbares Datum brach der Aufbau der Liste ab, die App blieb nach jedem Start leer (Fund 0069/F-8): dann gilt der Zeitraum der erfassten Tage, sonst heute
+  if (!isDate(t.start) || !isDate(t.end)) {
+    const known = Object.keys(t.days).filter(isDate).sort();
+    if (!isDate(t.start)) t.start = known[0] || (isDate(t.end) ? t.end : todayISO());
+    if (!isDate(t.end)) t.end = known.at(-1) || t.start;
+    if (t.end < t.start) t.end = t.start;
+  }
+  const text = (o, keys) => { for (const k of keys) if (o[k] != null && typeof o[k] !== 'string') o[k] = String(o[k]); };
+  t.title ??= ''; t.participants ??= '';
+  text(t, ['title', 'participants', 'fazit']);
+  for (const e of Object.values(t.days)) if (e && typeof e === 'object') text(e, ['weather', 'program', 'comment', 'food', 'quarter', 'place']);
+  if (!Array.isArray(t.transport)) t.transport = [];
+  t.quarterList ??= false;
+  t.foodColumn ??= false;
+  t.moodColumn ??= true;
+  t.quarterColumn ??= true;
+  t.kmColumn ??= false;   // seit 3.41.0 (RLB-110): Spalte ‚Gegangene Kilometer‘, Voreinstellung aus
+  t.priceOn ??= false;    // seit 3.42.0 (RLB-111): Preis der Quartiere nur auf Wunsch, Voreinstellung aus
+  t.outputCounter ||= 0;
+  t.dayAt ||= {};
+  if (t.locked !== true) delete t.locked;   // seit 3.58.0 (RLB-125/T-9): nur true sperrt; alte Backups ohne Sperre gelten als nicht gesperrt
+  // Abgleich je Feld (Fund 0069/F-5, R-9.3): auf dem einen Gerät ‚Quartier wie Vortag‘, auf dem anderen danach ein Quartier eingetragen – beides stünde im Tag, und die ältere
+  // Angabe verdeckte das neuere Quartier. Das Neuere gilt, auf beiden Geräten gleich, weil die Zeitpunkte mitkommen.
+  for (const [iso, e] of Object.entries(t.days)) {
+    const at = t.dayAt[iso];
+    if (e?.sameQuarter && (e.quarter || e.place) && at && typeof at === 'object' && Math.max(at.quarter || 0, at.place || 0) > (at.sameQuarter || 0)) e.sameQuarter = false;
+  }
+  // seit 3.41.0: Preis des Quartiers (RLB-109, Euro, am ersten Tag des Aufenthalts) und gegangene Kilometer (RLB-110; seit 3.42.0,
+  // RLB-111, mit einer Nachkommastelle 0,1–99,9) – alte Backups haben beides nicht; Unbrauchbares fällt weg
+  for (const e of Object.values(t.days)) {
+    if (e && 'price' in e && !(Number.isFinite(e.price) && e.price >= 0)) delete e.price;
+    if (e && 'km' in e) { if (Number.isFinite(e.km) && e.km >= 0.05 && e.km < 99.95) e.km = Math.round(e.km * 10) / 10; else delete e.km; }
+  }
+}
 function normalize(data) {
-  data.trips ||= [];
+  data.trips = (Array.isArray(data.trips) ? data.trips : []).filter(t => t && typeof t === 'object');
   data.moodUsage ||= {};
   data.hiddenMoods ||= [];
   data.foodUsage ||= {};
@@ -190,31 +228,8 @@ function normalize(data) {
   delete data.settings.theme;
   if (!['auto', 'light', 'dark'].includes(data.settings.appearance)) data.settings.appearance = 'auto';
   if (typeof data.settings.lastTrip !== 'string') delete data.settings.lastTrip;
-  for (const t of data.trips) {
-    t.days ||= {};
-    t.transport ||= [];
-    t.quarterList ??= false;
-    t.foodColumn ??= false;
-    t.moodColumn ??= true;
-    t.quarterColumn ??= true;
-    t.kmColumn ??= false;   // seit 3.41.0 (RLB-110): Spalte ‚Gegangene Kilometer‘, Voreinstellung aus
-    t.priceOn ??= false;    // seit 3.42.0 (RLB-111): Preis der Quartiere nur auf Wunsch, Voreinstellung aus
-    t.outputCounter ||= 0;
-    t.dayAt ||= {};
-    if (t.locked !== true) delete t.locked;   // seit 3.58.0 (RLB-125/T-9): nur true sperrt; alte Backups ohne Sperre gelten als nicht gesperrt
-    // Abgleich je Feld (Fund 0069/F-5, R-9.3): auf dem einen Gerät ‚Quartier wie Vortag‘, auf dem anderen danach ein Quartier eingetragen – beides stünde im Tag, und die ältere
-    // Angabe verdeckte das neuere Quartier. Das Neuere gilt, auf beiden Geräten gleich, weil die Zeitpunkte mitkommen.
-    for (const [iso, e] of Object.entries(t.days)) {
-      const at = t.dayAt[iso];
-      if (e?.sameQuarter && (e.quarter || e.place) && at && typeof at === 'object' && Math.max(at.quarter || 0, at.place || 0) > (at.sameQuarter || 0)) e.sameQuarter = false;
-    }
-    // seit 3.41.0: Preis des Quartiers (RLB-109, Euro, am ersten Tag des Aufenthalts) und gegangene Kilometer (RLB-110; seit 3.42.0,
-    // RLB-111, mit einer Nachkommastelle 0,1–99,9) – alte Backups haben beides nicht; Unbrauchbares fällt weg
-    for (const e of Object.values(t.days)) {
-      if (e && 'price' in e && !(Number.isFinite(e.price) && e.price >= 0)) delete e.price;
-      if (e && 'km' in e) { if (Number.isFinite(e.km) && e.km >= 0.05 && e.km < 99.95) e.km = Math.round(e.km * 10) / 10; else delete e.km; }
-    }
-  }
+  data.trips.forEach(normalizeTrip);
+  data.recentlyDeleted.forEach(x => normalizeTrip(x.item));
   return data;
 }
 
