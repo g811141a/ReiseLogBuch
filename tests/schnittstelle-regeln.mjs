@@ -9,8 +9,8 @@
 import * as pw from 'playwright';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { pruefung } from '../../AppDesign/fassung/5.19.0/tests/pruefe.mjs';
-import { checkSchnittstelle } from '../../AppDesign/fassung/5.19.0/tests/schnittstelle.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.19.1/tests/pruefe.mjs';
+import { checkSchnittstelle } from '../../AppDesign/fassung/5.19.1/tests/schnittstelle.mjs';
 const t = pruefung('schnittstelle-regeln', pw, { out: new URL('out/', import.meta.url) });
 // seit 3.60.0 (AppDesign 5.0.0, APD-145/T-1, T-2): mit Browser – ui.js macht global nur AD, AD hat genau die Namen der Liste
 const b = await t.browser();
