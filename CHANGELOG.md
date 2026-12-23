@@ -29,6 +29,7 @@ Korrekturen aus dem Usertest P-148 (P-148/1, P-148/4 und P-148/9 nicht ok, Nutze
   APD-124/T-20 bis APD-124/T-22.
 - **Zum Usertest P-148:** Das iPhone lief dabei noch mit 3.75.0 (Versionszeile, Nutzer 23.12.2026, Sitzung AppDesign 0065). Darum stehen alle iPhone-Punkte aus P-148 noch einmal in P-154, auch die, die in
   Ordnung waren. Mit 3.76.0 ergibt ‚12.50‘ im leeren Preisfeld am iPhone 12,50 (Gegentest, Nutzer 23.12.2026).
+- **Prüflauf vollständig:** In `tests/alle.mjs` fehlten sieben Teile von `ablauf-p120` (P-122/F-1 bis P-124/F-2), sie liefen im vollen Lauf nie mit. Jetzt sind sie dabei (gefunden in der Sitzung AppDesign 0063).
 - **Fassung 5.19.0 → 5.19.1:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.19.1/`, `AD_NEEDED` = 5.19.1.
 
 Testfälle P-154 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
