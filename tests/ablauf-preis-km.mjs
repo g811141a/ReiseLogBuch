@@ -241,7 +241,14 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.click('#dlgOk'); await p.waitForTimeout(400);
   t.ist('APD-142/T-46 ‚0,8‘ gespeichert', await p.evaluate(() => db.trips.find(x => x.id === 'a').days['2026-08-24'].km), 0.8, 'R-5.1');
   await tag(p, '2026-08-24');
+  // APD-194/T-2 (seit 3.81.0, AppDesign 5.24.0): erscheint ‚Automatisch gespeichert um …‘, bleibt der Inhalt des Fensters stehen (iPhone quer sprang er 12 px)
+  const inhaltOben = () => p.evaluate(() => [document.querySelector('#dlgSub').textContent, document.querySelector('#dlg .dlg-body').getBoundingClientRect().top]);
+  const ohne = await inhaltOben();
   await p.locator('#fKmDay').fill(''); await p.locator('#fKmDay').pressSequentially('12', { delay: 10 });
+  await p.waitForFunction(() => document.querySelector('#dlgSub')?.textContent, null, { timeout: 5000 }).catch(() => {});
+  const mit = await inhaltOben();
+  t.ist('APD-194/T-2 vorher ohne, nachher mit ‚Automatisch gespeichert‘', [ohne[0], /gespeichert um/.test(mit[0])], ['', true], 'R-2.4');
+  t.wahr(`APD-194/T-2 der Inhalt springt ${(mit[1] - ohne[1]).toFixed(1)} px, wenn ‚Automatisch gespeichert‘ erscheint`, Math.abs(mit[1] - ohne[1]) <= 1.5, 'R-2.4');
   // Q-1: Preis unter ‚Ort‘, € rechts daneben, rechtsbündig, beim Tippen ‚1.240‘, beim Verlassen ‚1.240,00‘
   await p.locator('#fPrice').scrollIntoViewIfNeeded();
   const pr = await p.evaluate(() => { const f = document.getElementById('fPrice'), o = document.getElementById('fPlace').getBoundingClientRect(), r = f.getBoundingClientRect(), e = f.nextElementSibling.getBoundingClientRect();

@@ -82,7 +82,7 @@ steht in `README - Designrichtlinie Reiselogbuch.md`; Einstieg für Claude: `CLA
     Tabellenreihenfolge ‚Spalte 🙂☹️😉 ‚Wie war was?‘‘, ‚Spalte 🚶🏽‍♂️km ‚Gegangene Kilometer‘‘, ‚Spalte 🍽️🍷☕️ ‚Essen
     und Trinken‘‘, ‚Spalte 😴💤 ‚Quartier‘‘, beim Anlegen alle außer ‚Gegangene Kilometer‘ eingeschaltet (bestehende Reiselogbücher: Wie
     war was? und Quartier ein, Essen wie bisher, Gegangene Kilometer aus); Hinweis ‚Ausgeblendete Spalten
-    fehlen in Tabelle, Tageserfassung und Ausgabe. Vorhandene Einträge bleiben erhalten.‘ Ausgeblendete Spalten fehlen auch in der
+    fehlen in den Tageskacheln, in der Tageserfassung und in der Ausgabe. Vorhandene Einträge bleiben erhalten.‘ Ausgeblendete Spalten fehlen auch in der
     Suche, die Schritte der Tageserfassung werden neu nummeriert. Quartier aus: ‚Quartierliste in der Ausgabe‘ ausgegraut, keine
     Quartierliste in App und Ausgabe, Statistik ohne Anzahl der Quartiere, Quartierkosten und Ø je Nacht; ohne Preisfeld. Gegangene
     Kilometer aus: ohne Schritt, Spalte und Statistikzeilen. Wie war was? aus: die Statistik zählt nur die Smileys des

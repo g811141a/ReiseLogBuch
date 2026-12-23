@@ -18,14 +18,16 @@ Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste 
 Reiselogbuch 3.81.0 · AppDesign 5.24.0 (Designrichtlinie allgemein 5.24.0) · Designrichtlinie Reiselogbuch 3.81.0 · Zusammenarbeit allgemein 3.30.0
 
 Ein Reiselogbuch sieht überall gleich aus (RLB-141). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat: ‚Es soll ein code für alle geräte und formate
-sein‘, ‚Ok, das passt. Auch der andere inhalt eines reiselogbuches …‘, ‚Die vorschau und das teilen als html und pdf soll unveränderte bleiben‘). Die Regeltexte dazu sind ein Entwurf
-(AppDesign `arbeit/RLB-141 0063 Wortlaut.md`):
+sein‘, ‚Ok, das passt. Auch der andere inhalt eines reiselogbuches …‘, ‚Die vorschau und das teilen als html und pdf soll unveränderte bleiben‘). Die Regeltexte dazu sind
+freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘; AppDesign `arbeit/RLB-141 0063 Wortlaut.md`):
 
 - **Tage als Kacheln:** Am iPad stehen die Tage hoch und quer als Kacheln wie am iPhone. Die Tabelle in der App entfällt, und damit auch der Wechsel zwischen Tabelle und Kacheln.
 - **Übriger Inhalt:** Reiseteilnehmer, Reisezeitraum, Reisemittel, Fazit, Gesamtausgaben, Quartierliste und Statistik haben auf allen Geräten dieselbe Form (die vom iPhone).
 - **Gesperrt und gelöscht:** Beide zeigen dieselben Kacheln, nur zum Lesen, darüber der Hinweis. Die Seite in Papierbreite mit seitlichem Wischen entfällt. Gesperrt hat oben dasselbe Teilen-Menü wie aktiv
   (Vorschau, HTML, PDF), dafür keine eigene Schaltfläche ‚PDF‘; gelöscht bleibt ohne Teilen. ⌘F sucht auch in einem gesperrten.
 - **Vorschau, HTML und PDF** bleiben Tabellen. 200 gewürfelte Reiselogbücher geben Byte für Byte dasselbe aus wie mit 3.80.0, Vorschau und Druck sehen gleich aus.
+- **Fenster am iPhone quer:** ‚Automatisch gespeichert um …‘ steht neben dem Titel. Der Inhalt springt beim Eintragen nicht mehr 12 px nach unten (AppDesign APD-194).
+- **Text in ‚Reiselogbuch einstellen‘:** ‚Ausgeblendete Spalten fehlen in den Tageskacheln, in der Tageserfassung und in der Ausgabe.‘
 - **Code:** `renderPhone`, `renderLocked` und `renderDeleted` gehen in `renderContent` auf; kein Zweig mehr nach Gerät oder Breite im Inhalt.
 - **Prüfungen:** `ablauf-ein-aufbau` (neu, RLB-141/T-1 bis RLB-141/T-8). Prüfungen, die die Tabelle oder die Vorschau-Seite lasen, lesen jetzt die Kacheln. Von `ablauf-p120` laufen jetzt auch die Teile P-122 bis P-124 im
   vollen Lauf; sie fehlten in der Liste.
@@ -67,6 +69,10 @@ zuerst die App ganz schließen und neu öffnen.
 **P-153/5 – Vorschau unverändert**
 1. Am iPad im Querformat ein Reiselogbuch öffnen, oben auf Teilen und dann auf ‚Vorschau‘ tippen.
 2. Erwartet: die Vorschau zeigt wie bisher Tabellen mit Kopfzeile. Automatisch geprüft in `ablauf-gesamt`.
+
+**P-153/6 – Hinweis neben dem Titel**
+1. Am iPhone im Querformat einen Tag öffnen und bei ‚Gegangene Kilometer‘ etwas eintragen.
+2. Erwartet: ‚Automatisch gespeichert um …‘ erscheint oben neben dem Titel, und der Inhalt bleibt dabei stehen. Automatisch geprüft in `ablauf-preis-km`.
 
 ## 3.80.0 – 23.12.2026
 
