@@ -69,6 +69,28 @@ const b = await t.browser();
   t.ist('APD-133/B-2 danach ohne Lücke nach quer: oberster Tag bleibt', [l.tabelle, l.oben], [true, vor], 'R-8.1');
   await p.close();
 }
+{ // APD-192 (seit 3.78.0, Wackler hig Text 23 in WebKit): bei Text 23 schaltet die neue Breite den Aufbau um (ts-um, ResizeObserver → keepPlace), bevor resize
+  // ankommt – oben bleibt der gemerkte Tag, nicht der, der in der schon gedrehten Seite gerade oben liegt. APD-192/T-1 hoch → quer, APD-192/T-2 zurück
+  const p = await t.seite(b, 'iPad hoch', { theme: 'dark' }); t.ort = 'iPad hoch dunkel, Text 23';
+  await start(p); await textGroesseSetzen(p, 'xxxl'); await p.waitForTimeout(500);
+  await p.addStyleTag({ content: '* { overflow-anchor: none !important; }' });   // wie Safari: kein Rollanker des Browsers
+  const um = () => p.evaluate(() => document.documentElement.classList.contains('ts-um'));
+  for (const [nr, ziel, soll] of [['APD-192/T-1', QUER, false], ['APD-192/T-2', HOCH, true]]) {
+    await rolleZu(p, '2026-08-20'); await p.waitForTimeout(400);
+    const vor = (await lage(p)).oben;
+    t.ist(`${nr} Vorbereitung: Aufbau untereinander`, await um(), !soll, 'R-1.10');
+    let frueh, gehalten;
+    await t.schritt(p, `${nr} drehen, der Aufbau schaltet vor resize um`, async () => {
+      await p.evaluate(() => { window.__halt = true; window.__gehalten = 0; });
+      await p.setViewportSize(ziel); await p.waitForFunction(w => innerWidth === w, ziel.width); await p.waitForTimeout(250);
+      frueh = await um(); gehalten = await p.evaluate(() => window.__gehalten);
+      await p.evaluate(() => { window.__halt = false; dispatchEvent(new Event('resize')); }); await p.waitForTimeout(800);
+    });
+    t.ist(`${nr} Vorbereitung: umgeschaltet, bevor resize ankam`, [frueh, gehalten > 0], [soll, true], 'R-8.1');
+    t.ist(`${nr} oberster Tag bleibt`, (await lage(p)).oben, vor, 'R-8.1');
+  }
+  await p.close();
+}
 { // B-3: am Ende des Inhalts – Ende bleibt Ende
   const p = await t.seite(b, 'iPad hoch', { theme: 'light' }); t.ort = 'iPad hoch hell, am Ende';
   await start(p);

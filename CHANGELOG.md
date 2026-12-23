@@ -27,6 +27,8 @@ AppDesign 0063, im Chat):
 - **Prüfgrößen wie am Gerät:** iPad 1194 × 802 und 834 × 1162, iPhone 402 × 812 und 874 × 402.
 - **Gegenproben `PRUEF_V` greifen wieder (RLB-135):** `ablauf-feld-rollen`, `ablauf-feld-cursor` und `regeln-ablauf` setzen das alte Verhalten in jeder Fassung ein und melden, wenn eine Stelle fehlt.
 - **Drehen mit vielen Einträgen bei großer Schrift (AppDesign APD-136/Y-46):** `ablauf-drehen-luecke` prüft 30 Tage in Text xxxl und ax5 am iPad und iPhone: oberster Tag bleibt oben, Ende bleibt Ende.
+- **Drehen bei großer Schrift (AppDesign APD-192):** Am iPad konnte bei Schriftgröße 23 nach dem Drehen ein anderer Tag oben stehen. Jetzt bleibt der oberste Tag oben. Prüfung
+  `ablauf-drehen-luecke` APD-192/T-1 und APD-192/T-2. Am Gerät nicht gemessen.
 - **Fassung 5.20.0 → 5.21.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.21.0/`, `AD_NEEDED` = 5.21.0.
 
 Testfälle P-150 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
