@@ -22,7 +22,11 @@ Korrekturen aus dem Usertest P-148 (P-148/1, P-148/4 und P-148/9 nicht ok, Nutze
 - **ⓧ und Pfeil bleiben im Feld (P-148/9 und ‚x außerhalb vom Feld‘):** Lag der Finger etwas länger auf dem ⓧ oder dem Pfeil, rutschten sie aus dem Feld. Das galt für alle Textfelder: im Fenster des Tages,
   im Fazit, in ‚Reiselogbuch einstellen‘ und bei den Gesamtausgaben, am iPhone und am iPad. Suchfelder waren nicht betroffen. Prüfung `regeln-ablauf` und `ablauf-preis-km` APD-124/B-15.
 - **ⓧ nach einem Vorschlag (P-148/4):** Wer gleich nach dem ⓧ einen Vorschlag antippt, sieht das ⓧ wieder im Feld. Prüfung `regeln-ablauf` APD-124/B-16.
-- **Preis einfügen (P-148/1):** Wird ‚12.50‘ über ‚12.000,00‘ eingefügt, steht jetzt 12,50 im Feld, vorher 1.250,00. Prüfung `ablauf-preis-km` APD-149/S-102.
+- **Preis einfügen (P-148/1):** Wird ‚12.50‘ über ‚12.000,00‘ eingefügt, steht jetzt 12,50 im Feld, vorher 1.250,00. Passt ein eingefügter Betrag nicht zu dem im Feld, ersetzt er ihn ganz. Prüfung
+  `ablauf-preis-km` und `bean-katalog` APD-149/S-102.
+- **Kopieren, leeren, einfügen (P-148/1):** Das ⓧ lässt die Zwischenablage in Ruhe. Bisher legte es den geleerten Text hinein, und beim Einfügen kam der alte Text zurück. Prüfung `ablauf-preis-km`
+  APD-124/T-20 bis APD-124/T-22.
+- **Noch offen (P-148/1):** Am iPhone wird aus eingefügtem ‚12.50‘ auch in einem nie gefüllten Feld 1.250,00. Hier ließ sich das nicht nachstellen.
 - **Fassung 5.19.0 → 5.19.1:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.19.1/`, `AD_NEEDED` = 5.19.1.
 
 Testfälle P-154 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
@@ -40,8 +44,9 @@ zuerst die App ganz schließen und neu öffnen. Vorher ein Reiselogbuch ‚Test�
 2. Am iPhone im Hochformat, hell, ‚Test‘ öffnen, einen Tag antippen und unter ‚Quartier‘ in das leere Feld ‚Preis‘ tippen.
 3. Einfügen und neben das Feld tippen. Erwartet: ‚12,50‘.
 4. In das Feld tippen, mit dem ⓧ leeren, 12000 eingeben und neben das Feld tippen. Erwartet: ‚12.000,00‘.
-5. In das Feld tippen, den ganzen Betrag auswählen, einfügen und neben das Feld tippen.
-6. Erwartet: ‚12,50‘. Steht etwas anderes da, bitte schreiben, was vorher im Feld stand und wie du eingegeben hast. Automatisch geprüft in `ablauf-preis-km` und `bean-katalog`.
+5. In das Feld tippen, ohne etwas auszuwählen einfügen und neben das Feld tippen. Erwartet: ‚12,50‘.
+6. Noch einmal 12000 eingeben und neben das Feld tippen. In das Feld tippen, das ⓧ antippen, einfügen und neben das Feld tippen.
+7. Erwartet: ‚12,50‘. Steht etwas anderes da, bitte schreiben, was vorher im Feld stand und wie du eingegeben hast. Automatisch geprüft in `ablauf-preis-km` und `bean-katalog`.
 
 **P-154/2 – ⓧ und Pfeil in Preis und Kilometer**
 1. Am iPhone im Hochformat, hell, denselben Tag öffnen, in das Feld ‚Preis‘ mit Betrag tippen und das ⓧ antippen.
