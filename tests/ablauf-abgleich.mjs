@@ -3,11 +3,11 @@
 // und einen Titel. Nach ‚Abgleichen‘ muss je Tag die neuere Fassung gelten, gelöschte verschwinden, neue dazukommen.
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
-import { checkDateiname, checkPrint } from '../../AppDesign/fassung/5.23.0/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+import { checkDateiname, checkPrint } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
-const t = pruefung('ablauf-abgleich', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('ablauf-abgleich', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
 
 const APP = new URL('../index.html', import.meta.url).href;
@@ -136,12 +136,12 @@ await ipad.locator('.pop button', { hasText: 'Abgleichen' }).click(); await ipad
 const norm = d => JSON.stringify(d.trips.map(t => [t.id, t.title, t.days]).sort());
 check(norm(await ipad.evaluate(() => db)) === norm(await iphone.evaluate(() => db)), 'iPad und iPhone nach beiden Abgleichen nicht gleich');
 t.ort = 'iPad quer'; await G(ipad, 'Ergebnis Abgleich');
-// Seit 3.74.0 (AppDesign 5.17.0): Abgleichbericht über einer gesperrten Seite (ihr ‚PDF‘ steht dahinter in der Kopfzeile) – APD-149/T-20: getönt ist ‚PDF‘ des Berichts,
+// Seit 3.74.0 (AppDesign 5.17.0): Abgleichbericht über einem gesperrten Reiselogbuch (sein Teilen steht dahinter in der Kopfzeile, seit 3.81.0 statt ‚PDF‘, RLB-141) – APD-149/T-20: getönt ist ‚PDF‘ des Berichts,
 // nicht das der Seite, bis die Meldung zu ist; APD-149/T-21: der Bericht druckt hoch, alle Seiten.
 { await ipad.evaluate(() => { const x = db.trips.find(t => t.id === 'x'); x.locked = true; showTrip('x'); }); await ipad.waitForTimeout(300);
   await ipad.click('#msg [data-act]'); await ipad.waitForSelector('#dlg[open] [data-command="report.pdf"]', { timeout: 4000 }); await ipad.waitForTimeout(500);
-  check(await ipad.locator('#bar #pdfBtn').count() === 1, 'APD-149/T-20 gesperrte Seite: ‚PDF‘ in der Kopfzeile dahinter fehlt');
-  const held = () => ipad.evaluate(() => ({ report: !!document.querySelector('#dlg [data-command="report.pdf"].on'), page: !!document.querySelector('#pdfBtn.on'), msg: AD.msg.open }));
+  check(await ipad.locator('#bar #shareBtn').count() === 1, 'APD-149/T-20 gesperrt: Teilen in der Kopfzeile dahinter fehlt');
+  const held = () => ipad.evaluate(() => ({ report: !!document.querySelector('#dlg [data-command="report.pdf"].on'), page: !!document.querySelector('#shareBtn.on'), msg: AD.msg.open }));
   errors.push(...await checkPrint(ipad, { where: 'iPad quer Abgleichbericht', mehr: 1, orientation: 'portrait', print: () => ipad.click('#dlg [data-command="report.pdf"]') }));
   let z = await held();
   check(z.report && !z.page && z.msg, `APD-149/T-20 Abgleichbericht über gesperrter Seite › PDF: ‚PDF‘ des Berichts getönt, nicht das der Seite (${JSON.stringify(z)})`);

@@ -1,16 +1,16 @@
 // Reiselogbuch-Test: ablauf-sperre (seit 3.58.0) – RLB-125 Reiselogbuch sperren (Testfall-Liste RLB-125/T-1 bis RLB-125/T-13 in
 // AppDesign arbeit/0150 RLB-125 Rest.md und arbeit/0152 RLB-125 Bau-Frage.md). Je Ansicht (iPad quer hell und dunkel, iPad hoch, iPhone hoch und quer):
-// RLB-125/T-1 Schloss vor dem Titel der Kachel (Höhe der Großbuchstaben, mittig, Farbe des Titels), nicht gesperrt kein Symbol · RLB-125/T-2 gesperrt nur die Vorschau-Seite
-// (keine Tabelle, keine Kästen, kein Fenster) · RLB-125/T-3 nach HTML und PDF bleibt die Vorschau · RLB-125/T-4 oben ‚PDF‘ und Teilen (blau gefüllt), kein Mehr ·
-// RLB-125/T-5 Kontextmenü der gesperrten Kachel nur ‚Reiselogbuch entsperren‘ (J-12, R-4.10), Wischen nur ‚Entsperren‘ · RLB-125/T-6 ‚Entsperren‘ → Tabelle bzw. Kästen,
-// Mehr → ‚Reiselogbuch sperren‘ → Vorschau · RLB-125/T-7 Drehen bzw. zurück zur Startliste und wieder öffnen: die Vorschau bleibt · RLB-125/T-9 Backup behält die Sperre,
-// nur true sperrt (normalize) · RLB-125/T-11 iPhone hoch: Hinweis im Bildschirm, ‚Entsperren‘ darunter, Vorschau 960 px, seitlich wischen nur in der Seite ·
+// RLB-125/T-1 Schloss vor dem Titel der Kachel (Höhe der Großbuchstaben, mittig, Farbe des Titels), nicht gesperrt kein Symbol · RLB-125/T-2 gesperrt dieselben Kacheln,
+// nur zum Lesen (seit 3.81.0, RLB-141; vorher eine eigene Vorschau-Seite) · RLB-125/T-3 so bleibt es nach HTML und PDF · RLB-125/T-4 oben nur Teilen, kein Mehr ·
+// RLB-125/T-5 Kontextmenü der gesperrten Kachel nur ‚Reiselogbuch entsperren‘ (J-12, R-4.10), Wischen nur ‚Entsperren‘ · RLB-125/T-6 ‚Entsperren‘ → bearbeitbar,
+// Mehr → ‚Reiselogbuch sperren‘ → nur zum Lesen · RLB-125/T-7 Drehen bzw. zurück zur Startliste und wieder öffnen: es bleibt nur zum Lesen · RLB-125/T-9 Backup behält die Sperre,
+// nur true sperrt (normalize) · RLB-125/T-11 iPhone hoch: Hinweis im Bildschirm, ‚Entsperren‘ darunter, der Inhalt passt in die Breite ·
 // RLB-125/T-12 seit 3.59.0 (RLB-126): Löschen ohne Abfrage nach ‚Zuletzt gelöscht‘, dort fragt ‚Endgültig löschen‘ mit der Zahl der Einträge, ohne ‚Erst Backup
 // erstellen‘ (RLB-126/J-9); gesperrt bleibt unlöschbar. Grundregeln nach jedem Schritt.
-// Gegenprobe RLB-125/T-10: PRUEF_GEGENPROBE=sperre zeigt gesperrt die Tabelle – RLB-125/T-2 muss rot werden. Aufruf im Repo-Ordner: node tests/ablauf-sperre.mjs
+// Gegenprobe RLB-125/T-10: PRUEF_GEGENPROBE=sperre zeigt gesperrt den bearbeitbaren Inhalt – RLB-125/T-2 muss rot werden. Aufruf im Repo-Ordner: node tests/ablauf-sperre.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
 const t = pruefung('ablauf-sperre', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const GP = process.env.PRUEF_GEGENPROBE === 'sperre';
@@ -29,14 +29,15 @@ const lade = async (p, { lastBackup = JETZT.getTime() } = {}) => {
   await p.evaluate(gp => { window.print = () => {}; const n = navigator;
     Object.defineProperty(n, 'canShare', { value: () => true, configurable: true, writable: true });
     Object.defineProperty(n, 'share', { value: () => Promise.resolve(), configurable: true, writable: true });
-    // Gegenprobe RLB-125/T-10: gesperrt wird die Tabelle gezeigt
-    if (gp) renderLocked = function (trip) { delete trip.locked; render(); trip.locked = true; };
+    // Gegenprobe RLB-125/T-10: gesperrt wird der bearbeitbare Inhalt gezeigt
+    if (gp) { const echt = dayBoxesHtml; dayBoxesHtml = (trip, visible, o) => echt(trip, visible, { ...o, readOnly: false }); render(); }
   }, GP);
 };
-const zustand = p => p.evaluate(() => ({ vorschau: !!document.querySelector('#app .lockpage .rt'), tabelle: !!document.querySelector('#app table.days, #app #pdays'),
+const zustand = p => p.evaluate(() => ({ kacheln: document.querySelectorAll('#app #pdays .box.day').length > 0, tabelle: !!document.querySelector('#app table'),
+  bedienbar: [...document.querySelectorAll('#app #rolle :is(input, textarea, button, [role=button], [tabindex])')].filter(e => !e.closest('.ad-notice')).length > 0,
   fenster: AD.dlg.open, mehr: !!document.querySelector('#app #mainMore'), hinweis: document.querySelector('#app #lockNotice .ad-notice-text')?.textContent || '' }));
-const nurVorschau = (z, was) => {
-  t.ist(`RLB-125/T-2 ${was}: nur die Vorschau-Seite (keine Tabelle, keine Kästen, kein Fenster)`, [z.vorschau, z.tabelle, z.fenster], [true, false, false], 'R-1.1');
+const nurLesen = (z, was) => {
+  t.ist(`RLB-125/T-2 ${was}: dieselben Kacheln, nur zum Lesen (keine Tabelle, nichts zum Bearbeiten, kein Fenster)`, [z.kacheln, z.tabelle, z.bedienbar, z.fenster], [true, false, false, false], 'R-1.1');
   t.ist(`RLB-125/T-2 ${was}: Hinweis`, z.hinweis, 'Dieses Reiselogbuch ist gesperrt.Es lässt sich lesen und ausgeben, aber nicht ändern oder löschen.', 'R-10.1');
 };
 const lang = async (p, id) => { const bx = await p.locator(`#side .side-row[data-id="${id}"]`).boundingBox();
@@ -65,26 +66,27 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad quer', 'dark'], [
     t.ist('RLB-125/T-1 nicht gesperrt ohne Symbol', k.filter(x => x.id !== 'a').map(x => x.lk), [false, false], 'R-10.1');
     // RLB-125/T-2 gesperrt öffnen (iPad: beim Start, iPhone: aus der Startliste)
     if (phone) await t.schritt(p, 'RLB-125/T-2 Australien antippen', () => oeffne(p, 'a', phone));
-    nurVorschau(await zustand(p), phone ? 'aus der Startliste geöffnet' : 'beim Start');
+    nurLesen(await zustand(p), phone ? 'aus der Startliste geöffnet' : 'beim Start');
     // RLB-125/T-4 Schaltflächen oben
-    t.ist('RLB-125/T-4 oben ‚PDF‘ und Teilen (blau gefüllt), kein Mehr', await p.evaluate(() => [document.querySelector('#bar #pdfBtn')?.textContent.trim(),
-      document.querySelector('#bar #shareBtn')?.classList.contains('fill'), !!document.querySelector('#bar #mainMore')]), ['PDF', true, false], 'R-3.1');
-    // RLB-125/T-3 nach HTML und PDF bleibt die Vorschau
-    await t.schritt(p, 'RLB-125/T-3 Teilen (HTML)', async () => { await p.click('#shareBtn'); await p.waitForSelector('#msg[open]', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(500); });
+    t.ist('RLB-125/T-4 oben nur Teilen wie im aktiven (rund, nicht gefüllt), kein Mehr', await p.evaluate(() => [!!document.querySelector('#bar #pdfBtn'),
+      document.querySelector('#bar #shareBtn')?.classList.contains('fill'), !!document.querySelector('#bar #mainMore')]), [false, false, false], 'R-3.1');
+    const teilen = async art => { await p.click('#shareBtn'); await p.waitForSelector('.menu .mi', { timeout: 4000 }); await p.waitForTimeout(450); await p.locator('.menu .mi', { hasText: art }).first().click(); };
+    // RLB-125/T-3 nach HTML und PDF bleibt es nur zum Lesen
+    await t.schritt(p, 'RLB-125/T-3 Teilen (HTML)', async () => { await teilen('HTML'); await p.waitForSelector('#msg[open]', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(500); });
     t.wahr('RLB-125/T-3 Hinweisfenster ‚Ausgabe V001‘ nach HTML', await p.evaluate(() => AD.msg.open && /Ausgabe V001/.test(AD.msg.textContent)), 'R-10.1');   // seit 3.58.4 (P-123/F-2) in #msg
     await t.schritt(p, 'Meldung schließen', () => esc(p));
-    nurVorschau(await zustand(p), 'nach HTML');
-    await t.schritt(p, 'RLB-125/T-3 PDF', async () => { await p.click('#pdfBtn'); await p.waitForSelector('#msg[open]', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(500); });
+    nurLesen(await zustand(p), 'nach HTML');
+    await t.schritt(p, 'RLB-125/T-3 PDF', async () => { await teilen('PDF'); await p.waitForSelector('#msg[open]', { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(500); });
     await t.schritt(p, 'Meldung schließen', () => esc(p));
-    nurVorschau(await zustand(p), 'nach PDF');
-    // RLB-125/T-11 iPhone hoch (und quer): Hinweis ganz im Bildschirm, ‚Entsperren‘ unter dem Text; Vorschau 960 px, seitlich wischen nur in der Seite
+    nurLesen(await zustand(p), 'nach PDF');
+    // RLB-125/T-11 iPhone hoch (und quer): Hinweis ganz im Bildschirm, ‚Entsperren‘ unter dem Text; der Inhalt passt in die Breite (seit 3.81.0, vorher 960 px)
     if (phone) {
       const m = await p.evaluate(() => { const i = document.querySelector('#lockNotice .ad-notice-content').getBoundingClientRect(), tx = document.querySelector('#lockNotice .ad-notice-text').getBoundingClientRect(),
-        bt = document.querySelector('#lockUnlock').getBoundingClientRect(), pg = document.querySelector('.lockpage'), rt = pg.querySelector('.rt');
-        return { drin: i.left >= 0 && i.right <= innerWidth + 0.5, unter: bt.top >= tx.bottom - 1 && bt.right <= i.right + 0.5, breite: Math.round(rt.getBoundingClientRect().width),
-          seite: pg.scrollWidth > pg.clientWidth, app: document.scrollingElement.scrollWidth <= innerWidth + 1 }; });
-      t.ist('RLB-125/T-11 Hinweis im Bildschirm, ‚Entsperren‘ darunter; Vorschau mindestens 960 px; seitlich wischen nur in der Seite',
-        [m.drin, m.unter, m.breite >= 960, m.seite, m.app], [true, true, true, true, true], 'R-6.3');
+        bt = document.querySelector('#lockUnlock').getBoundingClientRect(), pg = document.querySelector('#app #rolle');
+        return { drin: i.left >= 0 && i.right <= innerWidth + 0.5, unter: bt.top >= tx.bottom - 1 && bt.right <= i.right + 0.5, seite: pg.scrollWidth > pg.clientWidth,
+          app: document.scrollingElement.scrollWidth <= innerWidth + 1 }; });
+      t.ist('RLB-125/T-11 Hinweis im Bildschirm, ‚Entsperren‘ darunter; nichts rollt seitlich',
+        [m.drin, m.unter, m.seite, m.app], [true, true, false, true], 'R-6.3');
     }
     // RLB-125/T-5 Kontextmenü und Wischen
     if (phone) await t.schritt(p, 'zurück zur Startliste', async () => { await p.click('#back'); await p.waitForTimeout(600); await navFertig(p); });
@@ -95,32 +97,32 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad quer', 'dark'], [
     await t.schritt(p, 'Kontextmenü der nicht gesperrten Kachel', () => lang(p, 'b'));
     t.wahr('RLB-125/T-5 nicht gesperrt: ‚Reiselogbuch sperren‘ im Kontextmenü', (await menueTexte(p)).some(x => x.text === 'Reiselogbuch sperren'), 'R-4.1');
     await t.schritt(p, 'Kontextmenü zu', () => esc(p));
-    // RLB-125/T-7 Wechsel bzw. Drehen: die Vorschau bleibt
+    // RLB-125/T-7 Wechsel bzw. Drehen: es bleibt nur zum Lesen
     await t.schritt(p, 'RLB-125/T-7 Toskana öffnen', () => oeffne(p, 'b', phone));
-    t.ist('RLB-125/T-7 Toskana (nicht gesperrt) zeigt die normale Seite', (await zustand(p)).vorschau, false, 'R-1.1');
+    t.ist('RLB-125/T-7 Toskana (nicht gesperrt) lässt sich bearbeiten', (await zustand(p)).bedienbar, true, 'R-1.1');
     await t.schritt(p, 'RLB-125/T-7 wieder Australien', () => oeffne(p, 'a', phone));
-    nurVorschau(await zustand(p), 'nach dem Wechsel');
+    nurLesen(await zustand(p), 'nach dem Wechsel');
     if (!phone) {
       const vp = p.viewportSize();
       await t.schritt(p, 'RLB-125/T-7 drehen', async () => { await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(700); await navFertig(p); });
-      nurVorschau(await zustand(p), 'nach dem Drehen');
+      nurLesen(await zustand(p), 'nach dem Drehen');
       await t.schritt(p, 'zurückdrehen', async () => { await p.setViewportSize(vp); await p.waitForTimeout(700); await navFertig(p); });
     }
     // RLB-125/T-6 Entsperren und wieder sperren
     await t.schritt(p, 'RLB-125/T-6 ‚Entsperren‘', async () => { await p.click('#lockUnlock'); await p.waitForTimeout(500); await navFertig(p); });
     let z = await zustand(p);
-    t.ist('RLB-125/T-6 nach ‚Entsperren‘ Tabelle bzw. Kästen, Mehr da', [z.vorschau, z.tabelle, z.mehr], [false, true, true], 'R-1.1');
+    t.ist('RLB-125/T-6 nach ‚Entsperren‘ dieselben Kacheln, bearbeitbar, Mehr da', [z.kacheln, z.tabelle, z.bedienbar, z.mehr], [true, false, true, true], 'R-1.1');
     t.ist('RLB-125/T-6/J-11 Entsperren zählt als Änderung, gespeichert', await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('reiselogbuch.v1')).trips.find(x => x.id === 'a');
       return [s.locked ?? null, s.changedAt === Date.now()]; }), [null, true], 'R-9.3');
     await t.schritt(p, 'RLB-125/T-6 Mehr → ‚Reiselogbuch sperren‘', async () => { await p.click('#mainMore'); await p.waitForSelector('.menu .mi', { timeout: 4000 }); await p.waitForTimeout(450);
       await p.locator('.menu .mi', { hasText: 'Reiselogbuch sperren' }).click(); await p.waitForTimeout(500); await navFertig(p); });
-    nurVorschau(await zustand(p), 'nach ‚Reiselogbuch sperren‘');
+    nurLesen(await zustand(p), 'nach ‚Reiselogbuch sperren‘');
     // RLB-125/T-9 Backup und alte Daten
     t.ist('RLB-125/T-9 Backup enthält die Sperre; nur true sperrt (normalize)', await p.evaluate(() => [JSON.parse(AD.backupFileOf('Reiselogbuch', db).content).trips.find(x => x.id === 'a').locked,
       normalize({ trips: [{ id: 'x', locked: 'ja' }, { id: 'y' }] }).trips.map(x => 'locked' in x)]), [true, [false, false]], 'R-9.2');
     // RLB-125/T-2 nach dem Neustart
     await t.schritt(p, 'RLB-125/T-2 Neustart', async () => { await p.reload(); await p.waitForTimeout(500); await navFertig(p); if (phone) await oeffne(p, 'a', phone); });
-    nurVorschau(await zustand(p), 'nach dem Neustart');
+    nurLesen(await zustand(p), 'nach dem Neustart');
   } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
   await p.close();
 }

@@ -5,12 +5,12 @@
 // Doppelungen der Bausteine laufen nur noch in iPad quer – iPhone hoch prüfen die Prüfseite von AppDesign (Teile felder, fenster) mit Gegenprobe;
 // checkFieldErrors am Titel steht nur noch in ablauf-bedienung (APD-135/T-17 bis APD-135/T-22).
 import * as pw from 'playwright';
-import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
+import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
-const t = pruefung('regeln-ablauf', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('regeln-ablauf', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
-import { checkSearch, checkDialogHead, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, restoreOldPlaces, sucheAuf } from '../../AppDesign/fassung/5.23.0/tests/ablauf.mjs';
+import { checkSearch, checkDialogHead, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, restoreOldPlaces, sucheAuf } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
 const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i >= 30 && i < 34 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok ' + 'sehr schöner Tag mit viel Sonne '.repeat(i % 3 + 1), food: '😋 Restaurant Zum Hafen – Fisch', quarter: 'Hotel Bellevue am Meer', place: 'Hafenviertel' }; }
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days }];
 const b = await t.browser(); const errs = { push: (...m) => m.forEach(x => t.fehler('', x)) };
@@ -43,7 +43,7 @@ for (const [w, h, scheme, dev] of [[1194, 802, 'light', 'iPad quer'], [402, 812,
     await p.evaluate(() => AD.dlg.open && AD.dlg.close()); await p.waitForTimeout(200);
   }
   if (scheme === 'light' && !/iPad hoch|iPhone quer/.test(dev)) {   // iPad hoch und iPhone quer: nur Vorschau und Spalten
-    errs.push(...await checkSearch(p, { where, term: 'Sydney', item: w < 700 ? '#pdays [data-day]' : 'table.days tbody [data-day]' }));
+    errs.push(...await checkSearch(p, { where, term: 'Sydney', item: '#pdays [data-day]' }));
     await G(p, 'nach der Suche');
     // APD-29 (seit 3.25.0): Lupe und ⓧ rollen den Inhalt ganz nach oben; APD-28: Kapsel und Drucken mit dem Rollbereich
     errs.push(...await checkSearchTop(p, { where, term: 'Sydney' }));

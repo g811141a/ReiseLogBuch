@@ -7,9 +7,9 @@
 // doppelte Anführungszeichen, Löschen am Ende von Menüs und ob die auslösende Schaltfläche blau bleibt.
 // Bewusste Abweichungen (Abschnitt 16) werden nicht gezählt. Ergebnis: Abweichungsliste, Exit-Code 1 bei Funden.
 import * as pw from 'playwright';
-import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
-import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.23.0/tests/ablauf.mjs';
+import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
 
 const APP = new URL('../index.html', import.meta.url).href;
 const long = 'a'.repeat(100); // R-6.3: zu lange Wörter müssen im Wort umbrechen
@@ -24,10 +24,10 @@ const trips = [
   { id: 'b', title: 'Toskana', participants: 'Anna', start: '2027-05-03', end: '2027-05-17', transport: ['pkw'], days: {} },
 ];
 
-// Bewusste Abweichung (Reiselogbuch, 09.10.2026): Essen-Links in der Tabelle (iPhone: in den Kästen) bleiben so eng
+// Bewusste Abweichung (Reiselogbuch, 09.10.2026): Essen-Links in den Kacheln bleiben so eng
 // wie der Text – sonst trifft man beim Antippen eines Tages zu leicht einen Link.
 // Links in der Vorschau gehören zum ausgegebenen Dokument (HTML/PDF), nicht zur Bedienung der App.
-// Seit 3.59.0 (RLB-126): ebenso die Links der Vorschau eines gelöschten Reiselogbuchs (#app .lockpage).
+// Seit 3.81.0 (RLB-141) zeigen gelöschte und gesperrte dieselben Kacheln; ihre Links gelten wie im aktiven.
 // Seit 3.60.0 (AppDesign 5.0.0, APD-154, R-8.1): Seitenleiste am iPad mit vielen Einträgen (14 Reiselogbücher, 14 gelöschte) – measure dreht die gerollte
 // Liste (topKeep auch für die Seitenleiste: APD-154/T-6 Reiselogbücher, APD-154/T-7 ‚Zuletzt gelöscht‘) sowie Kontextmenü und Sprechblase neben einer
 // Kachel (rotate, ‚beside‘: APD-154/T-1 oberste Kachel, APD-154/T-2 Sprechblase ‚Endgültig löschen‘, APD-154/T-3 unterste Kachel, APD-154/T-8 unterste
@@ -67,7 +67,7 @@ async function sideMany(p, M) {
   await kontext(ids.at(-1)); await M('APD-154 Kontextmenü an der untersten Kachel'); await zu();   // APD-154/T-3
 }
 
-const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a', '#app .lockpage a'] });
+const hig = createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] });
 const { measure, note } = hig;
 
 // Seit 3.57.6 (AppDesign APD-135/Z-7, C-29): hig meldet seine Ansichten für --abdeckung (t.ort je Seite, t.abdeckung() am Ende)

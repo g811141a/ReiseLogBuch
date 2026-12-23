@@ -3,9 +3,9 @@
 // Blättern, Kontextmenü, Löschen zurück zur Startliste, neues Reiselogbuch, Wechsel iPhone ↔ iPad. Hell und dunkel.
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
-import { langDruecken, sucheAuf } from '../../AppDesign/fassung/5.23.0/tests/ablauf.mjs';
+import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+import { langDruecken, sucheAuf } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-iphone', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const OUT = new URL('./out/', import.meta.url).pathname;
@@ -149,8 +149,8 @@ await G('Island angelegt');
 
 // Wechsel iPhone → iPad hoch → iPhone quer
 await p.setViewportSize({ width: 834, height: 1162 }); await p.waitForTimeout(300);
-// seit 3.35.0 (RLB-101): bei großer Schrift zeigt auch das iPad die Tage als Kästen (#pdays) statt der Tabelle
-check(!(await p.evaluate(() => document.documentElement.classList.contains('phone'))) && await p.locator('table.days, #pdays').count() === 1, 'iPad-Ansicht fehlt nach Wechsel');
+// seit 3.81.0 (RLB-141): auch das iPad zeigt die Tage als Kacheln (#pdays)
+check(!(await p.evaluate(() => document.documentElement.classList.contains('phone'))) && await p.locator('#pdays .box.day').count() > 0 && await p.locator('#app table').count() === 0, 'iPad-Ansicht fehlt nach Wechsel');
 await p.setViewportSize({ width: 874, height: 402 }); await p.waitForTimeout(300);
 check(await p.locator('#pdays').count() === 1, 'iPhone quer nicht kompakt');
 await G('iPhone quer');
@@ -178,7 +178,7 @@ await p.close();
   await p.evaluate(t => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastTrip: 'b' }, trips: t })), trips);
   await p.reload(); await p.waitForTimeout(400); await navFertig(p);
   const stand = () => p.evaluate(() => [AD.isPhone(), AD.splitview.topColumn, !side.hidden, document.querySelector('.ad-navigationbar-title')?.textContent.trim()]);
-  const oben = () => p.evaluate(() => { const k = document.querySelector('#bar').getBoundingClientRect().bottom + (document.querySelector('table.days thead')?.offsetHeight || 0);
+  const oben = () => p.evaluate(() => { const k = document.querySelector('#bar').getBoundingClientRect().bottom;
     return [...document.querySelectorAll('#app [data-day]')].find(e => e.getBoundingClientRect().bottom > k + 4)?.dataset.day; });
   await p.evaluate(() => { const e = document.querySelector('#app [data-day="2027-05-08"]'); AD.scrollview.open(e); }); await p.waitForTimeout(300);
   const tag = await oben();

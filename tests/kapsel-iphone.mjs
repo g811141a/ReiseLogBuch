@@ -7,11 +7,11 @@
 // Marken der Tage und Abschnitte (data-marke), sehr langes Reiselogbuch mit 365 Tagen (APD-37/F-11).
 // Aufruf im Repo-Ordner: node tests/kapsel-iphone.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, rollRuht } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
-import { checkFab, checkGriff, sucheAuf } from '../../AppDesign/fassung/5.23.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.23.0/tests/safari.mjs';
-const t = pruefung('kapsel-iphone', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+import { pruefung, navFertig, rollRuht } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+import { checkFab, checkGriff, sucheAuf } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.24.0/tests/safari.mjs';
+const t = pruefung('kapsel-iphone', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const viele = {}; for (let i = 0; i < 30; i++) viele[new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + i, place: 'Sydney' };
 const trips = [{ id: 'a', title: 'Australien', participants: 'Anna', start: '2026-08-24', end: '2026-09-22', transport: ['flug'], foodColumn: true, quarterColumn: true, days: viele },

@@ -5,9 +5,9 @@
 // Textgröße (node tests/alle.mjs --gegenprobe text): je eingeschleustem Fehler wird genau seine Meldung rot.
 // Aufruf im Repo-Ordner: node tests/text-regeln.mjs
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
-const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] });
+import { pruefung } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+const hig = createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] });
 const t = pruefung('text-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
 const days = {};
 for (let i = 0; i < 30; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: 'Programm ' + i + ' mit einem etwas längeren Text', comment: '😉 ok', place: 'Hotel ' + i, food: 'Essen' }; }
@@ -36,17 +36,15 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
       await p.evaluate(() => { const e = document.querySelector('[data-day="2026-09-05"]'); AD.scrollview.by(e.getBoundingClientRect().top - document.querySelector('#bar').getBoundingClientRect().bottom); });
       await warte(p, 300);
       const oben = () => p.evaluate(() => { const edge = document.querySelector('#bar').getBoundingClientRect().bottom;
-        // seit 3.46.1 (RLB-115): ein Tag unter dem haftenden Tabellenkopf ist nicht zu sehen – die Kante ist die Unterkante des Kopfs
-        const kante = x => { const th = x.closest('table')?.tHead?.querySelector('th'); return th && getComputedStyle(th).position === 'sticky' ? Math.max(edge, th.getBoundingClientRect().bottom) : edge; };
-        return [...document.querySelectorAll('#app [data-day]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > kante(x) + 2)?.dataset.day; });
+        return [...document.querySelectorAll('#app [data-day]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > edge + 2)?.dataset.day; });
       const vorher = await oben();
       await G(p, 'Textgröße AX5 (gerollt)', () => groesse(p, 53));
       t.ist('W1 oberster Tag nach dem Wechsel auf AX5', await oben(), vorher, 'R-8.1');
-      if (!phone) t.ist('U4 Tage am iPad bei AX5 als Kästen', await p.evaluate(() => [!!document.querySelector('table.days:not(.static)'), document.querySelectorAll('#pdays .box.day').length > 0]), [false, true], 'R-1.10');
+      if (!phone) t.ist('U4 Tage am iPad bei AX5 als Kacheln', await p.evaluate(() => [!!document.querySelector('#app table'), document.querySelectorAll('#pdays .box.day').length > 0]), [false, true], 'R-1.10');
       await G(p, 'Textgröße zurück', () => groesse(p, 0));
       t.ist('W1 oberster Tag nach dem Zurückstellen', await oben(), vorher, 'R-8.1');
-      // seit 3.43.0 (AppDesign APD-97, R-6.6): Tabelle nur, wenn der Inhalt mindestens 700 px breit ist (iPad hoch neben der Seitenleiste: Kästen)
-      if (!phone) t.ist('U4 Tage am iPad bei Standard als Tabelle bzw. im schmalen Inhalt als Kästen', await p.evaluate(() => !!document.querySelector('table.days:not(.static)') === !AD.compactWidth(app)), true, 'R-1.10');
+      // seit 3.81.0 (RLB-141): auch bei Standard und im breiten Inhalt Kacheln, keine Tabelle
+      if (!phone) t.ist('U4 Tage am iPad bei Standard als Kacheln', await p.evaluate(() => [!!document.querySelector('#app table'), document.querySelectorAll('#pdays .box.day').length > 0]), [false, true], 'R-1.10');
       await p.evaluate(() => AD.scrollview.to(0)); await warte(p);
     }
     await G(p, 'Tag-Fenster', async () => { await p.evaluate(() => openDayDialog(db.trips.find(x => x.id === 'a'), '2026-08-25')); await warte(p, 400); });

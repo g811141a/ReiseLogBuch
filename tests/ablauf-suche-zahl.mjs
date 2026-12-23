@@ -5,9 +5,9 @@
 // APD-189/T-4 ⌘F und ‚Suchen‘ im Menü · APD-189/T-5 Gegenprobe: zählt die Bean im gespeicherten statt im gezeichneten Text (html fehlt), wird T-1 rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-suche-zahl.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
-const t = pruefung('ablauf-suche-zahl', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+const t = pruefung('ablauf-suche-zahl', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const W = ['Rundgang', 'Hafen', 'Café', 'Cafe', 'São Paulo', 'Straße', 'Strasse', '9:30', '14:05 Uhr', '09.30', 'Müller', 'Ärger', 'ab 10 Uhr', '10-12 Uhr', '😊', '👍', '👍🏽', '🥘', '☕️', 'Hotel', 'am See',
   'A & B', '<b>', '"Zitat"', '1.234,50', 'km', 'https://www.example.org/pfad?q=see', 'Freetour', 'Weiterfahrt nach', 'Ωmega', 'e\u0301te\u0301', 'été', '👨‍👩‍👧', '– Pause', '- Punkt', '• Liste', '5 €',
   'Donaudampfschifffahrtsgesellschaftskapitänsmütze'];
@@ -66,7 +66,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPhone hoch', 'dark']]
     const row = p.locator('#side .side-row').first(), n = parseInt(await row.locator('.hits').textContent(), 10);
     if (term === 'cafe') await t.schritt(p, 'Suche in der Liste', async () => {});
     await row.click(); await navFertig(p); await p.waitForTimeout(700);
-    const d = await p.evaluate(() => ({ zahl: document.querySelector('#scount').textContent, marks: document.querySelectorAll('table.days:not(.static) mark, #pdays mark').length }));
+    const d = await p.evaluate(() => ({ zahl: document.querySelector('#scount').textContent, marks: document.querySelectorAll('#pdays mark').length }));
     t.ist(`APD-189/T-3 ‚${term}‘: ‚1 von N‘ = ‚N Treffer‘ = Markierungen`, d, { zahl: `1 von ${n}`, marks: n }, 'R-2.3');
   }
   // APD-189/T-4: im offenen Reiselogbuch gilt ⌘F der Suche im Reiselogbuch, nicht der Liste

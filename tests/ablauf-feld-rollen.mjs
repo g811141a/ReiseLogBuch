@@ -17,11 +17,11 @@
 //   PRUEF_NUR=APD-161 …   nur APD-161/T-1 bis APD-161/T-10 (während der Arbeit)
 //   PRUEF_ANSICHT='iPhone quer' …   nur eine Ansicht (während der Arbeit)
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
-import { checkTastaturStill, restoreOldPlaces, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.23.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.23.0/tests/safari.mjs';
-const t = pruefung('ablauf-feld-rollen', pw, { out: new URL('out/', import.meta.url), hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }) });
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+import { checkTastaturStill, restoreOldPlaces, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.24.0/tests/safari.mjs';
+const t = pruefung('ablauf-feld-rollen', pw, { out: new URL('out/', import.meta.url), hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }) });
 const heute = process.env.PRUEF_V === 'alt', wie471 = process.env.PRUEF_V === '4.71.1';
 // Gegenprobe APD-161: beim Fokus rollt ein Feld über dem oberen Rand nicht gleich zurück, feldZeigen rollt die Cursorzeile ohne Grenze nach oben (Stand vor 5.0.0, APD-151).
 // Fehlt eine Stelle in der geladenen ui.js, bricht die Gegenprobe ab, statt still grün zu sein

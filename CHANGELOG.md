@@ -13,6 +13,61 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.81.0 – 23.12.2026
+
+Reiselogbuch 3.81.0 · AppDesign 5.24.0 (Designrichtlinie allgemein 5.24.0) · Designrichtlinie Reiselogbuch 3.81.0 · Zusammenarbeit allgemein 3.30.0
+
+Ein Reiselogbuch sieht überall gleich aus (RLB-141). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat: ‚Es soll ein code für alle geräte und formate
+sein‘, ‚Ok, das passt. Auch der andere inhalt eines reiselogbuches …‘, ‚Die vorschau und das teilen als html und pdf soll unveränderte bleiben‘). Die Regeltexte dazu sind ein Entwurf
+(AppDesign `arbeit/RLB-141 0063 Wortlaut.md`):
+
+- **Tage als Kacheln:** Am iPad stehen die Tage hoch und quer als Kacheln wie am iPhone. Die Tabelle in der App entfällt, und damit auch der Wechsel zwischen Tabelle und Kacheln.
+- **Übriger Inhalt:** Reiseteilnehmer, Reisezeitraum, Reisemittel, Fazit, Gesamtausgaben, Quartierliste und Statistik haben auf allen Geräten dieselbe Form (die vom iPhone).
+- **Gesperrt und gelöscht:** Beide zeigen dieselben Kacheln, nur zum Lesen, darüber der Hinweis. Die Seite in Papierbreite mit seitlichem Wischen entfällt. Gesperrt hat oben dasselbe Teilen-Menü wie aktiv
+  (Vorschau, HTML, PDF), dafür keine eigene Schaltfläche ‚PDF‘; gelöscht bleibt ohne Teilen. ⌘F sucht auch in einem gesperrten.
+- **Vorschau, HTML und PDF** bleiben Tabellen. 200 gewürfelte Reiselogbücher geben Byte für Byte dasselbe aus wie mit 3.80.0, Vorschau und Druck sehen gleich aus.
+- **Code:** `renderPhone`, `renderLocked` und `renderDeleted` gehen in `renderContent` auf; kein Zweig mehr nach Gerät oder Breite im Inhalt.
+- **Prüfungen:** `ablauf-ein-aufbau` (neu, RLB-141/T-1 bis RLB-141/T-8). Prüfungen, die die Tabelle oder die Vorschau-Seite lasen, lesen jetzt die Kacheln. Von `ablauf-p120` laufen jetzt auch die Teile P-122 bis P-124 im
+  vollen Lauf; sie fehlten in der Liste.
+- **Fassung 5.23.0 → 5.24.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.24.0/`, `AD_NEEDED` = 5.24.0.
+
+Testfälle P-153 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-153/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.81.0 · erstellt am … · AppDesign 5.24.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-153/1 – Tage als Kacheln**
+1. Am iPad im Querformat, hell, ein Reiselogbuch mit vielen erfassten Tagen öffnen und bis ans Ende rollen.
+2. Dasselbe Reiselogbuch am iPhone im Hochformat öffnen und bis ans Ende rollen.
+3. Erwartet: am iPad stehen die Tage als Kacheln untereinander, keine Tabelle. Kopf, Tage, Fazit, Gesamtausgaben, Quartierliste und Statistik sehen auf beiden Geräten gleich aus. Automatisch geprüft in
+   `ablauf-ein-aufbau`.
+
+**P-153/2 – Drehen**
+1. Am iPad im Querformat dasselbe Reiselogbuch bis etwa zur Mitte rollen und sich den obersten Tag merken.
+2. Ins Hochformat und wieder ins Querformat drehen.
+3. Erwartet: es bleiben Kacheln, und der gemerkte Tag steht nach jedem Drehen wieder oben. Automatisch geprüft in `ablauf-ein-aufbau`.
+
+**P-153/3 – Gesperrtes Reiselogbuch**
+1. Am iPad im Querformat ein Reiselogbuch lange drücken und ‚Reiselogbuch sperren‘ antippen.
+2. Einen Tag antippen, dann oben auf Teilen tippen.
+3. Erwartet: dieselben Kacheln mit dem Hinweis ‚Dieses Reiselogbuch ist gesperrt.‘ darüber; der Tag öffnet sich nicht; das Menü zeigt Vorschau, HTML und PDF. Danach das Menü schließen und ‚Entsperren‘ antippen.
+   Automatisch geprüft in `ablauf-sperre`.
+
+**P-153/4 – Gelöschtes Reiselogbuch**
+1. Am iPhone im Hochformat ein Reiselogbuch, das du nicht brauchst, lange drücken und ‚Reiselogbuch löschen‘ antippen.
+2. Unten in der Liste ‚Zuletzt gelöscht‘ und dann dieses Reiselogbuch antippen.
+3. Erwartet: dieselben Kacheln wie vorher, darüber der Hinweis mit ‚Wiederherstellen‘, oben kein Teilen; nichts lässt sich seitlich wischen außer der Zeile Reisemittel. Danach ‚Wiederherstellen‘ antippen.
+   Automatisch geprüft in `ablauf-zuletzt-geloescht`.
+
+**P-153/5 – Vorschau unverändert**
+1. Am iPad im Querformat ein Reiselogbuch öffnen, oben auf Teilen und dann auf ‚Vorschau‘ tippen.
+2. Erwartet: die Vorschau zeigt wie bisher Tabellen mit Kopfzeile. Automatisch geprüft in `ablauf-gesamt`.
+
 ## 3.80.0 – 23.12.2026
 
 Reiselogbuch 3.80.0 · AppDesign 5.23.0 (Designrichtlinie allgemein 5.23.0) · Designrichtlinie Reiselogbuch 3.80.0 · Zusammenarbeit allgemein 3.30.0

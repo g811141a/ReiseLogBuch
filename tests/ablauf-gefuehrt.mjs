@@ -4,9 +4,9 @@
 // x auf einer späteren Seite über Escape fragt ‚Änderungen verwerfen‘, danach steht alles wie vorher. iPhone hoch und quer, iPad quer.
 // Aufruf im Repo-Ordner: node tests/ablauf-gefuehrt.mjs
 import * as pw from 'playwright';
-import { pruefung, warteBis, navFertig } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
-const t = pruefung('ablauf-gefuehrt', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+import { pruefung, warteBis, navFertig } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+const t = pruefung('ablauf-gefuehrt', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const TAG = '2026-05-05', WEITER = '.ad-guidedform-foot button', ICON = '.ad-guidedform-toggle';
 const basis = { participants: 'A', start: '2026-05-03', end: '2026-05-09', transport: ['pkw'] };
 const vortag = { '2026-05-04': { program: 'Ankunft', quarter: 'Oaks Hotel', place: 'Sydney, Australien' } };

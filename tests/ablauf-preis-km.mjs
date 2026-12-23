@@ -15,10 +15,10 @@
 // Gesamtausgaben und Preis, alle Ansichten.
 // Seit 3.76.0 (AppDesign APD-149 Stufe 4, AD-Bean decimal): APD-149/S-75 Muster ‚0,0‘ im leeren Kilometerfeld; alle Eingaben prüft bean-katalog.
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
-import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
-import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.23.0/tests/ablauf.mjs';
-const t = pruefung('ablauf-preis-km', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
+const t = pruefung('ablauf-preis-km', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 // 24.–28.08.: Quartier A 3 Nächte (Preis 300), Quartier B 2 Nächte (Preis 200); 29.08. Quartier C ohne Preis; km an 3 Tagen, ein Tag nur km
 const days = {
   '2026-08-24': { weather: '☀️', program: 'Anreise', comment: '😉 gut', quarter: 'Hotel A', place: 'Cairns', price: 300, km: 6 },
@@ -117,19 +117,10 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await editMoney(p, '#kosten', 'db.trips[0].kosten');
   await p.locator('#kosten').fill(''); await p.evaluate(() => { document.activeElement?.blur(); document.querySelector('.rolle').scrollTop = 0; }); await p.waitForTimeout(150);
   // L-2 (iPad) bzw. L-9 (iPhone): Spalte bzw. Zeile ‚🚶🏽‍♂️ 14 km‘
-  // seit 3.43.0 (AppDesign APD-97, R-6.6): iPad hoch neben der Seitenleiste Kästen wie am iPhone
-  if (!phone && await p.locator('table.days:not(.static)').count()) {
-    t.ist('RLB-110/L-2 Spaltenköpfe', await p.locator('table.days:not(.static) thead th').allTextContents(), ['Tag', 'Verlauf', '🙂☹️😉', '🚶🏽‍♂️km', '🍽️🍷☕️', '😴💤']);
-    t.ist('RLB-110/L-2 Zellen: nur die Zahl, rechtsbündig, ohne Wert leer', await p.evaluate(() => ['2026-08-24', '2026-08-25', '2026-08-26'].map(d => { const c = document.querySelector(`tr[data-day="${d}"] td:nth-child(4)`); return [c.textContent.trim(), getComputedStyle(c).textAlign]; })),
-      [['6,0', 'right'], ['14,0', 'right'], ['', 'right']]);
-    // Q-3 Quartierliste (iPad): Spalte ‚Preis‘ nach ‚Nächte‘
-    t.ist('RLB-109/Q-3 Quartierliste Kopf', await p.locator('table.days.static thead th').allTextContents(), ['Quartier', 'Zeitraum', 'Nächte', 'Preis']);
-    t.ist('RLB-109/Q-3 Quartierliste Preise', await p.locator('table.days.static tbody td:nth-child(4)').allTextContents(), ['300,00 €', '200,00 €', '']);
-    // H-4, H-5: Preis in Klammern hinter dem Quartier nur am Tag des Eintrags, die Klammer bricht nie um
-    t.ist('RLB-111/H-4 Tabelle: Klammer nur am Tag des Eintrags', await p.evaluate(() => ['2026-08-24', '2026-08-25', '2026-08-27'].map(d => document.querySelector(`tr[data-day="${d}"] td.quarter`).textContent.replace(/\s+/g, ' ').trim())),
-      ['📍Hotel A, Cairns (300,00 €)', '📍Hotel A, Cairns', '📍Hotel B, Townsville (200,00 €)']);
-    t.ist('RLB-111/H-5 Klammer bricht nie um', await p.evaluate(() => getComputedStyle(document.querySelector('tr[data-day="2026-08-24"] td.quarter .t > span:last-child')).whiteSpace), 'nowrap');
-  } else {
+  // seit 3.81.0 (RLB-141): Kacheln auf allen Geräten, auch am iPad
+  {
+    t.ist('RLB-110/L-2, RLB-141 keine Tabelle; ohne Wert keine Zeile ‚km‘', await p.evaluate(() => [document.querySelectorAll('#app table').length, ...['2026-08-24', '2026-08-25', '2026-08-26'].map(d => [...document.querySelectorAll(`#pdays [data-day="${d}"] .kv`)].filter(k => k.querySelector('.k').textContent.startsWith('🚶')).map(k => k.querySelector('.v').textContent).join())]), [0, '6,0', '14,0', '']);
+    t.ist('RLB-111/H-5 Klammer bricht nie um', await p.evaluate(() => getComputedStyle([...document.querySelectorAll('#pdays [data-day="2026-08-24"] .kv .v')].pop().querySelector('.t > span:last-child')).whiteSpace), 'nowrap');
     t.ist('RLB-111/M-4 Kachel ‚🚶🏽‍♂️km‘ · ‚14,0‘', await p.evaluate(() => [...document.querySelectorAll('#pdays [data-day="2026-08-25"] .kv')].map(k => [k.querySelector('.k').textContent, k.querySelector('.v').textContent]).find(x => x[0].startsWith('🚶'))), ['🚶🏽‍♂️km', '14,0']);
     // U-2 (P-82/3, Nutzer 30.10.2026: Variante B1 – AppDesign APD-98, R-6.5): ‚km‘ wie ‚Verlauf‘ und wie der Wert – normal, Textgröße, Textfarbe;
     // Bezeichnung mittig zur ersten Zeile des Werts. R-6.5 prüft hig nach jedem Schritt, hier einzeln und die Gegenprobe U-5
@@ -298,7 +289,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.click('#dlgOk'); await p.waitForTimeout(400);
   const st2 = await stats(p);
   t.ist('RLB-110/L-7, RLB-109/Q-5 Statistik ohne km- und Preiszeilen', ['Gegangene Kilometer', 'Ø je Tag', 'Quartierkosten', 'Ø je Nacht'].filter(k => k in st2), []);
-  if (!phone) t.ist('RLB-110/L-7 Spalte weg', (await p.locator('table.days:not(.static) thead th').allTextContents()).includes('🚶🏽‍♂️km'), false);
+  t.ist('RLB-110/L-7 Zeile weg', (await p.locator('#pdays .kv .k').allTextContents()).filter(x => x.includes('🚶')), []);
   await tag(p, '2026-08-25');
   t.ist('RLB-110/L-7, RLB-109/Q-5 Schritt km und Preisfeld weg', [await p.locator('#fKmDay').count(), await p.locator('#fPrice').isVisible()], [0, false]);
   await p.click('#dlgOk'); await p.waitForTimeout(300);
