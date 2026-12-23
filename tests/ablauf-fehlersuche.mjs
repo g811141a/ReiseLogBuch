@@ -8,10 +8,12 @@
 // 0069/F-7 Abgleich: hier geändert und gelöscht, drüben danach geändert – der Eintrag bleibt mit den Änderungen beider Geräte; hier entsperrt und gelöscht, drüben noch gesperrt: gelöscht.
 // Viele Reihenfolgen: ablauf-abgleich-gewuerfelt.
 // 0069/F-8 Backup mit einem Reiselogbuch ohne brauchbares Datum: nach dem Laden und nach einem Neustart sind alle Reiselogbücher da (vorher blieb die App bei jedem Start leer).
+// 0069/F-9 große Schrift (AX2): ⓧ im Textfeld und in beiden Suchen wirkt mit dem Finger, Rückgängig ebenso (seit 5.20.0 Skriptfehler beim Aufsetzen).
 // Aufruf im Repo-Ordner: node tests/ablauf-fehlersuche.mjs · nur ein Fund: PRUEF_FUND=F-1
 import * as pw from 'playwright';
 import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+import { textGroesseSetzen } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-fehlersuche', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href, KEY = 'reiselogbuch.v1';
 const nur = process.env.PRUEF_FUND, fund = async (nr, fn) => { if (!nur || nur === nr) await fn(); };
@@ -177,6 +179,27 @@ await fund('F-8', async () => {
     t.ist(`0069/F-8 ${wie}: ebenso nach einem Neustart`, await titel(), soll, 'R-9.2');
     t.ist(`0069/F-8 ${wie}: der Zeitraum kommt aus den erfassten Tagen`, await p.evaluate(() => { const x = db.trips.find(y => y.id === 'q'); return [x.start, x.end]; }), ['2026-06-03', '2026-06-05'], 'R-9.2');
     await t.schritt(p, `${wie}, nach dem Neustart`, async () => {});
+    await p.close();
+  }
+});
+await fund('F-9', async () => {
+  for (const ansicht of ['iPhone hoch', 'iPad quer']) {
+    const p = await lade(ansicht, [{ ...REISE, fazit: 'Schön' }]);
+    await textGroesseSetzen(p, 'ax2');
+    await p.evaluate(() => { showTrip('a'); openFazitDialog(db.trips[0]); }); await ruhig(p);
+    await p.tap('#fFazit'); await p.waitForTimeout(800);
+    await p.tap('.ad-field-clear'); await p.waitForTimeout(200);
+    t.ist('0069/F-9 ⓧ im Textfeld leert', await p.inputValue('#fFazit'), '', 'R-5.6');
+    await p.waitForTimeout(500); await p.tap('.ad-field-clear.undo', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(200);
+    t.ist('0069/F-9 Rückgängig holt den Text zurück', await p.inputValue('#fFazit'), 'Schön', 'R-5.6');
+    await p.click('#dlgX'); await ruhig(p);
+    await p.evaluate(() => tripSearch.present()); await ruhig(p); await p.fill('#search', 'Fluss'); await p.waitForTimeout(700);
+    await p.tap('#sclear'); await p.waitForTimeout(200);
+    t.ist('0069/F-9 ⓧ der Suche im Reiselogbuch leert', await p.inputValue('#search'), '', 'R-2.3');
+    if (ansicht === 'iPhone hoch') await p.evaluate(() => AD.splitview.show('primary', null, { animated: false }));
+    await p.evaluate(() => listSearch.present()); await ruhig(p); await p.fill('#lsearch', 'Donau'); await p.waitForTimeout(300);
+    await p.tap('#lsclear'); await p.waitForTimeout(200);
+    t.ist('0069/F-9 ⓧ der Suche in allen leert', await p.inputValue('#lsearch'), '', 'R-2.3');
     await p.close();
   }
 });

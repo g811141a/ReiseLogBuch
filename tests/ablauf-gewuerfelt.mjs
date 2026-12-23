@@ -5,7 +5,7 @@
 import * as pw from 'playwright';
 import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
+import { langDruecken, textGroesseSetzen } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-gewuerfelt', pw, { hig: process.env.WUERFEL_OHNE_HIG ? null : createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a', '.irow .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href, KEY = 'reiselogbuch.v1';
 const [EINZEL, EINZEL_N] = (process.env.WUERFEL || '').split(':').map(Number);
@@ -52,9 +52,9 @@ const unterschied = (a, b, pfad = '') => {   // erste Abweichungen in Worten
 
 async function lauf(b, seed) {
   const w = wuerfel(seed), [ansicht, theme] = LAGEN[seed % LAGEN.length], p = await t.seite(b, ansicht, { theme, acceptDownloads: true, ...(seed % 5 === 3 ? { reducedMotion: 'reduce' } : {}) });
-  const gross = seed % 7 === 4, ort = `Startwert ${seed} · ${ansicht} ${theme === 'dark' ? 'dunkel' : 'hell'}${gross ? ' · Text 23' : ''}`;
+  const gross = { 4: 23, 6: 33 }[seed % 7] || 0, ort = `Startwert ${seed} · ${ansicht} ${theme === 'dark' ? 'dunkel' : 'hell'}${gross ? ` · Text ${gross}` : ''}`;
   t.ort = ort;
-  if (gross) await p.addInitScript(() => { const f = () => document.documentElement ? document.documentElement.style.fontSize = '' : 0; f(); });
+  if (gross) await p.addInitScript(px => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.id = 'pruef-ts'; s.textContent = `html { font-size: ${px}px !important; }`; document.head.prepend(s); }), gross);
   // automatisches Speichern nach 0,4 s statt 10 s – so kommt es in jedem Ablauf vor
   await p.addInitScript(() => { const si = window.setInterval.bind(window); window.setInterval = (f, ms, ...a) => si(f, ms === 10000 ? 400 : ms, ...a); });
   await p.goto(APP);
@@ -148,6 +148,18 @@ async function lauf(b, seed) {
       const x = soll.recentlyDeleted.find(x => x.id === id); soll.recentlyDeleted = soll.recentlyDeleted.filter(y => y !== x); soll.trips.push(x.item); return `${id} zurück`; },
     async drehen() { const v = p.viewportSize(); await p.setViewportSize({ width: v.height, height: v.width }); await p.waitForTimeout(400); },
     async schmal() { const v = p.viewportSize(); if (Math.min(v.width, v.height) < 500) return; await p.setViewportSize({ width: 507, height: v.height }); await p.waitForTimeout(400); await ruhe(); await p.waitForTimeout(100); await p.setViewportSize(v); await p.waitForTimeout(400); },
+    async textgroesse() { await textGroesseSetzen(p, w.aus(['l', 'xxxl', 'xs', 'ax2'])); },
+    async smileyWeg() { const r = await zumTag(); if (!r) return; if (await p.locator('#moods [data-m]').first().isVisible()) { await p.evaluate(() => document.querySelector('#moods').scrollIntoView({ block: 'center' })); await ruhe(); await langDruecken(p, '#moods [data-m]', { ms: 1200, offen: '.pop', mitte: true }).then(m => { if (m) throw new Error(m); }); await tipp(p.locator('.pop button', { hasText: w.ja() ? 'Entfernen' : 'Abbrechen' })); await ruhe(); } await tipp('#dlgX'); },
+    async wischen() { const s = await liste(); if (!s.ids.length) return; const id = w.aus(s.ids), x = S(id); if (x.locked) return;
+      await p.evaluate(id => { const l = document.querySelector('#side .side-list'), r = l.querySelector(`[data-id="${id}"]`); l.scrollTop += r.getBoundingClientRect().top - l.getBoundingClientRect().top - 12; }, id); await ruhe();
+      await p.evaluate(async id => { const k = document.querySelector(`#side .side-row[data-id="${id}"]`), r = k.getBoundingClientRect(), x0 = r.left + r.width * .75, y = r.top + r.height / 2, ev = (t, x) => k.dispatchEvent(new PointerEvent(t, { pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: t === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true }));
+        ev('pointerdown', x0); for (let i = 1; i <= 12; i++) { await new Promise(f => setTimeout(f, 16)); ev('pointermove', x0 - 170 * i / 12); } ev('pointerup', x0 - 170); }, id); await ruhe();
+      if (!await p.locator('.ad-swipeactions-button').count()) return `${id} keine Kapseln`;
+      if (w.ja()) { await tipp('.ad-swipeactions-button.destructive'); soll.trips = soll.trips.filter(y => y !== x); soll.recentlyDeleted.push({ id, item: x }); return `${id} gelöscht`; }
+      if (w.ja()) { const v = p.viewportSize(); await p.setViewportSize({ width: v.height, height: v.width }); await p.waitForTimeout(400); return `${id} offen gedreht`; }
+      await tipp('#side .side-head h2'); return `${id} zu`; },
+    async tasten() { for (let i = 0; i < 3; i++) { await p.keyboard.press(w.aus(['Meta+f', 'Escape', 'Tab', 'ArrowDown', 'Shift+Tab', 'Control+f'])); await p.waitForTimeout(60); } await ruhe(); },
+    async doppelt() { const s = await lage(); if (!s.tage.length) return; const d = w.aus(s.tage), k = p.locator(`#pdays [data-day="${d}"] .h`); await k.scrollIntoViewIfNeeded(); const r = await k.boundingBox(); await p.touchscreen.tap(r.x + 30, r.y + 10); await p.waitForTimeout(w.zahl(120)); await p.touchscreen.tap(r.x + 30, r.y + 10); await ruhe(); await zu(); return d; },
     async seitenleiste() { const s = await lage(); if (s.phone) return; await tipp(s.side ? '#sideHide' : '[data-side-toggle]'); },
     async zurueck() { const s = await lage(); if (s.phone && s.top === 'secondary') await tipp('#back'); },
     async suchen() { await imInhalt(); if (!await p.locator('#mainMore').count()) return; if (!(await lage()).suche) await menue('#mainMore', 'Suchen'); await p.fill('#search', w.aus([...WORTE, 'zzz', 'see 3'])); await p.waitForTimeout(w.ja() ? 50 : 700); if (w.ja(.4)) await tipp('#sclose'); },
@@ -162,7 +174,7 @@ async function lauf(b, seed) {
       await tipp('#sideMore'); await p.waitForSelector('.menu .mi'); await ruhe(); const [ch] = await Promise.all([p.waitForEvent('filechooser', { timeout: T }), tipp(p.locator('.menu .mi', { hasText: 'Backup laden' }))]);
       await ch.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(datei) }); await p.waitForSelector('.pop button', { timeout: T }); await ruhe(); await tipp(p.locator('.pop button', { hasText: art })); await ruhe(); await p.waitForTimeout(150); await zu(); soll = merken; return art; },
   };
-  const GEWICHT = { oeffnen: 6, tag: 10, tagNurSehen: 3, blaettern: 5, fazit: 3, kosten: 4, einstellen: 4, neu: 2, sperren: 3, listeHalten: 4, loeschen: 2, geloeschte: 5, drehen: 5, schmal: 1, seitenleiste: 3, zurueck: 2, suchen: 4, listeSuchen: 4, nurErfasste: 2, rollen: 3, menueUndDaneben: 3, vorschau: 1, neuLaden: 1, backup: 2 };
+  const GEWICHT = { oeffnen: 6, tag: 10, tagNurSehen: 3, blaettern: 5, fazit: 3, kosten: 4, einstellen: 4, neu: 2, sperren: 3, listeHalten: 4, loeschen: 2, geloeschte: 5, drehen: 5, schmal: 1, textgroesse: 1, smileyWeg: 2, wischen: 4, tasten: 2, doppelt: 2, seitenleiste: 3, zurueck: 2, suchen: 4, listeSuchen: 4, nurErfasste: 2, rollen: 3, menueUndDaneben: 3, vorschau: 1, neuLaden: 1, backup: 2 };
   const topf = Object.entries(GEWICHT).flatMap(([k, n]) => Array(n).fill(k)), protokoll = [];
   for (let n = 1; n <= SCHRITTE; n++) {
     const was = w.aus(topf); protokoll.push(was);
