@@ -17,7 +17,7 @@
 import * as pw from 'playwright';
 import { pruefung, navFertig } from '../../AppDesign/fassung/5.22.0/tests/pruefe.mjs';
 import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.22.0/tests/hig.mjs';
-import { checkAufzaehlung, textGroesseSetzen } from '../../AppDesign/fassung/5.22.0/tests/ablauf.mjs';
+import { checkAufzaehlung, checkClearPaste, checkClearTouch, textGroesseSetzen } from '../../AppDesign/fassung/5.22.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-preis-km', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 // 24.–28.08.: Quartier A 3 Nächte (Preis 300), Quartier B 2 Nächte (Preis 200); 29.08. Quartier C ohne Preis; km an 3 Tagen, ein Tag nur km
 const days = {
@@ -266,6 +266,18 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   await p.locator('#fPrice').focus(); await p.waitForTimeout(100); await p.click('#fPrice + .ad-field-clear'); await p.waitForTimeout(150);
   t.ist('RLB-109/Q-7 ⓧ leert den Preis', await p.inputValue('#fPrice'), '', 'R-5.6');
   await editMoney(p, '#fPrice', `(() => { document.querySelector('#fPrice').blur(); return Number(document.querySelector('#fPrice').value.replace(/\\./g, '').replace(',', '.')); })()`);
+  // seit 3.76.1 (P-148/1, P-148/9): ‚12.50‘ über 12.000,00 eingesetzt (APD-149/S-102); der Finger liegt 130 ms auf ⓧ und Pfeil in Preis und Kilometer (APD-124/B-15, APD-124/B-16)
+  await t.schritt(p, 'P-148/1 Betrag ersetzen', async () => { await p.locator('#fPrice').fill(''); await p.locator('#fPrice').pressSequentially('12000', { delay: 5 }); await p.locator('#fPlace').focus();
+    await p.locator('#fPrice').focus(); await p.waitForTimeout(100); await p.locator('#fPrice').selectText(); await p.keyboard.insertText('12.50'); await p.locator('#fPlace').focus(); await p.waitForTimeout(100); });
+  t.ist('APD-149/S-102 Preis: ‚12.50‘ über ‚12.000,00‘ eingesetzt und verlassen', await p.inputValue('#fPrice'), '12,50', 'R-5.1');
+  // seit 3.76.1 (P-148/1): kopieren, leeren, einsetzen (APD-124/T-20 bis APD-124/T-22)
+  await t.schritt(p, 'P-148/1 kopieren, leeren, einsetzen', async () => { const l = [], E = (s, x) => l.push(`Fenster des Tages: R-5.6 ${s}: ${x}`), vor = await p.inputValue('#fQuarter');
+    await checkClearPaste(p, '#fPrice', E, { nr: 'APD-124/T-20', vorher: '1.250,00', kopie: '12.50', soll: '12,50' });
+    await checkClearPaste(p, '#fQuarter', E, { nr: 'APD-124/T-21', vorher: 'Altes Hotel', kopie: 'Neues Hotel' });
+    await p.locator('#fQuarter').fill(vor); t.liste(l); });
+  await t.schritt(p, 'P-148/9 Finger auf ⓧ und Pfeil', async () => { const l = [], vor = await p.inputValue('#fKmDay');
+    for (const sel of ['#fPrice', '#fKmDay']) await checkClearTouch(p, sel, (s, x) => l.push(`Fenster des Tages: R-5.6 ${s}: ${x}`), '12');
+    await p.locator('#fKmDay').fill(vor); t.liste(l); });
   await p.locator('#fPrice').fill(''); await p.locator('#fPrice').pressSequentially('1240', { delay: 10 });
   await t.schritt(p, 'Q-9 Tag mit Preis und km', async () => {});
   await p.click('#dlgOk'); await p.waitForTimeout(300);
