@@ -13,9 +13,9 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
-## 3.77.0 – 22.12.2026
+## 3.77.0 – 23.12.2026
 
-Reiselogbuch 3.77.0 · AppDesign 5.20.0 (Designrichtlinie allgemein 5.20.0) · Designrichtlinie Reiselogbuch 3.77.0 · Zusammenarbeit allgemein 3.30.0
+Reiselogbuch 3.77.0 · AppDesign 5.20.0 (Designrichtlinie allgemein 5.20.0) · Designrichtlinie Reiselogbuch 3.77.0 · Zusammenarbeit allgemein 3.31.0
 
 Neues Reisemittel ‚🚌 Bus‘ und ein behobener Fehler im Teilen-Menü (beides mit eigenem Ja, Nutzer 22.12.2026, Sitzung AppDesign 0064, im Chat); Rollen, Offline-Hinweis und ganzer Titel kommen aus AppDesign
 (Ja zum Bau und zur Veröffentlichung, Prüflauf voll, 22.12.2026, Sitzung AppDesign 0061, im Fenster – AppDesign `arbeit/0061 Entscheidungen Vorarbeit.md`; AppDesign APD-136 Pakete 3 und 4):
@@ -33,7 +33,7 @@ Neues Reisemittel ‚🚌 Bus‘ und ein behobener Fehler im Teilen-Menü (beide
   Prüfumgebung unter Last, am Gerät nicht gemessen.
 - **Fassung 5.19.0 → 5.20.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.20.0/`, `AD_NEEDED` = 5.20.0.
 
-Testfälle P-149 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+Testfälle P-149 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
 zuerst die App ganz schließen und neu öffnen. Vor dem Wählen von ‚Bus‘ beide Geräte aktualisieren: Eine ältere Version kennt ihn nicht und lässt ihn beim Sichern von ‚Reiselogbuch einstellen‘ weg.
 Für /4 bis /7 ein langes Reiselogbuch nehmen (mindestens 14 Tage mit Einträgen).
 
@@ -89,6 +89,59 @@ Für /4 bis /7 ein langes Reiselogbuch nehmen (mindestens 14 Tage mit Einträgen
 2. Das iPad im Hochformat halten, hell, mit eingeblendeter Seitenleiste das lange Reiselogbuch öffnen, in die Mitte rollen und den obersten Tag merken.
 3. Ins Querformat drehen. Erwartet: Derselbe Tag steht oben.
 4. Zurück ins Hochformat drehen. Erwartet: Derselbe Tag steht oben. Danach die Textgröße zurückstellen. Automatisch geprüft in `ablauf-drehen-luecke`.
+
+## 3.76.2 – 23.12.2026
+
+Reiselogbuch 3.76.2 · AppDesign 5.19.2 (Designrichtlinie allgemein 5.19.2) · Designrichtlinie Reiselogbuch 3.76.2 · Zusammenarbeit allgemein 3.30.0
+
+Korrektur aus dem Usertest P-154 (P-154/5 nicht ok, Nutzer 23.12.2026; gebaut in der Sitzung AppDesign 0067, AppDesign APD-124):
+
+- **ⓧ und Pfeil wirken bei jedem Tippen (P-154/5):** Am iPad wirkte in ‚Gesamtausgaben‘ nur jedes zweite Tippen, und das Zeichen blieb groß. Safari meldete das Loslassen nicht. Jetzt wirken ⓧ und Pfeil
+  dann 0,3 Sekunden nach dem Aufsetzen, in allen Textfeldern. Was den Zustand auslöst, ist nicht bekannt. Prüfung `regeln-ablauf`, `ablauf-preis-km` und `bean-katalog` APD-124/B-18.
+- **Länger drücken:** Wer ⓧ oder Pfeil länger als 0,3 Sekunden drückt, löst schon beim Drücken aus. Prüfung `bean-katalog` APD-124/B-19.
+- **ⓧ der Suchfelder:** läuft jetzt genauso ab, weiter ohne Pfeil. Prüfung `regeln-ablauf` APD-124/B-22 und APD-124/B-23.
+- **Fassung 5.19.1 → 5.19.2:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.19.2/`, `AD_NEEDED` = 5.19.2.
+
+Testfälle P-155 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+nicht über das Symbol ‚Test ⓧ‘. Vorher ein Reiselogbuch ‚Test‘ mit ein paar Tagen anlegen und bei ‚Gesamtausgaben‘ 4850 eingeben.
+
+**P-155/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.76.2 · erstellt am … · AppDesign 5.19.2‘ und kein Fenster ‚Neue Version wird geladen‘.
+4. Steht auf einem Gerät eine andere Version, bitte nicht weiter testen und die Versionszeile schreiben. Automatisch geprüft in `version-regeln`.
+
+**P-155/1 – ⓧ und Pfeil gleich nach dem Neustart**
+1. Am iPad im Querformat, hell, die App ganz schließen, neu öffnen und ‚Test‘ öffnen.
+2. In das Feld ‚Gesamtausgaben‘ tippen und zehnmal nacheinander kurz auf die Stelle mit ⓧ und Pfeil tippen, jedes Mal etwa eine Sekunde warten.
+3. Erwartet: Jedes Tippen wirkt. Das Feld wird abwechselnd leer und wieder ‚4.850,00‘, das Zeichen wird danach wieder klein, die Tastatur bleibt offen, und es erscheint kein Menü zum Einsetzen.
+   Automatisch geprüft in `bean-katalog`, außer dem Menü.
+
+**P-155/2 – ⓧ und Pfeil nach längerer Benutzung**
+1. Am iPad im Querformat, hell, die App einen Tag lang ganz normal benutzen und nicht schließen. Zwischendurch auch zu anderen Apps wechseln, das iPad sperren und drehen.
+2. ‚Test‘ öffnen, in das Feld ‚Gesamtausgaben‘ tippen und wieder zehnmal auf die Stelle mit ⓧ und Pfeil tippen, jedes Mal etwa eine Sekunde warten.
+3. Erwartet: Jedes Tippen wirkt, das Zeichen wird danach wieder klein.
+4. Wirkt ein Tippen nicht, die App bitte nicht schließen und schreiben, was du davor gemacht hast. Automatisch nachgebildet in `regeln-ablauf` und `bean-katalog`.
+
+**P-155/3 – Länger drücken**
+1. Am iPad im Querformat, hell, in das Feld ‚Gesamtausgaben‘ mit Betrag tippen und den Finger etwa eine Sekunde auf dem ⓧ lassen.
+2. Erwartet: Das Feld wird schon beim Drücken leer, das Zeichen wird klein und zum Pfeil. Beim Loslassen passiert nichts mehr.
+3. Den Pfeil kurz antippen. Erwartet: ‚4.850,00‘ steht wieder da. Automatisch geprüft in `bean-katalog`.
+
+**P-155/4 – Finger wegziehen**
+1. Am iPad im Querformat, hell, in das Feld ‚Gesamtausgaben‘ mit Betrag tippen, den Finger auf das ⓧ setzen, sofort etwa zwei Zentimeter wegziehen und loslassen.
+2. Erwartet: Der Betrag bleibt stehen, das ⓧ ist wieder klein. Die Seite darf dabei rollen. Automatisch geprüft in `bean-katalog`.
+
+**P-155/5 – ⓧ der Suche**
+1. Am iPad im Querformat, hell, in ‚Test‘ auf ‚…‘ (Mehr) und ‚Suchen‘ tippen, ein Wort eingeben und die Tastatur mit ihrer Taste unten rechts schließen.
+2. Das ⓧ im Suchfeld antippen. Erwartet: Das Suchfeld ist leer, der Cursor steht darin, und die Tastatur geht auf.
+3. Dasselbe in der Seitenleiste über ‚…‘ (Mehr) und ‚Suchen‘. Automatisch geprüft in `regeln-ablauf`, außer der Tastatur.
+
+**P-155/6 – ⓧ und Pfeil am iPhone**
+1. Am iPhone im Hochformat, hell, einen Tag öffnen und bei ‚Verlauf‘ in das Feld mit Text tippen.
+2. Sechsmal nacheinander auf die Stelle mit ⓧ und Pfeil tippen, jedes Mal etwa eine Sekunde warten.
+3. Erwartet: Jedes Tippen wirkt, abwechselnd leer und wieder der Text, die Tastatur bleibt offen, und es erscheint kein Menü zum Einsetzen. Automatisch geprüft in `regeln-ablauf`, außer dem Menü.
 
 ## 3.76.1 – 23.12.2026
 

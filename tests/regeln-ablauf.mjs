@@ -11,7 +11,7 @@ import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 const t = pruefung('regeln-ablauf', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
-import { checkSearch, checkDialogHead, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, sucheAuf } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
+import { checkSearch, checkDialogHead, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, checkSearchClearTouch, sucheAuf } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
 const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i >= 30 && i < 34 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok ' + 'sehr schöner Tag mit viel Sonne '.repeat(i % 3 + 1), food: '😋 Restaurant Zum Hafen – Fisch', quarter: 'Hotel Bellevue am Meer', place: 'Hafenviertel' }; }
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days }];
 const b = await t.browser(); const errs = { push: (...m) => m.forEach(x => t.fehler('', x)) };
@@ -51,6 +51,10 @@ for (const [w, h, scheme, dev] of [[1180, 820, 'light', 'iPad quer'], [393, 852,
     // APD-29 (seit 3.25.0): Lupe und ⓧ rollen den Inhalt ganz nach oben; APD-28: Kapsel und Drucken mit dem Rollbereich
     errs.push(...await checkSearchTop(p, { where, term: 'Sydney' }));
     await G(p, 'nach Suche nach oben');
+    // seit 3.76.2 (P-154/5): ⓧ des Suchfelds mit dem Finger, auch wenn Safari das Loslassen nicht meldet; am iPad auch in der Seitenleiste
+    await sucheAuf(p, '#mainMore'); errs.push(...await checkSearchClearTouch(p, { input: '#search', clear: '#sclear', text: 'Sydney', where: `${where}, Suche` })); await p.click('#sclose'); await p.waitForTimeout(300);
+    if (await p.locator('#sideMore').isVisible()) { await sucheAuf(p, '#sideMore'); errs.push(...await checkSearchClearTouch(p, { input: '#lsearch', clear: '#lsclear', text: 'Sydney', where: `${where}, Suche in der Seitenleiste` })); await p.click('#lsclose'); await p.waitForTimeout(300); }
+    await G(p, 'nach dem ⓧ des Suchfelds');
     errs.push(...await checkFab(p, { where }));
     errs.push(...await checkPrint(p, { where, orientation: 'landscape', print: async () => { await p.click('#shareBtn'); await p.waitForTimeout(150); await p.locator('.menu .mi', { hasText: 'PDF' }).first().click(); } }));
     // seit 3.58.4 (P-123/F-2): das Ergebnis steht im Hinweisfenster (#msg) – mit x schließen
