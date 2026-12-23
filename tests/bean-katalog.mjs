@@ -6,5 +6,5 @@
 // Seit 3.77.0 (AppDesign 5.20.0) dazu die Teile ‚iPad‘ und ‚iPhone‘ (alle.mjs); ohne PRUEF_TEIL weiter alle 4 Ansichten.
 // Aufruf im Repo-Ordner: [PRUEF_TEIL=iPad | iPhone | presentation] node tests/bean-katalog.mjs (PRUEF_BROWSER=webkit für WebKit). Meldet Fehler mit Rückgabewert (pruefe.mjs).
 import * as pw from 'playwright';
-import { katalog } from '../../AppDesign/fassung/5.22.0/tests/katalog.mjs';
+import { katalog } from '../../AppDesign/fassung/5.23.0/tests/katalog.mjs';
 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL || '' });

@@ -3,9 +3,9 @@
 // Blättern, Kontextmenü, Löschen zurück zur Startliste, neues Reiselogbuch, Wechsel iPhone ↔ iPad. Hell und dunkel.
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.22.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.22.0/tests/hig.mjs';
-import { langDruecken, sucheAuf } from '../../AppDesign/fassung/5.22.0/tests/ablauf.mjs';
+import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.23.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.23.0/tests/hig.mjs';
+import { langDruecken, sucheAuf } from '../../AppDesign/fassung/5.23.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-iphone', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const OUT = new URL('./out/', import.meta.url).pathname;
@@ -68,7 +68,7 @@ check(await p.evaluate(() => document.documentElement.classList.contains('locked
 const box = await p.locator('#dlg').boundingBox();
 check(Math.round(box.width) === 402 - 24 && Math.abs(box.x - (402 - box.x - box.width)) <= 2 && Math.round(box.y) >= 10 && Math.round(box.y + box.height) <= 812 - 10,
   `Fenster nicht in der Mitte, ganz sichtbar und ${402 - 24} px breit (R-4.6, APD-151): ${JSON.stringify(box)}`);
-check((await p.locator('#dlg h3').textContent()) === 'Di, 25.08.2026', 'Titel nicht kurz');
+check((await p.locator('#dlg h3').textContent()) === 'Di, 25.08.', 'Titel nicht kurz (seit 3.80.0 ohne Jahr, APD-139)');
 await G('Tag 25.08. offen');
 check(await p.locator('#pdays [data-day="2026-08-25"]').evaluate(e => e.classList.contains('on')), 'Kasten nicht blau');
 await p.locator('#wx button').nth(1).click();

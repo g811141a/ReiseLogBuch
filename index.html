@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.22.0/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.23.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -119,18 +119,18 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.22.0/ui.js"></script>
+<script src="../AppDesign/fassung/5.23.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.79.0';
-const APP_BUILT = '23.12.2026 um 08:52';
+const APP_VERSION = '3.80.0';
+const APP_BUILT = '23.12.2026 um 09:00';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.22.0';
+const AD_NEEDED = '5.23.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -1256,7 +1256,7 @@ function openDayDialog(trip, iso, handle = null) {
   let dirty = () => false;
   const html = `
     <form method="dialog">
-      ${AD.dlgHead(AD.isPhone() ? dateText(iso, 'weekday') + iso.slice(0, 4) : dateText(iso, 'full'), { right: `<span class="grp">
+      ${AD.dlgHead(AD.isPhone() ? dateText(iso, 'weekday') : dateText(iso, 'full'), { right: `<span class="grp">
         <button type="button" data-nav="-1" ${isFirst ? 'disabled' : ''} aria-label="Vortag">${AD.ic('chevron-left')}</button>
         <button type="button" data-nav="1" ${idx >= days.length - 1 ? 'disabled' : ''} aria-label="Folgetag">${AD.ic('chevron-right')}</button></span>` })}
       <div class="dlg-body">
@@ -1372,6 +1372,16 @@ function openDayDialog(trip, iso, handle = null) {
   if (fSame) fSame.onchange = updateQuarter;
   updateQuarter();
 
+
+  // seit 3.80.0 (AppDesign APD-139): dieselben Felder Schritt für Schritt, über das Icon in der Kopfzeile; je Schritt eine Seite, ausgeblendete Spalten fehlen
+  AD.createGuidedform(d.querySelector('form'), { pages: [
+    { title: 'Wetter', hint: 'Wie war das Wetter? Du kannst mehrere wählen.', elements: [d.querySelector('#wx').closest('.emoji-row')] },
+    { title: 'Verlauf', hint: 'Was habt ihr heute gemacht? Eine Zeile pro Punkt.', elements: ['#suggest', '#fProgram'] },
+    { title: 'Wie war was?', hint: 'Smiley antippen, dann ein paar Worte dazu.', elements: ['#moods', '#fComment'], when: () => c.mood },
+    { title: 'Gegangene Kilometer', hint: 'Wie weit seid ihr zu Fuß gegangen?', elements: ['#kmBox'], value: () => km.value == null ? '' : `${km.string(km.value)} km` },
+    { title: 'Essen und Trinken', hint: 'Wo habt ihr gegessen? Eine Zeile pro Lokal.', elements: ['#foodMoods', '#fFoodText', d.querySelector('#noLink')?.closest('.head-checks')] },
+    { title: 'Quartier', hint: 'Wo übernachtet ihr?', elements: [d.querySelector('#fNoMap').closest('.head-checks'), '.qrow', '#qHint', '#qPrice'], when: () => c.quarter },
+  ] });
 
   const collect = () => {
     const useSame = Boolean(fSame?.checked);

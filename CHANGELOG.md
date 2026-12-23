@@ -13,6 +13,35 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.80.0 – 23.12.2026
+
+Reiselogbuch 3.80.0 · AppDesign 5.23.0 (Designrichtlinie allgemein 5.23.0) · Designrichtlinie Reiselogbuch 3.80.0 · Zusammenarbeit allgemein 3.30.0
+
+Einen Tag Schritt für Schritt erfassen (AppDesign APD-139). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
+
+- **Geführte Erfassung:** Das neue Icon ‚Geführt erfassen‘ oben im Fenster eines Tages führt Seite für Seite durch dieselben Felder: Wetter, Verlauf, Wie war was?, Kilometer, Essen und Trinken, Quartier. Ausgeblendete
+  Spalten fehlen. ‚Schritt 1 von 6‘ öffnet die Übersicht. Die gewohnte Maske bleibt der Anfang.
+- **Titel am iPhone:** ‚Di, 05.05.‘ ohne Jahr, weil daneben das neue Icon steht.
+- **Prüfung `ablauf-gefuehrt` (neu):** geführt ausfüllen, schließen, normal öffnen; ausgeblendete Spalten, ‚Quartier wie Vortag‘, ‚Änderungen verwerfen‘.
+- **Fassung 5.22.0 → 5.23.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.23.0/`, `AD_NEEDED` = 5.23.0.
+
+Testfälle P-152 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-152/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.80.0 · erstellt am … · AppDesign 5.23.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-152/1 – Einen Tag geführt erfassen**
+1. Am iPhone im Hochformat, hell, einen leeren Tag antippen und oben das Icon mit den Ziffern 1 und 2 antippen.
+2. Ein Wetter wählen, ‚Weiter‘, in das Feld ‚Verlauf‘ tippen, etwas schreiben und wieder ‚Weiter‘ antippen.
+3. Erwartet: Die Tastatur bleibt offen, der Cursor steht im Feld ‚Wie war was?‘, und nichts springt oder flackert.
+4. Bis zur Übersicht weitergehen, ‚Fertig‘ und dann das Häkchen antippen.
+5. Erwartet: Der Tag zeigt alles, was du eingegeben hast. Die Werte sind automatisch geprüft in `ablauf-gefuehrt`, die Ruhe der Tastatur nur am Gerät.
+
 ## 3.79.0 – 23.12.2026
 
 Reiselogbuch 3.79.0 · AppDesign 5.22.0 (Designrichtlinie allgemein 5.22.0) · Designrichtlinie Reiselogbuch 3.79.0 · Zusammenarbeit allgemein 3.30.0
