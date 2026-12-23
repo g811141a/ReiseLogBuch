@@ -202,6 +202,12 @@ function normalize(data) {
     t.outputCounter ||= 0;
     t.dayAt ||= {};
     if (t.locked !== true) delete t.locked;   // seit 3.58.0 (RLB-125/T-9): nur true sperrt; alte Backups ohne Sperre gelten als nicht gesperrt
+    // Abgleich je Feld (Fund 0069/F-5, R-9.3): auf dem einen Gerät ‚Quartier wie Vortag‘, auf dem anderen danach ein Quartier eingetragen – beides stünde im Tag, und die ältere
+    // Angabe verdeckte das neuere Quartier. Das Neuere gilt, auf beiden Geräten gleich, weil die Zeitpunkte mitkommen.
+    for (const [iso, e] of Object.entries(t.days)) {
+      const at = t.dayAt[iso];
+      if (e?.sameQuarter && (e.quarter || e.place) && at && typeof at === 'object' && Math.max(at.quarter || 0, at.place || 0) > (at.sameQuarter || 0)) e.sameQuarter = false;
+    }
     // seit 3.41.0: Preis des Quartiers (RLB-109, Euro, am ersten Tag des Aufenthalts) und gegangene Kilometer (RLB-110; seit 3.42.0,
     // RLB-111, mit einer Nachkommastelle 0,1–99,9) – alte Backups haben beides nicht; Unbrauchbares fällt weg
     for (const e of Object.values(t.days)) {
