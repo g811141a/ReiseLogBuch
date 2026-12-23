@@ -88,6 +88,8 @@ Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
 - **Gegenproben `PRUEF_V` greifen wieder (RLB-135):** `ablauf-feld-rollen`, `ablauf-feld-cursor` und `regeln-ablauf` setzen das alte Verhalten in jeder Fassung ein und melden, wenn eine Stelle fehlt.
 - **Drehen mit vielen Einträgen bei großer Schrift (AppDesign APD-136/Y-46):** `ablauf-drehen-luecke` prüft 30 Tage in Text xxxl und ax5 am iPad und iPhone: oberster Tag bleibt oben, Ende bleibt Ende.
 - **Fassung 5.20.0 → 5.21.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.21.0/`, `AD_NEEDED` = 5.21.0.
+- **Prüfung `ablauf-abspielen`** (APD-169/T-7): Das Safari-Modell wird unter den Bedingungen der Messung vom 13.12.2026 verglichen, also mit dem Schatten des Felds von damals; die Toleranz ist gleich. Neu dazu der
+  heutige Schatten: Das Feld steht ganz über der Tastatur, und Safari verschiebt höchstens so weit wie gemessen.
 
 Testfälle P-150 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
 zuerst die App ganz schließen und neu öffnen.
