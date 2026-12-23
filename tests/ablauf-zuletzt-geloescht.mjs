@@ -411,7 +411,7 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
 {
   const QUER = { width: 1194, height: 802 }, HOCH = { width: 834, height: 1162 };
   const p = await t.seite(b, 'iPad quer', { theme: 'light' });
-  // sehrSpaet (APD-193/T-1, seit 3.78.0, AppDesign 5.21.0): der Inhalt bekommt seine neue Breite erst, nachdem der Rollbereich den obersten Eintrag zum letzten Mal
+  // sehrSpaet (APD-193/T-1, seit 3.77.0, AppDesign 5.20.0): der Inhalt bekommt seine neue Breite erst, nachdem der Rollbereich den obersten Eintrag zum letzten Mal
   // eingestellt hat (zwei Bilder und 350 ms nach resize) – so geschah es in WebKit unter Last. Damit das ohne Last und sicher in dieser Folge geschieht, laufen die
   // 350 ms des Rollbereichs hier als 10 ms; die Breite folgt danach, weit vor dem Ende des Drehens (600 ms)
   const dreheSpaet = async (g, sehrSpaet = false) => {
