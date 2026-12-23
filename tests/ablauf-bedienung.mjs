@@ -108,7 +108,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
       { name: 'F-2/F-10 ‚Neues Reiselogbuch‘ angetippt, x', auf: () => p.click('#newTrip'), zu: () => p.click('#dlgX'), knopf: '#newTrip', tastatur: false },
       { name: 'F-4 Mehr → Reiselogbuch einstellen, Esc', auf: settings(p), zu: esc, knopf: '#mainMore' },
       { name: 'F-5/F-11 Tag weiter unten, Esc', auf: async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), TAG); await warte(p, 200);
-        await p.locator(TAG + ' td').first().click(); }, zu: esc, knopf: TAG, rolle: '#rolle' },
+        await p.locator(TAG).click({ position: { x: 24, y: 16 } }); }, zu: esc, knopf: TAG, rolle: '#rolle' },
       { name: 'F-8 Meldung über eine Schaltfläche, App baut neu auf', auf: async () => { await p.focus('#mainMore'); await p.evaluate(() => { AD.presentation.present('alert', { title: 'Backup', message: 'Text' }); render(); }); }, zu: esc, knopf: '#mainMore' },
       { name: 'F-12 Fenster offen, drehen, dann schließen', auf: tasteAuf('#newTrip'), zu: async () => {
         await p.setViewportSize({ width: vp.height, height: vp.width }); await warte(p, 500); await esc(); }, knopf: '#newTrip' },

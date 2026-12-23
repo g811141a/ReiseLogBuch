@@ -245,7 +245,7 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
   const inhaltOben = () => p.evaluate(() => [document.querySelector('#dlgSub').textContent, document.querySelector('#dlg .dlg-body').getBoundingClientRect().top]);
   const ohne = await inhaltOben();
   await p.locator('#fKmDay').fill(''); await p.locator('#fKmDay').pressSequentially('12', { delay: 10 });
-  await p.waitForFunction(() => document.querySelector('#dlgSub')?.textContent, null, { timeout: 5000 }).catch(() => {});
+  await p.waitForFunction(() => document.querySelector('#dlgSub')?.textContent, null, { timeout: 15000 }).catch(() => {});   // gespeichert wird alle 10 s
   const mit = await inhaltOben();
   t.ist('APD-194/T-2 vorher ohne, nachher mit ‚Automatisch gespeichert‘', [ohne[0], /gespeichert um/.test(mit[0])], ['', true], 'R-2.4');
   t.wahr(`APD-194/T-2 der Inhalt springt ${(mit[1] - ohne[1]).toFixed(1)} px, wenn ‚Automatisch gespeichert‘ erscheint`, Math.abs(mit[1] - ohne[1]) <= 1.5, 'R-2.4');
