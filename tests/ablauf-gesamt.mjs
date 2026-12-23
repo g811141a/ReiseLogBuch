@@ -201,7 +201,7 @@ for (const theme of ['light', 'dark']) {
   t.ist('Statistik', await p.evaluate(() => tripStats(db.trips[0]).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' · ') : v}`).join(' | ')), 'Reisetage: 80, davon erfasst 3 | Quartiere: 2 | Nächte: 3 | Wetter: 1×☀️ · 1×🌤 · 1×🌦 | Smileys: 2×😊 · 1×😉 · 1×👍');
   t.ist('Betrag in der Ausgabe', await p.evaluate(() => AD.formatEuro(db.trips[0].kosten)), '1.234,50 €', 'R-5.1');
   t.ist('Tabellenkopf 17 px halbfett', await p.evaluate(() => { const s = getComputedStyle(document.querySelector('table.days th')); return s.fontSize + ' ' + s.fontWeight; }), '17px 600');
-  t.ist('Seitenleiste schwebt', await p.evaluate(() => { const s = getComputedStyle(side); return [s.borderRadius, s.left, s.top, s.boxShadow.slice(0, 30)]; }), ['22px', '10px', '10px', /^rgba\(0, 0, 0, 0\.\d+\) 0px 3px 28/], 'R-3.2');
+  t.ist('Seitenleiste schwebt', await p.evaluate(() => { const s = getComputedStyle(side); return [s.borderRadius, s.left, s.top, s.boxShadow]; }), ['22px', '10px', '10px', / 0px 9px 16px -7px(,|$)/], 'R-3.2');   // seit 3.78.0 der gemeinsame Schatten, Höhe 1 (AppDesign 5.21.0, APD-186)
   t.ist('Backup-Kachel', (await p.textContent('.bhint')).replace(/\s+/g, ' ').trim(), 'Noch kein Backup erstellt. Backup erstellen', 'R-9.1');
   await S(p, 'Menü der Seitenleiste', () => p.click('#sideMore'));
   t.ist('Menü', [await p.locator('.menu .mi').allTextContents(), await p.locator('.menu .sub').first().textContent()], [['Suchen', 'Backup erstellen', 'Backup laden', 'DarstellungAutomatisch'], 'Noch kein Backup erstellt.'], 'R-9.1');   // seit 3.38.0 ‚Messung starten‘ erst nach langem Drücken auf die Versionszeile (AppDesign APD-77, R-1.6)

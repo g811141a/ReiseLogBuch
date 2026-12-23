@@ -165,6 +165,25 @@ for (const [ansicht, theme] of [['iPad quer', 'light'], ['iPad hoch', 'dark'], [
     await p.evaluate(() => { document.getElementById('gp11').remove(); document.querySelector('#pdays .box.day.on').classList.remove('on'); });
     t.ist('RLB-111/H-4 Kachel: Klammer nur am Tag des Eintrags', await p.evaluate(() => ['2026-08-24', '2026-08-25'].map(d => [...document.querySelectorAll(`#pdays [data-day="${d}"] .kv .v`)].pop().textContent.replace(/\s+/g, ' ').includes('(300,00 €)'))), [true, false]);
     t.ist('RLB-109/Q-3 Quartierliste (iPhone): Preis hinter den Nächten', await p.locator('.ilist .irow small').allTextContents(), [/3 Nächte · 300,00 €$/, /2 Nächte · 200,00 €$/, /1 Nacht$/]);
+    // RLB-134/T-1 bis T-4 (seit 3.78.0, AppDesign 5.21.0): die Liste ist so breit wie ihre breiteste Zeile (Text endet 16 px vor dem Rand), höchstens so breit wie der Inhalt; Linien links und
+    // rechts 16 px eingerückt; ein langer Name bricht um; auch in großer Schrift. Gegenprobe (T-5): ganze Breite und Linie bis zum Rand (wie bis 3.77.0) werden gemeldet
+    const stayList = () => { const l = document.querySelector('#app .ilist'), r = l.getBoundingClientRect(), h = l.previousElementSibling.getBoundingClientRect(), out = [], g = document.createRange(), rows = [...l.querySelectorAll('.irow')];
+      const rechts = rows.map(z => { const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); let m = 0; for (let n; (n = w.nextNode());) if (n.data.trim()) { g.selectNodeContents(n); for (const c of g.getClientRects()) if (c.width) m = Math.max(m, c.right); } return m; });
+      const luft = r.right - Math.max(...rechts), voll = Math.abs(r.width - h.width) <= 1;
+      if (luft < 15) out.push(`Text endet ${Math.round(luft)} px vor dem Rand`);
+      if (!voll && Math.abs(luft - 16) > 1.5) out.push(`Liste nicht so breit wie die breiteste Zeile: ${Math.round(luft)} px Luft`);
+      if (r.width > h.width + 1) out.push('Liste breiter als der Inhalt');
+      rows.slice(1).forEach(z => { const c = getComputedStyle(z, '::before'); if (c.left !== '16px' || c.right !== '16px') out.push(`Linie ${c.left} / ${c.right} statt 16 px / 16 px`); });
+      return { voll, zeilen: rows.length, meldungen: out }; };
+    t.ist('RLB-134/T-1, T-2 Quartierliste so breit wie die breiteste Zeile, Linien 16 px eingerückt', await p.evaluate(stayList), { voll: false, zeilen: 3, meldungen: [] }, 'R-6.1');
+    await p.evaluate(() => { const s = document.createElement('style'); s.id = 'gp134'; s.textContent = '#app .ilist { width: auto !important; } #app .irow + .irow::before { right: 0 !important; }'; document.head.append(s); });
+    t.wahr('RLB-134/T-5 Gegenprobe: ganze Breite und Linie bis zum Rand werden gemeldet', (x => x.voll && x.meldungen.some(m => m.startsWith('Linie')))(await p.evaluate(stayList)), 'R-6.1');
+    await p.evaluate(() => { document.getElementById('gp134').remove(); const b = document.querySelector('#app .ilist .irow .t a, #app .ilist .irow .t b'); b.dataset.alt = b.textContent; b.textContent = 'Hotel mit einem wirklich sehr langen Namen am Ufer des großen Sees im Norden '.repeat(3).trim(); });
+    t.ist('RLB-134/T-3 langer Name bricht um, Liste höchstens so breit wie der Inhalt', await p.evaluate(stayList), { voll: true, zeilen: 3, meldungen: [] }, 'R-6.1');
+    await p.evaluate(() => { const b = document.querySelector('#app .ilist [data-alt]'); b.textContent = b.dataset.alt; delete b.dataset.alt; });
+    await textGroesseSetzen(p, 'ax3');
+    t.ist('RLB-134/T-4 Text ax3: nichts ragt hinaus, Linien 16 px eingerückt', (await p.evaluate(stayList)).meldungen, [], 'R-6.1');
+    await textGroesseSetzen(p, null);
   }
   // Q-4, L-8: Statistik
   const st = await stats(p);

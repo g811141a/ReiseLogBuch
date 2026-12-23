@@ -21,7 +21,7 @@
   .progress { font-size: calc(14px * var(--f-subhead)); color: var(--muted); margin: 0 0 12px; }
 
   /* Tabelle */
-  .table-wrap { background: var(--card); border-radius: 12px; overflow: clip; box-shadow: var(--table-shadow); }
+  .table-wrap { background: var(--card); border-radius: 12px; overflow: clip; box-shadow: var(--shadow-1); }
   table.days { border-collapse: separate; border-spacing: 0; width: 100%; }
   table.days th, table.days td { border-bottom: 1px solid var(--line); padding: 10px 12px; vertical-align: top; text-align: left; }
   table.days td + td { border-left: 1px solid var(--line); }
@@ -105,7 +105,7 @@
   #side .side-row .lk { display: inline-block; width: .76em; height: .76em; vertical-align: -.05em; margin-right: .3em; }
   #side .side-row .lk svg { display: block; width: 100%; height: 100%; stroke-width: 2.4; }
   #app .lockcap { color: var(--muted); font-size: var(--t-footnote, 13px); margin: 0 0 8px; }
-  #app .lockpage { background: #fff; color: #000; color-scheme: light; border-radius: 16px; padding: 24px; overflow-x: auto; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+  #app .lockpage { background: #fff; color: #000; color-scheme: light; border-radius: 16px; padding: 24px; overflow-x: auto; box-shadow: var(--shadow-line); }
   #app .lockpage .rt { min-width: 0; }   /* iPad: die Seite passt in den Platz neben der Seitenleiste */
   html.phone #app .lockpage { padding: 16px; }
   /* iPhone hoch (Muster 7): die Seite ist wie die Vorschau 960 px breit und wird seitlich gewischt, statt dass Wörter zerreißen */

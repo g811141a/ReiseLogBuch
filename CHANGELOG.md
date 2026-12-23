@@ -17,10 +17,14 @@ Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste 
 
 Reiselogbuch 3.78.0 · AppDesign 5.21.0 (Designrichtlinie allgemein 5.21.0) · Designrichtlinie Reiselogbuch 3.78.0 · Zusammenarbeit allgemein 3.30.0
 
-Ausgewähltes liegt flach, Menüs beginnen genau unter der Kopfzeile (AppDesign APD-184, APD-185, APD-187 und APD-188). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung
-AppDesign 0063, im Chat):
+Ein Schatten für alles, Ausgewähltes liegt flach, Menüs beginnen genau unter der Kopfzeile, schmale Quartierliste (AppDesign APD-184 bis APD-188, RLB-134). Ja zum Bau, noch keine Freigabe zum
+Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
 
 - **Ausgewähltes liegt flach:** Das gewählte Reiselogbuch in der Seitenleiste, eingeschaltete Optionen und die Schaltfläche eines offenen Menüs haben keinen Schatten mehr. Farbe und Linie bleiben.
+- **Ein Schatten für alles (AppDesign APD-186):** Oben ist kein grauer Schein mehr, nur eine feine Linie, unten steht eine klare Kante. Menüs und Fenster werfen denselben Schatten, nur länger. Beim Wischen wird
+  an den Kapseln nichts mehr abgeschnitten. `index.html` hat keine eigenen Schattenwerte mehr; die Linie um das Blatt der gesperrten Ansicht ist die gemeinsame.
+- **Quartierliste schmal (RLB-134):** Als Liste (iPhone, iPad mit großer Schrift) ist sie nur so breit wie ihre breiteste Zeile. Die Linien sind links und rechts eingerückt wie in der Tageskachel. Prüfung
+  `ablauf-preis-km` RLB-134/T-1 bis RLB-134/T-5.
 - **Menüs unter der Kopfzeile:** Das Mehr-Menü und das Teilen-Menü beginnen genau am Ende der Leiste, egal wie lange der Finger auf der Schaltfläche liegt. Vorher blitzte dazwischen ein Streifen der Seite durch.
   Prüfung `ablauf-markierung-menues` APD-188/T-1 mit den Maßen vom iPad.
 - **Farbe beim Berühren:** Die rote Kapsel ‚Löschen‘ beim Wischen und die blaue Schaltfläche im Backup-Hinweis am iPhone bleiben rot bzw. blau.
@@ -60,6 +64,17 @@ zuerst die App ganz schließen und neu öffnen.
 1. Am iPhone im Hochformat, hell, in der Startliste ein Reiselogbuch nach links wischen.
 2. Den Finger auf die rote Kapsel ‚Löschen‘ legen, liegen lassen und dann neben die Kapsel ziehen und loslassen.
 3. Erwartet: Die Kapsel bleibt rot, das Icon weiß, es wird nichts gelöscht. Automatisch geprüft in `hig` (Farbe).
+
+**P-150/5 – Schatten**
+1. Am iPhone im Hochformat, hell, die Startliste ansehen.
+2. Erwartet: Unter jeder Kachel und unter der Kapsel oben rechts steht eine klare Kante, darüber ist kein grauer Schein, nur eine feine Linie.
+3. Ein Reiselogbuch nach links wischen und den Finger auf eine Kapsel legen. Erwartet: Die Kapsel wächst, weder sie noch ihr Schatten ist abgeschnitten. Neben die Kapsel ziehen und loslassen.
+4. Am iPad im Querformat, dunkel, die Seitenleiste ansehen. Erwartet: Kacheln und Leiste heben sich durch eine feine helle Linie ab. Automatisch geprüft in `hig` und `schnittstelle-regeln`; ob es
+   gefällt, siehst nur du.
+
+**P-150/6 – Quartierliste**
+1. Am iPhone im Hochformat, hell, ein Reiselogbuch mit mehreren Quartieren öffnen und zur ‚Quartierliste‘ rollen.
+2. Erwartet: Die Liste ist nur so breit wie ihre längste Zeile, die Linien enden links und rechts vor dem Rand. Automatisch geprüft in `ablauf-preis-km`.
 
 ## 3.77.0 – 22.12.2026
 
