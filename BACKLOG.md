@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 23.12.2026** · Aktuelle Version: Reiselogbuch 3.76.1 · AppDesign 5.19.1
+**Stand 23.12.2026** · Aktuelle Version: Reiselogbuch 3.76.2 · AppDesign 5.19.2
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -18,7 +18,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-154 | 1 | **Usertest Reiselogbuch 3.76.1 / AppDesign 5.19.1** – P-154/0 ‚Version prüfen‘ (App 3.76.1, AppDesign 5.19.1) auf iPad und iPhone, P-154/1 ‚Preis mit Punkt‘ (iPhone), P-154/2 ‚ⓧ und Pfeil in Preis und Kilometer‘ (iPhone), P-154/3 ‚Verlauf leeren und zurückholen‘ (iPhone), P-154/4 ‚Leeren und Vorschlag antippen‘ (iPhone), P-154/5 ‚Andere Felder am iPad‘, P-154/6 ‚Kilometer‘ (iPhone), P-154/7 ‚Smiley-Leiste‘ (iPhone), P-154/8 ‚Hinweis ‚gelöscht‘‘ (iPhone), P-154/9 ‚Sehr große Schrift‘ (iPhone); die iPhone-Punkte aus P-148 noch einmal, weil das iPhone dort noch mit 3.75.0 lief; Schritte im CHANGELOG 3.76.1 | prüfen |
+| P-155 | 1 | **Usertest Reiselogbuch 3.76.2 / AppDesign 5.19.2** – P-155/0 ‚Version prüfen‘ (App 3.76.2, AppDesign 5.19.2) auf iPad und iPhone, P-155/1 ‚ⓧ und Pfeil gleich nach dem Neustart‘ (iPad), P-155/2 ‚ⓧ und Pfeil nach längerer Benutzung‘ (iPad), P-155/3 ‚Länger drücken‘ (iPad), P-155/4 ‚Finger wegziehen‘ (iPad), P-155/5 ‚ⓧ der Suche‘ (iPad), P-155/6 ‚ⓧ und Pfeil am iPhone‘; Schritte im CHANGELOG 3.76.2 | prüfen |
 | P-148 | 1 | **Usertest Reiselogbuch 3.76.0 / AppDesign 5.19.0** – P-148/0 ‚Version prüfen‘ (App 3.76.0, AppDesign 5.19.0) auf iPad und iPhone, P-148/1 ‚Punkt gilt als Komma‘ (iPhone), P-148/2 ‚Kilometer‘ (iPhone), P-148/3 ‚Datum einstellen‘ (iPad), P-148/4 ‚Leeren und Vorschlag antippen‘ (iPhone), P-148/5 ‚Smiley-Leiste‘ (iPhone), P-148/6 ‚Hinweis ‚gesperrt‘‘ (iPad), P-148/7 ‚Hinweis ‚gelöscht‘‘ (iPhone), P-148/8 ‚Sehr große Schrift‘ (iPhone), P-148/9 ‚Feld leeren beim ersten Tippen‘ (iPhone), P-148/10 ‚Gesperrtes Reiselogbuch drehen‘ (iPad), P-148/11 ‚Offenes Reiselogbuch drehen‘ (iPad); Schritte im CHANGELOG 3.76.0 | prüfen |
 | P-147 | 1 | **Usertest Reiselogbuch 3.75.0 / AppDesign 5.18.0** – P-147/0 ‚Version prüfen‘ (App 3.75.0, AppDesign 5.18.0) auf iPad und iPhone, P-147/1 ‚Zurückwischen am iPhone‘, P-147/2 ‚Zurück vom linken Rand der Vorschau‘ (iPhone, AppDesign APD-155), P-147/3 ‚Seitenleiste bleibt gleich breit‘ (iPad, AppDesign APD-156), P-147/4 ‚Seitenleiste hereinholen‘ (iPad), P-147/5 ‚Drehen‘ (iPad), P-147/6 ‚Feld leeren und zurückholen‘ (iPhone), P-147/7 ‚Vorschau am iPad hoch‘; Schritte im CHANGELOG 3.75.0 | prüfen |
 
@@ -42,6 +42,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-154 | **Usertest Reiselogbuch 3.76.1 / AppDesign 5.19.1:** P-154/5 nicht ok (ⓧ und Pfeil am iPad), behoben in 3.76.2, Usertest P-155; die übrigen Testfälle ok (Nutzer 23.12.2026, Sitzung AppDesign 0066) | 3.76.2 | 23.12.2026 |
 | P-146 | Geprüft: P-146/0 bis /4 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚P-146 ok‘) – damit auch AppDesign APD-149 Stufe 2 (`quicklook`) am Gerät bestätigt; das PDF kommt in Safari am iPad quer (P-146/2) | 3.74.0 | 22.12.2026 |
 | P-145 | Geprüft: P-145/0 bis /5 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚Alles ok‘) – damit auch AppDesign APD-118 und APD-136 (Vorlage und Katalog) am Gerät bestätigt | 3.73.1 | 22.12.2026 |
 | 3.73.1, RLB-138 | **Betragsfeld verliert keine Ziffern mehr** (Gesamtausgaben und Preis des Quartiers; Priorität 1, übernommen Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster): der Cursor bleibt beim Setzen der Tausenderpunkte an seiner Ziffer (`bindMoney`); Prüfungen AppDesign APD-142/T-41 bis T-45 in `ablauf-preis-km`; dazu Fassung 5.16.1 (AppDesign APD-118); Usertest P-145 | 3.73.1 | 22.12.2026 |
