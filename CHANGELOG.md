@@ -28,6 +28,9 @@ Neues Reisemittel ‚🚌 Bus‘ und ein behobener Fehler im Teilen-Menü (beide
 - **Drehen bei großer Schrift (selbst gefunden, AppDesign APD-192, R-8.1):** Am iPad konnte bei Schriftgröße 23 nach dem Drehen ein anderer Tag oben stehen, seit 3.56.0 (AppDesign 4.59.0).
   Ursache: Der Aufbau schaltete um, bevor die App vom Drehen wusste, und sie merkte sich den falschen Tag. Jetzt bleibt der oberste Tag oben. Prüfung `ablauf-drehen-luecke` APD-192/T-1 und
   APD-192/T-2 (ohne die Behebung rot). Gefunden in der Prüfumgebung unter Last, am Gerät nicht gemessen.
+- **Drehen am iPad (selbst gefunden, AppDesign APD-193, R-8.1):** Bekam der Inhalt seine neue Breite sehr spät, stand nach dem Drehen ein anderer Tag oben, seit 3.76.0 (AppDesign 5.19.0).
+  Ursache: Der Aufbau schaltete erst um, nachdem die App den obersten Tag eingestellt hatte. Jetzt bleibt er oben. Prüfung `ablauf-zuletzt-geloescht` APD-193/T-1 (ohne die Behebung rot). Gefunden in der
+  Prüfumgebung unter Last, am Gerät nicht gemessen.
 - **Fassung 5.19.0 → 5.20.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.20.0/`, `AD_NEEDED` = 5.20.0.
 
 Testfälle P-149 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
@@ -67,8 +70,9 @@ Für /4 bis /7 ein langes Reiselogbuch nehmen (mindestens 14 Tage mit Einträgen
 
 **P-149/6 – Drehen**
 1. Am iPad im Querformat, hell, im langen Reiselogbuch in die Mitte rollen und den obersten Tag merken.
-2. Das iPad ins Hochformat drehen.
-3. Erwartet: Derselbe Tag steht oben. Automatisch geprüft in `hig`.
+2. Das iPad ins Hochformat drehen. Erwartet: Derselbe Tag steht oben.
+3. Zurück ins Querformat drehen.
+4. Erwartet: Derselbe Tag steht oben. Automatisch geprüft in `hig` und `ablauf-zuletzt-geloescht`.
 
 **P-149/7 – Fenster mit Tastatur**
 1. Am iPhone im Hochformat, dunkel, im langen Reiselogbuch in die Mitte rollen, einen Tag antippen und in ‚Verlauf‘ tippen, bis die Tastatur da ist.
