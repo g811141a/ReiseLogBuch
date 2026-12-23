@@ -1,6 +1,6 @@
 # Designrichtlinie Reiselogbuch
 
-**Version 3.77.0** · Stand 22.12.2026
+**Version 3.77.0** · Stand 23.12.2026
 
 > **Es gilt die Designrichtlinie allgemein aus AppDesign (Version 5.20.0)** – die Komponenten kommen fertig aus der festen
 > AppDesign-Fassung (`fassung/X.Y.Z/design.css` und `ui.js`). Hier stehen nur die **Abweichungen**: was das Reiselogbuch bewusst
