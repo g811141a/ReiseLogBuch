@@ -209,6 +209,89 @@ Für /4 bis /7 ein langes Reiselogbuch nehmen (mindestens 14 Tage mit Einträgen
 3. Ins Querformat drehen. Erwartet: Derselbe Tag steht oben.
 4. Zurück ins Hochformat drehen. Erwartet: Derselbe Tag steht oben. Danach die Textgröße zurückstellen. Automatisch geprüft in `ablauf-drehen-luecke`.
 
+## 3.76.1 – 23.12.2026
+
+Reiselogbuch 3.76.1 · AppDesign 5.19.1 (Designrichtlinie allgemein 5.19.1) · Designrichtlinie Reiselogbuch 3.76.1 · Zusammenarbeit allgemein 3.30.0
+
+Korrekturen aus dem Usertest P-148 (P-148/1, P-148/4 und P-148/9 nicht ok, Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat; gebaut in der Sitzung AppDesign 0062, AppDesign APD-124 und APD-149):
+
+- **ⓧ und Pfeil bleiben im Feld (P-148/9 und ‚x außerhalb vom Feld‘):** Lag der Finger etwas länger auf dem ⓧ oder dem Pfeil, rutschten sie aus dem Feld. Das galt für alle Textfelder: im Fenster des Tages,
+  im Fazit, in ‚Reiselogbuch einstellen‘ und bei den Gesamtausgaben, am iPhone und am iPad. Suchfelder waren nicht betroffen. Prüfung `regeln-ablauf` und `ablauf-preis-km` APD-124/B-15.
+- **ⓧ nach einem Vorschlag (P-148/4):** Wer gleich nach dem ⓧ einen Vorschlag antippt, sieht das ⓧ wieder im Feld. Prüfung `regeln-ablauf` APD-124/B-16.
+- **Preis einfügen (P-148/1):** Wird ‚12.50‘ über ‚12.000,00‘ eingefügt, steht jetzt 12,50 im Feld, vorher 1.250,00. Passt ein eingefügter Betrag nicht zu dem im Feld, ersetzt er ihn ganz. Prüfung
+  `ablauf-preis-km` und `bean-katalog` APD-149/S-102.
+- **Satzzeichen mitkopiert (P-148/1):** Aus ‚12.50.‘ oder ‚12.50,‘ wurde 1.250,00, jetzt 12,50. Anführungszeichen am Rand stören auch nicht mehr. Prüfung `bean-katalog` APD-149/S-72.
+- **Kopieren, leeren, einfügen (P-148/1):** Das ⓧ lässt die Zwischenablage in Ruhe. Bisher legte es den geleerten Text hinein, und beim Einfügen kam der alte Text zurück. Prüfung `ablauf-preis-km`
+  APD-124/T-20 bis APD-124/T-22.
+- **Zum Usertest P-148:** Das iPhone lief dabei noch mit 3.75.0 (Versionszeile, Nutzer 23.12.2026, Sitzung AppDesign 0065). Darum stehen alle iPhone-Punkte aus P-148 noch einmal in P-154, auch die, die in
+  Ordnung waren. Mit 3.76.0 ergibt ‚12.50‘ im leeren Preisfeld am iPhone 12,50 (Gegentest, Nutzer 23.12.2026).
+- **Prüflauf vollständig:** In `tests/alle.mjs` fehlten sieben Teile von `ablauf-p120` (P-122/F-1 bis P-124/F-2), sie liefen im vollen Lauf nie mit. Jetzt sind sie dabei (gefunden in der Sitzung AppDesign 0063).
+- **Fassung 5.19.0 → 5.19.1:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.19.1/`, `AD_NEEDED` = 5.19.1.
+
+Testfälle P-154 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen. Vorher ein Reiselogbuch ‚Test‘ anlegen und in ‚Reiselogbuch einstellen‘ ‚Spalte 🚶🏽‍♂️km ‚Gegangene Kilometer‘‘ und ‚Preis der Quartiere erfassen‘ einschalten.
+
+**P-154/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.76.1 · erstellt am … · AppDesign 5.19.1‘ und kein Fenster ‚Neue Version wird geladen‘.
+4. Steht auf einem Gerät eine andere Version, bitte nicht weiter testen und die Versionszeile schreiben. Automatisch geprüft in `version-regeln`.
+
+**P-154/1 – Preis mit Punkt**
+1. In einer anderen App, zum Beispiel Notizen, 12.50 schreiben und kopieren, nur die Zahl ohne Anführungszeichen.
+2. Am iPhone im Hochformat, hell, ‚Test‘ öffnen, einen Tag antippen und unter ‚Quartier‘ in das leere Feld ‚Preis‘ tippen.
+3. Einfügen und neben das Feld tippen. Erwartet: ‚12,50‘.
+4. In das Feld tippen, mit dem ⓧ leeren, 12000 eingeben und neben das Feld tippen. Erwartet: ‚12.000,00‘.
+5. In das Feld tippen, ohne etwas auszuwählen einfügen und neben das Feld tippen. Erwartet: ‚12,50‘.
+6. Noch einmal 12000 eingeben und neben das Feld tippen. In das Feld tippen, das ⓧ antippen, einfügen und neben das Feld tippen.
+7. Erwartet: ‚12,50‘. Steht etwas anderes da, bitte schreiben, was vorher im Feld stand und wie du eingegeben hast. Automatisch geprüft in `ablauf-preis-km` und `bean-katalog`.
+
+**P-154/2 – ⓧ und Pfeil in Preis und Kilometer**
+1. Am iPhone im Hochformat, hell, denselben Tag öffnen, in das Feld ‚Preis‘ mit Betrag tippen und das ⓧ antippen.
+2. Erwartet: Das Feld ist leer, und an derselben Stelle steht ein Pfeil. Außerhalb des Felds steht nichts.
+3. Den Pfeil antippen. Erwartet: Der Betrag steht wieder da, daneben das ⓧ.
+4. Dasselbe bei ‚Gegangene Kilometer‘ mit ‚12,5‘. Automatisch geprüft in `ablauf-preis-km`.
+
+**P-154/3 – Verlauf leeren und zurückholen**
+1. Am iPhone im Hochformat, hell, einen Tag öffnen, bei ‚Verlauf‘ in das Feld mit Text tippen und das ⓧ antippen. Erwartet: Das Feld ist leer, an derselben Stelle steht der Pfeil.
+2. Den Pfeil antippen. Erwartet: Der Text steht wieder da, die Tastatur bleibt offen, kein Menü zum Einsetzen.
+3. Das ⓧ etwa eine halbe Sekunde drücken und loslassen. Erwartet: wie in Schritt 1.
+4. Mit drei Fingern nach links wischen. Erwartet: Der Text steht wieder da. Automatisch geprüft in `regeln-ablauf`, außer dem Menü und den drei Fingern.
+
+**P-154/4 – Leeren und Vorschlag antippen**
+1. Am iPhone im Hochformat, hell, bei ‚Verlauf‘ etwas eingeben, das ⓧ antippen und sofort danach einen Vorschlag.
+2. Erwartet: Der Vorschlag steht im Feld, und rechts ist das ⓧ zu sehen.
+3. Noch einmal, diesmal zwischen dem ⓧ und dem Vorschlag etwa 2 Sekunden warten. Erwartet: wie in Schritt 2. Automatisch geprüft in `regeln-ablauf`.
+
+**P-154/5 – Andere Felder am iPad**
+1. Am iPad im Querformat, hell, ‚Test‘ öffnen, bei ‚Gesamtausgaben‘ einen Betrag eingeben und das ⓧ antippen, dann den Pfeil.
+2. Erwartet: Das Feld wird leer, dann steht der Betrag wieder da; ⓧ und Pfeil stehen immer an derselben Stelle im Feld.
+3. Dasselbe im Mehr-Menü unter ‚Reiselogbuch einstellen‘ beim Titel und im Fazit. Automatisch geprüft in `regeln-ablauf`.
+
+**P-154/6 – Kilometer**
+1. Am iPhone im Hochformat, hell, denselben Tag öffnen und zu ‚Gegangene Kilometer‘ rollen.
+2. Erwartet: Im leeren Feld steht hellgrau ‚0,0‘, rechts daneben ‚km‘.
+3. ‚12,5‘ eingeben, den Cursor vor die 1 setzen und ‚3‘ tippen.
+4. Erwartet: Es bleibt bei ‚12,5‘. Automatisch geprüft in `ablauf-preis-km`.
+
+**P-154/7 – Smiley-Leiste**
+1. Am iPhone im Hochformat, hell, einen Tag öffnen und bei ‚Wie war was?‘ einen Smiley antippen.
+2. Erwartet: Der Smiley steht im Feld.
+3. Einen anderen Smiley der Leiste etwa 1 Sekunde drücken.
+4. Erwartet: Eine Sprechblase fragt mit rotem ‚Entfernen‘ nach. ‚Abbrechen‘ antippen, der Smiley bleibt in der Leiste. Automatisch geprüft in `ablauf-smiley-leiste`.
+
+**P-154/8 – Hinweis ‚gelöscht‘**
+1. Am iPhone im Hochformat, hell, ‚Test‘ in der Startliste lange drücken und ‚Reiselogbuch löschen‘ antippen.
+2. Unten ‚Zuletzt gelöscht‘ und dann ‚Test‘ antippen.
+3. Erwartet: Der Hinweis sieht aus wie der bei ‚gesperrt‘, mit Papierkorb; ‚Wiederherstellen‘ steht unter dem Text.
+4. ‚Wiederherstellen‘ antippen. Erwartet: ‚Test‘ ist offen und steht wieder in der Startliste. Automatisch geprüft in `ablauf-zuletzt-geloescht`.
+
+**P-154/9 – Sehr große Schrift**
+1. Am iPhone in den Einstellungen unter Bedienungshilfen › Anzeige & Textgröße › Größerer Text den Regler ganz nach rechts schieben, die App ganz schließen und neu öffnen.
+2. ‚Test‘ öffnen und bei ‚Gesamtausgaben‘ ‚4850‘ eingeben, dann neben das Feld tippen.
+3. Erwartet: ‚4.850,00‘ steht ganz in der Seite, nichts ragt über den Rand. Danach die Schriftgröße zurückstellen. Automatisch geprüft in `bean-katalog`.
+
 ## 3.76.0 – 22.12.2026
 
 Reiselogbuch 3.76.0 · AppDesign 5.19.0 (Designrichtlinie allgemein 5.19.0) · Designrichtlinie Reiselogbuch 3.76.0 · Zusammenarbeit allgemein 3.30.0
