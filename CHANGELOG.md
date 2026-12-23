@@ -27,9 +27,8 @@ Korrekturen aus dem Usertest P-148 (P-148/1, P-148/4 und P-148/9 nicht ok, Nutze
 - **Satzzeichen mitkopiert (P-148/1):** Aus ‚12.50.‘ oder ‚12.50,‘ wurde 1.250,00, jetzt 12,50. Anführungszeichen am Rand stören auch nicht mehr. Prüfung `bean-katalog` APD-149/S-72.
 - **Kopieren, leeren, einfügen (P-148/1):** Das ⓧ lässt die Zwischenablage in Ruhe. Bisher legte es den geleerten Text hinein, und beim Einfügen kam der alte Text zurück. Prüfung `ablauf-preis-km`
   APD-124/T-20 bis APD-124/T-22.
-- **Noch offen (P-148/1):** Ob am iPhone aus eingefügtem ‚12.50‘ im leeren Preisfeld auch mit 3.76.0 noch 1.250,00 wird, ist nicht bestätigt. P-154/1 prüft es.
 - **Zum Usertest P-148:** Das iPhone lief dabei noch mit 3.75.0 (Versionszeile, Nutzer 23.12.2026, Sitzung AppDesign 0065). Darum stehen alle iPhone-Punkte aus P-148 noch einmal in P-154, auch die, die in
-  Ordnung waren.
+  Ordnung waren. Mit 3.76.0 ergibt ‚12.50‘ im leeren Preisfeld am iPhone 12,50 (Gegentest, Nutzer 23.12.2026).
 - **Fassung 5.19.0 → 5.19.1:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.19.1/`, `AD_NEEDED` = 5.19.1.
 
 Testfälle P-154 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
