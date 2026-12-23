@@ -38,6 +38,7 @@ Die Spalte ‚prüft‘ nennt die Regel (R-… = Regelkatalog, Designrichtlinie 
 | `ablauf-feld-rollen.mjs` | R-4.5 | Seit 3.54.0 (AppDesign APD-115/M-1 bis M-11): Feld nur so weit wie nötig über die Tastatur rollen, Feld wechseln bei offener Tastatur ohne Sprung; seit 3.55.0 die Vorschläge über dem Feld (RLB-123/B-1) |
 | `ablauf-suche-tabelle.mjs` | R-2.3, PROMPT 6 | Suche, Trefferanzeige und Springen in der Tabelle |
 | `ablauf-suche-woerter.mjs` | R-2.3, PROMPT 6 | mehrere Wörter und „…“, Einheit = Reiselogbuch, gezeigt die Tage mit mindestens einem Wort (S1–S19, L1–L9); ohne Akzente (‚Zurich‘ → ‚Zürich‘, ‚cafe creme‘ → ‚Café Crème‘, APD-63/A-1, APD-63/A-3, APD-63/A-5) |
+| `ablauf-suche-zahl.mjs` | R-2.3, R-4.7 | seit 3.79.0 (AppDesign APD-189): die AD-Bean `searchfield` sucht, filtert und zählt wie die App bis 3.78.0 – 60 gewürfelte Reiselogbücher × 78 Begriffe (APD-189/T-1, T-2), ‚1 von N‘ = ‚N Treffer‘ = Markierungen (APD-189/T-3), ⌘F und ‚Suchen‘ (APD-189/T-4), Gegenprobe (APD-189/T-5) |
 | `ablauf-suche-liste.mjs` | R-2.3, PROMPT 6 | Suche über alle Reiselogbücher (`checkListSearch`) und die App-Fälle |
 | `ablauf-suche-iphone.mjs` | R-2.1, R-2.3 | am iPhone stehen Kopf- und Suchzeile beim Tippen in der Suche fest – genau der gemessene Ablauf (P-57) |
 | `ablauf-seitenleiste-kontextmenue.mjs` | R-4.2, PROMPT 4 | Seitenleiste, langes Drücken, Löschen (seit 3.59.0 ohne Abfrage nach ‚Zuletzt gelöscht‘, dort Abfrage ‚Endgültig löschen‘) |

@@ -13,6 +13,31 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.79.0 – 23.12.2026
+
+Reiselogbuch 3.79.0 · AppDesign 5.22.0 (Designrichtlinie allgemein 5.22.0) · Designrichtlinie Reiselogbuch 3.79.0 · Zusammenarbeit allgemein 3.30.0
+
+Die Suche liegt ganz in AppDesign (AppDesign APD-189). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
+
+- **Suche:** Sie verhält sich wie bisher. `index.html` nennt nur noch die Tage und ihre durchsuchten Felder; `dayText`, `tripFinds`, `matchesSearch` und `hitCount` sind entfallen.
+- **Prüfung `ablauf-suche-zahl` (neu):** 60 gewürfelte Reiselogbücher mit 78 Begriffen ergeben dieselben Treffer und dieselben Tage wie bis 3.78.0; ‚1 von N‘ im Reiselogbuch gleich ‚N Treffer‘ in der Liste.
+- **Fassung 5.21.0 → 5.22.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.22.0/`, `AD_NEEDED` = 5.22.0.
+
+Testfälle P-151 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-151/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.79.0 · erstellt am … · AppDesign 5.22.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-151/1 – Suche in allen**
+1. Am iPhone im Hochformat, hell, in der Startliste auf ‚…‘ (Mehr) und ‚Suchen‘ tippen und ein Wort eingeben, das in mehreren Reiselogbüchern steht.
+2. Ein Reiselogbuch mit ‚N Treffer‘ antippen.
+3. Erwartet: Das Reiselogbuch zeigt oben ‚1 von N‘ mit derselben Zahl. Automatisch geprüft in `ablauf-suche-zahl`.
+
 ## 3.78.0 – 23.12.2026
 
 Reiselogbuch 3.78.0 · AppDesign 5.21.0 (Designrichtlinie allgemein 5.21.0) · Designrichtlinie Reiselogbuch 3.78.0 · Zusammenarbeit allgemein 3.30.0

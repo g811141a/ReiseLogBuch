@@ -17,10 +17,10 @@
 //   PRUEF_NUR=APD-161 …   nur APD-161/T-1 bis APD-161/T-10 (während der Arbeit)
 //   PRUEF_ANSICHT='iPhone quer' …   nur eine Ansicht (während der Arbeit)
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.21.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.21.0/tests/hig.mjs';
-import { checkTastaturStill, restoreOldPlaces, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.21.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.21.0/tests/safari.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.22.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.22.0/tests/hig.mjs';
+import { checkTastaturStill, restoreOldPlaces, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.22.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.22.0/tests/safari.mjs';
 const t = pruefung('ablauf-feld-rollen', pw, { out: new URL('out/', import.meta.url), hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }) });
 const heute = process.env.PRUEF_V === 'alt', wie471 = process.env.PRUEF_V === '4.71.1';
 // Gegenprobe APD-161: beim Fokus rollt ein Feld über dem oberen Rand nicht gleich zurück, feldZeigen rollt die Cursorzeile ohne Grenze nach oben (Stand vor 5.0.0, APD-151).
@@ -62,7 +62,7 @@ const cursorLage = p => p.evaluate(() => { const o = __safari.top(), f = documen
   return { top: Math.round(top), zu: Math.round(top + lh), unten: Math.round(top + lh * 1.5), lh, rand: Math.ceil(rand), kb: __safari.hoehe(), pan: __safari.top(), fokus: document.activeElement === f, ct: Math.round(f.closest('.dlg-body').getBoundingClientRect().top - o) }; });
 // APD-161 (seit 3.73.0): Ziel-Feld im Verhältnis zum oberen Rand des Fensterinhalts und wo es nach ui.js danach liegen muss – dieselben Fälle wie feldZeigen
 // (bzw. noetig beim Fokus): zu hoch für den sichtbaren Teil → beginnt bei rand (Umrandung und Schatten, fokusRand); endet zu tief → 16 px über dem Ende;
-// beginnt über rand → max(16, rand); sonst unverändert
+// beginnt über rand → max(16, rand), höchstens so weit, dass es 16 px über dem Ende bleibt (seit 3.78.0, AppDesign APD-186); sonst unverändert
 const zielLage = (p, sel) => p.evaluate(sel => { const f = document.querySelector(sel), c = f.closest('.dlg-body'), r = f.getBoundingClientRect(), b = c.getBoundingClientRect(), s = getComputedStyle(f);
   let rand = s.outlineStyle !== 'none' ? (parseFloat(s.outlineWidth) || 0) + (parseFloat(s.outlineOffset) || 0) : 0;
   for (const x of s.boxShadow === 'none' ? [] : s.boxShadow.replace(/\([^)]*\)/g, '').split(',')) {
@@ -71,7 +71,7 @@ const zielLage = (p, sel) => p.evaluate(sel => { const f = document.querySelecto
     rand = Math.max(rand, blur + spread - y);
   }
   return { top: r.top - b.top, h: r.height, frei: b.height, rand: Math.ceil(rand), fokus: document.activeElement === f, offen: __safari.offen }; }, sel);
-const zielSoll = (top, h, frei, rand) => h > frei - 16 - rand ? rand : top + h > frei - 16 ? frei - 16 - h : top < rand ? Math.max(16, rand) : top;
+const zielSoll = (top, h, frei, rand) => h > frei - 16 - rand ? rand : top + h > frei - 16 ? frei - 16 - h : top < rand ? Math.min(Math.max(16, rand), frei - 16 - h) : top;
 // Wartet auf den Endzustand nach einer Bewegung (Zusammenarbeit 0 Nr. 1): Tastatur wie verlangt, das Modell hat Safaris Lage gemeldet (nichts steht mehr aus), keine laufende
 // Animation, Lage von Fenster und Feld und Rollstand über mindestens zwei Bilder und 150 ms gleich (länger als Safaris späteste Meldung beim Wechsel, wechselVerzug
 // 135 ms – ein zweiter Schub käme danach); höchstens 5 s

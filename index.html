@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.21.0/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.22.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -119,18 +119,18 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.21.0/ui.js"></script>
+<script src="../AppDesign/fassung/5.22.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.78.0';
-const APP_BUILT = '23.12.2026 um 00:19';
+const APP_VERSION = '3.79.0';
+const APP_BUILT = '23.12.2026 um 08:52';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.21.0';
+const AD_NEEDED = '5.22.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -284,28 +284,41 @@ let autosaveTimer = null;
 // Seit 3.64.0 (AppDesign 5.6.0, APD-142/J-7, R-2.3): Suche im Reiselogbuch und in allen – AD-Bean searchfield, zwei Exemplare. Suchzeile unter der
 // Kopfzeile mit ‚3 von 57‘, ⓧ und ⌃ ⌄, rechts x ‚Suche beenden‘ (seit 3.41.0, AppDesign APD-91); gezeigt werden nur passende Tage, die Treffer sind gelb,
 // der aktuelle hellorange. In der Startliste bzw. Seitenleiste ohne Pfeile (RLB-92, AppDesign APD-19) – die Liste rollt die App selbst (sideListAnchor).
+// Seit 3.79.0 (AppDesign 5.22.0, APD-189) sucht, filtert und zählt die Bean – die App nennt nur die Tage und ihre durchsuchten Felder (nur die eingeschalteten
+// Spalten). RLB-93 / AppDesign APD-21 (Entscheidung des Nutzers 18.10.2026): Einheit ist das Reiselogbuch – jedes Wort kommt irgendwo darin vor, gezeigt werden
+// die Tage mit mindestens einem Wort. RLB-92: ‚N Treffer‘ zählt die Markierungen, wie die App sie zeichnet (html), darum gleich ‚1 von N‘.
+const searched = {
+  entries: trip => tripDays(trip),
+  fields: (trip, iso) => {
+    const e = rawEntry(trip, iso), q = quarterOf(trip, iso), c = cols(trip);
+    return [{ text: e.program, html: term => linesHtml(programItems(e.program), term) },
+      c.mood && { text: e.comment, html: term => linesHtml(commentItems(e.comment), term) },
+      c.food && { text: e.food, html: term => foodHtml(foodItems(e.food, q.place), term) },
+      c.quarter && { text: [q.name, q.place].filter(Boolean).join('\n'), html: term => quarterHtml(q, term) }].filter(Boolean);
+  },
+};
+// ⌘F und ‚Suchen‘ (AppDesign APD-91, R-4.7): im offenen Reiselogbuch, ohne offenes (iPhone-Startliste) in allen; in ‚Zuletzt gelöscht‘ nicht (RLB-126/T-12)
+const searchOff = () => deletedView || Boolean(deletedEntry(deletedOpen));
 const tripSearch = AD.createSearchfield(app, {
+  ...searched, available: () => !searchOff() && Boolean(getTrip(currentTripId)) && !(AD.isPhone() && AD.splitview.topColumn === 'primary'),
   hits: () => [...app.querySelectorAll('table.days:not(.static) mark, #pdays mark')],
   row: 'tr, .kv',
   offset: () => app.querySelector('table.days:not(.static) thead')?.offsetHeight || 0,
   sourceItem: '#mainMore',
 });
 const listSearch = AD.createSearchfield(side, {
+  ...searched, linkedSearchfield: tripSearch, available: () => !searchOff() && db.trips.length > 0,
   placeholder: 'In allen suchen', navigator: false, prefix: 'l', sourceItem: '#sideMore', scrollView: null,
   announcement: () => side.querySelector('.side-row') ? side.querySelector('.side-head small').textContent : 'Keine Treffer',
 });
 // RLB-92: ein Begriff für beide Suchen – ist die andere offen, wird jede Eingabe (auch ⓧ) 1:1 übernommen (Zusatz 17.10.2026); ist im offenen
 // Reiselogbuch die Suche zu, bleibt es, wie es ist (RLB-92, Frage 1). Markierung sofort, Sprung zum ersten Treffer nach der Tipp-Pause.
-const both = () => tripSearch.active && !AD.isPhone() && getTrip(currentTripId);
 tripSearch.on('present', () => render());
 tripSearch.on('dismiss', () => render());
-tripSearch.on('input', ({ text }) => { if (listSearch.active) listSearch.text = text; render(); });
+tripSearch.on('input', () => render());
 listSearch.on('present', () => { sideListAnchor.reset(); renderSide(); });
 listSearch.on('dismiss', () => { sideListAnchor.reset(); renderSide(); });
-listSearch.on('input', ({ text }) => {
-  sideListAnchor.reset();
-  if (both()) { tripSearch.text = text; render(); tripSearch.scrollToResult({ pause: true }); } else renderSide();
-});
+listSearch.on('input', ({ linked }) => { sideListAnchor.reset(); if (linked) render(); else renderSide(); });
 let emptyPrompted = false; // Ohne Reiselogbuch öffnet sich "Neues Reiselogbuch" einmal von selbst
 
 /* ---------- Datum ---------- */
@@ -413,36 +426,6 @@ function startDay(trip, today = todayISO()) {
   if (gap && gap <= today) return { top: gap, mark: gap };
   if (trip.start <= today && today <= trip.end) return { top: today, mark: null };
   return { top: null, mark: null };
-}
-
-// Durchsuchte Felder eines Tages (nur die eingeschalteten Spalten).
-function dayText(trip, iso) {
-  const e = rawEntry(trip, iso);
-  const q = quarterOf(trip, iso);
-  const c = cols(trip);
-  return [e.program, c.mood && e.comment, c.food && e.food, c.quarter && q.name, c.quarter && q.place].filter(Boolean).join('\n');
-}
-// RLB-93 / AppDesign APD-21 (seit 3.23.0): mehrere Wörter (und „…“) – ein Reiselogbuch passt, wenn jedes Wort irgendwo darin
-// vorkommt (Entscheidung des Nutzers 18.10.2026: Einheit = Reiselogbuch); gezeigt werden dann die Tage mit mindestens einem Wort.
-const tripFinds = (trip, term) => AD.findsAll(tripDays(trip).map(iso => dayText(trip, iso)).join('\n'), AD.searchWords(term));
-function matchesSearch(trip, iso, term, whole = tripFinds(trip, term)) {
-  return whole && AD.findsAny(dayText(trip, iso), AD.searchWords(term));
-}
-
-// RLB-92: Treffer eines Reiselogbuchs je Fundstelle – gezählt wie ‚1 von N‘ im Reiselogbuch: jede Markierung in denselben
-// Feldern (Verlauf, ‚Wie war was?‘, Essen, Quartier), nur in den eingeschalteten Spalten.
-function hitCount(trip, term) {
-  const c = cols(trip);
-  if (!tripFinds(trip, term)) return 0;
-  let html = '';
-  for (const iso of tripDays(trip)) {
-    if (!matchesSearch(trip, iso, term, true)) continue;
-    const e = rawEntry(trip, iso);
-    const q = quarterOf(trip, iso);
-    html += linesHtml(programItems(e.program), term) + (c.mood ? linesHtml(commentItems(e.comment), term) : '')
-      + (c.food ? foodHtml(foodItems(e.food, q.place), term) : '') + (c.quarter ? quarterHtml(q, term) : '');
-  }
-  return (html.match(/<mark>/g) || []).length;
 }
 
 /* ---------- Text-Formatierung mit hängendem Einzug ---------- */
@@ -602,11 +585,7 @@ function renderContent({ scrollToGap = false, kaesten = false } = contentOptions
   const term = tripSearch.text.trim().toLocaleLowerCase('de');
   const nr = dayNumbers(days);
 
-  const whole = Boolean(term) && tripFinds(trip, term);
-  const visible = days.filter(iso => {
-    if (term) return matchesSearch(trip, iso, term, whole);
-    return !db.settings.hideEmpty || isRecorded(trip, iso);
-  });
+  const visible = term ? tripSearch.visibleEntries(trip) : days.filter(iso => !db.settings.hideEmpty || isRecorded(trip, iso));
 
   const c = cols(trip);
   // Zebrastreifen nach sichtbaren Zeilen, damit das Muster auch bei Filter und Suche abwechselt.
@@ -835,9 +814,8 @@ function renderPhone(trip, { scrollToGap = false } = {}) {
   const { top: startTop, mark: gap } = startDay(trip, today);
   const term = tripSearch.text.trim().toLocaleLowerCase('de');
   const c = cols(trip);
-  const whole = Boolean(term) && tripFinds(trip, term);
   const all = tripDays(trip), nr = dayNumbers(all);
-  const visible = all.filter(iso => term ? matchesSearch(trip, iso, term, whole) : !db.settings.hideEmpty || isRecorded(trip, iso));
+  const visible = term ? tripSearch.visibleEntries(trip) : all.filter(iso => !db.settings.hideEmpty || isRecorded(trip, iso));
   const transport = transportText(trip);
   const boxes = dayBoxesHtml(trip, visible, { today, gap, term, nr });
   setBar(trip.title, { trailingItems: MAIN_ITEMS });
@@ -961,7 +939,7 @@ function renderList() {
   if (!all.length) { listSearch.active = false; listSearch.text = ''; }
   // RLB-92: Suche in der Liste – nur Reiselogbücher mit Treffer, je Kachel die Zahl statt ‚geändert am …‘.
   const term = listSearch.active ? listSearch.text.trim().toLocaleLowerCase('de') : '';
-  const hits = new Map(term ? all.map(t => [t.id, hitCount(t, term)]) : []);
+  const hits = new Map(term ? all.map(t => [t.id, listSearch.resultCountOf(t)]) : []);
   const trips = term ? all.filter(t => hits.get(t.id)) : all;
   // RLB-114 (AppDesign APD-100, R-7.6): vor dem ersten Reiselogbuch jedes Jahres das Jahr des Reisebeginns als Kopf, auch ganz oben;
   // bei der Suche nur die Jahre mit Treffern (die Liste enthält dann nur Treffer)
@@ -1021,14 +999,14 @@ commands
   .add({ id: 'view.allDays', label: 'Alle Tage', icon: 'list-chevrons-up-down', validate: () => ({ state: db.settings.hideEmpty ? 'off' : 'on' }), execute: () => setHide(false) })
   .add({ id: 'view.recordedDays', label: 'Nur erfasste Tage', icon: 'fold-vertical', validate: () => ({ state: db.settings.hideEmpty ? 'on' : 'off' }), execute: () => setHide(true) })
   // Mehr-Menü der Hauptansicht: zuerst ‚Suchen‘ mit Strich darunter (seit 3.41.0, AppDesign APD-91); ‚Darstellung‘ steht seit 3.41.0 im Menü der Seitenleiste (RLB-108)
-  .menu('more', [[{ items: () => AD.searchMenuItems(() => tripSearch.present()) }, 'view.allDays', 'view.recordedDays'], ['trip.settings', 'trip.lock'], ['trip.delete']], { label: 'Mehr', icon: 'ellipsis' })
+  .menu('more', [[tripSearch.command(), 'view.allDays', 'view.recordedDays'], ['trip.settings', 'trip.lock'], ['trip.delete']], { label: 'Mehr', icon: 'ellipsis' })
   // Teilen-Menü: Vorschau, HTML, PDF (Befehle der AD-Bean quicklook, seit 3.74.0); darunter Zahl der erfassten Tage und Dateiname
   .menu('output', [['output.preview', 'output.html', 'output.pdf'], [{ items: x => { const count = tripDays(x.trip).filter(iso => isRecorded(x.trip, iso)).length;
     return ['line', { note: `${count} erfasste${count === 1 ? 'r Tag' : ' Tage'} · Dateiname: ${outputName(x.trip, (x.trip.outputCounter || 0) + 1)}` }]; } }]], { label: 'Ausgabe', icon: 'share' })
   // Menü der Seitenleiste (iPhone: der Startliste): Suchen (nur mit Reiselogbüchern, APD-91), Backup, Darstellung (seit 3.41.0, RLB-108, AppDesign APD-92),
   // Messmodus (seit 3.24.0, AppDesign APD-27: Kopf- und Suchzeile von Inhalt und Liste, erster Tag, Rollstand der Liste – seit 3.38.0, AppDesign APD-77,
   // versteckt, bis langes Drücken auf die Versionszeile ihn freischaltet) und technische Informationen – Einträge der AD-Beans über Lieferanten
-  .menu('side.more', [[{ items: () => [...(db.trips.length ? AD.searchMenuItems(() => listSearch.present()) : []), ...backup.menuItems('#sideMore')] }],
+  .menu('side.more', [[listSearch.command(), { items: () => backup.menuItems('#sideMore') }],
     [{ items: () => [AD.appearance.menuItem()] }],
     [{ items: () => [...AD.measureMenuItems({ app: `Reiselogbuch ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' },
       scrollers: { lroll: '.side-list' } }), 'line',
@@ -1078,14 +1056,6 @@ AD.splitview.on('willShow', ({ column }) => { if (column === 'primary' && AD.isP
 // Seit 3.57.0 (AppDesign APD-30, APD-136, R-7.8): Wischaktionen der Kacheln – dieselben Aktionen wie im Kontextmenü, einmal beim Start
 const swipe = AD.createSwipeactions(side, { rows: '[data-id]', actions: tripActions });
 AD.splitview.on('willHide', ({ column }) => { if (column === 'primary') swipe.close(); });   // R-7.8: beim Ausblenden ist keine Kachel offen – das sieht die Bean nicht selbst
-// Seit 3.41.0 (AppDesign APD-91, R-4.7): ⌘F sucht im offenen Reiselogbuch, ohne offenes (iPhone-Startliste) in allen.
-AD.searchRegister(() => {
-  if (deletedView || deletedEntry(deletedOpen)) return;   // RLB-126/T-12: ⌘F wirkt in ‚Zuletzt gelöscht‘ nicht
-  const trip = getTrip(currentTripId);
-  const inListe = !trip || (AD.isPhone() && AD.splitview.topColumn === 'primary');
-  if (!inListe) tripSearch.present();
-  else if (db.trips.length) listSearch.present();
-});
 
 
 const MOOD_HINT = 'Leiste nach links/rechts wischen für weitere Smileys. Lange drücken entfernt einen Smiley aus der Leiste. ↺ stellt die Standard-Smileys wieder her. Weitere Smileys über die Emoji-Taste der Tastatur.';
