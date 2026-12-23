@@ -59,7 +59,8 @@ const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-suche-menue', 'abl
   // Seit 3.57.7 (AppDesign APD-135/B-3.1, B-3.2): Bausteine auf der Prüfseite, je Teil ein Lauf (PRUEF_TEIL) – die Werte (Gruppe A) und die
   // 5 Abläufe, die bis 3.57.6 eigene Prüfdateien hatten (ablauf-messung, -titel-blase, -titel-oben, -schicht-oben, -grossanzeige)
   // Seit 3.60.0 (AppDesign 5.0.0, APD-149): bean-katalog mit dem Teil ‚presentation‘ – die AD-Beans presentation und commands an ihrer Vorführung im Katalog
-  { name: 'bean-katalog', teile: { '': {}, presentation: {} } },
+  // Seit 3.76.2 (AppDesign 5.19.2): Teil ‚felder‘ (AD-Beans field und searchfield) – in einem Lauf dauerte der Katalog über 600 s
+  { name: 'bean-katalog', teile: { '': {}, felder: {}, presentation: {} } },
   { name: 'bausteine-pruefseite', teile: { grossanzeige: {}, menue: {}, 'titel-oben': {}, fenster: {}, 'schicht-oben': {}, messung: {}, 'titel-blase': {}, sprechblase: {}, felder: {}, suche: {}, werte: {} } }];
 // Seit 3.35.0: Zeitgrenze je Test 600 s statt 300 – ablauf-blatt braucht allein schon 288 s (auch mit AppDesign 4.36.0 gemessen) und lief
 // unter Volllast in WebKit über die Grenze
