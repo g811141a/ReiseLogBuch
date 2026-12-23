@@ -242,7 +242,13 @@ recentlyDeleted.on('restore', ({ id, origin }) => {
 });
 recentlyDeleted.on('purge', ({ id }) => afterDeletedChange(id));
 let currentTripId = null;
-let autosaveTimer = null;
+// Automatisches Speichern eines Erfassungsfensters: alle 10 s und sobald die App in den Hintergrund geht – dort hält iOS die Uhr an und kann die App beenden, was seit dem letzten
+// Speichern geschrieben war, wäre weg (Fund 0069/F-3, R-5.10). Ergebnis: Funktion zum Beenden.
+function startAutosave(persist) {
+  const timer = setInterval(persist, AUTOSAVE_MS), hidden = () => { if (document.visibilityState === 'hidden') persist(); };
+  document.addEventListener('visibilitychange', hidden); addEventListener('pagehide', persist);
+  return () => { clearInterval(timer); document.removeEventListener('visibilitychange', hidden); removeEventListener('pagehide', persist); };
+}
 // Seit 3.64.0 (AppDesign 5.6.0, APD-142/J-7, R-2.3): Suche im Reiselogbuch und in allen – AD-Bean searchfield, zwei Exemplare. Suchzeile unter der
 // Kopfzeile mit ‚3 von 57‘, ⓧ und ⌃ ⌄, rechts x ‚Suche beenden‘ (seit 3.41.0, AppDesign APD-91); gezeigt werden nur passende Tage, die Treffer sind gelb,
 // der aktuelle hellorange. In der Startliste bzw. Seitenleiste ohne Pfeile (RLB-92, AppDesign APD-19) – die Liste rollt die App selbst (sideListAnchor).
@@ -1260,7 +1266,7 @@ function openDayDialog(trip, iso, handle = null) {
     restoreStamps(trip, stamps);
   };
 
-  autosaveTimer = setInterval(persist, AUTOSAVE_MS);
+  const stopAutosave = startAutosave(persist);
   const initialDay = JSON.stringify(collect());
   dirty = () => JSON.stringify(collect()) !== initialDay;
 
@@ -1270,7 +1276,7 @@ function openDayDialog(trip, iso, handle = null) {
     openDayDialog(trip, days[idx + Number(b.dataset.nav)], h);
   });
   h.on('dismiss', e => {
-    clearInterval(autosaveTimer);
+    stopAutosave();
     if (e.reason === 'replaced') return;
     if (e.returnValue === 'ok') persist(); else restore();
     render();
@@ -1316,9 +1322,9 @@ function openFazitDialog(trip) {
     restoreStamps(trip, stamps);
   };
 
-  autosaveTimer = setInterval(persist, AUTOSAVE_MS);
+  const stopAutosave = startAutosave(persist);
   h.on('dismiss', e => {
-    clearInterval(autosaveTimer);
+    stopAutosave();
     if (e.reason === 'replaced') return;
     if (e.returnValue === 'ok') persist(); else restore();
     render();

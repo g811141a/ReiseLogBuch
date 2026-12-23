@@ -70,7 +70,7 @@ async function lauf(b, seed) {
   const feld = async (sel, v, art = w.zahl(3)) => {   // ersetzen (fill), tippen oder ⓧ und tippen; liefert den Wert im Feld
     const f = p.locator(sel);
     if (art === 0) await f.fill(v);
-    else { await tipp(f); await p.waitForTimeout(art === 2 ? 300 : 750); await ruhe(); if (art === 2 && await f.inputValue()) { if (await p.locator('.ad-field-clear').count()) await tipp('.ad-field-clear'); else await f.fill(''); } else await f.fill('');
+    else { await tipp(f, { position: { x: 16, y: 16 } }); await p.waitForTimeout(art === 2 ? 300 : 750); await ruhe(); if (art === 2 && await f.inputValue()) { if (await p.locator('.ad-field-clear').count()) await tipp('.ad-field-clear'); else await f.fill(''); } else await f.fill('');
       await p.waitForTimeout(20); await p.keyboard.insertText(v); }
     const ist = await f.inputValue();
     if (ist.trim().toLowerCase().replace(/(?<=\d)\.(?=\d{3})/g, '') !== v.trim().toLowerCase()) t.fehler('R-5.2', `Feld ${sel}: getippt ${JSON.stringify(v)}, im Feld ${JSON.stringify(ist)}`, protokoll.at(-1));

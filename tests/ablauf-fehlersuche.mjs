@@ -1,6 +1,10 @@
 // Reiselogbuch-Test: ablauf-fehlersuche (Sitzung AppDesign 0069) – Nachstellungen der bei der Fehlersuche in AppDesign 5.24.0 / Reiselogbuch 3.81.0 gefundenen Fehler.
 // 0069/F-1 Text geschrieben, dann Häkchen bzw. ‚keinen Google-Maps Link‘ mit Zeiger bei geschlossener Tastatur (iPad mit angeschlossener Tastatur): der erste Tipp wirkt.
 // 0069/F-2 ⓧ in einem langen Text, der Inhalt rückt nach: der Klick derselben Berührung löst nichts anderes aus (↺ der Smiley-Leiste, Häkchen), kurz und lang getippt.
+// 0069/F-3 App in den Hintergrund, bevor 10 s um sind: das Geschriebene ist gespeichert (Tag, Fazit); ‚Änderungen verwerfen‘ stellt danach den Stand beim Öffnen wieder her.
+// 0069/F-4 Tag öffnen, ohne etwas zu ändern: nichts wird gespeichert, keine Meldung – auch bei ‚Quartier wie Vortag‘ am ersten Tag (Beginn nach hinten gerückt) und bei Wetter in anderer Schreibweise.
+// 0069/F-5 Abgleich: drüben ‚Quartier wie Vortag‘, hier danach ein anderes Quartier – das neuere Quartier gilt, auf beiden Geräten.
+// 0069/F-6 Abgleich: drüben gelöscht, hier vorher geändert – in ‚Zuletzt gelöscht‘ steht der ganze Inhalt samt den Änderungen von hier.
 // Aufruf im Repo-Ordner: node tests/ablauf-fehlersuche.mjs · nur ein Fund: PRUEF_FUND=F-1
 import * as pw from 'playwright';
 import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
@@ -68,5 +72,74 @@ await fund('F-2', async () => {
     t.wahr(`0069/F-2 (${ms} ms): in keiner Lage lag danach etwas anderes unter dem Finger, die Prüfung sagt nichts aus`, daneben > 0 || ansicht === 'iPad quer');
     await p.close();
   }
+});
+await fund('F-3', async () => {
+  const hintergrund = p => p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  const p = await lade('iPhone hoch', [{ ...REISE, fazit: 'Schön', days: { '2026-02-02': { program: 'Alt' } } }]);
+  await tag(p, '2026-02-02');
+  await p.fill('#fProgram', 'Neu geschrieben'); await hintergrund(p);
+  t.ist('0069/F-3 Tag: gespeichert, sobald die App in den Hintergrund geht', (await daten(p)).trips[0].days['2026-02-02'].program, 'Neu geschrieben', 'R-5.10');
+  await p.click('#dlgX'); await ruhig(p); await p.locator('.pop button', { hasText: 'verwerfen' }).click(); await ruhig(p);
+  const d = (await daten(p)).trips[0];
+  t.ist('0069/F-3 Tag: ‚Änderungen verwerfen‘ stellt den Stand beim Öffnen wieder her', [d.days['2026-02-02'].program, d.dayAt?.['2026-02-02']], ['Alt', undefined], 'R-5.10');
+  await p.evaluate(() => openFazitDialog(db.trips[0])); await ruhig(p);
+  await p.fill('#fFazit', 'Sehr schön'); await hintergrund(p);
+  t.ist('0069/F-3 Fazit: gespeichert, sobald die App in den Hintergrund geht', (await daten(p)).trips[0].fazit, 'Sehr schön', 'R-5.10');
+  await p.click('#dlgOk'); await ruhig(p);
+  await p.evaluate(() => { db.trips[0].fazit = 'von anderswo'; }); await hintergrund(p);
+  t.ist('0069/F-3 nach dem Schließen speichert der alte Hörer nichts mehr', [(await daten(p)).trips[0].fazit, await p.evaluate(() => db.trips[0].fazit)], ['Sehr schön', 'von anderswo'], 'R-5.10');
+  await p.close();
+});
+
+await fund('F-4', async () => {
+  // Uhr der Prüfung: das automatische Speichern kommt nach 10 s
+  const tage = { '2026-02-01': { program: 'Anreise', quarter: 'Hotel Seeblick', place: 'Lindau' }, '2026-02-02': { program: 'Wandern', sameQuarter: true }, '2026-02-03': { program: 'Kurz' }, '2026-02-04': { weather: '\u{1F324}\uFE0F', program: 'Sonne' } };
+  const p = await lade('iPad quer', [{ ...REISE, start: '2026-02-02', quarterColumn: true, days: tage }]);
+  const vorher = await daten(p);
+  for (const [d, was] of [['2026-02-02', 'erster Tag mit ‚Quartier wie Vortag‘'], ['2026-02-03', 'Tag mit nur einem Feld (z. B. umgewandeltes Tagebuch)'], ['2026-02-04', 'Wetter mit Darstellungszeichen']]) {
+    await p.clock.install(); await tag(p, d); await p.clock.runFor(11000);
+    t.ist(`0069/F-4 ${was}: ohne Änderung keine Meldung ‚Automatisch gespeichert‘`, await p.evaluate(() => document.querySelector('#dlgSub').textContent), '', 'R-5.10');
+    await p.evaluate(() => document.querySelector('#dlgOk').click()); await p.clock.runFor(1500); await p.clock.resume(); await ruhig(p);
+    t.ist(`0069/F-4 ${was}: ohne Änderung bleibt der Tag, wie er war`, (await daten(p)).trips[0].days[d], vorher.trips[0].days[d], 'R-5.10');
+  }
+  // mit Änderung bleibt das, was die Maske nicht zeigt
+  await tag(p, '2026-02-02'); await p.fill('#fProgram', 'Wandern am See'); await p.click('#dlgOk'); await ruhig(p);
+  await p.evaluate(() => { const x = db.trips[0]; x.start = '2026-02-01'; save(); render(); });
+  t.ist('0069/F-4 Beginn wieder nach vorn: der Tag hat sein Quartier vom Vortag noch', await p.evaluate(() => [quarterOf(db.trips[0], '2026-02-02').name, db.trips[0].days['2026-02-02'].program]), ['Hotel Seeblick', 'Wandern am See'], 'R-5.10');
+  await tag(p, '2026-02-04');
+  t.ist('0069/F-4 Wetter mit Darstellungszeichen ist in der Maske gewählt', await p.evaluate(() => [...document.querySelectorAll('#wx [aria-pressed=true]')].map(b => b.dataset.w)), ['\u{1F324}'], 'R-5.10');
+  await p.fill('#fProgram', 'Sonne und Wind'); await p.click('#dlgOk'); await ruhig(p);
+  t.ist('0069/F-4 Wetter mit Darstellungszeichen bleibt nach einer Änderung', [...((await daten(p)).trips[0].days['2026-02-04'].weather || '')][0], '\u{1F324}', 'R-5.10');
+  await t.schritt(p, 'nach dem Schließen', async () => {});
+  await p.close();
+});
+
+// zwei Geräte über sync.merge, danach wie beim Laden (storage.replace) durch normalize
+await fund('F-5', async () => {
+  const p = await lade('iPad quer', []);
+  const r = await p.evaluate(() => {
+    const tag = (e, at) => ({ trips: [{ id: 'a', title: 'Donau', start: '2026-02-01', end: '2026-02-06', transport: ['pkw'], days: { '2026-02-01': { quarter: 'Hotel Seeblick' }, '2026-02-02': e }, dayAt: { '2026-02-02': at }, metaAt: {}, changedAt: Math.max(...Object.values(at)), changedOn: 'x' }] });
+    const eins = () => normalize(structuredClone(tag({ sameQuarter: true }, { quarter: 2000, sameQuarter: 2000 }))), zwei = () => normalize(structuredClone(tag({ quarter: 'Gasthof Post' }, { quarter: 3000 })));
+    const zeigt = d => { const x = normalize(structuredClone(d)).trips[0]; return quarterOf(x, '2026-02-02').name; };
+    const a = sync.merge(eins(), zwei()).data, b = sync.merge(zwei(), eins()).data;
+    const nochmal = sync.merge(normalize(structuredClone(a)), normalize(structuredClone(b))).data;
+    const frueher = sync.merge(normalize(structuredClone(tag({ sameQuarter: true }, { quarter: 4000, sameQuarter: 4000 }))), zwei()).data;
+    return [zeigt(a), zeigt(b), zeigt(nochmal), zeigt(frueher)];
+  });
+  t.ist('0069/F-5 das neuere Quartier gilt (hier, drüben, noch einmal abgeglichen; ‚wie Vortag‘ neuer: der Vortag)', r, ['Gasthof Post', 'Gasthof Post', 'Gasthof Post', 'Hotel Seeblick'], 'R-9.3');
+  await p.close();
+});
+
+await fund('F-6', async () => {
+  const p = await lade('iPad quer', []);
+  const r = await p.evaluate(() => {
+    const jetzt = Date.now(), alt = { id: 'a', title: 'Donau', start: '2026-02-01', end: '2026-02-06', transport: ['pkw'], days: { '2026-02-01': { program: 'Anreise' } }, dayAt: {}, metaAt: {}, changedAt: jetzt - 9000, changedOn: 'iPad' };
+    const hier = structuredClone(alt); hier.days['2026-02-02'] = { program: 'Nur hier geschrieben' }; hier.dayAt['2026-02-02'] = { program: jetzt - 5000 }; hier.changedAt = jetzt - 5000;
+    const iphone = () => normalize({ trips: [structuredClone(hier)] }), ipad = () => normalize({ trips: [], deleted: [{ id: 'a', at: jetzt - 1000, on: 'iPad' }], recentlyDeleted: [{ id: 'a', item: structuredClone(alt), at: jetzt - 1000, on: 'iPad' }] });
+    const inhalt = d => [d.trips.length, d.recentlyDeleted.length, Object.values(d.recentlyDeleted[0]?.item.days || {}).map(e => e.program).join()];
+    return [inhalt(sync.merge(iphone(), ipad()).data), inhalt(sync.merge(ipad(), iphone()).data)];
+  });
+  t.ist('0069/F-6 in ‚Zuletzt gelöscht‘ steht auch, was nur auf dem anderen Gerät geschrieben war (beide Richtungen)', r, [[0, 1, 'Anreise,Nur hier geschrieben'], [0, 1, 'Anreise,Nur hier geschrieben']], 'R-7.10');
+  await p.close();
 });
 await t.ende(b);
