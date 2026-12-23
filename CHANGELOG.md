@@ -94,6 +94,12 @@ AppDesign `arbeit/0061 Entscheidungen Vorarbeit.md`; gebaut in den Sitzungen App
 - **Hinweis über einem gelöschten Reiselogbuch wie ‚gesperrt‘:** Das Symbol ist 26 statt 20 px groß, ‚Wiederherstellen‘ steht am
   iPhone und am iPad hoch neben der Seitenleiste bündig unter dem Text.
 
+Rückmeldung aus dem Usertest P-147, behoben:
+
+- **ⓧ im Textfeld (P-147/6, AppDesign APD-124):** Einmal tippen leert das Feld, auch während die Tastatur noch aufgeht. Prüfung `regeln-ablauf` APD-124/B-12 bis APD-124/B-14.
+- **Nach dem Drehen passt der Inhalt zum Platz (P-147/7, AppDesign 5.19.0):** Vermutlich blieb am iPad nach dem Drehen ins Hochformat manchmal der Aufbau vom Querformat stehen. Die App prüft die Breite
+  jetzt nach dem Drehen noch einmal. Prüfung `ablauf-zuletzt-geloescht` APD-149/S-79.
+
 Selbst gefundene Fehler, behoben:
 
 - **Rückgängig nach dem ⓧ:** Hast du ‚Verlauf‘ oder ‚Wie war was?‘ mit dem ⓧ geleert und dann einen Vorschlag oder Smiley angetippt, blieb ‚Rückgängig‘ stehen, und ein Tipp darauf löschte den Vorschlag.
@@ -158,6 +164,27 @@ zuerst die App ganz schließen und neu öffnen. Vorher ein Reiselogbuch ‚Test�
 1. Am iPhone in den Einstellungen unter Bedienungshilfen › Anzeige & Textgröße › Größerer Text den Regler ganz nach rechts schieben, die App ganz schließen und neu öffnen.
 2. ‚Test‘ öffnen und bei ‚Gesamtausgaben‘ ‚4850‘ eingeben, dann neben das Feld tippen.
 3. Erwartet: ‚4.850,00‘ steht ganz in der Seite, nichts ragt über den Rand. Danach die Schriftgröße zurückstellen. Automatisch geprüft in `bean-katalog`.
+
+**P-148/9 – Feld leeren beim ersten Tippen**
+1. Tastatur geschlossen: Am iPhone im Hochformat, hell, einen Tag öffnen und bei ‚Verlauf‘ in das Feld mit Text tippen. Sofort, noch während die Tastatur aufgeht, rechts im Feld einmal auf
+   das ⓧ tippen.
+2. Erwartet: Das Feld ist gleich leer, und an derselben Stelle steht ein Pfeil. Erscheint ein Menü zum Kopieren oder Löschen? Erwartet: nein.
+3. Auf den Pfeil tippen. Erwartet: Der Text steht wieder da, die Tastatur bleibt offen.
+4. Tastatur offen: Etwa 3 Sekunden warten und einmal auf das ⓧ tippen.
+5. Erwartet: wie in Schritt 2. Erscheint jetzt ein Menü zum Kopieren oder Löschen? Erwartet: nein.
+6. Mit drei Fingern nach links wischen. Erwartet: Der Text steht wieder da. Automatisch geprüft in `regeln-ablauf`, außer dem Menü und den drei Fingern.
+
+**P-148/10 – Gesperrtes Reiselogbuch drehen**
+1. Am iPad im Querformat, hell, mit eingeblendeter Seitenleiste ein gesperrtes Reiselogbuch öffnen.
+2. Ins Hochformat drehen.
+3. Erwartet: Die Seitenleiste ist noch da. Im Hinweis ‚gesperrt‘ stehen ‚Entsperren‘ und das x unter dem Text.
+4. Mit dem Finger auf der Vorschau nach links wischen. Erwartet: Die Vorschau rollt seitlich.
+5. Zurück ins Querformat drehen. Erwartet: ‚Entsperren‘ und das x stehen neben dem Text. Automatisch geprüft in `ablauf-zuletzt-geloescht`.
+
+**P-148/11 – Offenes Reiselogbuch drehen**
+1. Am iPad im Querformat, hell, mit eingeblendeter Seitenleiste ein Reiselogbuch öffnen, das nicht gesperrt ist. Erwartet: Die Tage stehen in einer Tabelle.
+2. Ins Hochformat drehen. Erwartet: Die Seitenleiste ist noch da, und die Tage stehen als Kästen untereinander.
+3. Zurück ins Querformat drehen. Erwartet: Die Tage stehen wieder in der Tabelle. Automatisch geprüft in `ablauf-zuletzt-geloescht`.
 
 ## 3.75.0 – 22.12.2026
 

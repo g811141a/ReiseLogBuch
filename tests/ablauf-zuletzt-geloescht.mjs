@@ -404,6 +404,44 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
   await p.close();
 }
 
+// ---------- Drehen, wenn der Inhalt seine neue Breite erst nach resize bekommt (APD-149/S-79, seit 3.76.0, AppDesign 5.19.0, P-147/7, R-6.3, R-6.6, R-8.1) ----------
+// iPad vom Home-Bildschirm (1194 × 802, 834 × 1162): #app ist neben der Seitenleiste ein festes Element. Safari gibt festen Elementen ihre neue Höhe erst 4 ms nach
+// resize (RLB-130, gemessen); hier auch Lage und Breite (Annahme, am Gerät nicht gemessen). Rot gegen 5.18.0: im resize zählte die alte Breite, die Vorschau blieb
+// ohne 960 px, die Tage blieben hoch eine Tabelle und wurden zurück quer Kästen
+{
+  const QUER = { width: 1194, height: 802 }, HOCH = { width: 834, height: 1162 };
+  const p = await t.seite(b, 'iPad quer', { theme: 'light' });
+  const dreheSpaet = async g => {
+    await p.evaluate(() => { const st = document.createElement('style'); document.head.append(st);
+      st.textContent = ['#app', '#side'].map(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return !r.width || getComputedStyle(e).position !== 'fixed' ? ''
+        : `${s} { left: ${r.left}px !important; right: auto !important; bottom: auto !important; box-sizing: border-box !important; width: ${r.width}px !important; height: ${r.height}px !important; }`; }).join(' ');
+      window.__spaet = 0; addEventListener('resize', () => { window.__spaet = document.querySelector('#app').clientWidth; setTimeout(() => st.remove(), 4); }, { once: true }); });
+    await p.setViewportSize(g); await p.waitForTimeout(800); await ruhig(p);
+  };
+  try {
+    await p.setViewportSize(QUER);
+    await lade(p, TRIPS.map(x => x.id === 'a' ? { ...x, days: tage(2026, 8, 24, 30), end: iso(2026, 9, 22) } : x));
+    for (const [id, was] of [['e', 'gesperrt'], ['a', 'Tage']]) {
+      await t.schritt(p, `APD-149/S-79 ${was}: quer öffnen`, async () => { await p.click(zeile(id)); await p.waitForTimeout(500); await ruhig(p); });
+      // Kante wie in ablauf-drehen-luecke: unter der Kopfzeile bzw. dem haftenden Tabellenkopf (die Zelle haftet, nicht thead)
+      const oben = () => p.evaluate(() => { const k = document.querySelector('#bar').getBoundingClientRect().bottom, kante = x => { const th = x.closest('table')?.tHead?.querySelector('th'); return th && getComputedStyle(th).position === 'sticky' ? Math.max(k, th.getBoundingClientRect().bottom) : k; };
+        return [...document.querySelectorAll('#app [data-day]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > kante(x) + 2)?.dataset.day ?? null; });
+      if (id === 'a') { await p.evaluate(() => { const r = document.querySelector('#rolle'), e = r.querySelector('[data-day="2026-08-28"]'); r.scrollTop += e.getBoundingClientRect().top - e.closest('table').tHead.querySelector('th').getBoundingClientRect().bottom - 2; }); await p.waitForTimeout(300); }
+      const tag = await oben();
+      for (const [g, lage, breitVorher, schmal] of [[HOCH, 'hoch', 827, true], [QUER, 'zurück quer', 467, false], [HOCH, 'wieder hoch', 827, true]]) {
+        await t.schritt(p, `APD-149/S-79 ${was}: ${lage}`, () => dreheSpaet(g));
+        t.ist(`APD-149/S-79 ${was} ${lage} Vorbereitung: im resize hat der Inhalt noch die alte Breite`, Math.abs(await p.evaluate(() => window.__spaet) - breitVorher) < 40, true, 'R-8.1');
+        if (id === 'e') t.ist(`APD-149/S-79 ${was} ${lage}: 960 px nur im schmalen Inhalt; ‚Entsperren‘ und x ${schmal ? 'unter' : 'neben'} dem Text`, await p.evaluate(() => {
+          const u = document.querySelector('.ad-notice-text').getBoundingClientRect().bottom - 2;
+          return [!!document.querySelector('.lockpage.compact'), ...[...document.querySelectorAll('#lockNotice button')].map(k => k.getBoundingClientRect().top >= u)]; }), [schmal, schmal, schmal], 'R-6.3');
+        else t.ist(`APD-149/S-79 ${was} ${lage}: ${schmal ? 'Kästen' : 'Tabelle'}, oben derselbe Tag`, [await p.evaluate(() => !!document.querySelector('#app table.days:not(.static)')), await oben()], [!schmal, tag], 'R-6.6');
+      }
+      await p.setViewportSize(QUER); await p.waitForTimeout(700); await ruhig(p);
+    }
+  } catch (e) { t.fehler('R-6.6', `APD-149/S-79 Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+  await p.close();
+}
+
 // ---------- Zurückwischen vom linken Rand über der Vorschau (APD-155/T-1 bis APD-155/T-6, seit 3.75.0, AppDesign 5.18.0, R-7.5) ----------
 // Die Vorschau (.lockpage) rollt am iPhone seitlich: in den 24 px am linken Rand geht der Finger zurück bzw. holt am iPad die Seitenleiste, weiter innen rollt sie.
 // Die Karte beginnt bei 16 px – 12 px liegt noch auf der Seite daneben, 20 px schon auf ihr (dort rot gegen 3.74.0). Mit der Maus wie mit dem Finger in beiden
