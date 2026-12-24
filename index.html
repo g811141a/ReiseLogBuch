@@ -763,14 +763,15 @@ function renderList() {
 // Seit 3.83.0 AD-Bean sidebarlist (AppDesign APD-201): Kopf, Suche, Zeilen, leerer Zustand und Backup-Kachel; bei ‚Zuletzt gelöscht‘ (R-7.10, RLB-126) kommen Kopf und Zeilen aus
 // recentlydeleted. Bei der Suche (RLB-92) stehen nur Reiselogbücher mit Treffer da, je Kachel die Zahl statt ‚geändert am …‘, und nur ihre Jahre (RLB-114, R-7.6).
 const listTerm = () => listSearch.active ? listSearch.text.trim().toLocaleLowerCase('de') : '';
-const listedTrips = () => { const all = [...db.trips].sort((a, b) => b.start.localeCompare(a.start)); return listTerm() ? all.filter(t => listSearch.resultCountOf(t)) : all; };
+// Reiselogbücher der Liste mit der Zahl ihrer Treffer – je Aufbau einmal gezählt (RLB-92/F-11)
+const listedTrips = () => { const term = listTerm(), all = [...db.trips].sort((a, b) => b.start.localeCompare(a.start)).map(t => ({ t, hits: term ? listSearch.resultCountOf(t) : 0 })); return term ? all.filter(x => x.hits) : all; };
 const tripList = AD.createSidebarlist(side, {
   title: 'Reiselogbücher', searchfield: listSearch, footer: () => backup.tileHtml(),
-  subtitle: () => listTerm() ? hitTripCount(listedTrips().length, db.trips.length) : tripCount(db.trips.length),
-  items: () => { const term = listTerm(), today = todayISO(); return listedTrips().map(t => ({ id: t.id, section: t.start.slice(0, 4),
+  subtitle: shown => listTerm() ? hitTripCount(shown.length, db.trips.length) : tripCount(db.trips.length),
+  items: () => { const term = listTerm(), today = todayISO(); return listedTrips().map(({ t, hits }) => ({ id: t.id, section: t.start.slice(0, 4),
     current: t.id === currentTripId && !(AD.isPhone() && !AD.splitview.opened),
     titleHtml: (t.locked ? `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>` : '') + AD.esc(t.title),
-    detailHtml: `<small>${dateText(t.start, 'date')} - ${dateText(t.end, 'date')} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(listSearch.resultCountOf(t))}</small>` : sync.changedLine(t)}` })); },
+    detailHtml: `<small>${dateText(t.start, 'date')} - ${dateText(t.end, 'date')} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(hits)}</small>` : sync.changedLine(t)}` })); },
   placeholder: () => listTerm() ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone()) : AD.isPhone() ? leerKeinBuch('leerNeuListe') : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', compact: true }),
   accessory: () => listTerm() ? '' : recentlyDeleted.entryHtml(),
   replacement: hideButton => inDeleted() ? recentlyDeleted.listHtml({ current: AD.isPhone() ? null : deletedOpen, end: hideButton }) : '',
