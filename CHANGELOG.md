@@ -209,6 +209,47 @@ Für /4 bis /7 ein langes Reiselogbuch nehmen (mindestens 14 Tage mit Einträgen
 3. Ins Querformat drehen. Erwartet: Derselbe Tag steht oben.
 4. Zurück ins Hochformat drehen. Erwartet: Derselbe Tag steht oben. Danach die Textgröße zurückstellen. Automatisch geprüft in `ablauf-drehen-luecke`.
 
+## 3.76.3 – 24.12.2026
+
+Reiselogbuch 3.76.3 · AppDesign 5.19.3 (Designrichtlinie allgemein 5.19.3) · Designrichtlinie Reiselogbuch 3.76.3 · Zusammenarbeit allgemein 3.30.0
+
+Korrektur gegen Datenverlust, gefunden in der Fehlersuche der Sitzungen AppDesign 0069 und 0072 (24.12.2026). Ja zu Bau und Veröffentlichen nach grünem
+Prüflauf (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat); vorbereitet in 0063, gebaut in der Sitzung AppDesign 0068:
+
+- **Beim Verlassen der App gespeichert (RLB-126):** Tag und Fazit werden sofort gespeichert, wenn die App in den Hintergrund geht, nicht erst nach 10 Sekunden. ‚Änderungen verwerfen‘ stellt weiter den Stand vom Öffnen her.
+- **Nur ansehen ändert nichts (RLB-126):** Einen Tag öffnen und schließen lässt ihn, wie er war, auch ‚Quartier wie Vortag‘ am ersten Tag und ältere Wettersymbole.
+- **Abgleichen (RLB-126, AppDesign APD-142):** ‚Zuletzt gelöscht‘ enthält auch, was das andere Gerät vor dem Löschen eingetragen hat. Ein neueres Quartier wird nicht mehr von ‚Quartier wie Vortag‘ verdeckt.
+  Ein geleerter Tag kommt nicht mehr zurück, wenn du später ein älteres Backup abgleichst.
+- **Neuere Versionen (RLB-126):** Reisemittel und Felder, die diese Version nicht kennt (‚🚌 Bus‘ kommt mit 3.77.0), bleiben beim Bearbeiten erhalten.
+- **Beschädigte Daten (RLB-126, AppDesign APD-142):** Heile Reiselogbücher bleiben sichtbar, der alte Stand wird beiseitegelegt. Ein Reiselogbuch ohne gültiges Datum macht die App nicht mehr leer.
+- **ⓧ und Häkchen (AppDesign APD-124, APD-167):** Das ⓧ der Suche wirkt auch bei sehr großer Schrift, und das Häkchen wirkt mit angeschlossener Tastatur beim ersten Tipp.
+- **Prüfungen:** `ablauf-fehlersuche` und `ablauf-abgleich-gewuerfelt` (neu), `ablauf-reisemittel-zeile`, `backup-regeln`, gegen 3.76.2 rot.
+- **Fassung 5.19.2 → 5.19.3:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.19.3/`, `AD_NEEDED` = 5.19.3.
+
+Testfälle P-156 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**.
+Vorher auf beiden Geräten ein Backup erstellen. Getestet wird nur mit einem Reiselogbuch ‚Test‘ mit ein paar Tagen, das auf beiden Geräten gleich ist.
+
+**P-156/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.76.3 · erstellt am … · AppDesign 5.19.3‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `version-regeln`.
+
+**P-156/1 – App sofort verlassen**
+1. Am iPhone im Hochformat, hell, in ‚Test‘ einen Tag öffnen, bei ‚Verlauf‘ ‚Probe‘ schreiben und sofort, ohne Häkchen, zum Home-Bildschirm wischen.
+2. Die App im App-Umschalter wegschieben und neu öffnen.
+3. Erwartet: ‚Probe‘ steht im Tag. Automatisch geprüft in `ablauf-fehlersuche`.
+
+**P-156/2 – Eintragen und Löschen auf zwei Geräten**
+1. Am iPhone im Hochformat, hell, in ‚Test‘ bei einem Tag ‚Vom iPhone‘ in ‚Verlauf‘ schreiben und mit dem Häkchen schließen. Noch nicht abgleichen.
+2. Am iPad im Querformat, hell, ‚Test‘ löschen und ein Backup erstellen.
+3. Am iPhone dieses Backup laden und ‚Abgleichen‘ antippen, dann ‚Zuletzt gelöscht‘ öffnen, ‚Test‘ antippen und ‚Wiederherstellen‘.
+4. Erwartet: ‚Test‘ ist wieder da, mit ‚Vom iPhone‘ im Tag. Automatisch geprüft in `ablauf-fehlersuche` und `ablauf-abgleich-gewuerfelt`.
+
+**P-156/3 – Nur ansehen**
+1. Am iPad im Querformat, hell, in ‚Test‘ einen Tag öffnen, 15 Sekunden warten und mit dem Häkchen schließen.
+2. Erwartet: ‚Automatisch gespeichert‘ erscheint nicht, und der Tag sieht aus wie vorher. Automatisch geprüft in `ablauf-fehlersuche`.
+
 ## 3.76.2 – 23.12.2026
 
 Reiselogbuch 3.76.2 · AppDesign 5.19.2 (Designrichtlinie allgemein 5.19.2) · Designrichtlinie Reiselogbuch 3.76.2 · Zusammenarbeit allgemein 3.30.0
