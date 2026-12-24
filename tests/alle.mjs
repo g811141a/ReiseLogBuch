@@ -31,7 +31,7 @@
 // Textfeld wächst mit, Eingabetaste an den Feldern der Vorlage); in der App fällt nichts weg (Nutzer 22.11.2026).
 // seit 3.64.0 in bausteine-pruefseite der Teil ‚suche‘ (AppDesign 5.6.0, APD-142/Q-9: die Suche der Vorlage mit der AD-Bean searchfield).
 // seit 3.81.0 ablauf-ein-aufbau (RLB-141): ein Aufbau für alle Geräte und Formate, auch gesperrt und gelöscht.
-// seit der Sitzung AppDesign 0069 ablauf-fehlersuche (Nachstellungen 0069/F-1 bis F-11), ablauf-gewuerfelt (gewürfelte Bedienung mit Datenvergleich nach jedem Schritt) und
+// seit der Sitzung AppDesign 0069 ablauf-fehlersuche (Nachstellungen 0069/F-1 bis 0069/F-10), ablauf-gewuerfelt (gewürfelte Bedienung mit Datenvergleich nach jedem Schritt) und
 // ablauf-abgleich-gewuerfelt (gewürfelter Abgleich zweier Geräte).
 import * as pw from 'playwright';
 import { lauf } from '../../AppDesign/fassung/5.24.0/tests/lauf.mjs';
