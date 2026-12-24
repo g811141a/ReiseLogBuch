@@ -118,7 +118,8 @@ async function lauf(b, seed) {
     async tag() { const r = await zumTag(); if (!r) return; const x = S(r.s.current); protokoll[protokoll.length - 1] += ` ${x.id} ${r.d}`; const e = await erfasse(x, r.d); await abschluss(x, r.d, e); },
     async tagNurSehen() { const r = await zumTag(); if (!r) return; await p.waitForTimeout(600); await tipp(w.ja() ? '#dlgOk' : '#dlgX'); return `${r.s.current} ${r.d}`; },
     async blaettern() { const r = await zumTag(); if (!r) return; const x = S(r.s.current), alle = tageVon(x); let i = alle.indexOf(r.d);
-      for (let n = 1 + w.zahl(3); n > 0; n--) { const e = w.ja() ? await erfasse(x, alle[i]) : null, dir = i === 0 ? 1 : i === alle.length - 1 ? -1 : w.aus([1, -1]); if (!alle[i + dir]) { if (e) setze(x, alle[i], e); break; }
+      if (alle.length < 2) { await tipp('#dlgX'); return 'nur ein Tag'; }
+      for (let n = 1 + w.zahl(3); n > 0; n--) { const e = w.ja() ? await erfasse(x, alle[i]) : null, dir = i === 0 ? 1 : i === alle.length - 1 ? -1 : w.aus([1, -1]); 
         if (await p.locator('.ad-guidedform-on').count()) { await tipp('.ad-guidedform-toggle'); await ruhe(); }
         await tipp(`[data-nav="${dir}"]`); if (e) setze(x, alle[i], e); i += dir; await ruhe(); }
       protokoll[protokoll.length - 1] += ` ${x.id} ${r.d} → ${alle[i]}`;
@@ -166,7 +167,7 @@ async function lauf(b, seed) {
     async suchen() { await imInhalt(); if (!await p.locator('#mainMore').count()) return; if (!(await lage()).suche) await menue('#mainMore', 'Suchen'); await p.fill('#search', w.aus([...WORTE, 'zzz', 'see 3'])); await p.waitForTimeout(w.ja() ? 50 : 700); if (w.ja(.4)) await tipp('#sclose'); },
     async listeSuchen() { const s = await liste(); if (!soll.trips.length) return; if (!s.lsuche) await menue('#sideMore', 'Suchen'); await p.fill('#lsearch', w.aus([...WORTE, 'zzz'])); await p.waitForTimeout(100); const n = await lage(); if (n.ids.length && w.ja()) await tipp(`#side .side-row[data-id="${w.aus(n.ids)}"]`); else await tipp('#lsclose'); },
     async nurErfasste() { if (!await p.locator('#mainMore').count()) return; await menue('#mainMore', w.ja() ? 'Nur erfasste Tage' : 'Alle Tage'); },
-    async rollen() { await p.evaluate(y => { const r = document.querySelector('#app > .rolle'); if (r) r.scrollTop = y * r.scrollHeight; }, w.zahl(100) / 100); },
+    async inhaltRollen() { await p.evaluate(y => { const r = document.querySelector('#app > .rolle'); if (r) r.scrollTop = y * r.scrollHeight; }, w.zahl(100) / 100); },
     async menueUndDaneben() { for (const s of ['#shareBtn', '#mainMore', '#sideMore']) if (await p.locator(s).isVisible().catch(() => false) && w.ja()) { await tipp(s); await ruhe(); if (w.ja(.4)) { const v = p.viewportSize(); await p.setViewportSize({ width: v.height, height: v.width }); await p.waitForTimeout(450); await ruhe(); } await zu(); return s; } },
     async vorschau() { if (!await p.locator('#shareBtn').count()) return; await menue('#shareBtn', 'Vorschau'); await p.waitForTimeout(200); await zu(); },
     async neuLaden() { await p.evaluate(() => { document.activeElement?.blur(); }); await p.reload(); await p.waitForTimeout(400); },
@@ -175,7 +176,7 @@ async function lauf(b, seed) {
       await tipp('#sideMore'); await p.waitForSelector('.menu .mi'); await ruhe(); const [ch] = await Promise.all([p.waitForEvent('filechooser', { timeout: T }), tipp(p.locator('.menu .mi', { hasText: 'Backup laden' }))]);
       await ch.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(datei) }); await p.waitForSelector('.pop button', { timeout: T }); await ruhe(); await tipp(p.locator('.pop button', { hasText: art })); await ruhe(); await p.waitForTimeout(150); await zu(); soll = merken; return art; },
   };
-  const GEWICHT = { oeffnen: 6, tag: 10, tagNurSehen: 3, blaettern: 5, fazit: 3, kosten: 4, einstellen: 4, neu: 2, sperren: 3, listeHalten: 4, loeschen: 2, geloeschte: 5, drehen: 5, schmal: 1, textgroesse: 1, smileyWeg: 2, wischen: 4, tasten: 2, doppelt: 2, seitenleiste: 3, zurueck: 2, suchen: 4, listeSuchen: 4, nurErfasste: 2, rollen: 3, menueUndDaneben: 3, vorschau: 1, neuLaden: 1, backup: 2 };
+  const GEWICHT = { oeffnen: 6, tag: 10, tagNurSehen: 3, blaettern: 5, fazit: 3, kosten: 4, einstellen: 4, neu: 2, sperren: 3, listeHalten: 4, loeschen: 2, geloeschte: 5, drehen: 5, schmal: 1, textgroesse: 1, smileyWeg: 2, wischen: 4, tasten: 2, doppelt: 2, seitenleiste: 3, zurueck: 2, suchen: 4, listeSuchen: 4, nurErfasste: 2, inhaltRollen: 3, menueUndDaneben: 3, vorschau: 1, neuLaden: 1, backup: 2 };
   const topf = Object.entries(GEWICHT).flatMap(([k, n]) => Array(n).fill(k)), protokoll = [];
   for (let n = 1; n <= SCHRITTE; n++) {
     const was = w.aus(topf); protokoll.push(was);
