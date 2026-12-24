@@ -78,6 +78,10 @@ zuerst die App ganz schließen und neu öffnen.
 1. Am iPhone im Hochformat, hell, ein Reiselogbuch mit mehreren Quartieren öffnen und zur ‚Quartierliste‘ rollen.
 2. Erwartet: Die Liste ist nur so breit wie ihre längste Zeile, die Linien enden links und rechts vor dem Rand. Automatisch geprüft in `ablauf-preis-km`.
 
+**P-150/7 – ‚Ort‘ bei offener Tastatur**
+1. Am iPhone im Querformat, hell, einen Tag öffnen, so rollen, dass ‚Ort‘ in der unteren Hälfte steht, und ‚Ort‘ antippen.
+2. Erwartet: Das Feld steht ganz sichtbar über der Tastatur, oben ist nichts abgeschnitten, und die Kopfzeile bleibt stehen. Automatisch geprüft in `ablauf-abspielen`, am Gerät mit dem neuen Schatten noch nicht.
+
 ## 3.77.0 – 24.12.2026
 
 Reiselogbuch 3.77.0 · AppDesign 5.20.0 (Designrichtlinie allgemein 5.20.0) · Designrichtlinie Reiselogbuch 3.77.0 · Zusammenarbeit allgemein 3.31.0
