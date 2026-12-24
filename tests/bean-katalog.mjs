@@ -6,5 +6,5 @@
 // Seit 3.76.2 (AppDesign 5.19.2) Teil ‚felder‘: die AD-Beans der Eingabe (field, searchfield, textview, decimal, datepicker); ohne Teil alle übrigen.
 // Aufruf im Repo-Ordner: [PRUEF_TEIL=presentation | felder] node tests/bean-katalog.mjs (PRUEF_BROWSER=webkit für WebKit). Meldet Fehler mit Rückgabewert (pruefe.mjs).
 import * as pw from 'playwright';
-import { katalog } from '../../AppDesign/fassung/5.19.2/tests/katalog.mjs';
+import { katalog } from '../../AppDesign/fassung/5.19.3/tests/katalog.mjs';
 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL || '' });

@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.19.2/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.19.3/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -123,18 +123,18 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.19.2/ui.js"></script>
+<script src="../AppDesign/fassung/5.19.3/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.76.2';
-const APP_BUILT = '23.12.2026 um 18:57';
+const APP_VERSION = '3.76.3';
+const APP_BUILT = '24.12.2026 um 06:56';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.19.2';
+const AD_NEEDED = '5.19.3';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -171,6 +171,7 @@ const PROGRAM_SUGGESTIONS = [
   { label: 'Sonstiges …', text: '' },
 ];
 const AUTOSAVE_MS = 10000;
+const DAY_FIELDS = ['weather', 'program', 'comment', 'sameQuarter', 'quarter', 'place', 'noMap', 'food', 'price', 'km'];   // Felder eines Tages im Fenster ‚Tag‘
 
 // Gemeinsame Bausteine (Icons, Menüs, Sprechblasen, Fenster, Darstellung …) kommen aus AppDesign (ui.js).
 // Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): das automatische Speichern eines Fensters endet in seinem Hörer dismiss (auch beim Ersetzen, reason
@@ -211,8 +212,46 @@ function nurEmoji(k) {
   return typeof k === 'string' && !/[<>&"']/.test(k) && /\p{Extended_Pictographic}/u.test(k)
     && [...new Intl.Segmenter('de', { granularity: 'grapheme' }).segment(k)].length === 1;
 }
+// Ein Reiselogbuch, auch eines in ‚Zuletzt gelöscht‘: Standardwerte, Unbrauchbares weg
+const isDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
+function normalizeTrip(t) {
+  if (!t.days || typeof t.days !== 'object' || Array.isArray(t.days)) t.days = {};
+  // Ohne brauchbares Datum brach der Aufbau der Liste ab, die App blieb nach jedem Start leer (Fund 0069/F-8): dann gilt der Zeitraum der erfassten Tage, sonst heute
+  if (!isDate(t.start) || !isDate(t.end)) {
+    const known = Object.keys(t.days).filter(isDate).sort();
+    if (!isDate(t.start)) t.start = known[0] || (isDate(t.end) ? t.end : todayISO());
+    if (!isDate(t.end)) t.end = known.at(-1) || t.start;
+    if (t.end < t.start) t.end = t.start;
+  }
+  const text = (o, keys) => { for (const k of keys) if (o[k] != null && typeof o[k] !== 'string') o[k] = String(o[k]); };
+  t.title ??= ''; t.participants ??= '';
+  text(t, ['title', 'participants', 'fazit']);
+  for (const e of Object.values(t.days)) if (e && typeof e === 'object') text(e, ['weather', 'program', 'comment', 'food', 'quarter', 'place']);
+  if (!Array.isArray(t.transport)) t.transport = [];
+  t.quarterList ??= false;
+  t.foodColumn ??= false;
+  t.moodColumn ??= true;
+  t.quarterColumn ??= true;
+  t.kmColumn ??= false;   // seit 3.41.0 (RLB-110): Spalte ‚Gegangene Kilometer‘, Voreinstellung aus
+  t.priceOn ??= false;    // seit 3.42.0 (RLB-111): Preis der Quartiere nur auf Wunsch, Voreinstellung aus
+  t.outputCounter ||= 0;
+  t.dayAt ||= {};
+  if (t.locked !== true) delete t.locked;   // seit 3.58.0 (RLB-125/T-9): nur true sperrt; alte Backups ohne Sperre gelten als nicht gesperrt
+  // Abgleich je Feld (Fund 0069/F-5, R-9.3): auf dem einen Gerät ‚Quartier wie Vortag‘, auf dem anderen danach ein Quartier eingetragen – beides stünde im Tag, und die ältere
+  // Angabe verdeckte das neuere Quartier. Das Neuere gilt, auf beiden Geräten gleich, weil die Zeitpunkte mitkommen.
+  for (const [iso, e] of Object.entries(t.days)) {
+    const at = t.dayAt[iso];
+    if (e?.sameQuarter && (e.quarter || e.place) && at && typeof at === 'object' && Math.max(at.quarter || 0, at.place || 0) > (at.sameQuarter || 0)) e.sameQuarter = false;
+  }
+  // seit 3.41.0: Preis des Quartiers (RLB-109, Euro, am ersten Tag des Aufenthalts) und gegangene Kilometer (RLB-110; seit 3.42.0,
+  // RLB-111, mit einer Nachkommastelle 0,1–99,9) – alte Backups haben beides nicht; Unbrauchbares fällt weg
+  for (const e of Object.values(t.days)) {
+    if (e && 'price' in e && !(Number.isFinite(e.price) && e.price >= 0)) delete e.price;
+    if (e && 'km' in e) { if (Number.isFinite(e.km) && e.km >= 0.05 && e.km < 99.95) e.km = Math.round(e.km * 10) / 10; else delete e.km; }
+  }
+}
 function normalize(data) {
-  data.trips ||= [];
+  data.trips = (Array.isArray(data.trips) ? data.trips : []).filter(t => t && typeof t === 'object');
   data.moodUsage ||= {};
   data.hiddenMoods ||= [];
   data.foodUsage ||= {};
@@ -232,25 +271,8 @@ function normalize(data) {
   delete data.settings.theme;
   if (!['auto', 'light', 'dark'].includes(data.settings.appearance)) data.settings.appearance = 'auto';
   if (typeof data.settings.lastTrip !== 'string') delete data.settings.lastTrip;
-  for (const t of data.trips) {
-    t.days ||= {};
-    t.transport ||= [];
-    t.quarterList ??= false;
-    t.foodColumn ??= false;
-    t.moodColumn ??= true;
-    t.quarterColumn ??= true;
-    t.kmColumn ??= false;   // seit 3.41.0 (RLB-110): Spalte ‚Gegangene Kilometer‘, Voreinstellung aus
-    t.priceOn ??= false;    // seit 3.42.0 (RLB-111): Preis der Quartiere nur auf Wunsch, Voreinstellung aus
-    t.outputCounter ||= 0;
-    t.dayAt ||= {};
-    if (t.locked !== true) delete t.locked;   // seit 3.58.0 (RLB-125/T-9): nur true sperrt; alte Backups ohne Sperre gelten als nicht gesperrt
-    // seit 3.41.0: Preis des Quartiers (RLB-109, Euro, am ersten Tag des Aufenthalts) und gegangene Kilometer (RLB-110; seit 3.42.0,
-    // RLB-111, mit einer Nachkommastelle 0,1–99,9) – alte Backups haben beides nicht; Unbrauchbares fällt weg
-    for (const e of Object.values(t.days)) {
-      if (e && 'price' in e && !(Number.isFinite(e.price) && e.price >= 0)) delete e.price;
-      if (e && 'km' in e) { if (Number.isFinite(e.km) && e.km >= 0.05 && e.km < 99.95) e.km = Math.round(e.km * 10) / 10; else delete e.km; }
-    }
-  }
+  data.trips.forEach(normalizeTrip);
+  data.recentlyDeleted.forEach(x => normalizeTrip(x.item));
   return data;
 }
 
@@ -284,7 +306,14 @@ recentlyDeleted.on('restore', ({ id, origin }) => {
 });
 recentlyDeleted.on('purge', ({ id }) => afterDeletedChange(id));
 let currentTripId = null;
+// Automatisches Speichern eines Erfassungsfensters: alle 10 s und sobald die App in den Hintergrund geht – dort hält iOS die Uhr an und kann die App beenden, was seit dem letzten
+// Speichern geschrieben war, wäre weg (Fund 0069/F-3, R-5.10). Ergebnis: Funktion zum Beenden.
 let autosaveTimer = null;
+function startAutosave(persist) {
+  const timer = autosaveTimer = setInterval(persist, AUTOSAVE_MS), hidden = () => { if (document.visibilityState === 'hidden') persist(); };
+  document.addEventListener('visibilitychange', hidden); addEventListener('pagehide', persist);
+  return () => { clearInterval(timer); document.removeEventListener('visibilitychange', hidden); removeEventListener('pagehide', persist); };
+}
 // Seit 3.64.0 (AppDesign 5.6.0, APD-142/J-7, R-2.3): Suche im Reiselogbuch und in allen – AD-Bean searchfield, zwei Exemplare. Suchzeile unter der
 // Kopfzeile mit ‚3 von 57‘, ⓧ und ⌃ ⌄, rechts x ‚Suche beenden‘ (seit 3.41.0, AppDesign APD-91); gezeigt werden nur passende Tage, die Treffer sind gelb,
 // der aktuelle hellorange. In der Startliste bzw. Seitenleiste ohne Pfeile (RLB-92, AppDesign APD-19) – die Liste rollt die App selbst (sideListAnchor).
@@ -1265,7 +1294,8 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
     target.participants = d.querySelector('#fPeople').value.trim();
     target.start = from.value;
     target.end = until.value;
-    target.transport = TRANSPORT.map(x => x.id).filter(id => transport.has(id));
+    // Reisemittel einer neueren Version, die diese hier nicht kennt, bleiben erhalten (0072: 3.76.2 löschte so ‚Bus‘)
+    target.transport = [...TRANSPORT.map(x => x.id).filter(id => transport.has(id)), ...t.transport.filter(id => !TRANSPORT.some(x => x.id === id))];
     target.quarterList = d.querySelector('#fQuarterList').checked;
     target.foodColumn = d.querySelector('#fFood').checked;
     target.moodColumn = d.querySelector('#fMood').checked;
@@ -1291,10 +1321,14 @@ function openDayDialog(trip, iso, handle = null) {
   const original = trip.days[iso] ? { ...trip.days[iso] } : null;
   const stamps = sync.stamps(trip);
   const e = original || {};
-  const weather = new Set(graphemes(e.weather));
+  // Wetter mit und ohne Darstellungszeichen (U+FE0F) ist dasselbe Symbol; eines, das die Leiste nicht kennt, bleibt erhalten (Fund 0069/F-4)
+  const plain = w => w.replace(/\uFE0F/g, '');
+  const weather = new Set(graphemes(e.weather).filter(w => w.trim()).map(w => WEATHER.find(x => plain(x) === plain(w)) || w));
   const knownQuarters = [...new Set(days.map(d => quarterOf(trip, d).name).filter(Boolean))];
   const prev = isFirst ? { name: '', place: '' } : quarterOf(trip, days[idx - 1]);
   const same = Boolean(e.sameQuarter) && !isFirst;
+  // am ersten Tag gibt es keinen Vortag, die Angabe bleibt aber stehen, bis dort ein Quartier eingetragen wird: rückt der Beginn wieder nach vorn, gilt sie (Fund 0069/F-4)
+  const keepSame = Boolean(e.sameQuarter) && isFirst;
   const c = cols(trip);
   let stepNo = 2;
   const nextNo = () => ++stepNo;
@@ -1365,7 +1399,6 @@ function openDayDialog(trip, iso, handle = null) {
   const fFood = d.querySelector('#fFoodText');
   let lastComment = e.comment || '';
   let lastFood = e.food || '';
-  let lastSnapshot = JSON.stringify(original);
 
   // Schritt 1: Wetter
   d.querySelectorAll('#wx button').forEach(b => b.onclick = () => {
@@ -1422,10 +1455,10 @@ function openDayDialog(trip, iso, handle = null) {
   const collect = () => {
     const useSame = Boolean(fSame?.checked);
     const next = {
-      weather: WEATHER.filter(w => weather.has(w)).join(''),
+      weather: [...WEATHER.filter(w => weather.has(w)), ...[...weather].filter(w => !WEATHER.includes(w))].join(''),
       program: fProgram.value.trim(),
       comment: fComment.value.trim(),
-      sameQuarter: useSame,
+      sameQuarter: useSame || keepSame && !own.name.trim() && !own.place.trim(),
       quarter: useSame ? '' : own.name.trim(),
       place: useSame ? '' : own.place.trim(),
       noMap: useSame ? false : ownNoMap,
@@ -1437,9 +1470,15 @@ function openDayDialog(trip, iso, handle = null) {
     const walked = km ? km.value : (e.km ?? null);
     if (cost != null) next.price = cost;
     if (walked != null) next.km = walked;
-    return (next.weather || next.program || next.comment || next.sameQuarter || next.quarter || next.place || next.food || next.price != null || next.km) ? next : null;
+    // Felder einer neueren Version, die diese hier nicht kennt, bleiben erhalten (0072)
+    const extra = Object.entries(e).filter(([k, v]) => !DAY_FIELDS.includes(k) && v != null && v !== '' && v !== false);
+    Object.assign(next, Object.fromEntries(extra));
+    return (extra.length || next.weather || next.program || next.comment || next.sameQuarter || next.quarter || next.place || next.food || next.price != null || next.km) ? next : null;
   };
 
+  // Gespeichert wird nur, was seit dem Öffnen geändert ist – verglichen mit der Maske, nicht mit dem gespeicherten Tag: der kann Felder weglassen (Fund 0069/F-4)
+  const initialDay = JSON.stringify(collect());
+  let lastSnapshot = initialDay;
   const persist = () => {
     const next = collect();
     const snapshot = JSON.stringify(next);
@@ -1462,8 +1501,7 @@ function openDayDialog(trip, iso, handle = null) {
     restoreStamps(trip, stamps);
   };
 
-  autosaveTimer = setInterval(persist, AUTOSAVE_MS);
-  const initialDay = JSON.stringify(collect());
+  const stopAutosave = startAutosave(persist);
   dirty = () => JSON.stringify(collect()) !== initialDay;
 
   d.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
@@ -1472,7 +1510,7 @@ function openDayDialog(trip, iso, handle = null) {
     openDayDialog(trip, days[idx + Number(b.dataset.nav)], h);
   });
   h.on('dismiss', e => {
-    clearInterval(autosaveTimer);
+    stopAutosave();
     if (e.reason === 'replaced') return;
     if (e.returnValue === 'ok') persist(); else restore();
     render();
@@ -1518,9 +1556,9 @@ function openFazitDialog(trip) {
     restoreStamps(trip, stamps);
   };
 
-  autosaveTimer = setInterval(persist, AUTOSAVE_MS);
+  const stopAutosave = startAutosave(persist);
   h.on('dismiss', e => {
-    clearInterval(autosaveTimer);
+    stopAutosave();
     if (e.reason === 'replaced') return;
     if (e.returnValue === 'ok') persist(); else restore();
     render();

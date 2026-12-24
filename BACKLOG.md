@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 23.12.2026** · Aktuelle Version: Reiselogbuch 3.76.2 · AppDesign 5.19.2
+**Stand 24.12.2026** · Aktuelle Version: Reiselogbuch 3.76.3 · AppDesign 5.19.3
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -18,9 +18,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-155 | 1 | **Usertest Reiselogbuch 3.76.2 / AppDesign 5.19.2** – P-155/0 ‚Version prüfen‘ (App 3.76.2, AppDesign 5.19.2) auf iPad und iPhone, P-155/1 ‚ⓧ und Pfeil gleich nach dem Neustart‘ (iPad), P-155/2 ‚ⓧ und Pfeil nach längerer Benutzung‘ (iPad), P-155/3 ‚Länger drücken‘ (iPad), P-155/4 ‚Finger wegziehen‘ (iPad), P-155/5 ‚ⓧ der Suche‘ (iPad), P-155/6 ‚ⓧ und Pfeil am iPhone‘; Schritte im CHANGELOG 3.76.2 | prüfen |
-| P-148 | 1 | **Usertest Reiselogbuch 3.76.0 / AppDesign 5.19.0** – P-148/0 ‚Version prüfen‘ (App 3.76.0, AppDesign 5.19.0) auf iPad und iPhone, P-148/1 ‚Punkt gilt als Komma‘ (iPhone), P-148/2 ‚Kilometer‘ (iPhone), P-148/3 ‚Datum einstellen‘ (iPad), P-148/4 ‚Leeren und Vorschlag antippen‘ (iPhone), P-148/5 ‚Smiley-Leiste‘ (iPhone), P-148/6 ‚Hinweis ‚gesperrt‘‘ (iPad), P-148/7 ‚Hinweis ‚gelöscht‘‘ (iPhone), P-148/8 ‚Sehr große Schrift‘ (iPhone), P-148/9 ‚Feld leeren beim ersten Tippen‘ (iPhone), P-148/10 ‚Gesperrtes Reiselogbuch drehen‘ (iPad), P-148/11 ‚Offenes Reiselogbuch drehen‘ (iPad); Schritte im CHANGELOG 3.76.0 | prüfen |
-| P-147 | 1 | **Usertest Reiselogbuch 3.75.0 / AppDesign 5.18.0** – P-147/0 ‚Version prüfen‘ (App 3.75.0, AppDesign 5.18.0) auf iPad und iPhone, P-147/1 ‚Zurückwischen am iPhone‘, P-147/2 ‚Zurück vom linken Rand der Vorschau‘ (iPhone, AppDesign APD-155), P-147/3 ‚Seitenleiste bleibt gleich breit‘ (iPad, AppDesign APD-156), P-147/4 ‚Seitenleiste hereinholen‘ (iPad), P-147/5 ‚Drehen‘ (iPad), P-147/6 ‚Feld leeren und zurückholen‘ (iPhone), P-147/7 ‚Vorschau am iPad hoch‘; Schritte im CHANGELOG 3.75.0 | prüfen |
+| P-156 | 1 | **Usertest Reiselogbuch 3.76.3 / AppDesign 5.19.3** – P-156/0 ‚Version prüfen‘ (App 3.76.3, AppDesign 5.19.3) auf iPad und iPhone, P-156/1 ‚App sofort verlassen‘ (iPhone), P-156/2 ‚Eintragen und Löschen auf zwei Geräten‘ (iPhone, iPad), P-156/3 ‚Nur ansehen‘ (iPad); Schritte im CHANGELOG 3.76.3 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -42,6 +40,10 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| RLB-126 (Datensicherheit) | **Eingaben gehen nicht mehr still verloren** (Fehlersuche 0069 und 0072, 24.12.2026): Speichern beim Verlassen der App, Ansehen ändert nichts, Abgleichen nach dem Löschen, unbekannte Felder, beschädigte Daten; Usertest P-156 | 3.76.3 | 24.12.2026 |
+| P-148 | Geprüft: P-148/0, /2, /3, /5 bis /8, /10 und /11 in Ordnung (Rückmeldung 23.12.2026, Sitzung AppDesign 0061, im Chat); /1 Punkt im Preis, /4 ⓧ nach dem Vorschlag und /9 Pfeil nicht in Ordnung, behoben in 3.76.1, Usertest P-154 | 3.76.0 | 23.12.2026 |
+| P-147 | Geprüft: P-147/0 bis /5 in Ordnung, zwei Abweichungen (Rückmeldung 23.12.2026, Sitzung AppDesign 0061, im Chat): /6 ⓧ leerte erst beim zweiten Tippen, /7 ‚Entsperren‘ stand am iPad hoch neben dem Text; beide mit 3.76.0 behoben, nachgeprüft mit P-148: /10 und /11 in Ordnung, /9 nicht | 3.75.0 | 23.12.2026 |
+| P-155 | **Usertest Reiselogbuch 3.76.2 / AppDesign 5.19.2:** alle Testfälle ok (Nutzer 23.12.2026, Sitzung AppDesign 0067, im Chat). Die Rückmeldung kam am Tag der Veröffentlichung, der Auslöser aus P-154/5 ist unbekannt: Wirken ⓧ oder Pfeil nach längerer Benutzung wieder nicht, gehört das zu APD-124 | 3.76.2 | 23.12.2026 |
 | P-154 | **Usertest Reiselogbuch 3.76.1 / AppDesign 5.19.1:** P-154/5 nicht ok (ⓧ und Pfeil am iPad), behoben in 3.76.2, Usertest P-155; die übrigen Testfälle ok (Nutzer 23.12.2026, Sitzung AppDesign 0066) | 3.76.2 | 23.12.2026 |
 | P-146 | Geprüft: P-146/0 bis /4 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚P-146 ok‘) – damit auch AppDesign APD-149 Stufe 2 (`quicklook`) am Gerät bestätigt; das PDF kommt in Safari am iPad quer (P-146/2) | 3.74.0 | 22.12.2026 |
 | P-145 | Geprüft: P-145/0 bis /5 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚Alles ok‘) – damit auch AppDesign APD-118 und APD-136 (Vorlage und Katalog) am Gerät bestätigt | 3.73.1 | 22.12.2026 |

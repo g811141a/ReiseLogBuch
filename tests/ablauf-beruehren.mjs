@@ -22,9 +22,9 @@
 // prüft sie der Bean-Katalog von AppDesign (AD-Bean highlight, APD-135/T-2 bis APD-135/T-4) mit Gegenprobe (APD-135/T-23, APD-135/T-24).
 // Aufruf im Repo-Ordner: node tests/ablauf-beruehren.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
-import { checkBeruehren, checkAnheben, wischKlick, langDruecken } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+import { checkBeruehren, checkAnheben, wischKlick, langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
 const t = pruefung('ablauf-beruehren', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
