@@ -18,6 +18,8 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
+| RLB-126 (Datensicherheit) | **Eingaben gehen nicht mehr still verloren** (Fehlersuche 0069 und 0072, 24.12.2026): Speichern beim Verlassen der App, Ansehen ändert nichts, Abgleichen nach dem Löschen, unbekannte Felder, beschädigte Daten; Usertest P-156 | 3.76.3 | 24.12.2026 |
+| P-156 | 1 | **Usertest Reiselogbuch 3.76.3 / AppDesign 5.19.3** – P-156/0 ‚Version prüfen‘ (App 3.76.3, AppDesign 5.19.3) auf iPad und iPhone, P-156/1 ‚App sofort verlassen‘ (iPhone), P-156/2 ‚Eintragen und Löschen auf zwei Geräten‘ (iPhone, iPad), P-156/3 ‚Nur ansehen‘ (iPad); Schritte im CHANGELOG 3.76.3 | prüfen |
 | P-149 | 1 | **Usertest Reiselogbuch 3.77.0 / AppDesign 5.20.0** – P-149/0 ‚Version prüfen‘ (App 3.77.0, AppDesign 5.20.0) auf iPad und iPhone, P-149/1 ‚Reisemittel ‚Bus‘ wählen‘ (iPhone), P-149/2 ‚‚Bus‘ in der Vorschau‘ (iPad), P-149/3 ‚Abstand im Teilen-Menü‘ (iPhone), P-149/4 ‚Rollen und Griff‘ (iPhone), P-149/5 ‚Titel antippen‘ (iPhone), P-149/6 ‚Drehen‘ (iPad), P-149/7 ‚Fenster mit Tastatur‘ (iPhone), P-149/8 ‚Ohne Netz‘ (iPhone), P-149/9 ‚Drehen bei großer Schrift‘ (iPad); Schritte im CHANGELOG 3.77.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
