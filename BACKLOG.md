@@ -27,7 +27,6 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 | P-157 | 1 | **Usertest Reiselogbuch 3.82.0 / AppDesign 5.25.0** – P-157/0 ‚Version prüfen‘ (App 3.82.0, AppDesign 5.25.0) auf iPad und iPhone, P-157/1 ‚Dunkler Modus‘ (iPhone), P-157/2 ‚Titel bei gleichem Zeitraum‘ (iPad); Schritte im CHANGELOG 3.82.0 | prüfen |
 | P-153 | 1 | **Usertest Reiselogbuch 3.81.0 / AppDesign 5.24.0** – P-153/0 ‚Version prüfen‘ (App 3.81.0, AppDesign 5.24.0) auf iPad und iPhone, P-153/1 ‚Tage als Kacheln‘ (iPad), P-153/2 ‚Drehen‘ (iPad), P-153/3 ‚Gesperrtes Reiselogbuch‘ (iPad), P-153/4 ‚Gelöschtes Reiselogbuch‘ (iPhone), P-153/5 ‚Vorschau unverändert‘ (iPad), P-153/6 ‚Hinweis neben dem Titel‘ (iPhone); Schritte im CHANGELOG 3.81.0 | prüfen |
 | P-152 | 1 | **Usertest Reiselogbuch 3.80.0 / AppDesign 5.23.0** – P-152/0 ‚Version prüfen‘ (App 3.80.0, AppDesign 5.23.0) auf iPad und iPhone, P-152/1 ‚Einen Tag geführt erfassen‘ (iPhone); Schritte im CHANGELOG 3.80.0 | prüfen |
-| P-149 | 1 | **Usertest Reiselogbuch 3.77.0 / AppDesign 5.20.0** – P-149/0 ‚Version prüfen‘ (App 3.77.0, AppDesign 5.20.0) auf iPad und iPhone, P-149/1 ‚Reisemittel ‚Bus‘ wählen‘ (iPhone), P-149/2 ‚‚Bus‘ in der Vorschau‘ (iPad), P-149/3 ‚Abstand im Teilen-Menü‘ (iPhone), P-149/4 ‚Rollen und Griff‘ (iPhone), P-149/5 ‚Titel antippen‘ (iPhone), P-149/6 ‚Drehen‘ (iPad), P-149/7 ‚Fenster mit Tastatur‘ (iPhone), P-149/8 ‚Ohne Netz‘ (iPhone), P-149/9 ‚Drehen bei großer Schrift‘ (iPad); Schritte im CHANGELOG 3.77.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -48,6 +47,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-149 | **Usertest Reiselogbuch 3.77.0 / AppDesign 5.20.0:** alles ok (Nutzer 24.12.2026, Sitzung AppDesign 0074, im Fenster) | 3.77.0 | 24.12.2026 |
 | P-156 | **Usertest Reiselogbuch 3.76.3 / AppDesign 5.19.3:** alle Testfälle ok (Nutzer 24.12.2026, Sitzung AppDesign 0068, im Fenster) | 3.76.3 | 24.12.2026 |
 | RLB-126 (Datensicherheit) | **Eingaben gehen nicht mehr still verloren** (Fehlersuche 0069 und 0072, 24.12.2026): Speichern beim Verlassen der App, Ansehen ändert nichts, Abgleichen nach dem Löschen, unbekannte Felder, beschädigte Daten; Usertest P-156 | 3.76.3 | 24.12.2026 |
 | P-146 | Geprüft: P-146/0 bis /4 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚P-146 ok‘) – damit auch AppDesign APD-149 Stufe 2 (`quicklook`) am Gerät bestätigt; das PDF kommt in Safari am iPad quer (P-146/2) | 3.74.0 | 22.12.2026 |
