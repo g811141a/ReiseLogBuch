@@ -17,7 +17,7 @@
 //   PRUEF_NUR=APD-161 …   nur APD-161/T-1 bis APD-161/T-10 (während der Arbeit)
 //   PRUEF_ANSICHT='iPhone quer' …   nur eine Ansicht (während der Arbeit)
 import * as pw from 'playwright';
-import { tippe } from '../../AppDesign/fassung/5.24.0/tests/tippen.mjs';
+import { fingerTipp } from '../../AppDesign/fassung/5.24.0/tests/tippen.mjs';
 import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
 import { checkTastaturStill, restoreOldPlaces, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
@@ -118,7 +118,7 @@ async function pfeilFaelle(ansicht, v) {
   for (const [i, start] of [-10, 5, 40].entries()) {
     const [n, ziel, von] = T161, fall = `APD-161/T-${n + i}`, wo = `${ziel} von ${von}, Oberkante ${start} px`;
     const p = await neu(ansicht, v);
-    await tippe(p, von); const m1 = await ruht(p, von, 'Tastatur auf');
+    await fingerTipp(p, von); const m1 = await ruht(p, von, 'Tastatur auf');
     await rolleZu(p, ziel, start); const m2 = await ruht(p, ziel, 'gerollt'), a = await zielLage(p, ziel);
     if (m1 || m2 || !a.offen || Math.abs(a.top - start) > 1) { E(fall, `Vorbereitung ${wo}: ${m1 || m2 || `Feld bei ${a.top.toFixed(1)} px, Tastatur ${a.offen ? 'offen' : 'zu'}`}`); await p.close(); continue; }
     await pfeilZu(p, ziel); const m3 = await ruht(p, ziel, 'nach dem Pfeil');
@@ -135,7 +135,7 @@ async function pfeilFaelle(ansicht, v) {
   // dem Cursor unter dem Schatten und über der Tastatur
   {
     const p = await neu(ansicht, v, LANG), wo = 'langer Verlauf von #fComment, Oberkante -10 px';
-    await tippe(p, '#fComment'); const m1 = await ruht(p, '#fComment', 'Tastatur auf');
+    await fingerTipp(p, '#fComment'); const m1 = await ruht(p, '#fComment', 'Tastatur auf');
     await rolleZu(p, '#fProgram', -10); const m2 = await ruht(p, '#fProgram', 'gerollt'), a = await zielLage(p, '#fProgram');
     if (m1 || m2 || !a.offen || Math.abs(a.top + 10) > 1 || a.h <= a.frei - 16 - a.rand) E('APD-161/T-10', `Vorbereitung ${wo}: ${m1 || m2 || `Feld bei ${a.top.toFixed(1)} px, ${Math.round(a.h)} px hoch, Fensterinhalt ${Math.round(a.frei)} px, Tastatur ${a.offen ? 'offen' : 'zu'}`}`);
     else {
@@ -163,7 +163,7 @@ for (const ansicht of ['iPhone hoch', 'iPad quer', 'iPad hoch', 'iPhone quer'].f
       if (sel === '#fPrice' && !await p.locator(sel).isVisible()) { await p.close(); continue; }
       await ansEnde(p, sel); await p.waitForTimeout(300);
       const y0 = await p.evaluate(sel => document.querySelector(sel).closest('.dlg-body').scrollTop, sel);
-      await tippe(p, sel); await p.waitForTimeout(800);
+      await fingerTipp(p, sel); await p.waitForTimeout(800);
       const l = await lage(p, sel), lim = Math.min(l.kb, l.cb) - 16, passt = l.unten - l.oben <= lim - l.ct - 25, still = Math.abs(l.y - y0) <= 1;
       if (!l.fokus || !l.offen) E(`APD-115/${m}`, `${sel}: kein Fokus bzw. keine Tastatur`);
       else if (passt && (still ? l.unten > lim + 3 : Math.abs(l.unten - lim) > 3)) E(`APD-115/${m}`, `${sel} endet bei ${l.unten} px statt ${lim} (16 px über Tastatur ab ${l.kb} bzw. Fensterende ${l.cb}, gerollt ${y0} → ${l.y}) – ${l.unten < lim ? 'rollt zu weit (nicht wie Apple)' : 'zu wenig'}`);
@@ -179,7 +179,7 @@ for (const ansicht of ['iPhone hoch', 'iPad quer', 'iPad hoch', 'iPhone quer'].f
       const p = await neu(ansicht, v);
       const v0 = await p.evaluate(() => ({ y: document.querySelector('.dlg-body').scrollTop, ueber: document.querySelector('#fProgram').getBoundingClientRect().bottom <= innerHeight - __safari.kb - 16 }));
       const y0 = v0.y;
-      await tippe(p, '#fProgram'); await p.waitForTimeout(700);
+      await fingerTipp(p, '#fProgram'); await p.waitForTimeout(700);
       const l = await lage(p, '#fProgram');
       if (v0.ueber && Math.abs(l.y - y0) > 1) E('APD-115/M-4', `Verlauf lag über der Tastatur, trotzdem rollt der Inhalt (${y0} → ${l.y} px)`);
       await p.close();
@@ -193,7 +193,7 @@ for (const ansicht of ['iPhone hoch', 'iPad quer', 'iPad hoch', 'iPhone quer'].f
         if (r.top < c.getBoundingClientRect().top) c.scrollTop -= c.getBoundingClientRect().top - r.top - 10; });
       const z = await p.evaluate(() => { const f = document.querySelector('#fProgram'), r = f.getBoundingClientRect(), lh = parseFloat(getComputedStyle(f).lineHeight);
         const sicht = Math.min(f.closest('.dlg-body').getBoundingClientRect().bottom, innerHeight); return { x: r.left + 40, y: Math.min(r.bottom, sicht) - lh, lh }; });
-      await tippe(p, z); await p.waitForTimeout(800);
+      await fingerTipp(p, z); await p.waitForTimeout(800);
       // Gegenprobe (Reiselogbuch 3.69.0): PRUEF_M5=unten bzw. oben verschiebt die Cursorzeile danach um 20 px unter die Tastatur bzw. 10 px unter den Schatten – M-5 muss rot werden
       if (process.env.PRUEF_M5) await p.evaluate(d => { document.querySelector('#fProgram').closest('.dlg-body').scrollTop += d; }, process.env.PRUEF_M5 === 'oben' ? 10 : -20);
       const l = await cursorLage(p);
@@ -229,7 +229,7 @@ for (const ansicht of ['iPhone hoch', 'iPad quer', 'iPad hoch', 'iPhone quer'].f
     for (const vorher of ['oben', 'unten', 'geschoben']) {
       const p = await neu(ansicht, v);
       if (vorher === 'unten') await ansEnde(p, '#fQuarter');
-      await tippe(p, '#fQuarter'); await p.waitForTimeout(900);
+      await fingerTipp(p, '#fQuarter'); await p.waitForTimeout(900);
       await p.keyboard.type('Hotel'); await p.waitForTimeout(300);
       if (vorher === 'geschoben') {
         const v0 = await lage(p, '#fPlace');
@@ -244,7 +244,7 @@ for (const ansicht of ['iPhone hoch', 'iPad quer', 'iPad hoch', 'iPhone quer'].f
       // Ort ganz sichtbar: antippen. Sonst (unter der Tastatur, am Gerät nicht antippbar) Fokus direkt wie mit dem Pfeil über der Tastatur – p.tap
       // rollte vorher selbst bis an die Tastatur (scrollIntoViewIfNeeded, Sitzung 0092: der Schub ‚43 px‘ aus APD-115/N-9 kam vor dem Fokus)
       const sichtbar = a.unten <= Math.min(a.kb, a.cb) && a.oben >= a.ct;
-      if (sichtbar) await tippe(p, '#fPlace'); else await p.evaluate(() => document.querySelector('#fPlace').focus());
+      if (sichtbar) await fingerTipp(p, '#fPlace'); else await p.evaluate(() => document.querySelector('#fPlace').focus());
       await p.waitForTimeout(900);
       const l = await lage(p, '#fPlace'), schuebe = await p.evaluate(() => __schuebe), pan = await p.evaluate(() => __safari.top());
       const lim = Math.min(l.kb, l.cb) - 16, war = a.unten <= Math.min(a.kb, a.cb) - 16 && a.oben >= a.ct, passt = l.unten - l.oben <= lim - l.ct - 25;
@@ -269,7 +269,7 @@ for (const ansicht of ['iPhone hoch', 'iPad quer', 'iPad hoch', 'iPhone quer'].f
     for (const w of ['4'])   // APD-115/E-11: W-4 (W-1 bis W-3 verworfen)
     {
       const p = await neu(ansicht, v);
-      await tippe(p, '#fQuarter'); await p.waitForTimeout(900);
+      await fingerTipp(p, '#fQuarter'); await p.waitForTimeout(900);
       await p.keyboard.type('Hotel'); await p.waitForTimeout(300);
       const a0 = await lage(p, '#fPlace');
       if (!(a0.unten <= Math.min(a0.kb, a0.cb) - 16 && a0.oben >= a0.ct)) {
@@ -292,13 +292,13 @@ for (const ansicht of ['iPhone hoch', 'iPad quer', 'iPad hoch', 'iPhone quer'].f
             if (hinweis) console.log(`ℹ ${t.ort} APD-115/M-11 ${txt} – Safaris Verschiebung (APD-115/N-13), am Gerät messen`); else E('APD-115/M-11', txt); }
         }
       };
-      await film('Ort antippen', () => tippe(p, '#fPlace'), 900, w === '1' || !passtOrt);
+      await film('Ort antippen', () => fingerTipp(p, '#fPlace'), 900, w === '1' || !passtOrt);
       await film('‚Rom‘ tippen', () => p.keyboard.type('Rom', { delay: 150 }));
       // APD-115/N-13 (zweite Messung, Sitzung 0093): beim Schließen springt der Fensterinhalt (iPad quer 793 → 451, iPhone hoch 1382 → 1075) – der
       // Rollstand des Fensters bleibt in jedem Bild (± 2 px); Kopfzeile und Fensterkopf prüft film
       await p.evaluate(() => { window.__froll = []; const s = () => { if (!window.__froll) return; const c = document.querySelector('dialog[open] .dlg-body');
         if (c) __froll.push(Math.round(c.scrollTop)); requestAnimationFrame(s); }; requestAnimationFrame(s); });
-      await film('x (Tastatur zu)', () => tippe(p, '#dlgX'), 1200);
+      await film('x (Tastatur zu)', () => fingerTipp(p, '#dlgX'), 1200);
       const fr = await p.evaluate(() => { const x = window.__froll; window.__froll = null; return x; });
       const frAus = fr.filter(y => Math.abs(y - fr[0]) > 2);
       if (frAus.length) E('APD-115/M-11', `W-${w} x (Tastatur zu): Fensterinhalt springt in ${frAus.length} von ${fr.length} Bildern (Rollstand ${fr[0]} → ${frAus[frAus.length - 1]})`);
