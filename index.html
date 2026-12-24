@@ -169,8 +169,9 @@ function nurEmoji(k) {
   return typeof k === 'string' && !/[<>&"']/.test(k) && /\p{Extended_Pictographic}/u.test(k)
     && [...new Intl.Segmenter('de', { granularity: 'grapheme' }).segment(k)].length === 1;
 }
+// Kalendertage JJJJ-MM-TT – seit 3.83.0 aus AppDesign (AD.calendar, APD-201); steht vor normalize, das sie schon beim Laden der Daten braucht
+const { today: todayISO, adding: addDays, days: daysBetween, isDate } = AD.calendar;
 // Ein Reiselogbuch, auch eines in ‚Zuletzt gelöscht‘: Standardwerte, Unbrauchbares weg
-const isDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
 function normalizeTrip(t) {
   if (!t.days || typeof t.days !== 'object' || Array.isArray(t.days)) t.days = {};
   // Ohne brauchbares Datum brach der Aufbau der Liste ab, die App blieb nach jedem Start leer (Fund 0069/F-8): dann gilt der Zeitraum der erfassten Tage, sonst heute
@@ -305,20 +306,6 @@ let emptyPrompted = false; // Ohne Reiselogbuch öffnet sich "Neues Reiselogbuch
 /* ---------- Datum ---------- */
 
 // Datumsangaben immer als 'YYYY-MM-DD', gerechnet in UTC, damit die Sommerzeit nicht stört.
-function parseISO(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d));
-}
-function toISO(date) { return date.toISOString().slice(0, 10); }
-function todayISO() {
-  const n = new Date();
-  return toISO(new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())));
-}
-function addDays(iso, n) {
-  const d = parseISO(iso);
-  d.setUTCDate(d.getUTCDate() + n);
-  return toISO(d);
-}
 // Datumstexte seit 3.76.0 aus der AD-Bean dateformatter
 const { string: dateText } = AD.dateformatter;
 const versionText = version => `V${String(version).padStart(3, '0')}`;   // V001
@@ -411,13 +398,8 @@ function startDay(trip, today = todayISO()) {
 
 /* ---------- Text-Formatierung mit hängendem Einzug ---------- */
 
-const segmenter = new Intl.Segmenter();
+const { graphemes, emojis } = AD;   // seit 3.83.0 aus AppDesign (APD-201)
 const EMOJI_RE = /\p{Extended_Pictographic}/u;
-const graphemes = text => Array.from(segmenter.segment(text || ''), s => s.segment);
-
-function emojisIn(text) {
-  return graphemes(text).filter(s => EMOJI_RE.test(s));
-}
 
 function splitLines(text) {
   return (text || '').split('\n').map(l => l.trim()).filter(Boolean);
@@ -618,7 +600,7 @@ function progressText(trip) {
   const days = tripDays(trip);
   const recorded = days.filter(d => isRecorded(trip, d)).length;
   let progress;
-  const until = Math.round((parseISO(trip.start) - parseISO(today)) / 864e5);
+  const until = daysBetween(today, trip.start);
   if (today < trip.start) progress = `Reise beginnt in ${until} ${until === 1 ? 'Tag' : 'Tagen'}`;
   else if (today > trip.end) progress = `Reise beendet · ${days.length} ${days.length === 1 ? 'Tag' : 'Tage'}`;
   else progress = `Tag ${days.indexOf(today) + 1} von ${days.length}`;
@@ -684,39 +666,27 @@ function closeDeletedView() {
   render();
   AD.focus([...side.querySelectorAll('.side-list .side-row')].pop());   // die Kachel ‚Zuletzt gelöscht‘ ist die letzte der Liste
 }
-// Seitenleiste bzw. Startliste ‚Zuletzt gelöscht‘ (R-7.10): Kopf, Hinweis zur Frist und Kacheln aus der AD-Bean; Antippen öffnet es zum Lesen
-function renderDeletedSide(page) {
-  AD.setHtml(side, `${recentlyDeleted.listHtml({ current: page ? null : deletedOpen,
-    end: '<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">' + AD.ic('panel-left') + '</button>' })}
-    ${backup.tileHtml()}`);
-  side.querySelector('#sideHide').onclick = () => AD.splitview.hide('primary');
-  AD.presentation.refresh();
-  side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);   // seit 3.69.0 AD-Bean longpress (AppDesign APD-135/B-3.3)
-    l.on('longpress', () => tripContextMenu(b));
-    l.on('tap', () => AD.splitview.show('secondary', () => { deletedOpen = b.dataset.id; render(); })); });
-}
-
 /* ---------- Tage und Quartiere ---------- */
 
 // Tage als Kacheln (AppDesign .box) – am iPhone seit 3.0.0, am iPad ab AX1 seit 3.35.0 (RLB-101), seit 3.81.0 überall (R-6.6). Felder eines Tages; ‚Verlauf‘ als
 // Wort in normaler Schrift, die anderen mit den Spalten-Emojis. readOnly (gesperrt, gelöscht): keine Schaltfläche, die Links zur Karte gehen.
 function dayBoxesHtml(trip, visible, { today, gap, term, nr, readOnly }) {
   const c = cols(trip);
-  // seit 3.42.1 (AppDesign APD-98, R-6.5): Bezeichnung in .l, Buchstaben neben einem Emoji in .w – normal, mittig zur ersten Zeile des Werts
-  const line = (k, v, word) => v ? `<div class="kv"><span class="k ${word ? 'word' : ''}"><span class="l">${word ? k : k.replace(/\p{L}+/gu, w => `<span class="w">${w}</span>`)}</span></span><span class="v">${v}</span></div>` : '';
   return visible.map(iso => {
     const e = rawEntry(trip, iso);
     const q = quarterOf(trip, iso);
     const tags = (iso === today ? '<span class="tag today">heute</span>' : '')
       + (!isRecorded(trip, iso) && iso < today ? '<span class="tag miss">fehlt</span>' : '');
-    return `<div class="box day ${iso === gap && !term ? 'gap' : ''}" data-day="${iso}" data-marke="${dayMark(iso, nr)}"${readOnly ? '' : ' role="button" tabindex="0"'}>
-      <div class="h">${dateText(iso, 'weekday')}${tags}${e.weather ? `<span class="wx">${AD.esc(e.weather)}</span>` : '<span class="wx empty">☀️🌤🌦🌧</span>'}</div>
-      ${line('Verlauf', e.program ? linesHtml(programItems(e.program), term) : '', true)}
-      ${c.mood ? line('🙂☹️😉', e.comment ? linesHtml(commentItems(e.comment), term) : '') : ''}
-      ${c.km ? line('🚶🏽‍♂️km', e.km ? fmtKm(e.km) : '') : ''}
-      ${c.food ? line('🍽️🍷☕️', e.food ? foodHtml(foodItems(e.food, q.place), term, true) : '') : ''}
-      ${c.quarter ? line('😴💤', withPrice(trip, iso, q, quarterHtml(q, term, true))) : ''}
-    </div>`;
+    // seit 3.83.0 Aufbau aus AppDesign (AD.fieldTileHtml, R-6.5, R-6.6)
+    return AD.fieldTileHtml({ className: `day ${iso === gap && !term ? 'gap' : ''}`, attributes: { 'data-day': iso, 'data-marke': dayMark(iso, nr) }, interactive: !readOnly,
+      headHtml: `${dateText(iso, 'weekday')}${tags}${e.weather ? `<span class="wx">${AD.esc(e.weather)}</span>` : '<span class="wx empty">☀️🌤🌦🌧</span>'}`,
+      fields: [
+        { label: 'Verlauf', word: true, valueHtml: e.program && linesHtml(programItems(e.program), term) },
+        { label: '🙂☹️😉', valueHtml: c.mood && e.comment && linesHtml(commentItems(e.comment), term) },
+        { label: '🚶🏽‍♂️km', valueHtml: c.km && e.km && fmtKm(e.km) },
+        { label: '🍽️🍷☕️', valueHtml: c.food && e.food && foodHtml(foodItems(e.food, q.place), term, true) },
+        { label: '😴💤', valueHtml: c.quarter && withPrice(trip, iso, q, quarterHtml(q, term, true)) },
+      ] });
   }).join('');
 }
 
@@ -786,40 +756,33 @@ AD.onDayChange(() => { if (AD.isPhone()) render(); else renderSide(); });
 
 function renderList() {
   // iPhone: die Seitenleiste ist die Startliste und füllt den Bildschirm (.page); im Reiselogbuch ist sie aus (AD-Bean splitview).
-  const page = AD.isPhone();
-  if (page && AD.splitview.topColumn === 'primary') tripSearch.active = false;
-  if (inDeleted()) return renderDeletedSide(page);   // RLB-126
-  const today = todayISO();
-  const all = [...db.trips].sort((a, b) => b.start.localeCompare(a.start));
-  if (!all.length) { listSearch.active = false; listSearch.text = ''; }
-  // RLB-92: Suche in der Liste – nur Reiselogbücher mit Treffer, je Kachel die Zahl statt ‚geändert am …‘.
-  const term = listSearch.active ? listSearch.text.trim().toLocaleLowerCase('de') : '';
-  const hits = new Map(term ? all.map(t => [t.id, listSearch.resultCountOf(t)]) : []);
-  const trips = term ? all.filter(t => hits.get(t.id)) : all;
-  // RLB-114 (AppDesign APD-100, R-7.6): vor dem ersten Reiselogbuch jedes Jahres das Jahr des Reisebeginns als Kopf, auch ganz oben;
-  // bei der Suche nur die Jahre mit Treffern (die Liste enthält dann nur Treffer)
-  const jahrKopf = (t, i) => i && trips[i - 1].start.slice(0, 4) === t.start.slice(0, 4) ? '' : `<h3 class="side-sec">${t.start.slice(0, 4)}</h3>`;
-  AD.setHtml(side, `
-    <div class="side-head"><div class="ttl"><h2>Reiselogbücher</h2><small>${term ? hitTripCount(trips.length, all.length) : tripCount(all.length)}</small></div>
-      <span class="grp"></span>
-      <button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>
-    </div>
-    ${listSearch.html()}
-    <div class="side-list">${trips.length ? trips.map((t, i) => `${jahrKopf(t, i)}<button type="button" class="side-row ${t.id === currentTripId && !(page && !AD.splitview.opened) ? 'current' : ''}" data-id="${t.id}">
-        <span class="t"><b>${t.locked ? `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>` : ''}${AD.esc(t.title)}</b><small>${dateText(t.start, 'date')} - ${dateText(t.end, 'date')} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(hits.get(t.id))}</small>` : sync.changedLine(t)}</span>${AD.ic('chevron-right')}</button>`).join('')
-      : term ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone()) : AD.isPhone() ? leerKeinBuch('leerNeuListe') : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', compact: true })}${term ? '' : recentlyDeleted.entryHtml()}</div>
-    ${backup.tileHtml()}`);
+  if (AD.isPhone() && AD.splitview.topColumn === 'primary') tripSearch.active = false;
+  if (!inDeleted() && !db.trips.length) { listSearch.active = false; listSearch.text = ''; }
+  tripList.refresh();
+}
+// Seit 3.83.0 AD-Bean sidebarlist (AppDesign APD-201): Kopf, Suche, Zeilen, leerer Zustand und Backup-Kachel; bei ‚Zuletzt gelöscht‘ (R-7.10, RLB-126) kommen Kopf und Zeilen aus
+// recentlydeleted. Bei der Suche (RLB-92) stehen nur Reiselogbücher mit Treffer da, je Kachel die Zahl statt ‚geändert am …‘, und nur ihre Jahre (RLB-114, R-7.6).
+const listTerm = () => listSearch.active ? listSearch.text.trim().toLocaleLowerCase('de') : '';
+const listedTrips = () => { const all = [...db.trips].sort((a, b) => b.start.localeCompare(a.start)); return listTerm() ? all.filter(t => listSearch.resultCountOf(t)) : all; };
+const tripList = AD.createSidebarlist(side, {
+  title: 'Reiselogbücher', searchfield: listSearch, footer: () => backup.tileHtml(),
+  subtitle: () => listTerm() ? hitTripCount(listedTrips().length, db.trips.length) : tripCount(db.trips.length),
+  items: () => { const term = listTerm(), today = todayISO(); return listedTrips().map(t => ({ id: t.id, section: t.start.slice(0, 4),
+    current: t.id === currentTripId && !(AD.isPhone() && !AD.splitview.opened),
+    titleHtml: (t.locked ? `<span class="lk" role="img" aria-label="Gesperrt">${AD.ic('lock')}</span>` : '') + AD.esc(t.title),
+    detailHtml: `<small>${dateText(t.start, 'date')} - ${dateText(t.end, 'date')} · ${tripState(t, today)}</small>${term ? `<small class="chg hits">${hitText(listSearch.resultCountOf(t))}</small>` : sync.changedLine(t)}` })); },
+  placeholder: () => listTerm() ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone()) : AD.isPhone() ? leerKeinBuch('leerNeuListe') : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Reiselogbuch', compact: true }),
+  accessory: () => listTerm() ? '' : recentlyDeleted.entryHtml(),
+  replacement: hideButton => inDeleted() ? recentlyDeleted.listHtml({ current: AD.isPhone() ? null : deletedOpen, end: hideButton }) : '',
+});
+tripList.on('refresh', () => {
   // seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): ‚+‘ und Mehr aus den Befehlen in der Kapsel des Kopfes (Mehr links bündig)
   toolbar('side', side.querySelector('.side-head .grp'), [{ command: 'trip.add', id: 'newTrip' }, { command: 'side.more', id: 'sideMore', align: 'left' }], { label: 'Reiselogbücher' });
   bindLeerNeu(side, 'leerNeuListe');
-  side.querySelector('#sideHide').onclick = () => AD.splitview.hide('primary');
-  AD.presentation.refresh();   // seit 3.72.0 der Stapel (AppDesign 5.15.0); seit 4.67.0 (AppDesign APD-136) bis 3.71.0 die AD-Bean für die Quelle
-  // Kurz tippen öffnet; lange drücken zeigt das Kontextmenü (Reiselogbuch einstellen · Reiselogbuch löschen); die Köpfe (.side-sec) tun nichts.
-  side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);   // seit 3.69.0 AD-Bean longpress (AppDesign APD-135/B-3.3)
-    l.on('longpress', () => tripContextMenu(b));
-    l.on('tap', () => AD.splitview.show('secondary', () => openTrip(b.dataset.id, term ? listSearch.text : ''))); });
-  listSearch.refresh();
-}
+});
+// Kurz tippen öffnet; lange drücken zeigt das Kontextmenü (Reiselogbuch einstellen · Reiselogbuch löschen)
+tripList.on('contextmenu', ({ row }) => tripContextMenu(row));
+tripList.on('select', ({ id }) => AD.splitview.show('secondary', () => { if (inDeleted()) { deletedOpen = id; render(); } else openTrip(id, listTerm() ? listSearch.text : ''); }));
 
 // Die Liste der Seitenleiste (iPhone: Startliste) behält beim Neuaufbau ihre Position; der gewählte Eintrag bleibt sichtbar (nicht unter Kopf oder
 // Backup-Kachel), beim Drehen bleibt oben derselbe Eintrag – seit 3.67.0 (AppDesign 5.10.0, APD-142 Schritt 3) die AD-Bean scrollanchor (Designrichtlinie
@@ -1329,7 +1292,7 @@ function tripStats(trip) {
   };
   const weather = count(rec.flatMap(d => graphemes(rawEntry(trip, d).weather)));
   const c = cols(trip);
-  const moods = count([...(c.mood ? rec.map(d => rawEntry(trip, d).comment) : []), trip.fazit].flatMap(emojisIn));
+  const moods = count([...(c.mood ? rec.map(d => rawEntry(trip, d).comment) : []), trip.fazit].flatMap(emojis));
   const fmt = list => list.length ? list.map(([e, n]) => `${n}×${e}`) : '–';   // seit 3.55.0 (RLB-122): Liste der Einträge für statHtml
   // seit 3.41.0 (RLB-110): Summe und Ø der gegangenen Kilometer (nur Tage mit Kilometern); seit 3.42.0 (RLB-111) mit einer Nachkommastelle,
   // Ø in Klammern hinter dem Wert: 5 geschützte Leerzeichen davor, seit 3.42.1 (RLB-112) 1 nach ‚Ø‘; passt es nicht, bricht die Zeile vor der

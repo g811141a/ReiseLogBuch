@@ -17,10 +17,11 @@ Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste 
 
 Reiselogbuch 3.83.0 · AppDesign 5.26.0 (Designrichtlinie allgemein 5.26.0) · Designrichtlinie Reiselogbuch 3.83.0 · Zusammenarbeit allgemein 3.31.0
 
-Mehr allgemeines Verhalten kommt aus AppDesign, für dich ändert sich nichts (AppDesign APD-199, APD-200). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange an mit der umsetzung aller teile wo du mich nicht dazu brauchst‘):
+Mehr allgemeines Verhalten kommt aus AppDesign, für dich ändert sich nichts (AppDesign APD-199 bis APD-201). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange an mit der umsetzung aller teile wo du mich nicht dazu brauchst‘):
 
 - **Tag und Fazit:** automatisch speichern und verwerfen über die AD-Bean `autosave`.
 - **Reiselogbuch einstellen:** Pflichtfelder und Meldungen über die AD-Bean `validation`, Reisemittel und Wetter als Auswahl von `segmentedcontrol`.
+- **Liste der Reiselogbücher und ‚Zuletzt gelöscht‘:** über die AD-Bean `sidebarlist`; Tageskacheln, Kalendertage und Smiley-Zerlegung aus AppDesign.
 - **Prüfungen:** Verhalten wie in 3.82.0, geprüft mit den vorhandenen Prüfungen (`ablauf-fehlersuche`, `ablauf-einstellen`, `ablauf-verwerfen-abgleich`, `ablauf-texte-ablaeufe`).
 - **Fassung 5.25.0 → 5.26.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.26.0/`, `AD_NEEDED` = 5.26.0.
 
