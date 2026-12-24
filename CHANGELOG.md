@@ -121,10 +121,11 @@ Neues Reisemittel ‚🚌 Bus‘ und ein behobener Fehler im Teilen-Menü (beide
 - **Drehen am iPad (selbst gefunden, AppDesign APD-193, R-8.1):** Bekam der Inhalt seine neue Breite sehr spät, stand nach dem Drehen ein anderer Tag oben, seit 3.76.0 (AppDesign 5.19.0).
   Ursache: Der Aufbau schaltete erst um, nachdem die App den obersten Tag eingestellt hatte. Jetzt bleibt er oben. Prüfung `ablauf-zuletzt-geloescht` APD-193/T-1 (ohne die Behebung rot). Gefunden in der
   Prüfumgebung unter Last, am Gerät nicht gemessen.
-- **Fassung 5.19.0 → 5.20.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.20.0/`, `AD_NEEDED` = 5.20.0.
+- **Fassung 5.19.3 → 5.20.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.20.0/`, `AD_NEEDED` = 5.20.0.
 
 Testfälle P-149 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
-zuerst die App ganz schließen und neu öffnen. Vor dem Wählen von ‚Bus‘ beide Geräte aktualisieren: Eine ältere Version kennt ihn nicht und lässt ihn beim Sichern von ‚Reiselogbuch einstellen‘ weg.
+zuerst die App ganz schließen und neu öffnen. Vor dem Wählen von ‚Bus‘ beide Geräte aktualisieren: Version 3.76.3 zeigt ihn nicht an, behält ihn aber; noch ältere
+lassen ihn beim Sichern von ‚Reiselogbuch einstellen‘ weg.
 Für /4 bis /7 ein langes Reiselogbuch nehmen (mindestens 14 Tage mit Einträgen).
 
 **P-149/0 – Version prüfen**
