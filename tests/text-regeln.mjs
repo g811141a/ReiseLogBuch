@@ -5,8 +5,8 @@
 // Textgröße (node tests/alle.mjs --gegenprobe text): je eingeschleustem Fehler wird genau seine Meldung rot.
 // Aufruf im Repo-Ordner: node tests/text-regeln.mjs
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
 const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] });
 const t = pruefung('text-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
 const days = {};
@@ -33,7 +33,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
     await hig.checkText(p, `${t.ort} · Reise`);
     // W1: gerollt – derselbe Tag bleibt oben (iPad: Tabelle → Kästen), offenes Fenster bleibt offen
     if (!ansicht.endsWith('quer') || !phone) {
-      await p.evaluate(() => { const e = document.querySelector('[data-day="2026-09-05"]'); AD.scrollView.by(e.getBoundingClientRect().top - document.querySelector('#bar').getBoundingClientRect().bottom); });
+      await p.evaluate(() => { const e = document.querySelector('[data-day="2026-09-05"]'); AD.scrollview.by(e.getBoundingClientRect().top - document.querySelector('#bar').getBoundingClientRect().bottom); });
       await warte(p, 300);
       const oben = () => p.evaluate(() => { const edge = document.querySelector('#bar').getBoundingClientRect().bottom;
         // seit 3.46.1 (RLB-115): ein Tag unter dem haftenden Tabellenkopf ist nicht zu sehen – die Kante ist die Unterkante des Kopfs
@@ -47,7 +47,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) 
       t.ist('W1 oberster Tag nach dem Zurückstellen', await oben(), vorher, 'R-8.1');
       // seit 3.43.0 (AppDesign APD-97, R-6.6): Tabelle nur, wenn der Inhalt mindestens 700 px breit ist (iPad hoch neben der Seitenleiste: Kästen)
       if (!phone) t.ist('U4 Tage am iPad bei Standard als Tabelle bzw. im schmalen Inhalt als Kästen', await p.evaluate(() => !!document.querySelector('table.days:not(.static)') === !AD.compactWidth(app)), true, 'R-1.10');
-      await p.evaluate(() => AD.scrollView.to(0)); await warte(p);
+      await p.evaluate(() => AD.scrollview.to(0)); await warte(p);
     }
     await G(p, 'Tag-Fenster', async () => { await p.evaluate(() => openDayDialog(db.trips.find(x => x.id === 'a'), '2026-08-25')); await warte(p, 400); });
     await hig.checkText(p, `${t.ort} · Tag-Fenster`);

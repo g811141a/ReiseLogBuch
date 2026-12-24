@@ -22,9 +22,9 @@
 // prüft sie der Bean-Katalog von AppDesign (AD-Bean highlight, APD-135/T-2 bis APD-135/T-4) mit Gegenprobe (APD-135/T-23, APD-135/T-24).
 // Aufruf im Repo-Ordner: node tests/ablauf-beruehren.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
-import { checkBeruehren, checkAnheben, wischKlick, langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
+import { checkBeruehren, checkAnheben, wischKlick, langDruecken } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-beruehren', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
@@ -71,7 +71,7 @@ for (const [ansicht, theme, ruhig] of [['iPad quer', 'light', false], ['iPad que
       t.ist('P-139/F-3 nach dem Schließen: Kachel wie vorher', await farben(), vorher, 'R-7.1');
     });
     // APD-107/S-10: schwebende Schaltfläche ‚Nach oben‘
-    // (nur wo die schwebenden Schaltflächen zu sehen sind – iPad quer stehen sie still, wenn der Inhalt passt: .fab.still)
+    // (nur wo die schwebenden Schaltflächen zu sehen sind – iPad quer stehen sie still, wenn der Inhalt passt: .ad-scrollview-buttons.unavailable)
     // hell: abgedeckt durch Katalog highlight APD-135/T-2, Gegenprobe katalog:beruehren (APD-135/B-3.3, APD-135/T-23)
     if (dunkel && await p.evaluate(() => !!document.querySelector('#toTop')?.getClientRects().length))
       await t.schritt(p, 'schwebende Schaltflächen', async () => t.liste(await checkBeruehren(p, { knopf: '#toTop', where: 'Nach oben' })));

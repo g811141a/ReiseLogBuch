@@ -4,9 +4,9 @@
 // ablauf-liste-still, Suche D-7 ablauf-suche-menue, große Schrift D-9 text-regeln, Statistik D-11 ablauf-preis-km). R-6.6, R-7.5, R-8.1;
 // hig prüft R-6.6 nach jedem Schritt. Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-hoch.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
+import { langDruecken } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-seitenleiste-hoch', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const tage = {}; for (let i = 0; i < 30; i++) tage[new Date(Date.UTC(2026, 7, 1 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + (i >> 2), place: 'Cairns', km: i % 5 };
 const lang = 'Wanderung über den Kamm mit Blick auf das Meer und einem sehr langen Wort Donaudampfschifffahrtsgesellschaftskapitänsmütze '.repeat(3);
@@ -63,7 +63,7 @@ for (const theme of ['light', 'dark']) {
   t.ist('APD-97/L-2 nach der Auswahl bleibt die Seitenleiste, Leer offen', [l.fest, await p.textContent('.ad-navigationbar-title')], [true, 'Leer'], 'R-7.5');
   // D-10: viele Tage, langes Programm – Kästen ohne Überlauf (hig R-6.3), letzter Tag erreichbar
   await t.schritt(p, 'D-10 Viele wählen', async () => { await p.locator('#side .side-row[data-id="c"]').click(); await p.waitForTimeout(400); await navFertig(p); });
-  await t.schritt(p, 'D-10 ans Ende', async () => { await p.evaluate(() => AD.scrollView.to(1e6)); await p.waitForTimeout(400); });
+  await t.schritt(p, 'D-10 ans Ende', async () => { await p.evaluate(() => AD.scrollview.to(1e6)); await p.waitForTimeout(400); });
   t.ist('APD-97/D-10 letzter Tag erreichbar', await p.evaluate(() => { const e = document.querySelector('#app [data-day="2026-05-30"]'); const r = e?.getBoundingClientRect(); return !!r && r.bottom <= innerHeight + 1 && r.top >= 0; }), true, 'R-6.6');
   await p.locator('#side .side-row[data-id="a"]').click(); await p.waitForTimeout(400); await navFertig(p);
   // D-4, L-3: panel-left – die Seitenleiste geht, der Inhalt wird breit und zeigt die Tabelle; oben bleibt derselbe Tag; und zurück

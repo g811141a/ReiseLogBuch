@@ -4,9 +4,9 @@
 // Gegenprobe der Bedienungshilfen (node tests/alle.mjs --gegenprobe bedienung): je eingeschleustem Fehler wird genau seine Meldung rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-bedienung.mjs
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
-import { checkFokus, checkFokusZurueck, checkKontrast, checkRuhig, checkFieldErrors, ansage, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
+import { checkFokus, checkFokusZurueck, checkKontrast, checkRuhig, checkFieldErrors, ansage, sucheAuf } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-bedienung', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const days = {};
 for (let i = 0; i < 30; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 20 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok', place: i % 3 ? 'Hafen' : 'Sydney' }; }
@@ -82,11 +82,11 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
     if (a4 !== '1 von 2 Reiselogbüchern') t.fehler('R-1.8', `Seitenleiste: Ansage ‚${a4}‘ statt ‚1 von 2 Reiselogbüchern‘`);
     await p.click('#lsclose'); await warte(p, 200);
     // V13: offline und wieder online – angesagt, auch bei offenem Fenster (dort im Fenster)
-    await p.evaluate(() => AD.setNet('aus'));
+    await p.evaluate(() => dispatchEvent(new Event('offline')));
     const a5 = await ansage(p, 200);
     if (!/offline/.test(a5 || '')) t.fehler('R-1.8', `Offline: Ansage ‚${a5}‘ statt ‚Du bist offline …‘`);
     await settings(p)(); await warte(p, 300);
-    await p.evaluate(() => AD.setNet('an'));
+    await p.evaluate(() => dispatchEvent(new Event('online')));
     const a6 = await ansage(p, 200);
     if (a6 !== 'Wieder online') t.fehler('R-1.8', `Wieder online bei offenem Fenster: Ansage ‚${a6}‘ im Fenster statt ‚Wieder online‘`);
     await p.evaluate(() => AD.dlg.close()); await warte(p);

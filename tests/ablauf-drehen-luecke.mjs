@@ -5,8 +5,9 @@
 // (Sitzung 0119). Fest nachgebildet: resize zurückhalten, Größe ändern, restoreTop wie der Zeitgeber aufrufen, resize nachliefern.
 // Aufruf im Repo-Ordner: node tests/ablauf-drehen-luecke.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
+import { textGroesseSetzen } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-drehen-luecke', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const tage = {}; for (let i = 0; i < 30; i++) tage[new Date(Date.UTC(2026, 7, 1 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + (i >> 2), place: 'Cairns', km: i % 5 };
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-01', end: '2026-08-30', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, kmColumn: true, quarterList: true, days: tage }];
@@ -24,7 +25,7 @@ const lage = p => p.evaluate(() => {
   const a = document.querySelector('#app'), edge = document.querySelector('#bar')?.getBoundingClientRect().bottom ?? 0;
   const kante = x => { const th = x.closest('table')?.tHead?.querySelector('th'); return th && getComputedStyle(th).position === 'sticky' ? Math.max(edge, th.getBoundingClientRect().bottom) : edge; };
   const oben = [...a.querySelectorAll('[data-day]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > kante(x) + 2)?.dataset.day ?? null;
-  return { tabelle: !!a.querySelector('table.days:not(.static)'), oben, y: Math.round(AD.scrollView.y), rest: Math.round(AD.scrollView.remaining), fenster: [innerWidth, innerHeight] };
+  return { tabelle: !!a.querySelector('table.days:not(.static)'), oben, y: Math.round(AD.scrollview.y), rest: Math.round(AD.scrollview.remaining), fenster: [innerWidth, innerHeight] };
 });
 const rolleZu = (p, iso) => p.evaluate(iso => { const e = document.querySelector(`#app [data-day="${iso}"]`); const r = document.querySelector('#app > .rolle');
   r.scrollTop += e.getBoundingClientRect().top - document.querySelector('#bar').getBoundingClientRect().bottom - 2; }, iso);
@@ -68,10 +69,32 @@ const b = await t.browser();
   t.ist('APD-133/B-2 danach ohne Lücke nach quer: oberster Tag bleibt', [l.tabelle, l.oben], [true, vor], 'R-8.1');
   await p.close();
 }
+{ // APD-192 (seit 3.77.0, Wackler hig Text 23 in WebKit): bei Text 23 schaltet die neue Breite den Aufbau um (ts-um, ResizeObserver → keepPlace), bevor resize
+  // ankommt – oben bleibt der gemerkte Tag, nicht der, der in der schon gedrehten Seite gerade oben liegt. APD-192/T-1 hoch → quer, APD-192/T-2 zurück
+  const p = await t.seite(b, 'iPad hoch', { theme: 'dark' }); t.ort = 'iPad hoch dunkel, Text 23';
+  await start(p); await textGroesseSetzen(p, 'xxxl'); await p.waitForTimeout(500);
+  await p.addStyleTag({ content: '* { overflow-anchor: none !important; }' });   // wie Safari: kein Rollanker des Browsers
+  const um = () => p.evaluate(() => document.documentElement.classList.contains('ts-um'));
+  for (const [nr, ziel, soll] of [['APD-192/T-1', QUER, false], ['APD-192/T-2', HOCH, true]]) {
+    await rolleZu(p, '2026-08-20'); await p.waitForTimeout(400);
+    const vor = (await lage(p)).oben;
+    t.ist(`${nr} Vorbereitung: Aufbau untereinander`, await um(), !soll, 'R-1.10');
+    let frueh, gehalten;
+    await t.schritt(p, `${nr} drehen, der Aufbau schaltet vor resize um`, async () => {
+      await p.evaluate(() => { window.__halt = true; window.__gehalten = 0; });
+      await p.setViewportSize(ziel); await p.waitForFunction(w => innerWidth === w, ziel.width); await p.waitForTimeout(250);
+      frueh = await um(); gehalten = await p.evaluate(() => window.__gehalten);
+      await p.evaluate(() => { window.__halt = false; dispatchEvent(new Event('resize')); }); await p.waitForTimeout(800);
+    });
+    t.ist(`${nr} Vorbereitung: umgeschaltet, bevor resize ankam`, [frueh, gehalten > 0], [soll, true], 'R-8.1');
+    t.ist(`${nr} oberster Tag bleibt`, (await lage(p)).oben, vor, 'R-8.1');
+  }
+  await p.close();
+}
 { // B-3: am Ende des Inhalts – Ende bleibt Ende
   const p = await t.seite(b, 'iPad hoch', { theme: 'light' }); t.ort = 'iPad hoch hell, am Ende';
   await start(p);
-  await p.evaluate(() => AD.scrollView.to(1e6)); await p.waitForTimeout(400);
+  await p.evaluate(() => AD.scrollview.to(1e6)); await p.waitForTimeout(400);
   let luecke; await t.schritt(p, 'B-3 am Ende drehen mit Lücke nach quer', async () => { luecke = await dreheMitLuecke(p, QUER); });
   let l = await lage(p);
   t.ist('APD-133/B-3 quer: Lücke bestand, Ende bleibt Ende', [luecke, l.rest <= 2, l.y > 0], [true, true, true], 'R-8.1');
@@ -83,7 +106,7 @@ const b = await t.browser();
 { // B-4: ganz oben – bleibt ganz oben
   const p = await t.seite(b, 'iPad hoch', { theme: 'light' }); t.ort = 'iPad hoch hell, ganz oben';
   await start(p);
-  await p.evaluate(() => AD.scrollView.to(0)); await p.waitForTimeout(400);
+  await p.evaluate(() => AD.scrollview.to(0)); await p.waitForTimeout(400);
   let luecke; await t.schritt(p, 'B-4 ganz oben drehen mit Lücke nach quer', async () => { luecke = await dreheMitLuecke(p, QUER); });
   let l = await lage(p);
   t.ist('APD-133/B-4 quer: Lücke bestand, bleibt ganz oben', [luecke, l.y], [true, 0], 'R-8.1');

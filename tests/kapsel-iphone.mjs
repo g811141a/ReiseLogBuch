@@ -7,17 +7,17 @@
 // Marken der Tage und Abschnitte (data-marke), sehr langes Reiselogbuch mit 365 Tagen (APD-37/F-11).
 // Aufruf im Repo-Ordner: node tests/kapsel-iphone.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, rollRuht } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
-import { checkFab, checkGriff, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
+import { pruefung, navFertig, rollRuht } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
+import { checkFab, checkGriff, sucheAuf } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.20.0/tests/safari.mjs';
 const t = pruefung('kapsel-iphone', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL('../index.html', import.meta.url).href;
 const viele = {}; for (let i = 0; i < 30; i++) viele[new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + i, place: 'Sydney' };
 const trips = [{ id: 'a', title: 'Australien', participants: 'Anna', start: '2026-08-24', end: '2026-09-22', transport: ['flug'], foodColumn: true, quarterColumn: true, days: viele },
   { id: 'k', title: 'Kurz', participants: 'Anna', start: '2025-05-01', end: '2025-05-01', transport: ['pkw'], days: {} },
   { id: 'j', title: 'Jahr', participants: 'Anna', start: '2024-01-01', end: '2024-12-30', transport: ['pkw'], days: Object.fromEntries(Array.from({ length: 365 }, (_, i) => [new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), { program: 'Programm ' + i }])) }];
-const kapsel = p => p.evaluate(() => { const f = document.getElementById('fab'), r = f.getBoundingClientRect();
+const kapsel = p => p.evaluate(() => { const f = document.querySelector('.ad-scrollview-buttons'), r = f.getBoundingClientRect();
   return { sichtbar: !!(f.offsetParent || getComputedStyle(f).position === 'fixed') && getComputedStyle(f).display !== 'none' && r.width > 0,
     rechts: Math.round(innerWidth - r.right), unten: Math.round(innerHeight - r.bottom), ...(e => e ? { y: Math.round(e.scrollTop), max: Math.round(e.scrollHeight - e.clientHeight) } : { y: Math.round(scrollY), max: Math.round(document.documentElement.scrollHeight - innerHeight) })(document.querySelector('#app > .rolle')) }; });
 const b = await t.browser();
@@ -35,7 +35,7 @@ for (const theme of ['light', 'dark']) {
       await p.locator('#side .side-row[data-id="a"]').click(); await p.waitForTimeout(400); await navFertig(p);
     }
     // Seit 3.24.0: warten, bis das Reiselogbuch aufgebaut ist (höchstens 3 s) – unter Last reichten die festen 400 ms in WebKit nicht.
-    await p.waitForFunction(() => document.querySelector('#app [data-day]') && getComputedStyle(document.getElementById('fab')).display !== 'none', null, { timeout: 3000 }).catch(() => {});
+    await p.waitForFunction(() => document.querySelector('#app [data-day]') && getComputedStyle(document.querySelector('.ad-scrollview-buttons')).display !== 'none', null, { timeout: 3000 }).catch(() => {});
     let k = await kapsel(p);   // K1, K4, K13, K12
     t.ist('K1 Kapsel im Reiselogbuch sichtbar', k.sichtbar, true, 'R-3.2');
     t.wahr(`K1 Kapsel nicht unten rechts (rechts ${k.rechts} px, unten ${k.unten} px)`, k.rechts >= 14 && k.rechts <= 70 && k.unten >= 14 && k.unten <= 60, 'R-3.2');
@@ -61,7 +61,7 @@ for (const theme of ['light', 'dark']) {
       await sucheAuf(p); await p.waitForTimeout(100);
       await p.evaluate(() => __safari.tastatur(true)); await p.waitForTimeout(300);
       await t.schritt(p, 'Suche mit Tastatur', async () => {});
-      const kb = await p.evaluate(() => { const f = document.getElementById('fab'), r = f.getBoundingClientRect(), s = document.querySelector('#bar').getBoundingClientRect();
+      const kb = await p.evaluate(() => { const f = document.querySelector('.ad-scrollview-buttons'), r = f.getBoundingClientRect(), s = document.querySelector('#bar').getBoundingClientRect();
         return { sichtbar: getComputedStyle(f).display !== 'none' && r.height > 0, top: Math.round(r.top), leiste: Math.round(s.bottom), h: visualViewport.height }; });
       if (name === 'iPhone quer') t.ist(`APD-33/H-1 Kapsel bei offener Tastatur ausgeblendet (sichtbar ${kb.h} px)`, kb.sichtbar, false, 'R-3.2');
       else t.wahr(`APD-33/H-2 Kapsel fehlt bei offener Tastatur oder steht nicht unter der Suchzeile (oben ${kb.top} px, Suchzeile bis ${kb.leiste} px)`, kb.sichtbar && kb.top >= kb.leiste + 16, 'R-3.2');

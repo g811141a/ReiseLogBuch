@@ -4,8 +4,8 @@
 // Liste mit 3 Einträgen – die prüft die Prüfseite von AppDesign (Teil menue, 3 Einträge in 4 Ansichten) mit Gegenprobe pruefseite:listeRueckt (APD-135/T-25);
 // es bleiben die Kacheln der App in Listen mit 6 bis 12 Einträgen (Liste rollt, Kachel am Rand).
 import * as pw from 'playwright';
-import { pruefung, textSeite } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
-import { checkContextMenus } from '../../AppDesign/fassung/5.19.3/tests/kontextmenue.mjs';
+import { pruefung, textSeite } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { checkContextMenus } from '../../AppDesign/fassung/5.20.0/tests/kontextmenue.mjs';
 const t = pruefung('kontextmenue-regeln', pw, { out: new URL('out/', import.meta.url) });
 const b = await t.browser();
 // Teilbar nach Gerät (Lauf-Werkzeug, Testfall-Liste APD-5/B-5): PRUEF_GERAET=iPad oder iPhone, ohne Angabe beide.

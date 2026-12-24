@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 24.12.2026** · Aktuelle Version: Reiselogbuch 3.76.3 · AppDesign 5.19.3
+**Stand 24.12.2026** · Aktuelle Version: Reiselogbuch 3.77.0 · AppDesign 5.20.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -18,7 +18,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-156 | 1 | **Usertest Reiselogbuch 3.76.3 / AppDesign 5.19.3** – P-156/0 ‚Version prüfen‘ (App 3.76.3, AppDesign 5.19.3) auf iPad und iPhone, P-156/1 ‚App sofort verlassen‘ (iPhone), P-156/2 ‚Eintragen und Löschen auf zwei Geräten‘ (iPhone, iPad), P-156/3 ‚Nur ansehen‘ (iPad); Schritte im CHANGELOG 3.76.3 | prüfen |
+| P-149 | 1 | **Usertest Reiselogbuch 3.77.0 / AppDesign 5.20.0** – P-149/0 ‚Version prüfen‘ (App 3.77.0, AppDesign 5.20.0) auf iPad und iPhone, P-149/1 ‚Reisemittel ‚Bus‘ wählen‘ (iPhone), P-149/2 ‚‚Bus‘ in der Vorschau‘ (iPad), P-149/3 ‚Abstand im Teilen-Menü‘ (iPhone), P-149/4 ‚Rollen und Griff‘ (iPhone), P-149/5 ‚Titel antippen‘ (iPhone), P-149/6 ‚Drehen‘ (iPad), P-149/7 ‚Fenster mit Tastatur‘ (iPhone), P-149/8 ‚Ohne Netz‘ (iPhone), P-149/9 ‚Drehen bei großer Schrift‘ (iPad); Schritte im CHANGELOG 3.77.0 | prüfen |
 
 ## 2. Weitere Themen (in Klärung)
 
@@ -40,6 +40,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-156 | **Usertest Reiselogbuch 3.76.3 / AppDesign 5.19.3:** alle Testfälle ok (Nutzer 24.12.2026, Sitzung AppDesign 0068, im Fenster) | 3.76.3 | 24.12.2026 |
 | RLB-126 (Datensicherheit) | **Eingaben gehen nicht mehr still verloren** (Fehlersuche 0069 und 0072, 24.12.2026): Speichern beim Verlassen der App, Ansehen ändert nichts, Abgleichen nach dem Löschen, unbekannte Felder, beschädigte Daten; Usertest P-156 | 3.76.3 | 24.12.2026 |
 | P-148 | Geprüft: P-148/0, /2, /3, /5 bis /8, /10 und /11 in Ordnung (Rückmeldung 23.12.2026, Sitzung AppDesign 0061, im Chat); /1 Punkt im Preis, /4 ⓧ nach dem Vorschlag und /9 Pfeil nicht in Ordnung, behoben in 3.76.1, Usertest P-154 | 3.76.0 | 23.12.2026 |
 | P-147 | Geprüft: P-147/0 bis /5 in Ordnung, zwei Abweichungen (Rückmeldung 23.12.2026, Sitzung AppDesign 0061, im Chat): /6 ⓧ leerte erst beim zweiten Tippen, /7 ‚Entsperren‘ stand am iPad hoch neben dem Text; beide mit 3.76.0 behoben, nachgeprüft mit P-148: /10 und /11 in Ordnung, /9 nicht | 3.75.0 | 23.12.2026 |
@@ -47,6 +48,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 | P-154 | **Usertest Reiselogbuch 3.76.1 / AppDesign 5.19.1:** P-154/5 nicht ok (ⓧ und Pfeil am iPad), behoben in 3.76.2, Usertest P-155; die übrigen Testfälle ok (Nutzer 23.12.2026, Sitzung AppDesign 0066) | 3.76.2 | 23.12.2026 |
 | P-146 | Geprüft: P-146/0 bis /4 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚P-146 ok‘) – damit auch AppDesign APD-149 Stufe 2 (`quicklook`) am Gerät bestätigt; das PDF kommt in Safari am iPad quer (P-146/2) | 3.74.0 | 22.12.2026 |
 | P-145 | Geprüft: P-145/0 bis /5 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚Alles ok‘) – damit auch AppDesign APD-118 und APD-136 (Vorlage und Katalog) am Gerät bestätigt | 3.73.1 | 22.12.2026 |
+| RLB-140 | **Reisemittel ‚🚌 Bus‘** vor Wohnmobil (Nutzer 22.12.2026, Sitzung AppDesign 0064, im Chat); Prüfungen RLB-140/T-1 bis RLB-140/T-4 in `ablauf-reisemittel-zeile`; Usertest P-149 | 3.77.0 | 22.12.2026 |
 | 3.73.1, RLB-138 | **Betragsfeld verliert keine Ziffern mehr** (Gesamtausgaben und Preis des Quartiers; Priorität 1, übernommen Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster): der Cursor bleibt beim Setzen der Tausenderpunkte an seiner Ziffer (`bindMoney`); Prüfungen AppDesign APD-142/T-41 bis T-45 in `ablauf-preis-km`; dazu Fassung 5.16.1 (AppDesign APD-118); Usertest P-145 | 3.73.1 | 22.12.2026 |
 | 3.73.1, RLB-139 | **Gegangene Kilometer unter 1 richtig gespeichert** (aus 0,8 wurden 8 km; eine Ziffer in der Mitte schnitt den Rest ab) – selbst gefunden und behoben (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster: selbst gefundene Fehler); Prüfungen AppDesign APD-142/T-46 bis T-50 in `ablauf-preis-km`; Usertest P-145/5 | 3.73.1 | 22.12.2026 |
 | P-144 | Geprüft: P-144/0 bis /2 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0056, im Fenster: ‚P-144: alles ok‘) – damit auch AppDesign APD-161 am Gerät bestätigt | 3.73.0 | 22.12.2026 |
