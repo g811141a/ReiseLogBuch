@@ -9,6 +9,8 @@
 // Viele Reihenfolgen: ablauf-abgleich-gewuerfelt.
 // 0069/F-8 Backup mit einem Reiselogbuch ohne brauchbares Datum: nach dem Laden und nach einem Neustart sind alle Reiselogbücher da (vorher blieb die App bei jedem Start leer).
 // 0069/F-9 große Schrift (AX2): ⓧ im Textfeld und in beiden Suchen wirkt mit dem Finger, Rückgängig ebenso (seit 5.20.0 Skriptfehler beim Aufsetzen).
+// 0069/F-10 Betragsfeld: Cursor gleich hinter bzw. vor dem Tausenderpunkt, Rücktaste bzw. Entfernen löscht die Ziffer daneben.
+// 0069/F-11 Smiley an einer Stelle vor einem Leerzeichen einfügen: keine zwei Leerzeichen.
 // Aufruf im Repo-Ordner: node tests/ablauf-fehlersuche.mjs · nur ein Fund: PRUEF_FUND=F-1
 import * as pw from 'playwright';
 import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
@@ -202,5 +204,21 @@ await fund('F-9', async () => {
     t.ist('0069/F-9 ⓧ der Suche in allen leert', await p.inputValue('#lsearch'), '', 'R-2.3');
     await p.close();
   }
+});
+await fund('F-10', async () => {
+  const p = await lade('iPad quer', [{ ...REISE, kosten: 123456.78 }]);
+  await p.click('#kosten'); await p.waitForTimeout(800);
+  const taste = async (pos, k) => { await p.evaluate(x => document.querySelector('#kosten').setSelectionRange(x, x), pos); await p.keyboard.press(k); return p.evaluate(() => { const f = document.querySelector('#kosten'); return [f.value, f.selectionStart, db.trips[0].kosten]; }); };
+  t.ist('0069/F-10 Rücktaste hinter dem Punkt (123.|456,78)', await taste(4, 'Backspace'), ['12.456,78', 2, 12456.78], 'R-5.1');
+  t.ist('0069/F-10 Entfernen vor dem Punkt (12|.456,78)', await taste(2, 'Delete'), ['1.256,78', 3, 1256.78], 'R-5.1');
+  await p.close();
+});
+await fund('F-11', async () => {
+  const p = await lade('iPad quer', [{ ...REISE, fazit: 'Schöner Tag' }]);
+  await p.evaluate(() => { showTrip('a'); openFazitDialog(db.trips[0]); }); await ruhig(p);
+  await p.click('#fFazit'); await p.waitForTimeout(900);
+  await p.evaluate(() => document.querySelector('#fFazit').setSelectionRange(7, 7)); await p.click('#moods [data-m="🙂"]'); await p.waitForTimeout(150);
+  t.ist('0069/F-11 Smiley vor einem Leerzeichen', await p.inputValue('#fFazit'), 'Schöner\n🙂 Tag', 'R-5.2');
+  await p.close();
 });
 await t.ende(b);

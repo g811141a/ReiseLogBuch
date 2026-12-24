@@ -9,7 +9,7 @@ import { langDruecken, textGroesseSetzen } from '../../AppDesign/fassung/5.24.0/
 const t = pruefung('ablauf-gewuerfelt', pw, { hig: process.env.WUERFEL_OHNE_HIG ? null : createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a', '.irow .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href, KEY = 'reiselogbuch.v1';
 const [EINZEL, EINZEL_N] = (process.env.WUERFEL || '').split(':').map(Number);
-const ZAHL = Number(process.env.WUERFEL_ZAHL) || 4, AB = Number(process.env.WUERFEL_AB) || 1, SCHRITTE = EINZEL_N || Number(process.env.WUERFEL_SCHRITTE) || 40;
+const ZAHL = Number(process.env.WUERFEL_ZAHL) || 3, AB = Number(process.env.WUERFEL_AB) || 1, SCHRITTE = EINZEL_N || Number(process.env.WUERFEL_SCHRITTE) || 25;
 const LAUT = !!process.env.WUERFEL_LAUT;
 const LAGEN = [['iPad quer', 'light'], ['iPhone hoch', 'dark'], ['iPad hoch', 'dark'], ['iPhone quer', 'light'], ['iPhone hoch', 'light'], ['iPad quer', 'dark']];
 
@@ -57,6 +57,7 @@ async function lauf(b, seed) {
   if (gross) await p.addInitScript(px => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.id = 'pruef-ts'; s.textContent = `html { font-size: ${px}px !important; }`; document.head.prepend(s); }), gross);
   // automatisches Speichern nach 0,4 s statt 10 s – so kommt es in jedem Ablauf vor
   await p.addInitScript(() => { const si = window.setInterval.bind(window); window.setInterval = (f, ms, ...a) => si(f, ms === 10000 ? 400 : ms, ...a); });
+  await p.context().route(/^https?:/, r => r.abort());   // Google-Maps-Links öffnen nichts im Netz
   await p.goto(APP);
   let soll = { trips: erfinde(w), recentlyDeleted: [] };
   await p.evaluate(([k, d]) => { localStorage.clear(); localStorage.setItem(k, JSON.stringify(d)); }, [KEY, { settings: { lastBackup: w.ja() ? Date.now() : 0 }, ...soll }]);

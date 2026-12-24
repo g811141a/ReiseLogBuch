@@ -31,9 +31,11 @@
 // Textfeld wächst mit, Eingabetaste an den Feldern der Vorlage); in der App fällt nichts weg (Nutzer 22.11.2026).
 // seit 3.64.0 in bausteine-pruefseite der Teil ‚suche‘ (AppDesign 5.6.0, APD-142/Q-9: die Suche der Vorlage mit der AD-Bean searchfield).
 // seit 3.81.0 ablauf-ein-aufbau (RLB-141): ein Aufbau für alle Geräte und Formate, auch gesperrt und gelöscht.
+// seit der Sitzung AppDesign 0069 ablauf-fehlersuche (Nachstellungen 0069/F-1 bis F-11), ablauf-gewuerfelt (gewürfelte Bedienung mit Datenvergleich nach jedem Schritt) und
+// ablauf-abgleich-gewuerfelt (gewürfelter Abgleich zweier Geräte).
 import * as pw from 'playwright';
 import { lauf } from '../../AppDesign/fassung/5.24.0/tests/lauf.mjs';
-const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-suche-menue', 'ablauf-preis-km', 'ablauf-liste-still', 'version-regeln', 'offline-regeln', 'start-regeln', 'abgleich-regeln', 'ablauf-suche-tabelle', 'ablauf-suche-woerter', 'ablauf-suche-zahl', 'ablauf-gefuehrt', 'ablauf-ein-aufbau', 'ablauf-suche-iphone', 'tastatur',
+const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-gewuerfelt', 'ablauf-fehlersuche', 'ablauf-abgleich-gewuerfelt', 'ablauf-suche-menue', 'ablauf-preis-km', 'ablauf-liste-still', 'version-regeln', 'offline-regeln', 'start-regeln', 'abgleich-regeln', 'ablauf-suche-tabelle', 'ablauf-suche-woerter', 'ablauf-suche-zahl', 'ablauf-gefuehrt', 'ablauf-ein-aufbau', 'ablauf-suche-iphone', 'tastatur',
   'ablauf-abgleich', 'ablauf-seitenleiste-kontextmenue', 'ablauf-seitenleiste-hoch', 'ablauf-einstellen', 'ablauf-leer', 'ablauf-drehen-iphone', 'ablauf-glas', 'ablauf-feld-rollen', 'ablauf-feld-cursor', 'ablauf-fremdtext', 'ablauf-drehen-luecke', 'ablauf-beruehren', 'ablauf-jahre', 'ablauf-abgleich-faelle', 'ablauf-gesamt',
   'verlauf-vorschlaege', 'ablauf-markierung-menues', 'backup-regeln', 'ablauf-abgleich-ui', 'regeln-ablauf', 'ablauf-texte-ablaeufe', 'ablauf-verwerfen-abgleich', 'link-name', 'kapsel-iphone', 'ablauf-feld-tastatur', 'ablauf-abspielen', 'ablauf-tastatur-still', 'ablauf-fenster-breite', 'ablauf-smiley-leiste', 'ablauf-kapsel-pfeile', 'ablauf-reisemittel-zeile', 'ablauf-backup-kachel', 'ablauf-bedienung', 'text-regeln', 'ablauf-bausteine', 'ablauf-sperre', 'ablauf-zuletzt-geloescht', 'ablauf-seitenleiste-drehen',
   // Seit 3.33.0 (AppDesign APD-43 P1): die Abläufe mit Bewegung zusätzlich mit ‚Kontrast erhöhen‘ und ‚Bewegung reduzieren‘ (Bewegungswächter)
