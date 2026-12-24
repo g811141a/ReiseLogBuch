@@ -3,7 +3,7 @@
 import * as pw from 'playwright';
 import { pruefung } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
-import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, backupLaden } from '../../AppDesign/fassung/5.24.0/tests/backup.mjs';
+import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, checkSpeicherUnlesbar, backupLaden } from '../../AppDesign/fassung/5.24.0/tests/backup.mjs';
 import { checkHinweisBreite } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
 const trips = [{ id: 'a', title: 'Australien', participants: 'Anna', start: '2026-08-24', end: '2026-09-05', transport: ['flug'], days: { '2026-08-24': { program: 'Sydney' } } }];
 const hig = createCheck();
@@ -43,6 +43,8 @@ for (const [w, h, dev] of [[1194, 802, 'iPad quer'], [834, 1162, 'iPad hoch'], [
   if (dev === 'iPad quer' && cs === 'light') {
     t.liste(await checkBackupGeraet(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
     t.liste(await checkSpeicherVoll(p, { schluessel: 'reiselogbuch.v1', where: t.ort }));
+    // seit 3.76.3 (0072): ein unlesbarer Speicher wird nie still überschrieben
+    t.liste(await checkSpeicherUnlesbar(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
   }
   await t.schritt(p, 'nach Backup erstellen und laden', async () => {});   // Grundregeln im Endzustand
   await ctx.close();

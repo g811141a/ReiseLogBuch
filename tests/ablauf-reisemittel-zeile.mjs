@@ -125,4 +125,19 @@ for (const [ansicht, theme, ruhig, transport, soll, gross] of [
   await p.close();
 }
 for (const [ansicht, theme] of [['iPhone hoch', 'light'], ['iPhone quer', 'dark'], ['iPad quer', 'light'], ['iPad hoch', 'dark']]) await checkBus(b, ansicht, theme);
+// 0072 (Datensicherheit, seit 3.76.3): Reisemittel und Felder eines Tages aus einer neueren Version, die diese nicht kennt, bleiben beim Bearbeiten erhalten
+// (3.76.2 löschte ‚Bus‘, wenn nur der Titel geändert wurde).
+async function checkUnbekannt(b, ansicht) {
+  const p = await t.seite(b, ansicht, { theme: 'light' }); t.ort = `${ansicht} · unbekannte Felder`;
+  await p.goto(new URL('../index.html', import.meta.url).href);
+  await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), [{ id: 'a', title: 'Alt', participants: 'Anna', start: '2026-08-24', end: '2026-08-26', transport: ['zug', 'rakete'], days: { '2026-08-24': { program: 'Alt', neuesFeld: 'bleibt' } } }]);
+  await p.reload(); await p.waitForTimeout(400);
+  const ok = async () => { await p.waitForTimeout(300); await p.locator('dialog[open] button[value=ok]').first().click(); await p.waitForTimeout(600); };
+  await t.schritt(p, 'Titel ändern', async () => { await p.evaluate(() => openTripDialog(getTrip('a'))); await p.fill('#fTitle', 'Neu'); await ok(); });
+  await t.schritt(p, 'Tag ändern', async () => { await p.evaluate(() => openDayDialog(getTrip('a'), '2026-08-24')); await p.fill('#fProgram', 'Neu'); await ok(); });
+  const r = await p.evaluate(() => { const x = JSON.parse(localStorage.getItem('reiselogbuch.v1')).trips[0]; return [x.title, x.transport.join(), x.days['2026-08-24'].program, x.days['2026-08-24'].neuesFeld]; });
+  t.ist('0072 Titel und Verlauf geändert, unbekanntes Reisemittel und unbekanntes Feld erhalten', r, ['Neu', 'zug,rakete', 'Neu', 'bleibt'], 'R-9.3');
+  await p.close();
+}
+for (const ansicht of ['iPad quer', 'iPhone hoch']) await checkUnbekannt(b, ansicht);
 await t.ende(b);
