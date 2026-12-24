@@ -43,7 +43,7 @@ for (const [w, h, dev] of [[1194, 802, 'iPad quer'], [834, 1162, 'iPad hoch'], [
   if (dev === 'iPad quer' && cs === 'light') {
     t.liste(await checkBackupGeraet(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
     t.liste(await checkSpeicherVoll(p, { schluessel: 'reiselogbuch.v1', where: t.ort }));
-    // seit 3.81.0 (0072): ein unlesbarer Speicher wird nie still überschrieben
+    // seit 3.76.3 (0072): ein unlesbarer Speicher wird nie still überschrieben
     t.liste(await checkSpeicherUnlesbar(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
     // seit 3.82.0 (AppDesign APD-196): zwei offene Fenster überschreiben sich nicht
     t.liste(await checkZweiFenster(p, { list: 'trips', sub: 'days', schluessel: 'reiselogbuch.v1', where: t.ort }));
