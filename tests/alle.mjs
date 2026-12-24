@@ -63,7 +63,8 @@ const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-gewuerfelt', 'abla
   // 5 Abläufe, die bis 3.57.6 eigene Prüfdateien hatten (ablauf-messung, -titel-blase, -titel-oben, -schicht-oben, -grossanzeige)
   // Seit 3.60.0 (AppDesign 5.0.0, APD-149): bean-katalog mit dem Teil ‚presentation‘ – die AD-Beans presentation und commands an ihrer Vorführung im Katalog
   // Seit 3.77.0 (AppDesign 5.20.0, APD-136 Paket 3): der Katalog nach Gerät geteilt – er lief mit allen Beans in die Zeitgrenze von 10:00
-  { name: 'bean-katalog', teile: { iPad: {}, iPhone: {}, presentation: {} } },
+  // Seit 3.81.0 (AppDesign 5.24.0, Sitzung 0070): Teile ‚tippen‘ – jede Stelle der AD-Beans mit dem Finger kurz, lang und ohne gemeldetes Loslassen, Eingabe und Leisten auch mit Text 28 (AX1) und 53 (AX5)
+  { name: 'bean-katalog', teile: { iPad: {}, iPhone: {}, presentation: {}, 'tippen iPad': {}, 'tippen iPhone': {}, 'tippen Text 28': { PRUEF_TEXT: '28' }, 'tippen Text 53': { PRUEF_TEXT: '53' } } },
   { name: 'bausteine-pruefseite', teile: { grossanzeige: {}, menue: {}, 'titel-oben': {}, fenster: {}, 'schicht-oben': {}, messung: {}, 'titel-blase': {}, sprechblase: {}, felder: {}, suche: {}, werte: {} } }];
 // Seit 3.35.0: Zeitgrenze je Test 600 s statt 300 – ablauf-blatt braucht allein schon 288 s (auch mit AppDesign 4.36.0 gemessen) und lief
 // unter Volllast in WebKit über die Grenze

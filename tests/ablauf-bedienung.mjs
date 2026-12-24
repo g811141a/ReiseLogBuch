@@ -4,6 +4,7 @@
 // Gegenprobe der Bedienungshilfen (node tests/alle.mjs --gegenprobe bedienung): je eingeschleustem Fehler wird genau seine Meldung rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-bedienung.mjs
 import * as pw from 'playwright';
+import { fingerTipp } from '../../AppDesign/fassung/5.24.0/tests/tippen.mjs';
 import { pruefung } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
 import { checkFokus, checkFokusZurueck, checkKontrast, checkRuhig, checkFieldErrors, ansage, sucheAuf } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
@@ -57,7 +58,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
     // K9: Textfelder im Fenster nie mit Fokus-Rahmen (antippen)
     await settings(p)(); await warte(p, 300);
     errs(await checkFokus(p, { felder: ['#fTitle', '#fPeople'], tab: false, where: 'Fenster' }));
-    await G(p, 'Feld im Fenster angetippt', () => p.locator('#fPeople').tap());
+    await G(p, 'Feld im Fenster angetippt', () => fingerTipp(p, '#fPeople'));
     await p.evaluate(() => AD.dlg.close()); await warte(p);
     // V10: Fehlermeldung hörbar, Häkchen → Fokus aufs Feld
     errs(await checkFieldErrors(p, { open: settings(p), field: '#fTitle' }));

@@ -5,6 +5,7 @@
 // Aufruf im Repo-Ordner: node tests/ablauf-abspielen.mjs
 import * as pw from 'playwright';
 import { readFileSync, readdirSync } from 'node:fs';
+import { fingerTipp } from '../../AppDesign/fassung/5.24.0/tests/tippen.mjs';
 import { pruefung } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
 import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
 import { safariModell } from '../../AppDesign/fassung/5.24.0/tests/safari.mjs';
@@ -133,7 +134,7 @@ for (const heute of [false, true]) { const datei = '2026-12-13 iPhone quer Tasta
       visualViewport.addEventListener('resize', () => L.push({ e: 'vv resize', t: performance.now(), vh: Math.round(visualViewport.height), sy: Math.round(scrollY) })); }, soll.y);
     await p.waitForTimeout(300);
     // ohne Grundregeln: bei offener Tastatur hat Safari die Seite absichtlich verschoben (scrollY 37, wie gemessen) – R-2.1 meldete das als Rollen der Seite
-    await p.locator('#fPlace').tap(); await p.waitForTimeout(900);
+    await fingerTipp(p, '#fPlace'); await p.waitForTimeout(900);
     const ist = await p.evaluate(() => { const L = window.__t7, f = L.find(x => x.e === 'focus'), v = L.find(x => x.e === 'vv resize'), o = visualViewport.offsetTop;
       return { dt: f && v ? Math.round(v.t - f.t) : null, vh: v?.vh ?? null, sy: v?.sy ?? null, kopf: Math.round(document.querySelector('#app .ad-navigationbar').getBoundingClientRect().top - o),
         vvtop: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vv-top')) || 0), oben: Math.round(o), feld: (r => r.top - o >= 0 && r.bottom - o <= visualViewport.height)(document.getElementById('fPlace').getBoundingClientRect()) }; });
