@@ -17,7 +17,9 @@ Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste 
 
 Reiselogbuch 3.83.0 · AppDesign 5.26.0 (Designrichtlinie allgemein 5.26.0) · Designrichtlinie Reiselogbuch 3.83.0 · Zusammenarbeit allgemein 3.31.0
 
-Mehr allgemeines Verhalten kommt aus AppDesign, für dich ändert sich nichts (AppDesign APD-199 bis APD-201). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange an mit der umsetzung aller teile wo du mich nicht dazu brauchst‘):
+Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘); ein voller Prüflauf für alle sechs Versionen.
+
+Mehr allgemeines Verhalten kommt aus AppDesign, für dich ändert sich nichts (AppDesign APD-199 bis APD-201). Ja zum Bau (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange an mit der umsetzung aller teile wo du mich nicht dazu brauchst‘):
 
 - **Tag und Fazit:** automatisch speichern und verwerfen über die AD-Bean `autosave`.
 - **Reiselogbuch einstellen:** Pflichtfelder und Meldungen über die AD-Bean `validation`, Reisemittel und Wetter als Auswahl von `segmentedcontrol`.
@@ -25,8 +27,8 @@ Mehr allgemeines Verhalten kommt aus AppDesign, für dich ändert sich nichts (A
 - **Prüfungen:** Verhalten wie in 3.82.0, geprüft mit den vorhandenen Prüfungen (`ablauf-fehlersuche`, `ablauf-einstellen`, `ablauf-verwerfen-abgleich`, `ablauf-texte-ablaeufe`).
 - **Fassung 5.25.0 → 5.26.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.26.0/`, `AD_NEEDED` = 5.26.0.
 
-Testfälle P-158 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
-zuerst die App ganz schließen und neu öffnen.
+Testfälle P-158 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0), ein Usertest für 3.78.0 bis 3.83.0, geordnet nach Gerät. Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der
+**App vom Home-Bildschirm**, vorher auf beiden Geräten ein Backup erstellen.
 
 **P-158/0 – Version prüfen**
 1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
@@ -35,16 +37,92 @@ zuerst die App ganz schließen und neu öffnen.
 3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.83.0 · erstellt am … · AppDesign 5.26.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
    `version-regeln`.
 
-**P-158/1 – Verwerfen**
-1. Am iPhone im Hochformat, hell, einen Tag öffnen, bei ‚Verlauf‘ etwas ergänzen und warten, bis ‚Automatisch gespeichert um …‘ erscheint.
+iPad im Querformat, hell – P-158/1 bis P-158/7:
+
+**P-158/1 – Tage als Kacheln und Drehen**
+1. Ein Reiselogbuch mit vielen erfassten Tagen öffnen und bis ans Ende rollen. Erwartet: Die Tage stehen als Kacheln untereinander, keine Tabelle; darunter Fazit, Gesamtausgaben, Quartierliste und Statistik.
+2. Etwa zur Mitte rollen, sich den obersten Tag merken, ins Hochformat und wieder ins Querformat drehen.
+3. Erwartet: Es bleiben Kacheln, und der gemerkte Tag steht nach jedem Drehen wieder oben. Automatisch geprüft in `ablauf-ein-aufbau`.
+
+**P-158/2 – Mehr-Menüs unter der festen Leiste**
+1. In der Mitte des Reiselogbuchs oben rechts kurz auf ‚…‘ (Mehr) tippen. Erwartet: Das Menü beginnt genau am Ende der Kopfzeile, dazwischen ist kein Streifen der Seite zu sehen.
+2. Schließen und ‚…‘ noch einmal antippen, dabei den Finger etwa eine halbe Sekunde liegen lassen. Erwartet: Das Menü steht an derselben Stelle.
+3. In der Seitenleiste auf ‚…‘ tippen. Erwartet: Auch dieses Menü beginnt genau am Ende des Kopfs. Automatisch geprüft in `ablauf-markierung-menues`.
+
+**P-158/3 – Ausgewähltes liegt flach**
+1. Ein Reiselogbuch in der Seitenleiste antippen. Erwartet: Es ist blau gefüllt, ohne Schatten und Leuchten. Die anderen haben ihren Schatten.
+2. ‚Reiselogbuch einstellen‘ öffnen und bei ‚Reisemittel‘ eines einschalten. Erwartet: Es ist blau getönt mit Linie und liegt flach. Automatisch geprüft in `hig`.
+
+**P-158/4 – Gesperrtes Reiselogbuch**
+1. Ein Reiselogbuch lange drücken und ‚Reiselogbuch sperren‘ antippen, dann einen Tag antippen und oben auf Teilen tippen.
+2. Erwartet: dieselben Kacheln mit dem Hinweis ‚Dieses Reiselogbuch ist gesperrt.‘ darüber; der Tag öffnet sich nicht; das Menü zeigt Vorschau, HTML und PDF.
+3. Das Menü schließen und ‚Entsperren‘ antippen. Automatisch geprüft in `ablauf-sperre`.
+
+**P-158/5 – Vorschau unverändert**
+1. Oben auf Teilen und dann auf ‚Vorschau‘ tippen.
+2. Erwartet: Die Vorschau zeigt wie bisher Tabellen mit Kopfzeile. Automatisch geprüft in `ablauf-gesamt`.
+
+**P-158/6 – Titel bei gleichem Zeitraum**
+1. Ein Reiselogbuch ‚Test A‘ anlegen und löschen, ein Reiselogbuch ‚Test B‘ mit demselben Zeitraum anlegen und ‚Test A‘ in ‚Zuletzt gelöscht‘ wiederherstellen.
+2. ‚Test A‘ öffnen, ‚…‘ (Mehr) → ‚Reiselogbuch einstellen‘, den Titel ändern und das Häkchen antippen.
+3. Erwartet: Das Fenster schließt, der neue Titel steht da. Automatisch geprüft in `ablauf-fehlersuche`.
+
+**P-158/7 – iPad dunkel**
+1. Das iPad auf dunkel stellen und Seitenleiste und Kacheln ansehen.
+2. Erwartet: Kacheln und Leiste heben sich durch eine feine helle Linie ab. Automatisch geprüft in `hig`; ob es gefällt, siehst nur du.
+
+iPhone im Hochformat, hell – P-158/8 bis P-158/13:
+
+**P-158/8 – Schatten und ‚Löschen‘**
+1. Die Startliste ansehen. Erwartet: Unter jeder Kachel und unter der Kapsel oben rechts steht eine klare Kante, darüber ist kein grauer Schein, nur eine feine Linie.
+2. Ein Reiselogbuch nach links wischen, den Finger auf die rote Kapsel ‚Löschen‘ legen, liegen lassen, dann neben die Kapsel ziehen und loslassen.
+3. Erwartet: Die Kapsel wächst, bleibt rot mit weißem Icon, weder sie noch ihr Schatten ist abgeschnitten, und es wird nichts gelöscht. Automatisch geprüft in `hig` (Farbe).
+
+**P-158/9 – Gelöschtes Reiselogbuch**
+1. Ein Reiselogbuch, das du nicht brauchst, lange drücken und ‚Reiselogbuch löschen‘ antippen, unten in der Liste ‚Zuletzt gelöscht‘ und dann dieses Reiselogbuch antippen.
+2. Erwartet: dieselben Kacheln wie vorher, darüber der Hinweis mit ‚Wiederherstellen‘, oben kein Teilen; nichts lässt sich seitlich wischen außer der Zeile Reisemittel.
+3. ‚Wiederherstellen‘ antippen. Automatisch geprüft in `ablauf-zuletzt-geloescht`.
+
+**P-158/10 – Kacheln und Quartierliste**
+1. Das Reiselogbuch aus P-158/1 öffnen und bis ans Ende rollen. Erwartet: Es sieht gleich aus wie am iPad.
+2. Die ‚Quartierliste‘ ansehen. Erwartet: Sie ist nur so breit wie ihre längste Zeile, die Linien enden links und rechts vor dem Rand. Automatisch geprüft in `ablauf-ein-aufbau` und `ablauf-preis-km`.
+
+**P-158/11 – Suche in allen**
+1. In der Startliste auf ‚…‘ (Mehr) und ‚Suchen‘ tippen, ein Wort eingeben, das in mehreren Reiselogbüchern steht, und ein Reiselogbuch mit ‚N Treffer‘ antippen.
+2. Erwartet: Das Reiselogbuch zeigt oben ‚1 von N‘ mit derselben Zahl. Automatisch geprüft in `ablauf-suche-zahl`.
+
+**P-158/12 – Einen Tag geführt erfassen**
+1. Einen leeren Tag antippen und oben das Icon mit den Ziffern 1 und 2 antippen.
+2. Ein Wetter wählen, ‚Weiter‘, in das Feld ‚Verlauf‘ tippen, etwas schreiben und wieder ‚Weiter‘ antippen.
+3. Erwartet: Die Tastatur bleibt offen, der Cursor steht im Feld ‚Wie war was?‘, und nichts springt oder flackert.
+4. Bis zur Übersicht weitergehen, ‚Fertig‘ und dann das Häkchen antippen.
+5. Erwartet: Der Tag zeigt alles, was du eingegeben hast. Die Werte sind automatisch geprüft in `ablauf-gefuehrt`, die Ruhe der Tastatur nur am Gerät.
+
+**P-158/13 – Verwerfen**
+1. Einen Tag öffnen, bei ‚Verlauf‘ etwas ergänzen und warten, bis ‚Automatisch gespeichert um …‘ erscheint.
 2. x antippen und ‚Änderungen verwerfen‘ wählen, den Tag noch einmal öffnen.
 3. Erwartet: Der Tag steht wieder da wie vor Schritt 1. Automatisch geprüft in `ablauf-fehlersuche`.
+
+iPhone im Querformat, hell – P-158/14:
+
+**P-158/14 – ‚Ort‘ bei offener Tastatur, Hinweis neben dem Titel**
+1. Einen Tag öffnen, so rollen, dass ‚Ort‘ in der unteren Hälfte steht, und ‚Ort‘ antippen.
+2. Erwartet: Das Feld steht ganz sichtbar über der Tastatur, oben ist nichts abgeschnitten, und die Kopfzeile bleibt stehen. Automatisch geprüft in `ablauf-abspielen`, am Gerät mit dem neuen Schatten noch nicht.
+3. Bei ‚Gegangene Kilometer‘ etwas eintragen. Erwartet: ‚Automatisch gespeichert um …‘ erscheint oben neben dem Titel, und der Inhalt bleibt dabei stehen. Automatisch geprüft in `ablauf-preis-km`.
+
+iPhone im Hochformat, dunkel – P-158/15:
+
+**P-158/15 – Dunkler Modus**
+1. Ein Reiselogbuch, einen Tag und danach das Mehr-Menü öffnen, einmal bei Tageslicht und einmal im dunklen Raum.
+2. Erwartet: Kacheln, Fenster und Menü sind klar von der schwarzen Seite abgesetzt, blaue Links gut lesbar, nichts blendet. Automatisch geprüft in `hig`, außer dem Eindruck am Gerät.
 
 ## 3.82.0 – 24.12.2026
 
 Reiselogbuch 3.82.0 · AppDesign 5.25.0 (Designrichtlinie allgemein 5.25.0) · Designrichtlinie Reiselogbuch 3.82.0 · Zusammenarbeit allgemein 3.31.0
 
-Dunkler Modus mit mehr Kontrast, Hinweis auf eine neue Version, Schutz bei zwei offenen Fenstern. Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘):
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Dunkler Modus mit mehr Kontrast, Hinweis auf eine neue Version, Schutz bei zwei offenen Fenstern. Ja zum Bau (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘):
 
 - **Dunkler Modus (AppDesign APD-80):** Kacheln, Fenster und Menüs heben sich deutlicher von der schwarzen Seite ab, Links sind heller.
 - **Neue Version (AppDesign APD-195):** Liegt eine neue Version bereit, steht unten eine Karte mit ‚Neu laden‘. Zum ersten Mal zu sehen bei der Version nach dieser.
@@ -56,30 +134,15 @@ Dunkler Modus mit mehr Kontrast, Hinweis auf eine neue Version, Schutz bei zwei 
 - **Prüfungen:** `ablauf-fehlersuche` (RLB-142/T-1 bis RLB-142/T-3), `ablauf-gewuerfelt` (neu), `ablauf-abgleich-gewuerfelt`, `backup-regeln`, `offline-regeln`.
 - **Fassung 5.24.0 → 5.25.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.25.0/`, `AD_NEEDED` = 5.25.0.
 
-Testfälle P-157 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
-zuerst die App ganz schließen und neu öffnen.
-
-**P-157/0 – Version prüfen**
-1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
-   die App noch einmal ganz schließen und neu öffnen.
-2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
-3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.82.0 · erstellt am … · AppDesign 5.25.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
-   `version-regeln`.
-
-**P-157/1 – Dunkler Modus**
-1. Am iPhone im Hochformat, dunkel, ein Reiselogbuch öffnen, einen Tag und danach das Mehr-Menü öffnen, einmal bei Tageslicht und einmal im dunklen Raum.
-2. Erwartet: Kacheln, Fenster und Menü sind klar von der schwarzen Seite abgesetzt, blaue Links gut lesbar, nichts blendet. Automatisch geprüft in `hig`, außer dem Eindruck am Gerät.
-
-**P-157/2 – Titel bei gleichem Zeitraum**
-1. Am iPad im Querformat, hell, ein Reiselogbuch ‚Test A‘ anlegen, löschen, ein Reiselogbuch ‚Test B‘ mit demselben Zeitraum anlegen und ‚Test A‘ in ‚Zuletzt gelöscht‘ wiederherstellen.
-2. ‚Test A‘ öffnen, ‚…‘ (Mehr) → ‚Reiselogbuch einstellen‘, den Titel ändern und das Häkchen antippen.
-3. Erwartet: Das Fenster schließt, der neue Titel steht da. Automatisch geprüft in `ablauf-fehlersuche`.
+Usertest P-157: nicht einzeln durchgeführt, enthalten in P-158/6 und P-158/15 (3.83.0).
 
 ## 3.81.0 – 23.12.2026
 
 Reiselogbuch 3.81.0 · AppDesign 5.24.0 (Designrichtlinie allgemein 5.24.0) · Designrichtlinie Reiselogbuch 3.81.0 · Zusammenarbeit allgemein 3.31.0
 
-Ein Reiselogbuch sieht überall gleich aus (RLB-141). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat: ‚Es soll ein code für alle geräte und formate
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ein Reiselogbuch sieht überall gleich aus (RLB-141). Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat: ‚Es soll ein code für alle geräte und formate
 sein‘, ‚Ok, das passt. Auch der andere inhalt eines reiselogbuches …‘, ‚Die vorschau und das teilen als html und pdf soll unveränderte bleiben‘). Die Regeltexte dazu sind
 freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘; AppDesign `arbeit/RLB-141 0063 Wortlaut.md`):
 
@@ -95,52 +158,15 @@ freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: 
   vollen Lauf; sie fehlten in der Liste.
 - **Fassung 5.23.0 → 5.24.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.24.0/`, `AD_NEEDED` = 5.24.0.
 
-Testfälle P-153 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
-zuerst die App ganz schließen und neu öffnen.
-
-**P-153/0 – Version prüfen**
-1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
-   die App noch einmal ganz schließen und neu öffnen.
-2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
-3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.81.0 · erstellt am … · AppDesign 5.24.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
-   `version-regeln`.
-
-**P-153/1 – Tage als Kacheln**
-1. Am iPad im Querformat, hell, ein Reiselogbuch mit vielen erfassten Tagen öffnen und bis ans Ende rollen.
-2. Dasselbe Reiselogbuch am iPhone im Hochformat öffnen und bis ans Ende rollen.
-3. Erwartet: am iPad stehen die Tage als Kacheln untereinander, keine Tabelle. Kopf, Tage, Fazit, Gesamtausgaben, Quartierliste und Statistik sehen auf beiden Geräten gleich aus. Automatisch geprüft in
-   `ablauf-ein-aufbau`.
-
-**P-153/2 – Drehen**
-1. Am iPad im Querformat dasselbe Reiselogbuch bis etwa zur Mitte rollen und sich den obersten Tag merken.
-2. Ins Hochformat und wieder ins Querformat drehen.
-3. Erwartet: es bleiben Kacheln, und der gemerkte Tag steht nach jedem Drehen wieder oben. Automatisch geprüft in `ablauf-ein-aufbau`.
-
-**P-153/3 – Gesperrtes Reiselogbuch**
-1. Am iPad im Querformat ein Reiselogbuch lange drücken und ‚Reiselogbuch sperren‘ antippen.
-2. Einen Tag antippen, dann oben auf Teilen tippen.
-3. Erwartet: dieselben Kacheln mit dem Hinweis ‚Dieses Reiselogbuch ist gesperrt.‘ darüber; der Tag öffnet sich nicht; das Menü zeigt Vorschau, HTML und PDF. Danach das Menü schließen und ‚Entsperren‘ antippen.
-   Automatisch geprüft in `ablauf-sperre`.
-
-**P-153/4 – Gelöschtes Reiselogbuch**
-1. Am iPhone im Hochformat ein Reiselogbuch, das du nicht brauchst, lange drücken und ‚Reiselogbuch löschen‘ antippen.
-2. Unten in der Liste ‚Zuletzt gelöscht‘ und dann dieses Reiselogbuch antippen.
-3. Erwartet: dieselben Kacheln wie vorher, darüber der Hinweis mit ‚Wiederherstellen‘, oben kein Teilen; nichts lässt sich seitlich wischen außer der Zeile Reisemittel. Danach ‚Wiederherstellen‘ antippen.
-   Automatisch geprüft in `ablauf-zuletzt-geloescht`.
-
-**P-153/5 – Vorschau unverändert**
-1. Am iPad im Querformat ein Reiselogbuch öffnen, oben auf Teilen und dann auf ‚Vorschau‘ tippen.
-2. Erwartet: die Vorschau zeigt wie bisher Tabellen mit Kopfzeile. Automatisch geprüft in `ablauf-gesamt`.
-
-**P-153/6 – Hinweis neben dem Titel**
-1. Am iPhone im Querformat einen Tag öffnen und bei ‚Gegangene Kilometer‘ etwas eintragen.
-2. Erwartet: ‚Automatisch gespeichert um …‘ erscheint oben neben dem Titel, und der Inhalt bleibt dabei stehen. Automatisch geprüft in `ablauf-preis-km`.
+Usertest P-153: nicht einzeln durchgeführt, enthalten in P-158/1, P-158/4, P-158/5, P-158/9, P-158/10 und P-158/14 (3.83.0).
 
 ## 3.80.0 – 23.12.2026
 
 Reiselogbuch 3.80.0 · AppDesign 5.23.0 (Designrichtlinie allgemein 5.23.0) · Designrichtlinie Reiselogbuch 3.80.0 · Zusammenarbeit allgemein 3.31.0
 
-Einen Tag Schritt für Schritt erfassen (AppDesign APD-139). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Einen Tag Schritt für Schritt erfassen (AppDesign APD-139). Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
 
 - **Geführte Erfassung:** Das neue Icon ‚Geführt erfassen‘ oben im Fenster eines Tages führt Seite für Seite durch dieselben Felder: Wetter, Verlauf, Wie war was?, Kilometer, Essen und Trinken, Quartier. Ausgeblendete
   Spalten fehlen. ‚Schritt 1 von 6‘ öffnet die Übersicht. Die gewohnte Maske bleibt der Anfang.
@@ -148,54 +174,30 @@ Einen Tag Schritt für Schritt erfassen (AppDesign APD-139). Ja zum Bau, noch ke
 - **Prüfung `ablauf-gefuehrt` (neu):** geführt ausfüllen, schließen, normal öffnen; ausgeblendete Spalten, ‚Quartier wie Vortag‘, ‚Änderungen verwerfen‘.
 - **Fassung 5.22.0 → 5.23.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.23.0/`, `AD_NEEDED` = 5.23.0.
 
-Testfälle P-152 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
-zuerst die App ganz schließen und neu öffnen.
-
-**P-152/0 – Version prüfen**
-1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
-   die App noch einmal ganz schließen und neu öffnen.
-2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
-3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.80.0 · erstellt am … · AppDesign 5.23.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
-   `version-regeln`.
-
-**P-152/1 – Einen Tag geführt erfassen**
-1. Am iPhone im Hochformat, hell, einen leeren Tag antippen und oben das Icon mit den Ziffern 1 und 2 antippen.
-2. Ein Wetter wählen, ‚Weiter‘, in das Feld ‚Verlauf‘ tippen, etwas schreiben und wieder ‚Weiter‘ antippen.
-3. Erwartet: Die Tastatur bleibt offen, der Cursor steht im Feld ‚Wie war was?‘, und nichts springt oder flackert.
-4. Bis zur Übersicht weitergehen, ‚Fertig‘ und dann das Häkchen antippen.
-5. Erwartet: Der Tag zeigt alles, was du eingegeben hast. Die Werte sind automatisch geprüft in `ablauf-gefuehrt`, die Ruhe der Tastatur nur am Gerät.
+Usertest P-152: nicht einzeln durchgeführt, enthalten in P-158/12 (3.83.0).
 
 ## 3.79.0 – 23.12.2026
 
 Reiselogbuch 3.79.0 · AppDesign 5.22.0 (Designrichtlinie allgemein 5.22.0) · Designrichtlinie Reiselogbuch 3.79.0 · Zusammenarbeit allgemein 3.31.0
 
-Die Suche liegt ganz in AppDesign (AppDesign APD-189). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Die Suche liegt ganz in AppDesign (AppDesign APD-189). Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
 
 - **Suche:** Sie verhält sich wie bisher. `index.html` nennt nur noch die Tage und ihre durchsuchten Felder; `dayText`, `tripFinds`, `matchesSearch` und `hitCount` sind entfallen.
 - **Prüfung `ablauf-suche-zahl` (neu):** 60 gewürfelte Reiselogbücher mit 78 Begriffen ergeben dieselben Treffer und dieselben Tage wie bis 3.78.0; ‚1 von N‘ im Reiselogbuch gleich ‚N Treffer‘ in der Liste.
 - **Fassung 5.21.0 → 5.22.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.22.0/`, `AD_NEEDED` = 5.22.0.
 
-Testfälle P-151 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
-zuerst die App ganz schließen und neu öffnen.
-
-**P-151/0 – Version prüfen**
-1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
-   die App noch einmal ganz schließen und neu öffnen.
-2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
-3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.79.0 · erstellt am … · AppDesign 5.22.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
-   `version-regeln`.
-
-**P-151/1 – Suche in allen**
-1. Am iPhone im Hochformat, hell, in der Startliste auf ‚…‘ (Mehr) und ‚Suchen‘ tippen und ein Wort eingeben, das in mehreren Reiselogbüchern steht.
-2. Ein Reiselogbuch mit ‚N Treffer‘ antippen.
-3. Erwartet: Das Reiselogbuch zeigt oben ‚1 von N‘ mit derselben Zahl. Automatisch geprüft in `ablauf-suche-zahl`.
+Usertest P-151: nicht einzeln durchgeführt, enthalten in P-158/11 (3.83.0).
 
 ## 3.78.0 – 23.12.2026
 
 Reiselogbuch 3.78.0 · AppDesign 5.21.0 (Designrichtlinie allgemein 5.21.0) · Designrichtlinie Reiselogbuch 3.78.0 · Zusammenarbeit allgemein 3.31.0
 
-Ein Schatten für alles, Ausgewähltes liegt flach, Menüs beginnen genau unter der Kopfzeile, schmale Quartierliste (AppDesign APD-184 bis APD-188, RLB-134). Ja zum Bau, noch keine Freigabe zum
-Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ein Schatten für alles, Ausgewähltes liegt flach, Menüs beginnen genau unter der Kopfzeile, schmale Quartierliste (AppDesign APD-184 bis APD-188, RLB-134). Ja zum Bau
+(Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
 
 - **Ausgewähltes liegt flach:** Das gewählte Reiselogbuch in der Seitenleiste, eingeschaltete Optionen und die Schaltfläche eines offenen Menüs haben keinen Schatten mehr. Farbe und Linie bleiben.
 - **Ein Schatten für alles (AppDesign APD-186):** Oben ist kein grauer Schein mehr, nur eine feine Linie, unten steht eine klare Kante. Menüs und Fenster werfen denselben Schatten, nur länger. Beim Wischen wird
@@ -214,50 +216,7 @@ Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat):
 - **Prüfung `ablauf-abspielen`** (APD-169/T-7): Das Safari-Modell wird unter den Bedingungen der Messung vom 13.12.2026 verglichen, also mit dem Schatten des Felds von damals; die Toleranz ist gleich. Neu dazu der
   heutige Schatten: Das Feld steht ganz über der Tastatur, und Safari verschiebt höchstens so weit wie gemessen.
 
-Testfälle P-150 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
-zuerst die App ganz schließen und neu öffnen.
-
-**P-150/0 – Version prüfen**
-1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
-   die App noch einmal ganz schließen und neu öffnen.
-2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
-3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.78.0 · erstellt am … · AppDesign 5.21.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
-   `version-regeln`.
-
-**P-150/1 – Mehr-Menü unter der Kopfzeile**
-1. Am iPad im Querformat, hell, ein Reiselogbuch öffnen und in die Mitte rollen.
-2. Oben rechts kurz auf ‚…‘ (Mehr) tippen. Erwartet: Das Menü beginnt genau am Ende der Kopfzeile, dazwischen ist kein Streifen der Seite zu sehen.
-3. Das Menü schließen und ‚…‘ noch einmal antippen, dabei den Finger etwa eine halbe Sekunde liegen lassen.
-4. Erwartet: Das Menü steht an derselben Stelle. Automatisch geprüft in `ablauf-markierung-menues`.
-
-**P-150/2 – Mehr-Menü der Seitenleiste**
-1. Am iPad im Querformat, hell, in der Seitenleiste ‚Reiselogbücher‘ auf ‚…‘ (Mehr) tippen.
-2. Erwartet: Das Menü beginnt genau am Ende des Kopfs der Seitenleiste. Automatisch geprüft in `ablauf-markierung-menues`.
-
-**P-150/3 – Ausgewähltes liegt flach**
-1. Am iPad im Querformat, hell, ein Reiselogbuch in der Seitenleiste antippen.
-2. Erwartet: Das gewählte Reiselogbuch ist blau gefüllt, ohne Schatten und Leuchten. Die anderen haben ihren Schatten.
-3. ‚Reiselogbuch einstellen‘ öffnen und bei ‚Reisemittel‘ eines einschalten. Erwartet: Es ist blau getönt mit Linie und liegt flach. Automatisch geprüft in `hig`.
-
-**P-150/4 – ‚Löschen‘ bleibt rot**
-1. Am iPhone im Hochformat, hell, in der Startliste ein Reiselogbuch nach links wischen.
-2. Den Finger auf die rote Kapsel ‚Löschen‘ legen, liegen lassen und dann neben die Kapsel ziehen und loslassen.
-3. Erwartet: Die Kapsel bleibt rot, das Icon weiß, es wird nichts gelöscht. Automatisch geprüft in `hig` (Farbe).
-
-**P-150/5 – Schatten**
-1. Am iPhone im Hochformat, hell, die Startliste ansehen.
-2. Erwartet: Unter jeder Kachel und unter der Kapsel oben rechts steht eine klare Kante, darüber ist kein grauer Schein, nur eine feine Linie.
-3. Ein Reiselogbuch nach links wischen und den Finger auf eine Kapsel legen. Erwartet: Die Kapsel wächst, weder sie noch ihr Schatten ist abgeschnitten. Neben die Kapsel ziehen und loslassen.
-4. Am iPad im Querformat, dunkel, die Seitenleiste ansehen. Erwartet: Kacheln und Leiste heben sich durch eine feine helle Linie ab. Automatisch geprüft in `hig` und `schnittstelle-regeln`; ob es
-   gefällt, siehst nur du.
-
-**P-150/6 – Quartierliste**
-1. Am iPhone im Hochformat, hell, ein Reiselogbuch mit mehreren Quartieren öffnen und zur ‚Quartierliste‘ rollen.
-2. Erwartet: Die Liste ist nur so breit wie ihre längste Zeile, die Linien enden links und rechts vor dem Rand. Automatisch geprüft in `ablauf-preis-km`.
-
-**P-150/7 – ‚Ort‘ bei offener Tastatur**
-1. Am iPhone im Querformat, hell, einen Tag öffnen, so rollen, dass ‚Ort‘ in der unteren Hälfte steht, und ‚Ort‘ antippen.
-2. Erwartet: Das Feld steht ganz sichtbar über der Tastatur, oben ist nichts abgeschnitten, und die Kopfzeile bleibt stehen. Automatisch geprüft in `ablauf-abspielen`, am Gerät mit dem neuen Schatten noch nicht.
+Usertest P-150: nicht einzeln durchgeführt, enthalten in P-158/2, P-158/3, P-158/7, P-158/8, P-158/10 und P-158/14 (3.83.0).
 
 ## 3.77.0 – 24.12.2026
 
