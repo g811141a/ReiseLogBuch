@@ -18,8 +18,6 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Prio | Thema | Status |
 |---|---|---|---|
-| P-156 | **Usertest Reiselogbuch 3.76.3 / AppDesign 5.19.3:** alle Testfälle ok (Nutzer 24.12.2026, Sitzung AppDesign 0068, im Fenster) | 3.76.3 | 24.12.2026 |
-| RLB-126 (Datensicherheit) | **Eingaben gehen nicht mehr still verloren** (Fehlersuche 0069 und 0072, 24.12.2026): Speichern beim Verlassen der App, Ansehen ändert nichts, Abgleichen nach dem Löschen, unbekannte Felder, beschädigte Daten; Usertest P-156 | 3.76.3 | 24.12.2026 |
 | P-148 | Geprüft: P-148/0, /2, /3, /5 bis /8, /10 und /11 in Ordnung (Rückmeldung 23.12.2026, Sitzung AppDesign 0061, im Chat); /1 Punkt im Preis, /4 ⓧ nach dem Vorschlag und /9 Pfeil nicht in Ordnung, behoben in 3.76.1, Usertest P-154 | 3.76.0 | 23.12.2026 |
 | P-147 | Geprüft: P-147/0 bis /5 in Ordnung, zwei Abweichungen (Rückmeldung 23.12.2026, Sitzung AppDesign 0061, im Chat): /6 ⓧ leerte erst beim zweiten Tippen, /7 ‚Entsperren‘ stand am iPad hoch neben dem Text; beide mit 3.76.0 behoben, nachgeprüft mit P-148: /10 und /11 in Ordnung, /9 nicht | 3.75.0 | 23.12.2026 |
 | P-155 | **Usertest Reiselogbuch 3.76.2 / AppDesign 5.19.2:** alle Testfälle ok (Nutzer 23.12.2026, Sitzung AppDesign 0067, im Chat). Die Rückmeldung kam am Tag der Veröffentlichung, der Auslöser aus P-154/5 ist unbekannt: Wirken ⓧ oder Pfeil nach längerer Benutzung wieder nicht, gehört das zu APD-124 | 3.76.2 | 23.12.2026 |
@@ -49,6 +47,8 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-156 | **Usertest Reiselogbuch 3.76.3 / AppDesign 5.19.3:** alle Testfälle ok (Nutzer 24.12.2026, Sitzung AppDesign 0068, im Fenster) | 3.76.3 | 24.12.2026 |
+| RLB-126 (Datensicherheit) | **Eingaben gehen nicht mehr still verloren** (Fehlersuche 0069 und 0072, 24.12.2026): Speichern beim Verlassen der App, Ansehen ändert nichts, Abgleichen nach dem Löschen, unbekannte Felder, beschädigte Daten; Usertest P-156 | 3.76.3 | 24.12.2026 |
 | P-146 | Geprüft: P-146/0 bis /4 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚P-146 ok‘) – damit auch AppDesign APD-149 Stufe 2 (`quicklook`) am Gerät bestätigt; das PDF kommt in Safari am iPad quer (P-146/2) | 3.74.0 | 22.12.2026 |
 | P-145 | Geprüft: P-145/0 bis /5 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚Alles ok‘) – damit auch AppDesign APD-118 und APD-136 (Vorlage und Katalog) am Gerät bestätigt | 3.73.1 | 22.12.2026 |
 | RLB-135 | **Gegenproben `PRUEF_V=alt` und `PRUEF_V=4.71.1` greifen wieder** (`ablauf-feld-rollen`, `ablauf-feld-cursor`, `regeln-ablauf`; AppDesign `restoreOldPlaces`) | 3.78.0 | 23.12.2026 |
