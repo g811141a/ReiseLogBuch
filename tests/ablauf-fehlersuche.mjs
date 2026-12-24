@@ -12,9 +12,9 @@
 // 0069/F-10 Betragsfeld: Cursor gleich hinter bzw. vor dem Tausenderpunkt, Rücktaste bzw. Entfernen löscht die Ziffer daneben.
 // Aufruf im Repo-Ordner: node tests/ablauf-fehlersuche.mjs · nur ein Fund: PRUEF_FUND=F-1
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
-import { textGroesseSetzen } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.25.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.25.0/tests/hig.mjs';
+import { textGroesseSetzen } from '../../AppDesign/fassung/5.25.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-fehlersuche', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href, KEY = 'reiselogbuch.v1';
 const nur = process.env.PRUEF_FUND, fund = async (nr, fn) => { if (!nur || nur === nr) await fn(); };
@@ -210,6 +210,20 @@ await fund('F-10', async () => {
   const taste = async (pos, k) => { await p.evaluate(x => document.querySelector('#kosten').setSelectionRange(x, x), pos); await p.keyboard.press(k); return p.evaluate(() => { const f = document.querySelector('#kosten'); return [f.value, f.selectionStart, db.trips[0].kosten]; }); };
   t.ist('0069/F-10 Rücktaste hinter dem Punkt (123.|456,78)', await taste(4, 'Backspace'), ['12.456,78', 2, 12456.78], 'R-5.1');
   t.ist('0069/F-10 Entfernen vor dem Punkt (12|.456,78)', await taste(2, 'Delete'), ['1.256,78', 3, 1256.78], 'R-5.1');
+  await p.close();
+});
+// RLB-142 (seit 3.82.0): zwei Reisen im selben Zeitraum – der Titel lässt sich ändern, der Zeitraum wird weiter geprüft · Einzahl ‚1 Tag‘
+await fund('RLB-142', async () => {
+  const p = await lade('iPhone hoch', [REISE, { ...REISE, id: 'b', title: 'Rhein' }]);
+  await p.evaluate(() => { showTrip('a'); openTripDialog(db.trips[0]); }); await ruhig(p);
+  await p.fill('#fTitle', 'Donau neu'); await p.click('#dlgOk'); await ruhig(p);
+  t.ist('RLB-142/T-1 Titel trotz Überschneidung geändert', [(await daten(p)).trips[0].title, await p.evaluate(() => AD.dlg.open)], ['Donau neu', false], 'R-5.3');
+  await p.evaluate(() => openTripDialog(db.trips[0])); await ruhig(p);
+  await p.fill('#fEnd', '2026-02-07'); await p.click('#dlgOk'); await ruhig(p);
+  t.ist('RLB-142/T-2 geänderter Zeitraum: Überschneidung wird gemeldet', [await p.evaluate(() => AD.dlg.open), /überschneidet/.test(await p.textContent('#tripWarn'))], [true, true], 'R-5.3');
+  t.ist('RLB-142/T-3 Fortschritt in der Einzahl', await p.evaluate(() => { const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+    const x = (a, b) => progressText({ start: plus(a), end: plus(b), days: {} }); return [x(1, 3), x(2, 3), x(-5, -5), x(-5, -4)]; }),
+    ['Reise beginnt in 1 Tag · 0 erfasst', 'Reise beginnt in 2 Tagen · 0 erfasst', 'Reise beendet · 1 Tag · 0 erfasst', 'Reise beendet · 2 Tage · 0 erfasst'], 'R-10.1');
   await p.close();
 });
 await t.ende(b);

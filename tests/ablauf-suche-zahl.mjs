@@ -5,8 +5,8 @@
 // APD-189/T-4 ⌘F und ‚Suchen‘ im Menü · APD-189/T-5 Gegenprobe: zählt die Bean im gespeicherten statt im gezeichneten Text (html fehlt), wird T-1 rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-suche-zahl.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.25.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.25.0/tests/hig.mjs';
 const t = pruefung('ablauf-suche-zahl', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const W = ['Rundgang', 'Hafen', 'Café', 'Cafe', 'São Paulo', 'Straße', 'Strasse', '9:30', '14:05 Uhr', '09.30', 'Müller', 'Ärger', 'ab 10 Uhr', '10-12 Uhr', '😊', '👍', '👍🏽', '🥘', '☕️', 'Hotel', 'am See',
   'A & B', '<b>', '"Zitat"', '1.234,50', 'km', 'https://www.example.org/pfad?q=see', 'Freetour', 'Weiterfahrt nach', 'Ωmega', 'e\u0301te\u0301', 'été', '👨‍👩‍👧', '– Pause', '- Punkt', '• Liste', '5 €',

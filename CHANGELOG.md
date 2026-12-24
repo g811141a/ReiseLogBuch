@@ -13,6 +13,41 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.82.0 – 24.12.2026
+
+Reiselogbuch 3.82.0 · AppDesign 5.25.0 (Designrichtlinie allgemein 5.25.0) · Designrichtlinie Reiselogbuch 3.82.0 · Zusammenarbeit allgemein 3.31.0
+
+Dunkler Modus mit mehr Kontrast, Hinweis auf eine neue Version, Schutz bei zwei offenen Fenstern. Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘):
+
+- **Dunkler Modus (AppDesign APD-80):** Kacheln, Fenster und Menüs heben sich deutlicher von der schwarzen Seite ab, Links sind heller.
+- **Neue Version (AppDesign APD-195):** Liegt eine neue Version bereit, steht unten eine Karte mit ‚Neu laden‘. Zum ersten Mal zu sehen bei der Version nach dieser.
+- **App in zwei Fenstern offen (AppDesign APD-196):** Beim Speichern wird zusammengeführt, statt den Stand des anderen Fensters zu überschreiben.
+- **Vor über 30 Tagen gelöscht (AppDesign APD-197):** Beim Abgleichen kommt die Reise auf dem anderen Gerät nach ‚Zuletzt gelöscht‘, statt sofort zu verschwinden.
+- **Beschädigte Daten (AppDesign APD-198):** Die App sagt es mit dem Fenster ‚Daten nicht lesbar‘.
+- **Zwei Reisen im selben Zeitraum (RLB-142):** Titel und andere Angaben lassen sich ändern. Gemeldet wird die Überschneidung nur, wenn du den Zeitraum änderst.
+- **Einzahl (RLB-142):** ‚Reise beginnt in 1 Tag‘ und ‚1 Tag‘ statt ‚1 Tagen‘ und ‚1 Tage‘.
+- **Prüfungen:** `ablauf-fehlersuche` (RLB-142/T-1 bis RLB-142/T-3), `ablauf-gewuerfelt` und `ablauf-abgleich-gewuerfelt` (neu), `backup-regeln`, `offline-regeln`.
+- **Fassung 5.24.0 → 5.25.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.25.0/`, `AD_NEEDED` = 5.25.0.
+
+Testfälle P-157 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-157/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.82.0 · erstellt am … · AppDesign 5.25.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-157/1 – Dunkler Modus**
+1. Am iPhone im Hochformat, dunkel, ein Reiselogbuch öffnen, einen Tag und danach das Mehr-Menü öffnen, einmal bei Tageslicht und einmal im dunklen Raum.
+2. Erwartet: Kacheln, Fenster und Menü sind klar von der schwarzen Seite abgesetzt, blaue Links gut lesbar, nichts blendet. Automatisch geprüft in `hig`, außer dem Eindruck am Gerät.
+
+**P-157/2 – Titel bei gleichem Zeitraum**
+1. Am iPad im Querformat, hell, ein Reiselogbuch ‚Test A‘ anlegen, löschen, ein Reiselogbuch ‚Test B‘ mit demselben Zeitraum anlegen und ‚Test A‘ in ‚Zuletzt gelöscht‘ wiederherstellen.
+2. ‚Test A‘ öffnen, ‚…‘ (Mehr) → ‚Reiselogbuch einstellen‘, den Titel ändern und das Häkchen antippen.
+3. Erwartet: Das Fenster schließt, der neue Titel steht da. Automatisch geprüft in `ablauf-fehlersuche`.
+
 ## 3.81.0 – 23.12.2026
 
 Reiselogbuch 3.81.0 · AppDesign 5.24.0 (Designrichtlinie allgemein 5.24.0) · Designrichtlinie Reiselogbuch 3.81.0 · Zusammenarbeit allgemein 3.31.0

@@ -1,10 +1,10 @@
 // Allgemeine Prüfung ‚Backup erstellen‘ und ‚Backup laden‘ (AppDesign/tests/backup.mjs, R-9.1, R-9.2) – iPad und iPhone, hell und dunkel.
 // Aufruf im Repo-Ordner: node tests/backup-regeln.mjs. Meldet Fehler mit Rückgabewert (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.24.0/tests/hig.mjs';
-import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, checkSpeicherUnlesbar, backupLaden } from '../../AppDesign/fassung/5.24.0/tests/backup.mjs';
-import { checkHinweisBreite } from '../../AppDesign/fassung/5.24.0/tests/ablauf.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.25.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.25.0/tests/hig.mjs';
+import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, checkSpeicherUnlesbar, checkZweiFenster, backupLaden } from '../../AppDesign/fassung/5.25.0/tests/backup.mjs';
+import { checkHinweisBreite } from '../../AppDesign/fassung/5.25.0/tests/ablauf.mjs';
 const trips = [{ id: 'a', title: 'Australien', participants: 'Anna', start: '2026-08-24', end: '2026-09-05', transport: ['flug'], days: { '2026-08-24': { program: 'Sydney' } } }];
 const hig = createCheck();
 const t = pruefung('backup-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
@@ -45,6 +45,8 @@ for (const [w, h, dev] of [[1194, 802, 'iPad quer'], [834, 1162, 'iPad hoch'], [
     t.liste(await checkSpeicherVoll(p, { schluessel: 'reiselogbuch.v1', where: t.ort }));
     // seit 3.81.0 (0072): ein unlesbarer Speicher wird nie still überschrieben
     t.liste(await checkSpeicherUnlesbar(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
+    // seit 3.82.0 (AppDesign APD-196): zwei offene Fenster überschreiben sich nicht
+    t.liste(await checkZweiFenster(p, { list: 'trips', sub: 'days', schluessel: 'reiselogbuch.v1', where: t.ort }));
   }
   await t.schritt(p, 'nach Backup erstellen und laden', async () => {});   // Grundregeln im Endzustand
   await ctx.close();

@@ -3,7 +3,7 @@
 // letzten Hin und Her müssen beide Geräte gleich sein, und jedes Feld hat seinen neuesten Wert, auch in ‚Zuletzt gelöscht‘. Fester Startwert, nur Daten, ohne Bedienung.
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich-gewuerfelt.mjs · einzeln: WUERFEL=<Startwert> · mehr: WUERFEL_ZAHL=<Zahl>
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.24.0/tests/pruefe.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.25.0/tests/pruefe.mjs';
 const t = pruefung('ablauf-abgleich-gewuerfelt', pw, { out: new URL('out/', import.meta.url) });
 const b = await t.browser(), p = await t.seite(b, 'iPad quer');
 await p.goto(new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href);

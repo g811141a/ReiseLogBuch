@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.24.0/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.25.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -81,18 +81,18 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.24.0/ui.js"></script>
+<script src="../AppDesign/fassung/5.25.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.81.0';
-const APP_BUILT = '23.12.2026 um 10:03';
+const APP_VERSION = '3.82.0';
+const APP_BUILT = '24.12.2026 um 06:59';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.24.0';
+const AD_NEEDED = '5.25.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -627,8 +627,9 @@ function progressText(trip) {
   const days = tripDays(trip);
   const recorded = days.filter(d => isRecorded(trip, d)).length;
   let progress;
-  if (today < trip.start) progress = `Reise beginnt in ${Math.round((parseISO(trip.start) - parseISO(today)) / 864e5)} Tagen`;
-  else if (today > trip.end) progress = `Reise beendet · ${days.length} Tage`;
+  const until = Math.round((parseISO(trip.start) - parseISO(today)) / 864e5);
+  if (today < trip.start) progress = `Reise beginnt in ${until} ${until === 1 ? 'Tag' : 'Tagen'}`;
+  else if (today > trip.end) progress = `Reise beendet · ${days.length} ${days.length === 1 ? 'Tag' : 'Tage'}`;
   else progress = `Tag ${days.indexOf(today) + 1} von ${days.length}`;
   return progress + ` · ${recorded} erfasst`;
 }
@@ -1003,6 +1004,9 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
       text: () => fPeople.value.trim() ? '' : 'Bitte Reiseteilnehmer eingeben.' },
     dates: { box: warn, fields: [from.element, until.element], touched: false, text: () => {
       if (!from.value || !until.value) return 'Bitte Beginn und Ende der Reise wählen.';
+      // seit 3.82.0 (RLB-142): zwei Reisen können sich nach ‚Wiederherstellen‘ oder Abgleichen überschneiden – gemeldet wird es nur, wenn der Zeitraum hier geändert wurde,
+      // sonst ließe sich nicht einmal der Titel ändern
+      if (trip && from.value === trip.start && until.value === trip.end) return '';
       const other = overlappingTrip(from.value, until.value, trip?.id);
       return other ? `Wähle einen Zeitraum, der sich nicht mit ‚${other.title}‘ (${dateText(other.start, 'date')} - ${dateText(other.end, 'date')}) überschneidet.` : '';
     } },

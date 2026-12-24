@@ -7,5 +7,5 @@
 // Seit 3.81.0 (AppDesign 5.24.0) dazu ‚tippen iPad‘ und ‚tippen iPhone‘: jede Stelle mit dem Finger kurz, lang und ohne gemeldetes Loslassen (AppDesign tests/tippen-katalog.mjs).
 // Aufruf im Repo-Ordner: [PRUEF_TEIL=iPad | iPhone | presentation | 'tippen iPad' | 'tippen iPhone' | 'tippen Text 53' mit PRUEF_TEXT=53] node tests/bean-katalog.mjs (PRUEF_BROWSER=webkit für WebKit). Meldet Fehler mit Rückgabewert (pruefe.mjs).
 import * as pw from 'playwright';
-import { katalog } from '../../AppDesign/fassung/5.24.0/tests/katalog.mjs';
+import { katalog } from '../../AppDesign/fassung/5.25.0/tests/katalog.mjs';
 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL || '' });
