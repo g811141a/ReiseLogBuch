@@ -129,6 +129,7 @@ const PROGRAM_SUGGESTIONS = [
   { label: 'Sonstiges …', text: '' },
 ];
 const AUTOSAVE_MS = 10000;
+const DAY_FIELDS = ['weather', 'program', 'comment', 'sameQuarter', 'quarter', 'place', 'noMap', 'food', 'price', 'km'];   // Felder eines Tages im Fenster ‚Tag‘
 
 // Gemeinsame Bausteine (Icons, Menüs, Sprechblasen, Fenster, Darstellung …) kommen aus AppDesign (ui.js).
 // Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): das automatische Speichern eines Fensters endet in seinem Hörer dismiss (auch beim Ersetzen, reason
@@ -1081,7 +1082,8 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
     target.participants = d.querySelector('#fPeople').value.trim();
     target.start = from.value;
     target.end = until.value;
-    target.transport = TRANSPORT.map(x => x.id).filter(id => transport.has(id));
+    // Reisemittel einer neueren Version, die diese hier nicht kennt, bleiben erhalten (0072: 3.76.2 löschte so ‚Bus‘)
+    target.transport = [...TRANSPORT.map(x => x.id).filter(id => transport.has(id)), ...t.transport.filter(id => !TRANSPORT.some(x => x.id === id))];
     target.quarterList = d.querySelector('#fQuarterList').checked;
     target.foodColumn = d.querySelector('#fFood').checked;
     target.moodColumn = d.querySelector('#fMood').checked;
@@ -1266,7 +1268,10 @@ function openDayDialog(trip, iso, handle = null) {
     const walked = km ? km.value : (e.km ?? null);
     if (cost != null) next.price = cost;
     if (walked != null) next.km = walked;
-    return (next.weather || next.program || next.comment || next.sameQuarter || next.quarter || next.place || next.food || next.price != null || next.km) ? next : null;
+    // Felder einer neueren Version, die diese hier nicht kennt, bleiben erhalten (0072)
+    const extra = Object.entries(e).filter(([k, v]) => !DAY_FIELDS.includes(k) && v != null && v !== '' && v !== false);
+    Object.assign(next, Object.fromEntries(extra));
+    return (extra.length || next.weather || next.program || next.comment || next.sameQuarter || next.quarter || next.place || next.food || next.price != null || next.km) ? next : null;
   };
 
   // Gespeichert wird nur, was seit dem Öffnen geändert ist – verglichen mit der Maske, nicht mit dem gespeicherten Tag: der kann Felder weglassen (Fund 0069/F-4)
