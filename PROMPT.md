@@ -1,4 +1,4 @@
-# Reiselogbuch – Funktionsbeschreibung (Stand 23.12.2026, Version 3.77.0)
+# Reiselogbuch – Funktionsbeschreibung (Stand 24.12.2026, Version 3.77.0)
 
 Reiselogbuch 3.77.0 · AppDesign 5.20.0 (Designrichtlinie allgemein 5.20.0) · Designrichtlinie Reiselogbuch 3.77.0 · Zusammenarbeit allgemein 3.31.0
 
