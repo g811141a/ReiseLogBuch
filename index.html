@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Reiselogbuch</title>
-<link rel="stylesheet" href="../AppDesign/fassung/5.25.0/design.css">
+<link rel="stylesheet" href="../AppDesign/fassung/5.26.0/design.css">
 <style>
   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
@@ -81,18 +81,18 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../AppDesign/fassung/5.25.0/ui.js"></script>
+<script src="../AppDesign/fassung/5.26.0/ui.js"></script>
 <script>
 'use strict';
 
 
 // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
 // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
-const APP_VERSION = '3.82.0';
-const APP_BUILT = '24.12.2026 um 06:59';
+const APP_VERSION = '3.83.0';
+const APP_BUILT = '24.12.2026 um 07:58';
 // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
 // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
-const AD_NEEDED = '5.25.0';
+const AD_NEEDED = '5.26.0';
 // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
 // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
 const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
@@ -128,7 +128,6 @@ const PROGRAM_SUGGESTIONS = [
   // RLB-94 (seit 3.22.0): keine Vorlage – seit 3.55.0 (RLB-123) nur eine leere Zeile am Ende, der Cursor steht darin
   { label: 'Sonstiges …', text: '' },
 ];
-const AUTOSAVE_MS = 10000;
 const DAY_FIELDS = ['weather', 'program', 'comment', 'sameQuarter', 'quarter', 'place', 'noMap', 'food', 'price', 'km'];   // Felder eines Tages im Fenster ‚Tag‘
 
 // Gemeinsame Bausteine (Icons, Menüs, Sprechblasen, Fenster, Darstellung …) kommen aus AppDesign (ui.js).
@@ -264,14 +263,6 @@ recentlyDeleted.on('restore', ({ id, origin }) => {
 });
 recentlyDeleted.on('purge', ({ id }) => afterDeletedChange(id));
 let currentTripId = null;
-// Automatisches Speichern eines Erfassungsfensters: alle 10 s und sobald die App in den Hintergrund geht – dort hält iOS die Uhr an und kann die App beenden, was seit dem letzten
-// Speichern geschrieben war, wäre weg (Fund 0069/F-3, R-5.10). Ergebnis: Funktion zum Beenden.
-let autosaveTimer = null;
-function startAutosave(persist) {
-  const timer = autosaveTimer = setInterval(persist, AUTOSAVE_MS), hidden = () => { if (document.visibilityState === 'hidden') persist(); };
-  document.addEventListener('visibilitychange', hidden); addEventListener('pagehide', persist);
-  return () => { clearInterval(timer); document.removeEventListener('visibilitychange', hidden); removeEventListener('pagehide', persist); };
-}
 // Seit 3.64.0 (AppDesign 5.6.0, APD-142/J-7, R-2.3): Suche im Reiselogbuch und in allen – AD-Bean searchfield, zwei Exemplare. Suchzeile unter der
 // Kopfzeile mit ‚3 von 57‘, ⓧ und ⌃ ⌄, rechts x ‚Suche beenden‘ (seit 3.41.0, AppDesign APD-91); gezeigt werden nur passende Tage, die Treffer sind gelb,
 // der aktuelle hellorange. In der Startliste bzw. Seitenleiste ohne Pfeile (RLB-92, AppDesign APD-19) – die Liste rollt die App selbst (sideListAnchor).
@@ -941,7 +932,6 @@ function emojibar(element, kind, textview, onReset) {
 function openTripDialog(trip, { fromList = false, sourceItem = null, command = '' } = {}) {
   const isNew = !trip;
   const t = trip || { title: '', participants: '', start: todayISO(), end: addDays(todayISO(), 14), transport: [], quarterList: false, foodColumn: true, moodColumn: true, kmColumn: false, quarterColumn: true };
-  const transport = new Set(t.transport);
   let dirty = () => false;
   const h = AD.presentation.present('sheet', `
     <form method="dialog">
@@ -962,7 +952,7 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
         </div>
         <div class="step"><label>Reisemittel</label>
           <div class="chips">
-            ${AD.segmentedcontrol.html(TRANSPORT.map(x => `<button type="button" data-t="${x.id}" aria-pressed="${transport.has(x.id)}">${x.icon} ${x.name}</button>`).join(''), { id: 'transport' })}
+            ${AD.segmentedcontrol.html(TRANSPORT.map(x => `<button type="button" data-t="${x.id}">${x.icon} ${x.name}</button>`).join(''), { id: 'transport' })}
           </div>
           <div class="warn" id="transportWarn" hidden style="margin-top:2px"></div>
         </div>
@@ -988,21 +978,17 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
   // seit 3.76.0 AD-Bean datepicker
   const from = AD.createDatepicker(d.querySelector('#startBox'), { value: t.start, id: 'fStart', label: 'Von' });
   const until = AD.createDatepicker(d.querySelector('#endBox'), { value: t.end, id: 'fEnd', label: 'Bis' });
-  const warn = d.querySelector('#tripWarn');
-  const ok = d.querySelector('#dlgOk');
 
-  // Pflichtfelder: Reisetitel, Reiseteilnehmer, Reisezeitraum, Reisemittel – ohne eigene Kennzeichnung.
-  // Fehlermeldungen stehen in Rot unter dem jeweiligen Feld (Feld mit rotem Rahmen), aber erst nach einer Eingabe:
-  // Titel/Teilnehmer, wenn das Feld leer verlassen oder geleert wurde; Zeitraum, sobald ein Datum geändert oder ein
-  // Titel eingegeben wurde; Reisemittel, wenn das letzte abgewählt wurde. Ein Tippen auf das Häkchen zeigt alle
-  // fehlenden Angaben und scrollt zur ersten; ohne Änderung schließt das Häkchen einfach.
+  // Pflichtfelder: Reisetitel, Reiseteilnehmer, Reisezeitraum, Reisemittel – ohne eigene Kennzeichnung. Seit 3.83.0 AD-Bean validation (AppDesign APD-200): Meldungen in Rot unter
+  // dem Feld, erst nach einer Eingabe; das Häkchen zeigt alle fehlenden Angaben und springt zur ersten. Der Zeitraum wird auch gemeldet, sobald ein Titel da ist
+  // (z. B. Überschneidung durch das vorgeschlagene Datum).
   const fPeople = d.querySelector('#fPeople');
-  const checks = {
-    title: { box: d.querySelector('#titleWarn'), fields: [fTitle], touched: false,
-      text: () => fTitle.value.trim() ? '' : 'Bitte einen Reisetitel eingeben.' },
-    people: { box: d.querySelector('#peopleWarn'), fields: [fPeople], touched: false,
-      text: () => fPeople.value.trim() ? '' : 'Bitte Reiseteilnehmer eingeben.' },
-    dates: { box: warn, fields: [from.element, until.element], touched: false, text: () => {
+  // Reisemittel einer neueren Version, die diese hier nicht kennt, behält die Auswahl (0072: 3.76.2 löschte so ‚Bus‘)
+  const transport = AD.segmentedcontrol.control(d.querySelector('#transport'), { attribute: 't', selection: t.transport });
+  const form = AD.createValidation(d, { unchanged: () => !dirty(), rules: {
+    title: { fields: fTitle, message: '#titleWarn', text: () => fTitle.value.trim() ? '' : 'Bitte einen Reisetitel eingeben.' },
+    people: { fields: fPeople, message: '#peopleWarn', text: () => fPeople.value.trim() ? '' : 'Bitte Reiseteilnehmer eingeben.' },
+    dates: { fields: [from.element, until.element], message: '#tripWarn', after: 'title', text: () => {
       if (!from.value || !until.value) return 'Bitte Beginn und Ende der Reise wählen.';
       // seit 3.82.0 (RLB-142): zwei Reisen können sich nach ‚Wiederherstellen‘ oder Abgleichen überschneiden – gemeldet wird es nur, wenn der Zeitraum hier geändert wurde,
       // sonst ließe sich nicht einmal der Titel ändern
@@ -1010,54 +996,12 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
       const other = overlappingTrip(from.value, until.value, trip?.id);
       return other ? `Wähle einen Zeitraum, der sich nicht mit ‚${other.title}‘ (${dateText(other.start, 'date')} - ${dateText(other.end, 'date')}) überschneidet.` : '';
     } },
-    transport: { box: d.querySelector('#transportWarn'), fields: [], touched: false,
-      text: () => transport.size ? '' : 'Bitte mindestens ein Reisemittel wählen.' },
-  };
-  let hadTitle = Boolean(fTitle.value.trim());
-  const validate = () => {
-    let valid = true;
-    for (const [key, c] of Object.entries(checks)) {
-      const text = c.text();
-      if (text) valid = false;
-      // Sobald ein Titel da ist, wird auch ein Problem beim Zeitraum gezeigt (z. B. Überschneidung durch das vorgeschlagene Datum).
-      const on = Boolean(text) && (c.touched || (key === 'dates' && hadTitle));
-      // RLB-100 (AppDesign R-5.3, seit 3.33.0): roter Rand, aria-invalid, Meldung mit dem Feld verknüpft und einmal angesagt
-      AD.field.setError(c.fields, c.box, on ? text : '');
-    }
-    return valid;
-  };
-  ok.addEventListener('click', ev => {
-    if (!dirty()) { ev.preventDefault(); d.close('cancel'); return; }
-    if (validate()) return;
-    ev.preventDefault();
-    Object.values(checks).forEach(c => { c.touched = true; });
-    validate();
-    // RLB-100: Fokus aufs erste fehlerhafte Feld (sein Abschnitt rollt in die Mitte, mit ‚Bewegung reduzieren‘ springt er, R-1.9);
-    // fehlt nur das Reisemittel, auf seine erste Schaltfläche
-    if (!AD.field.focusFirstInvalid(d)) {
-      const st = d.querySelector('.warn:not([hidden])')?.closest('.step');
-      st?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
-      AD.focus(st?.querySelector('button'));
-    }
-  });
-
-  d.querySelectorAll('#transport button').forEach(b => b.onclick = () => {
-    const on = b.getAttribute('aria-pressed') !== 'true';
-    b.setAttribute('aria-pressed', on);
-    on ? transport.add(b.dataset.t) : transport.delete(b.dataset.t);
-    if (!transport.size) checks.transport.touched = true;
-    validate();
-  });
+    transport: { message: '#transportWarn', text: () => transport.selection.length ? '' : 'Bitte mindestens ein Reisemittel wählen.' },
+  } });
+  transport.on('change', () => transport.selection.length ? form.validate() : form.touch('transport'));
   // Von und Bis gleichen sich an, damit das Ende nie vor dem Beginn liegt.
-  const dateChanged = () => { checks.dates.touched = true; validate(); };
-  from.on('change', () => { if (from.value && until.value < from.value) until.value = from.value; dateChanged(); });
-  until.on('change', () => { if (until.value && from.value > until.value) from.value = until.value; dateChanged(); });
-  fTitle.oninput = () => { if (fTitle.value.trim()) hadTitle = true; else if (hadTitle) checks.title.touched = true; validate(); };
-  fTitle.onblur = () => { checks.title.touched = true; validate(); };
-  let hadPeople = Boolean(fPeople.value.trim());
-  fPeople.oninput = () => { if (fPeople.value.trim()) hadPeople = true; else if (hadPeople) checks.people.touched = true; validate(); };
-  fPeople.onblur = () => { checks.people.touched = true; validate(); };
-  validate();
+  from.on('change', () => { if (from.value && until.value < from.value) until.value = from.value; form.touch('dates'); });
+  until.on('change', () => { if (until.value && from.value > until.value) from.value = until.value; form.touch('dates'); });
 
   // Quartierliste nur mit sichtbarer Spalte Quartier.
   const fQuarterCol = d.querySelector('#fQuarterCol');
@@ -1071,7 +1015,7 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
   syncQuarterList();
 
   // Geändert: Vergleich mit dem Stand beim Öffnen.
-  const state = () => JSON.stringify([fTitle.value, fPeople.value, from.value, until.value, [...transport].sort(),
+  const state = () => JSON.stringify([fTitle.value, fPeople.value, from.value, until.value, transport.selection,
     ...['#fMood', '#fKm', '#fFood', '#fQuarterCol', '#fQuarterList', '#fPriceOn'].map(id => d.querySelector(id).checked)]);   // seit 3.42.1 mit Preis (RLB-112)
   const initial = state();
   dirty = () => state() !== initial;
@@ -1080,14 +1024,13 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
   // Seit 3.58.1 (P-120/F-2): aus der Liste eingestellt – gesichert wird es das aktive (activateFromList), abgebrochen bleibt die Liste stehen.
   h.on('dismiss', e => {
     if (e.reason === 'replaced') return;
-    if (e.returnValue !== 'ok' || !validate()) { if (!fromList) return render(); return sideListAnchor.hold(render); }
+    if (e.returnValue !== 'ok' || !form.isValid) { if (!fromList) return render(); return sideListAnchor.hold(render); }
     const target = trip || { id: uid(), days: {}, fazit: '', kosten: null, outputCounter: 0 };
     target.title = fTitle.value.trim();
     target.participants = d.querySelector('#fPeople').value.trim();
     target.start = from.value;
     target.end = until.value;
-    // Reisemittel einer neueren Version, die diese hier nicht kennt, bleiben erhalten (0072: 3.76.2 löschte so ‚Bus‘)
-    target.transport = [...TRANSPORT.map(x => x.id).filter(id => transport.has(id)), ...t.transport.filter(id => !TRANSPORT.some(x => x.id === id))];
+    target.transport = transport.selection;
     target.quarterList = d.querySelector('#fQuarterList').checked;
     target.foodColumn = d.querySelector('#fFood').checked;
     target.moodColumn = d.querySelector('#fMood').checked;
@@ -1115,7 +1058,7 @@ function openDayDialog(trip, iso, handle = null) {
   const e = original || {};
   // Wetter mit und ohne Darstellungszeichen (U+FE0F) ist dasselbe Symbol; eines, das die Leiste nicht kennt, bleibt erhalten (Fund 0069/F-4)
   const plain = w => w.replace(/\uFE0F/g, '');
-  const weather = new Set(graphemes(e.weather).filter(w => w.trim()).map(w => WEATHER.find(x => plain(x) === plain(w)) || w));
+  const weather = graphemes(e.weather).filter(w => w.trim()).map(w => WEATHER.find(x => plain(x) === plain(w)) || w);
   const knownQuarters = [...new Set(days.map(d => quarterOf(trip, d).name).filter(Boolean))];
   const prev = isFirst ? { name: '', place: '' } : quarterOf(trip, days[idx - 1]);
   const same = Boolean(e.sameQuarter) && !isFirst;
@@ -1135,7 +1078,7 @@ function openDayDialog(trip, iso, handle = null) {
         <div class="step">
           <div class="step-head"><label><span class="step-num">1</span>Wetter</label></div>
           <div class="emoji-row strip">
-            ${AD.segmentedcontrol.html(WEATHER.map(w => `<button type="button" aria-pressed="${weather.has(w)}" data-w="${w}">${w}</button>`).join(''), { id: 'wx' })}
+            ${AD.segmentedcontrol.html(WEATHER.map(w => `<button type="button" data-w="${w}">${w}</button>`).join(''), { id: 'wx' })}
           </div>
         </div>
         <div class="step">
@@ -1182,7 +1125,6 @@ function openDayDialog(trip, iso, handle = null) {
   const fPlace = d.querySelector('#fPlace');
   const fSame = d.querySelector('#fSame');
   const qHint = d.querySelector('#qHint');
-  const savedInfo = d.querySelector('#dlgSub');
   let own = { name: same ? '' : (e.quarter || ''), place: same ? '' : (e.place || ''), price: same ? null : (e.price ?? null) };
   const price = AD.createDecimal(d.querySelector('#priceBox'), { ...MONEY, id: 'fPrice' });
   // seit 3.76.0 AD-Bean decimal: Kilometer mit höchstens zwei Ziffern und einer Nachkommastelle (RLB-110, RLB-111)
@@ -1193,11 +1135,7 @@ function openDayDialog(trip, iso, handle = null) {
   let lastFood = e.food || '';
 
   // Schritt 1: Wetter
-  d.querySelectorAll('#wx button').forEach(b => b.onclick = () => {
-    const on = b.getAttribute('aria-pressed') !== 'true';
-    b.setAttribute('aria-pressed', on);
-    on ? weather.add(b.dataset.w) : weather.delete(b.dataset.w);
-  });
+  const wx = AD.segmentedcontrol.control(d.querySelector('#wx'), { attribute: 'w', selection: weather });   // seit 3.83.0; Symbole, die die Leiste nicht kennt, bleiben erhalten
 
   // Schritt 2: Vorschläge als neue Zeile nach der letzten Zeile (RLB-123, seit 3.55.0; seit 3.76.0 AD-Bean textview); die Schaltfläche nimmt dem Feld den Fokus nicht (Tastatur bleibt)
   const program = AD.createTextview(fProgram);
@@ -1257,7 +1195,7 @@ function openDayDialog(trip, iso, handle = null) {
   const collect = () => {
     const useSame = Boolean(fSame?.checked);
     const next = {
-      weather: [...WEATHER.filter(w => weather.has(w)), ...[...weather].filter(w => !WEATHER.includes(w))].join(''),
+      weather: wx.selection.join(''),
       program: fProgram.value.trim(),
       comment: fComment.value.trim(),
       sameQuarter: useSame || keepSame && !own.name.trim() && !own.place.trim(),
@@ -1278,45 +1216,28 @@ function openDayDialog(trip, iso, handle = null) {
     return (extra.length || next.weather || next.program || next.comment || next.sameQuarter || next.quarter || next.place || next.food || next.price != null || next.km) ? next : null;
   };
 
-  // Gespeichert wird nur, was seit dem Öffnen geändert ist – verglichen mit der Maske, nicht mit dem gespeicherten Tag: der kann Felder weglassen (Fund 0069/F-4)
-  const initialDay = JSON.stringify(collect());
-  let lastSnapshot = initialDay;
-  const persist = () => {
-    const next = collect();
-    const snapshot = JSON.stringify(next);
-    if (snapshot === lastSnapshot) return;
+  // Automatisch speichern und verwerfen – seit 3.83.0 AD-Bean autosave (AppDesign APD-199)
+  const draft = AD.createAutosave(h, { value: collect, save: next => {
     moodBar.count(lastComment, next?.comment || '');
     lastComment = next?.comment || '';
     foodBar?.count(lastFood, next?.food || '');
     lastFood = next?.food || '';
     if (next) trip.days[iso] = next; else delete trip.days[iso];
-    if (save()) {
-      lastSnapshot = snapshot;
-      savedInfo.textContent = `Automatisch gespeichert um ${dateText(Date.now(), 'time')}`;
-    }
-  };
-
-  const restore = () => {
+    return save();
+  }, revert: () => {
     moodBar.count(lastComment, original?.comment || '');
     foodBar?.count(lastFood, original?.food || '');
     if (original) trip.days[iso] = original; else delete trip.days[iso];
     restoreStamps(trip, stamps);
-  };
-
-  const stopAutosave = startAutosave(persist);
-  dirty = () => JSON.stringify(collect()) !== initialDay;
+  } });
+  dirty = () => draft.edited;
 
   d.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
-    persist();
+    draft.save();
     render();
     openDayDialog(trip, days[idx + Number(b.dataset.nav)], h);
   });
-  h.on('dismiss', e => {
-    stopAutosave();
-    if (e.reason === 'replaced') return;
-    if (e.returnValue === 'ok') persist(); else restore();
-    render();
-  });
+  h.on('dismiss', e => { if (e.reason !== 'replaced') render(); });
 }
 
 // Fazit wie "Wie war was?": Smiley-Leiste, Diktieren, automatisches Speichern.
@@ -1324,6 +1245,7 @@ function openDayDialog(trip, iso, handle = null) {
 function openFazitDialog(trip) {
   const original = trip.fazit || '';
   const stamps = sync.stamps(trip);
+  let draft = null;   // AD-Bean autosave (seit 3.83.0)
   const h = AD.presentation.present('sheet', `
     <form method="dialog">
       ${AD.dlgHead('Fazit')}
@@ -1336,35 +1258,24 @@ function openFazitDialog(trip) {
         </div>
         ${micHint()}
       </div>
-    </form>`, { sourceItem: '#fazit', dirty: () => ta.value.trim() !== original.trim() });
+    </form>`, { sourceItem: '#fazit', dirty: () => !!draft?.edited });
   const d = h.el;
 
   const ta = d.querySelector('#fFazit');
-  const savedInfo = d.querySelector('#dlgSub');
   let lastSaved = original;
   const moodBar = emojibar(d.querySelector('#moods'), 'mood', AD.createTextview(ta), () => { lastSaved = ta.value.trim(); });
 
-  const persist = () => {
-    const value = ta.value.trim();
-    if (value === (trip.fazit || '') && value === lastSaved) return;
+  draft = AD.createAutosave(h, { value: () => ta.value.trim(), save: value => {
     moodBar.count(lastSaved, value);
     lastSaved = value;
     trip.fazit = value;
-    if (save()) savedInfo.textContent = `Automatisch gespeichert um ${dateText(Date.now(), 'time')}`;
-  };
-  const restore = () => {
+    return save();
+  }, revert: () => {
     moodBar.count(lastSaved, original);
     trip.fazit = original;
     restoreStamps(trip, stamps);
-  };
-
-  const stopAutosave = startAutosave(persist);
-  h.on('dismiss', e => {
-    stopAutosave();
-    if (e.reason === 'replaced') return;
-    if (e.returnValue === 'ok') persist(); else restore();
-    render();
-  });
+  } });
+  h.on('dismiss', e => { if (e.reason !== 'replaced') render(); });
 }
 
 /* ---------- Ausgabe ---------- */

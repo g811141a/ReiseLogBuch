@@ -13,6 +13,32 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
 Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
 (iPhone: im Mehr-Menü der Startliste).
 
+## 3.83.0 – 24.12.2026
+
+Reiselogbuch 3.83.0 · AppDesign 5.26.0 (Designrichtlinie allgemein 5.26.0) · Designrichtlinie Reiselogbuch 3.83.0 · Zusammenarbeit allgemein 3.31.0
+
+Mehr allgemeines Verhalten kommt aus AppDesign, für dich ändert sich nichts (AppDesign APD-199, APD-200). Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange an mit der umsetzung aller teile wo du mich nicht dazu brauchst‘):
+
+- **Tag und Fazit:** automatisch speichern und verwerfen über die AD-Bean `autosave`.
+- **Reiselogbuch einstellen:** Pflichtfelder und Meldungen über die AD-Bean `validation`, Reisemittel und Wetter als Auswahl von `segmentedcontrol`.
+- **Prüfungen:** Verhalten wie in 3.82.0, geprüft mit den vorhandenen Prüfungen (`ablauf-fehlersuche`, `ablauf-einstellen`, `ablauf-verwerfen-abgleich`, `ablauf-texte-ablaeufe`).
+- **Fassung 5.25.0 → 5.26.0:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.26.0/`, `AD_NEEDED` = 5.26.0.
+
+Testfälle P-158 (Schritt für Schritt, Zusammenarbeit allgemein 3.31.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**,
+zuerst die App ganz schließen und neu öffnen.
+
+**P-158/0 – Version prüfen**
+1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
+   die App noch einmal ganz schließen und neu öffnen.
+2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
+3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.83.0 · erstellt am … · AppDesign 5.26.0‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in
+   `version-regeln`.
+
+**P-158/1 – Verwerfen**
+1. Am iPhone im Hochformat, hell, einen Tag öffnen, bei ‚Verlauf‘ etwas ergänzen und warten, bis ‚Automatisch gespeichert um …‘ erscheint.
+2. x antippen und ‚Änderungen verwerfen‘ wählen, den Tag noch einmal öffnen.
+3. Erwartet: Der Tag steht wieder da wie vor Schritt 1. Automatisch geprüft in `ablauf-fehlersuche`.
+
 ## 3.82.0 – 24.12.2026
 
 Reiselogbuch 3.82.0 · AppDesign 5.25.0 (Designrichtlinie allgemein 5.25.0) · Designrichtlinie Reiselogbuch 3.82.0 · Zusammenarbeit allgemein 3.31.0

@@ -3,9 +3,9 @@
 // kennt nach jedem Schritt den Soll-Stand der Daten; verglichen werden der Speicher und db (Datenverlust), dazu Skriptfehler und die Grundregeln.
 // Aufruf im Repo-Ordner: node tests/ablauf-gewuerfelt.mjs · einzeln nachstellen: WUERFEL=<Startwert>[:<Schritte>] · mehr: WUERFEL_ZAHL=<Zahl der Startwerte> WUERFEL_AB=<erster>
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.25.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.25.0/tests/hig.mjs';
-import { langDruecken, textGroesseSetzen } from '../../AppDesign/fassung/5.25.0/tests/ablauf.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { langDruecken, textGroesseSetzen } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-gewuerfelt', pw, { hig: process.env.WUERFEL_OHNE_HIG ? null : createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a', '.irow .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href, KEY = 'reiselogbuch.v1';
 const [EINZEL, EINZEL_N] = (process.env.WUERFEL || '').split(':').map(Number);

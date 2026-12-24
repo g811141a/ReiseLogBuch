@@ -1,6 +1,6 @@
 # Backlog – offene Themen
 
-**Stand 24.12.2026** · Aktuelle Version: Reiselogbuch 3.82.0 · AppDesign 5.25.0
+**Stand 24.12.2026** · Aktuelle Version: Reiselogbuch 3.83.0 · AppDesign 5.26.0
 
 Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
 `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
@@ -24,6 +24,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
 | P-154 | **Usertest Reiselogbuch 3.76.1 / AppDesign 5.19.1:** P-154/5 nicht ok (ⓧ und Pfeil am iPad), behoben in 3.76.2, Usertest P-155; die übrigen Testfälle ok (Nutzer 23.12.2026, Sitzung AppDesign 0066) | 3.76.2 | 23.12.2026 |
 | P-150 | 1 | **Usertest Reiselogbuch 3.78.0 / AppDesign 5.21.0** – P-150/0 ‚Version prüfen‘ (App 3.78.0, AppDesign 5.21.0) auf iPad und iPhone, P-150/1 ‚Mehr-Menü unter der Kopfzeile‘ (iPad), P-150/2 ‚Mehr-Menü der Seitenleiste‘ (iPad), P-150/3 ‚Ausgewähltes liegt flach‘ (iPad), P-150/4 ‚‚Löschen‘ bleibt rot‘ (iPhone), P-150/5 ‚Schatten‘ (iPhone, iPad), P-150/6 ‚Quartierliste‘ (iPhone); Schritte im CHANGELOG 3.78.0 | prüfen |
 | P-151 | 1 | **Usertest Reiselogbuch 3.79.0 / AppDesign 5.22.0** – P-151/0 ‚Version prüfen‘ (App 3.79.0, AppDesign 5.22.0) auf iPad und iPhone, P-151/1 ‚Suche in allen‘ (iPhone); Schritte im CHANGELOG 3.79.0 | prüfen |
+| P-158 | 1 | **Usertest Reiselogbuch 3.83.0 / AppDesign 5.26.0** – P-158/0 ‚Version prüfen‘ (App 3.83.0, AppDesign 5.26.0) auf iPad und iPhone, P-158/1 ‚Verwerfen‘ (iPhone); Schritte im CHANGELOG 3.83.0 | prüfen |
 | P-157 | 1 | **Usertest Reiselogbuch 3.82.0 / AppDesign 5.25.0** – P-157/0 ‚Version prüfen‘ (App 3.82.0, AppDesign 5.25.0) auf iPad und iPhone, P-157/1 ‚Dunkler Modus‘ (iPhone), P-157/2 ‚Titel bei gleichem Zeitraum‘ (iPad); Schritte im CHANGELOG 3.82.0 | prüfen |
 | P-153 | 1 | **Usertest Reiselogbuch 3.81.0 / AppDesign 5.24.0** – P-153/0 ‚Version prüfen‘ (App 3.81.0, AppDesign 5.24.0) auf iPad und iPhone, P-153/1 ‚Tage als Kacheln‘ (iPad), P-153/2 ‚Drehen‘ (iPad), P-153/3 ‚Gesperrtes Reiselogbuch‘ (iPad), P-153/4 ‚Gelöschtes Reiselogbuch‘ (iPhone), P-153/5 ‚Vorschau unverändert‘ (iPad), P-153/6 ‚Hinweis neben dem Titel‘ (iPhone); Schritte im CHANGELOG 3.81.0 | prüfen |
 | P-152 | 1 | **Usertest Reiselogbuch 3.80.0 / AppDesign 5.23.0** – P-152/0 ‚Version prüfen‘ (App 3.80.0, AppDesign 5.23.0) auf iPad und iPhone, P-152/1 ‚Einen Tag geführt erfassen‘ (iPhone); Schritte im CHANGELOG 3.80.0 | prüfen |

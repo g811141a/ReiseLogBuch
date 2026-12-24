@@ -6,9 +6,9 @@
 // gesperrt mit Markierung unter der Suchzeile, gelöscht keine · RLB-141/T-8 ohne Eintrag ‚–‘ statt Einladung zum Schreiben
 // Aufruf im Repo-Ordner: node tests/ablauf-ein-aufbau.mjs
 import * as pw from 'playwright';
-import { pruefung, warteBis, navFertig } from '../../AppDesign/fassung/5.25.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.25.0/tests/hig.mjs';
-import { textGroesseSetzen } from '../../AppDesign/fassung/5.25.0/tests/ablauf.mjs';
+import { pruefung, warteBis, navFertig } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { textGroesseSetzen } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-ein-aufbau', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
 const days = Object.fromEntries(Array.from({ length: 24 }, (_, i) => ['2026-05-' + String(i + 1).padStart(2, '0'), { weather: ['☀️', '🌦', '🌤'][i % 3], program: `Rundgang ${i + 1}\nMuseum und Hafen`, comment: '😊 Schön', km: i + 1.5,
   food: '🍽️ Gasthaus Linde – gut', ...(i % 4 ? { sameQuarter: true } : { quarter: 'Hotel ' + 'ABCDEF'[i / 4], place: 'Lissabon, Portugal', price: 80 + i }) }]));

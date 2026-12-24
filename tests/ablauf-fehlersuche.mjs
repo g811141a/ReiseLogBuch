@@ -12,9 +12,9 @@
 // 0069/F-10 Betragsfeld: Cursor gleich hinter bzw. vor dem Tausenderpunkt, Rücktaste bzw. Entfernen löscht die Ziffer daneben.
 // Aufruf im Repo-Ordner: node tests/ablauf-fehlersuche.mjs · nur ein Fund: PRUEF_FUND=F-1
 import * as pw from 'playwright';
-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.25.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.25.0/tests/hig.mjs';
-import { textGroesseSetzen } from '../../AppDesign/fassung/5.25.0/tests/ablauf.mjs';
+import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { textGroesseSetzen } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
 const t = pruefung('ablauf-fehlersuche', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href, KEY = 'reiselogbuch.v1';
 const nur = process.env.PRUEF_FUND, fund = async (nr, fn) => { if (!nur || nur === nr) await fn(); };
