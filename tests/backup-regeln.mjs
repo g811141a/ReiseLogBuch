@@ -1,10 +1,10 @@
 // Allgemeine Prüfung ‚Backup erstellen‘ und ‚Backup laden‘ (AppDesign/tests/backup.mjs, R-9.1, R-9.2) – iPad und iPhone, hell und dunkel.
 // Aufruf im Repo-Ordner: node tests/backup-regeln.mjs. Meldet Fehler mit Rückgabewert (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
-import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, backupLaden } from '../../AppDesign/fassung/5.19.2/tests/backup.mjs';
-import { checkHinweisBreite } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, checkSpeicherUnlesbar, backupLaden } from '../../AppDesign/fassung/5.19.3/tests/backup.mjs';
+import { checkHinweisBreite } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
 const trips = [{ id: 'a', title: 'Australien', participants: 'Anna', start: '2026-08-24', end: '2026-09-05', transport: ['flug'], days: { '2026-08-24': { program: 'Sydney' } } }];
 const hig = createCheck();
 const t = pruefung('backup-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
@@ -43,6 +43,8 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
   if (dev === 'iPad quer' && cs === 'light') {
     t.liste(await checkBackupGeraet(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
     t.liste(await checkSpeicherVoll(p, { schluessel: 'reiselogbuch.v1', where: t.ort }));
+    // seit 3.76.3 (0072): ein unlesbarer Speicher wird nie still überschrieben
+    t.liste(await checkSpeicherUnlesbar(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
   }
   await t.schritt(p, 'nach Backup erstellen und laden', async () => {});   // Grundregeln im Endzustand
   await ctx.close();
