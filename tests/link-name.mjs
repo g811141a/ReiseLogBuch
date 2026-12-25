@@ -2,10 +2,10 @@
 // Maps-Link; er endet am ersten ‚ – ‘, Komma, Doppelpunkt oder an einer öffnenden Klammer (nicht vor einer Ziffer) – Essen und
 // Quartier, in Tabelle (iPad), Tageskästen (iPhone) und Vorschau. Aufruf im Repo-Ordner: node tests/link-name.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { sucheAuf } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-const t = pruefung('link-name', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { sucheAuf } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
+const t = pruefung('link-name', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 // [Zeile, Link (null = kein Link), Fall]
 const ESSEN = [['😋 Krone – sehr gut', 'Krone', 'L1'], ['😋 Linde, sehr gut', 'Linde', 'L2'], ['😋 Adler: Schnitzel', 'Adler', 'L3'],
   ['😋 Hirsch (Terrasse) – gut', 'Hirsch', 'L4'], ['😋 Sonne(Terrasse)', 'Sonne', 'L5'], ['😋 Gasthof Müller-Bräu', 'Gasthof Müller-Bräu', 'L6'],
@@ -18,7 +18,7 @@ const trips = [{ id: 'a', title: 'Australien', participants: 'Anna', start: '202
 const soll = [...ESSEN, QUARTIER[0], QUARTIER[1]].filter(x => x[1]);
 const links = (p, sel) => p.evaluate(sel => [...document.querySelectorAll(sel)].map(a => a.textContent.trim()), sel);
 const b = await t.browser();
-for (const [ansicht, sel] of [['iPad quer', 'table.days tbody [data-day] a'], ['iPhone hoch', '#pdays [data-day] a']]) {
+for (const [ansicht, sel] of [['iPad quer', '#pdays [data-day] a'], ['iPhone hoch', '#pdays [data-day] a']]) {
   const p = await t.seite(b, ansicht);
   await p.goto(new URL('../index.html', import.meta.url).href);
   await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now() }, trips: x })), trips);

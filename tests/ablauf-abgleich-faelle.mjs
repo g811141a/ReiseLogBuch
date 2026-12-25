@@ -4,7 +4,7 @@
 // Seit 3.56.0: Fall 18 – RLB-121/M-15 teuerste und günstigste Quartiere nach dem Abgleich auf beiden Geräten gleich.
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich-faelle.mjs
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
 const t = pruefung('ablauf-abgleich-faelle', pw, { out: new URL('out/', import.meta.url) });
 // Reine Datenprüfung über mergeWith (keine Bedienung) – deshalb ohne Grundregeln.
@@ -30,7 +30,7 @@ const mergeWith = (p, backup) => p.evaluate(c => { const d = JSON.parse(c); cons
   return { trips: data.trips, stats, rang, text: sync.resultText(stats, savedAt, savedOn) + sync.reportHtml(stats, savedAt, savedOn) }; }, backup);
 
 async function fall(nr, name, onIpad, onIphone, expect, { legacy = false } = {}) {
-  const ipad = await device(1180, 820), iphone = await device(393, 852);
+  const ipad = await device(1194, 802), iphone = await device(402, 812);
   for (const p of [ipad, iphone]) { await at(p, '09:00'); await p.goto(APP); }
   await ipad.evaluate(t => { if (AD.dlg.open) AD.dlg.close(); db.trips = normalize({ trips: t }).trips; save(); }, base);
   const start = await ipad.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);

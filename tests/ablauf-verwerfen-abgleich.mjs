@@ -9,7 +9,7 @@
 // RLB-118/V-5 Verwerfen ohne Zwischenspeichern bleibt wie bisher (Speicher wie beim Öffnen)
 // Aufruf im Repo-Ordner: node tests/ablauf-verwerfen-abgleich.mjs
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
 const t = pruefung('ablauf-verwerfen-abgleich', pw, { out: new URL('out/', import.meta.url) });
 
 const APP = new URL('../index.html', import.meta.url).href;
@@ -26,7 +26,7 @@ async function device(w, h) {
 }
 // Gemeinsamer Ausgangsstand 09:00 auf beiden Geräten (wie ablauf-abgleich-faelle)
 async function paar() {
-  const ipad = await device(1180, 820), iphone = await device(393, 852);
+  const ipad = await device(1194, 802), iphone = await device(402, 812);
   for (const p of [ipad, iphone]) await p.goto(APP);
   await ipad.evaluate(tr => { if (AD.dlg.open) AD.dlg.close(); db.trips = normalize({ trips: tr }).trips; db.settings.lastBackup = Date.now(); save(); }, base);
   const start = await ipad.evaluate(() => AD.backupFileOf('Reiselogbuch', db).content);

@@ -1,8 +1,8 @@
 # Designrichtlinie Reiselogbuch
 
-**Version 3.77.0** · Stand 24.12.2026
+**Version 3.83.0** · Stand 24.12.2026
 
-> **Es gilt die Designrichtlinie allgemein aus AppDesign (Version 5.20.0)** – die Komponenten kommen fertig aus der festen
+> **Es gilt die Designrichtlinie allgemein aus AppDesign (Version 5.26.0)** – die Komponenten kommen fertig aus der festen
 > AppDesign-Fassung (`fassung/X.Y.Z/design.css` und `ui.js`). Hier stehen nur die **Abweichungen**: was das Reiselogbuch bewusst
 > anders macht als dort, mit Grund und Datum der Entscheidung (Designrichtlinie allgemein 12). Alles andere Reiselogbuch-Eigene –
 > Begriffe, Texte, Menüs, Leertexte, Ausgestaltung der Komponenten – steht in der Funktionsbeschreibung `PROMPT.md`.
@@ -13,7 +13,7 @@
 
 | Nr. | Was | allgemein gilt | Grund | Prüfung | Entschieden |
 |---|---|---|---|---|---|
-| 1 | Maps-Links der Lokale in der Spalte ‚Essen und Trinken‘ nur so hoch wie der Text (ca. 19 px) – auf dem iPhone auch in den Tageskästen | Antippfläche 44 pt, kleine Links unsichtbar größer (R-3.1, HIG 1) | mehr Zeilenabstand in der Tabelle nicht gewünscht; im Kasten würde eine größere Fläche das Antippen des Tages behindern | `hig.mjs` zählt sie nicht (`skipTargets` `.ln:not(.q) a` in den Prüfskripten) | 09.10.2026 · iPhone 10.10.2026 |
+| 1 | Maps-Links der Lokale in der Tageskachel nur so hoch wie der Text (ca. 19 px) | Antippfläche 44 pt, kleine Links unsichtbar größer (R-3.1, HIG 1) | eine größere Fläche würde das Antippen des Tages behindern | `hig.mjs` zählt sie nicht (`skipTargets` `.ln:not(.q) a` in den Prüfskripten) | 09.10.2026 · iPhone 10.10.2026 |
 | 2 | Wetter-Symbole in der Tageserfassung auf dem iPhone 40 px breit (in der Kapsel, über dem Minimum von 28 pt), nur bei Textgröße Standard | Icon- und Emoji-Schaltflächen 44 × 44 (4, R-3.1) | alle sieben passen ohne Wischen | `hig.mjs` (Kapsel ab 28) | 10.10.2026 |
 | 3 | Tagestabelle der Ausgabe mit festen Spaltenanteilen: ‚Tag‘ so schmal wie das Datum, Verlauf und ‚Wie war was?‘ je 28, ‚Gegangene Kilometer‘ 8, Essen und Quartier je 22 – unabhängig von der Textmenge, die letzten beiden Spalten gleich breit; fehlt eine Spalte, teilen sich die übrigen den Platz im selben Verhältnis | Spaltenbreiten passen sich dem Inhalt an (9) | Entscheidung des Nutzers (gilt nur für das Reiselogbuch) | Sicht | 14.10.2026 |
 | 4 | Menüpunkt und Fenster ‚Reiselogbuch einstellen‘ statt ‚Einstellungen‘ – im Mehr-Menü und im Kontextmenü der Seitenleiste bzw. Startliste, Icon `settings` | Kontextmenü ‚Einstellungen (settings) · … löschen‘ (15.4) | passt zu ‚Reiselogbuch löschen‘ darunter; Verb und Gegenstand wie in Notizen (‚Share Folder‘, ‚Move This Folder‘) | `ablauf-seitenleiste-kontextmenue`, `ablauf-gesamt` (RLB-113/E-1 bis RLB-113/E-4) | 31.10.2026 |
@@ -30,6 +30,7 @@ Kopfdaten abbildet, steht in `PROMPT.md` (Sicherheit). Die Feldnamen stehen hier
 
 | Version | Datum | Art | Inhalt |
 |---|---|---|---|
+| 3.81.0 | 23.12.2026 | Neben | AppDesign 5.24.0 (RLB-141 ein Aufbau, Tage als Kacheln, R-6.6): Abweichung 1 nennt nur noch die Tageskachel (Wortlaut freigegeben Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat – AppDesign `arbeit/RLB-141 0063 Wortlaut.md`) |
 | 3.58.0 | 21.11.2026 | Neben | Keine Regeländerung – RLB-125 Reiselogbuch sperren (Verhalten in PROMPT.md); allgemein dazu R-4.14 und R-9.3 mit `protect` (AppDesign 4.68.0). |
 | 3.57.12 | 21.11.2026 | Korrektur | AppDesign 4.67.2 (P-118/F-2): ‚Schaltfläche‘ statt ‚Knopf‘ (R-10.9). |
 | 3.57.7 | 19.11.2026 | Korrektur | AppDesign 4.64.0 (APD-135 Paket 6 Schritt 1: Schnittstelle von `ui.js`, R-1.14; APD-138: Dateiname am iPad in einer Zeile, AD-Bean `hinweis`); keine eigene Abweichung |

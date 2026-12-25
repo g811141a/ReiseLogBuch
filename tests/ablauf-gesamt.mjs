@@ -3,9 +3,9 @@
 // Seitenleiste ein/aus, Löschen, neues Reiselogbuch, leerer Start, hoch; dazu Kosten, Statistik, Backup aus dem Menü.
 // Aufruf im Repo-Ordner: node tests/ablauf-gesamt.mjs. Meldet Fehler (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung, warteBis } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { sucheAuf, checkDateiname, checkFilterAlle } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
+import { pruefung, warteBis } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { sucheAuf, checkDateiname, checkFilterAlle } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
 import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 // seit 3.48.1 (AppDesign APD-85 Teil 5): keine festen Pausen mehr – jede Stelle wartet mit warteBis auf den Zustand danach (Ruhe = keine
 // laufende Bewegung); nur das lange Drücken hält den Finger eine feste Zeit (die Handlung selbst)
@@ -13,7 +13,7 @@ const RUHE = '!document.getAnimations().some(a => a.playState === "running")';
 // bei Zeitablauf: was offen ist und welche Bewegung noch läuft
 const zustand = p => p.evaluate(() => `Fenster ${document.getElementById('dlg')?.open ? 'offen' : 'zu'}, Meldung ${document.getElementById('msg')?.open ? 'offen' : 'zu'}, laufend: ${document.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName || a.transitionProperty || a.effect?.target?.className || '?').join(', ') || '–'}`).catch(() => '?');
 const bis = async (p, bedingung, was) => { const m = await warteBis(p, bedingung, { was, max: 10000 }); if (m) throw new Error(`${m} (${await zustand(p)})`); };
-const t = pruefung('ablauf-gesamt', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('ablauf-gesamt', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const APP_VERSION = html.match(/APP_VERSION = '([\d.]+)'/)[1], AD_NEEDED = html.match(/AD_NEEDED = '([\d.]+)'/)[1];
 const days = { '2026-08-24': { weather: '☀️', program: 'Anreise nach Wien\nRundgang durch die Altstadt', comment: '😉 Nett', food: '😋 Schnitzel', quarter: 'Prize by Radisson', place: 'Wien' },
@@ -73,9 +73,9 @@ for (const theme of ['light', 'dark']) {
   t.ist('Mehr-Menü', await p.locator('.menu .mi').allTextContents(), ['Suchen', 'Alle Tage', 'Nur erfasste Tage', 'Reiselogbuch einstellen', 'Reiselogbuch sperren', 'Reiselogbuch löschen'], 'R-4.1');   // seit 3.58.0 mit ‚Reiselogbuch sperren‘ (RLB-125)
   t.ist('Mehr bleibt blau', await cls(p, '#mainMore', 'on'), true, 'R-3.3');
   await S(p, 'Nur erfasste Tage', () => p.click('.menu .mi:has-text("Nur erfasste Tage")'));
-  t.ist('Zeilen nur erfasste Tage', await p.locator('table.days tbody tr').count(), 5);
+  t.ist('Kacheln nur erfasste Tage', await p.locator('#pdays .box.day').count(), 3);
   await S(p, 'Alle Tage', async () => { await p.click('#mainMore'); await p.click('.menu .mi:has-text("Alle Tage")'); });
-  t.ist('Zeilen alle Tage', await p.locator('table.days tbody tr').count(), 82);
+  t.ist('Kacheln alle Tage', await p.locator('#pdays .box.day').count(), 80);
   // APD-92/D-1, APD-92/D-4 (RLB-108): ‚Darstellung ›‘ im Mehr-Menü der Seitenleiste nach Backup, Strich davor und danach, rechts grau der Wert
   await S(p, 'Mehr-Menü der Seitenleiste', () => p.click('#sideMore'));
   t.ist('Mehr-Menü der Seitenleiste', await p.evaluate(() => [...document.querySelector('.menu').children].map(e => e.matches('.mi') ? e.textContent.trim() : e.className)
@@ -107,7 +107,7 @@ for (const theme of ['light', 'dark']) {
   await S(p, 'Häkchen ohne Änderung', async () => { await p.click('#mainMore'); await p.click('.menu .mi:has-text("Reiselogbuch einstellen")'); await bis(p, `dlg.open && ${RUHE}`, 'Fenster offen und ruhig'); await p.click('#dlgOk'); await bis(p, `!dlg.open && ${RUHE}`, 'Fenster zu'); });
   t.ist('Häkchen ohne Änderung schließt', await p.evaluate(() => !AD.dlg.open), true, 'R-4.4');
   // Tag
-  await S(p, 'Tag 25.08. öffnen', async () => { await p.click('tr[data-day="2026-08-25"]'); await bis(p, `dlg.open && ${RUHE}`, 'Fenster Tag offen'); });
+  await S(p, 'Tag 25.08. öffnen', async () => { await p.click('#pdays [data-day="2026-08-25"]'); await bis(p, `dlg.open && ${RUHE}`, 'Fenster Tag offen'); });
   t.ist('Fenster Tag, Häkchen grau', [await p.textContent('#dlg h3'), await p.evaluate(() => AD.dlg.querySelector('#dlgOk').classList.contains('primary'))], ['Dienstag, 25.08.2026', false], 'R-4.4');
   const h0 = await p.evaluate(() => fProgram.offsetHeight);
   await S(p, 'Programm 12 Zeilen', () => p.evaluate(() => { fProgram.value = Array.from({ length: 12 }, (_, i) => 'Zeile ' + i).join('\n'); fProgram.dispatchEvent(new Event('input', { bubbles: true })); }));
@@ -177,17 +177,17 @@ for (const theme of ['light', 'dark']) {
   t.ist('angelegt', await p.textContent('.ad-navigationbar-title'), 'Neu');
   await p.close();
 
-  // Hoch (seit 3.43.0, AppDesign APD-97): Seitenleiste fest neben dem Inhalt, ohne Abdunkelung; die Auswahl lässt sie stehen; Tage als Kästen (R-6.6)
+  // Hoch (seit 3.43.0, AppDesign APD-97): Seitenleiste fest neben dem Inhalt, ohne Abdunkelung; die Auswahl lässt sie stehen; Tage als Kacheln (R-6.6)
   p = await page('iPad hoch', { theme });
   t.ist('hoch: Seitenleiste fest ', [await p.evaluate(() => AD.splitview.displayMode), await p.evaluate(() => document.body.classList.contains('docked'))], ['twoBesideSecondary', true], 'R-8.1');
   await ausgabeDateiname(p, `iPad hoch ${theme === 'dark' ? 'dunkel' : 'hell'}`);   // APD-116: Australien ist gewählt
   await S(p, 'Wien antippen', () => p.click('.side-row:has-text("Wien")'));
-  t.ist('Seitenleiste bleibt, Wien offen, Kästen', [await p.isVisible('#side'), await p.textContent('.ad-navigationbar-title'), await p.locator('#app table.days:not(.static)').count() === 0], [true, 'Wien Kurztrip', true], 'R-6.6');
+  t.ist('Seitenleiste bleibt, Wien offen, Kacheln', [await p.isVisible('#side'), await p.textContent('.ad-navigationbar-title'), await p.locator('#app table').count() === 0], [true, 'Wien Kurztrip', true], 'R-6.6');
   await p.close();
 
   // Kosten, Statistik, Backup aus dem Menü
   p = await page('iPad quer', { theme, settings: { hideEmpty: true } });
-  t.ist('‚Nur erfasste Tage‘ gilt nicht nach dem Start', [await p.evaluate(() => db.settings.hideEmpty), await p.locator('table.days tbody tr').count()], [false, 82], 'R-7.9');
+  t.ist('‚Nur erfasste Tage‘ gilt nicht nach dem Start', [await p.evaluate(() => db.settings.hideEmpty), await p.locator('#pdays .box.day').count()], [false, 80], 'R-7.9');
   const k = p.locator('#kosten');
   await S(p, 'Kosten 4850', async () => { await k.click(); await k.pressSequentially('4850'); });
   t.ist('beim Tippen mit Tausenderpunkt', await k.inputValue(), '4.850', 'R-5.1');
@@ -200,8 +200,8 @@ for (const theme of ['light', 'dark']) {
   // seit 3.55.0 (RLB-122): Wetter und Smileys als Liste der Einträge (Aufzählung in statHtml)
   t.ist('Statistik', await p.evaluate(() => tripStats(db.trips[0]).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' · ') : v}`).join(' | ')), 'Reisetage: 80, davon erfasst 3 | Quartiere: 2 | Nächte: 3 | Wetter: 1×☀️ · 1×🌤 · 1×🌦 | Smileys: 2×😊 · 1×😉 · 1×👍');
   t.ist('Betrag in der Ausgabe', await p.evaluate(() => AD.formatEuro(db.trips[0].kosten)), '1.234,50 €', 'R-5.1');
-  t.ist('Tabellenkopf 17 px halbfett', await p.evaluate(() => { const s = getComputedStyle(document.querySelector('table.days th')); return s.fontSize + ' ' + s.fontWeight; }), '17px 600');
-  t.ist('Seitenleiste schwebt', await p.evaluate(() => { const s = getComputedStyle(side); return [s.borderRadius, s.left, s.top, s.boxShadow.slice(0, 30)]; }), ['22px', '10px', '10px', /^rgba\(0, 0, 0, 0\.\d+\) 0px 3px 28/], 'R-3.2');
+  t.ist('Bezeichnung in der Kachel 17 px halbfett', await p.evaluate(() => { const s = getComputedStyle(document.querySelector('#pdays .kv .k .w, #pdays .kv .k.word')); return s.fontSize + ' ' + s.fontWeight; }), '17px 600');
+  t.ist('Seitenleiste schwebt', await p.evaluate(() => { const s = getComputedStyle(side); return [s.borderRadius, s.left, s.top, s.boxShadow]; }), ['22px', '10px', '10px', / 0px 9px 16px -7px(,|$)/], 'R-3.2');   // seit 3.78.0 der gemeinsame Schatten, Höhe 1 (AppDesign 5.21.0, APD-186)
   t.ist('Backup-Kachel', (await p.textContent('.bhint')).replace(/\s+/g, ' ').trim(), 'Noch kein Backup erstellt. Backup erstellen', 'R-9.1');
   await S(p, 'Menü der Seitenleiste', () => p.click('#sideMore'));
   t.ist('Menü', [await p.locator('.menu .mi').allTextContents(), await p.locator('.menu .sub').first().textContent()], [['Suchen', 'Backup erstellen', 'Backup laden', 'DarstellungAutomatisch'], 'Noch kein Backup erstellt.'], 'R-9.1');   // seit 3.38.0 ‚Messung starten‘ erst nach langem Drücken auf die Versionszeile (AppDesign APD-77, R-1.6)

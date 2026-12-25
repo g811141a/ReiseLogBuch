@@ -3,7 +3,7 @@
 // letzten Hin und Her müssen beide Geräte gleich sein, und jedes Feld hat seinen neuesten Wert, auch in ‚Zuletzt gelöscht‘. Fester Startwert, nur Daten, ohne Bedienung.
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich-gewuerfelt.mjs · einzeln: WUERFEL=<Startwert> · mehr: WUERFEL_ZAHL=<Zahl>
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
 const t = pruefung('ablauf-abgleich-gewuerfelt', pw, { out: new URL('out/', import.meta.url) });
 const b = await t.browser(), p = await t.seite(b, 'iPad quer');
 await p.goto(new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href);
@@ -26,7 +26,7 @@ const funde = await p.evaluate(([von, zahl, laut]) => {
       g.save = () => { g.snap = sync.stamp(g.data, g.snap, uhr, name); };
       g.lade = d => { g.data = normalize(d); g.snap = sync.snapshot(g.data); g.save(); };
       g.snap = sync.snapshot(g.data); return g; };
-    const A = geraet('iPad'), B = geraet('iPhone');
+    const alt = [], A = geraet('iPad'), B = geraet('iPhone');
     const anfang = { trips: ['x', 'y', 'z'].map((id, i) => ({ id, title: 'Reise ' + id, participants: 'Anna', start: `2026-0${i + 1}-01`, end: `2026-0${i + 1}-06`, transport: ['pkw'], days: { [`2026-0${i + 1}-01`]: { program: 'Anfang' } } })) };
     A.lade(structuredClone(anfang)); B.lade(structuredClone(anfang));
     const abgleich = (hier, dort) => { hier.lade(sync.merge(hier.data, normalize(structuredClone(dort.data))).data); log.push(`${hier.name} lädt ${dort.name}`); };
@@ -45,6 +45,8 @@ const funde = await p.evaluate(([von, zahl, laut]) => {
       else if (art === 13) { const w = aus(g.papierkorb.items); if (w) { g.papierkorb.purge(w.id); g.save(); for (const k of Object.keys(neu)) if (k.startsWith(w.id + '/')) delete neu[k];   // gewollt weg, samt dem, was nur hier stand
         log.push(`${g.name} löscht ${w.id} endgültig`); } }
       else if (art === 14 && x) { if (x.locked) delete x.locked; else x.locked = true; g.save(); log.push(`${g.name} Sperre ${x.id} ${!!x.locked}`); }
+      else if (art === 15) { alt.push({ name: g.name + ' (altes Backup)', data: structuredClone(g.data) }); log.push(`${g.name} Backup erstellt`); }
+      else if (art === 16 && alt.length) abgleich(g, aus(alt));   // ein älterer Stand bringt nichts Geleertes zurück
       else if (art > 16) abgleich(...(r() < .5 ? [A, B] : [B, A]));
     }
     uhr += 5000; abgleich(A, B); uhr += 1000; abgleich(B, A); const eins = [stand(A.data), stand(B.data)];

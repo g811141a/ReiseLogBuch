@@ -12,12 +12,12 @@ const steps = [
   ['mehr', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.click('#sideMore'); await p.waitForTimeout(100); await p.locator('.menu .mi', { hasText: 'Darstellung' }).click(); }],
   ['teilen', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.click('#shareBtn'); }],
   ['suche', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.click('#mainMore'); await p.waitForTimeout(100); await p.locator('.menu .mi', { hasText: 'Suchen' }).click(); await p.fill('#search', 'Opern'); await p.waitForTimeout(700); }],
-  ['tag', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.locator('table.days tbody tr').first().click(); }],
+  ['tag', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.locator('#app [data-day]').first().click(); }],
   ['einst', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.click('#mainMore'); await p.locator('.menu .mi', { hasText: 'Reiselogbuch einstellen' }).click(); }],
   ['loeschen', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.click('#mainMore'); await p.locator('.menu .mi', { hasText: 'löschen' }).click(); }],
   ['fazit', async p => { await p.locator('.side-row', { hasText: 'Australien' }).click(); await p.locator('#fazit').scrollIntoViewIfNeeded(); await p.click('#fazit'); }],
 ];
-for (const scheme of ['light', 'dark']) for (const [w, h] of [[1180, 820], [820, 1180]]) for (const [name, act] of steps) {
+for (const scheme of ['light', 'dark']) for (const [w, h] of [[1194, 802], [834, 1162]]) for (const [name, act] of steps) {
   const shots = [];
   for (const file of ['_alt.html', 'index.html']) {
     const p = await b.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: true });

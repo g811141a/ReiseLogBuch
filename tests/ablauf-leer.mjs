@@ -7,9 +7,9 @@
 // Kontrast (L-13) und Antippfläche (L-12) werden rot. Seit 3.48.1 (AppDesign APD-111): Symbol und Titel überall 36 pt bzw. 17 pt halbfett
 // (P-92/4 Schritt 2, 4, 5; P-92/5) – gegen 3.48.0 rot. Aufruf im Repo-Ordner: node tests/ablauf-leer.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.20.0/tests/safari.mjs';
+import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.26.0/tests/safari.mjs';
 const t = pruefung('ablauf-leer', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
@@ -158,7 +158,7 @@ for (const [ansicht, theme, opts] of [['iPad quer', 'light', {}], ['iPad quer', 
     t.wahr('L-9 S-4 steht unter dem Fortschritt', await p.evaluate(() => document.querySelector('#app .progress').getBoundingClientRect().bottom <= document.querySelector('#app .leer').getBoundingClientRect().top), 'R-7.7');
     await t.schritt(p, 'L-10 ‚Alle Tage zeigen‘', async () => { await p.click('#leerAlle'); await p.waitForTimeout(400); });
     t.ist('L-10 wie Menü ‚Alle Tage‘: alle 15 Tage, kein leerer Zustand', [await p.evaluate(() => db.settings.hideEmpty), (await leer(p, '#app')).length,
-      await p.locator('#app tbody tr[data-day], #app [data-day].box').count()], [false, 0, 15], 'R-7.7');
+      await p.locator('#app [data-day].box').count()], [false, 0, 15], 'R-7.7');
     // L-11: Suche im Reiselogbuch ohne Treffer – Tabelle (iPad) bzw. Kästen (iPhone, AX)
     for (const ax of phone ? [false] : [false, true]) {
       await t.schritt(p, `L-11 Suche ohne Treffer${ax ? ' (Kästen, AX1)' : ''}`, async () => {

@@ -19,10 +19,10 @@
 // Zurückdrehen nicht (iPad quer hell). Gegen Reiselogbuch 3.59.3 mit AppDesign 4.71.1 rot (RLB-133/T-2): PRUEF_APP=../<Datei mit 3.59.3>.
 // Aufruf im Repo-Ordner: node tests/ablauf-zuletzt-geloescht.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.20.0/tests/safari.mjs';
+import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
+import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.26.0/tests/safari.mjs';
 const t = pruefung('ablauf-zuletzt-geloescht', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const KEY = 'reiselogbuch.v1', NOUNS = ['Reiselogbuch', 'Reiselogbücher'];
@@ -117,11 +117,11 @@ const b = await t.browser();
     t.ist('RLB-126/T-3 Kopf ‚Zuletzt gelöscht‘ · ‚3 Reiselogbücher‘, zuletzt gelöschte oben', [await kopf(p), await reihen(p)], [['Zuletzt gelöscht', '3 Reiselogbücher'], 'd,b,a'], 'R-7.10');
     t.ist('RLB-126/T-3 Seitenleiste nicht breiter; Backup-Kachel bzw. Offline-Zeile unten (R-1.5)', await p.evaluate(w => { const f = side.querySelector('.side-foot'), l = side.querySelector('.side-list');
       return [side.offsetWidth <= w + 1, !!f && l.compareDocumentPosition(f) === Node.DOCUMENT_POSITION_FOLLOWING && f.getBoundingClientRect().bottom >= l.getBoundingClientRect().bottom - 1]; }, breite), [true, true], 'R-1.5');
-    // RLB-126/T-4 iPad: das zuletzt gelöschte gleich offen – nur die Vorschau mit Hinweis
+    // RLB-126/T-4 iPad: das zuletzt gelöschte gleich offen – seit 3.81.0 (RLB-141) dieselben Kacheln, nur zum Lesen, mit Hinweis
     const vorschau = () => p.evaluate(() => ({ offen: deletedOpen, blau: side.querySelector('.side-row.current')?.dataset.id || null, titel: document.querySelector('#app .ad-navigationbar-title')?.textContent.trim(),
-      hinweis: !!document.querySelector('#app .ad-recentlydeleted-notice .ad-notice-buttons button'), seite: !!document.querySelector('#app .lockpage .rt'),
-      ohne: !document.querySelector('#app #mainMore, #app #shareBtn, #app #pdfBtn, #app table.days, #app #pdays, #app textarea, #app input') }));
-    t.ist('RLB-126/T-4 iPad: das zuletzt gelöschte (Ostsee) gleich offen, blau; nur die Vorschau mit Hinweis, keine Felder, kein Mehr, keine Ausgabe',
+      hinweis: !!document.querySelector('#app .ad-recentlydeleted-notice .ad-notice-buttons button'), seite: !!document.querySelector('#app #kostenText') && !!document.querySelector('#app #pdays .box.day'),
+      ohne: !document.querySelector('#app #mainMore, #app #shareBtn, #app #pdfBtn, #app table, #app textarea, #app input, #app #rolle [role=button]') }));
+    t.ist('RLB-126/T-4 iPad: das zuletzt gelöschte (Ostsee) gleich offen, blau; dieselben Kacheln nur zum Lesen mit Hinweis, keine Felder, kein Mehr, keine Ausgabe',
       await vorschau(), { offen: 'd', blau: 'd', titel: 'Ostsee', hinweis: true, seite: true, ohne: true }, 'R-7.10');
     await t.schritt(p, 'RLB-126/T-4 Toskana antippen', async () => { await p.click(zeile('b')); await p.waitForTimeout(400); await ruhig(p); });
     t.ist('RLB-126/T-4 Toskana in der Vorschau', await vorschau(), { offen: 'b', blau: 'b', titel: 'Toskana', hinweis: true, seite: true, ohne: true }, 'R-7.10');
@@ -295,7 +295,7 @@ const b = await t.browser();
     await t.schritt(p, 'RLB-126/T-4 iPhone: ‹', async () => { await p.click('#back'); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('RLB-126/T-4 iPhone: ‹ führt zur Liste ‚Zuletzt gelöscht‘', (await kopf(p))[0], 'Zuletzt gelöscht', 'R-7.5');
     await t.schritt(p, 'RLB-126/T-4 iPhone: wieder Australien', async () => { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); });
-    // auf dem Hinweis (die Vorschau selbst rollt seitlich – dort gehört das Wischen ihr, wie bei einem gesperrten, RLB-125/T-11; am linken Rand geht es zurück, APD-155)
+    // auf dem Hinweis (über der Zeile Reisemittel gehört das Wischen ihr; am linken Rand geht es auch dort zurück, APD-155)
     await t.schritt(p, 'RLB-126/T-4 iPhone: zurückwischen (auf dem Hinweis)', async () => { const { width: w } = p.viewportSize();
       const y = await p.evaluate(() => { const r = document.querySelector('#app .ad-recentlydeleted-notice .ad-notice-text').getBoundingClientRect(); return r.top + r.height / 2; });
       await mausWieFinger(p); await mausKlickSpaet(p);
@@ -368,7 +368,8 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) {
   await p.close();
 }
 
-// ---------- Vorschau im schmalen Inhalt (APD-149/S-67, seit 3.75.0, AppDesign 5.18.0, APD-156, R-6.3) ----------
+// ---------- Gesperrt und gelöscht im schmalen Inhalt (APD-149/S-67, seit 3.75.0, AppDesign 5.18.0, APD-156, R-6.3) ----------
+// Seit 3.81.0 (RLB-141) zeigen beide dieselben Kacheln wie das aktive: überall passt der Inhalt in die Breite, kein Wort ragt hinaus. Bis 3.80.0:
 // iPad hoch neben der breiten Seitenleiste: die Vorschau eines gelöschten und eines gesperrten Reiselogbuchs behält 960 px und rollt seitlich (wie am iPhone),
 // kein Wort ragt über seine Zelle; quer und ohne Seitenleiste passt sie in den Platz. Rot gegen den Stand ohne .lockpage.compact
 for (const ansicht of ['iPad hoch', 'iPad quer']) {
@@ -377,18 +378,19 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
     const voll = { program: '🍽️📍Fischmarkt – gut', comment: 'a'.repeat(100), food: '😋📍Harrys Café – Pie', quarter: 'Hotel Rocks, Sydney', place: 'Sydney' };
     await lade(p, TRIPS.map(x => x.id === 'a' ? { ...x, title: 'Australien, Neuseeland, Tasmanien und die Fidschi-Inseln im Frühling' }
       : 'de'.includes(x.id) ? { ...x, days: { [x.start]: voll } } : x));
-    const vorschau = () => p.evaluate(() => { const l = document.querySelector('.lockpage'), rechts = e => e.getBoundingClientRect().right;
-      return [[...l.querySelectorAll('td, th')].filter(e => e.scrollWidth > e.clientWidth + 1 || [...e.querySelectorAll('*')].some(c => rechts(c) > rechts(e) + 1)).length, l.scrollWidth > l.clientWidth + 1]; });
+    const vorschau = () => p.evaluate(() => { const l = document.querySelector('#rolle'), rechts = e => e.getBoundingClientRect().right;
+      if (document.querySelector('#app table') || !l.querySelector('.box.day')) return 'keine Kacheln';
+      return [[...l.querySelectorAll('.box, .kv, .kv .v, .fazit-box, .irow')].filter(e => e.scrollWidth > e.clientWidth + 1 || [...e.querySelectorAll('*')].some(c => rechts(c) > rechts(e) + 1)).length, l.scrollWidth > l.clientWidth + 1]; });
     // seit 3.76.0 (AppDesign 5.19.0, AD-Bean notice): die Hinweisleiste misst sich selbst – im schmalen Inhalt steht die Schaltfläche unter dem Text, bündig mit ihm
     const hinweisUnter = () => p.evaluate(() => { const r = q => document.querySelector(`#app .ad-notice.bar ${q}`).getBoundingClientRect(), k = r('.ad-notice-buttons button'), x = r('.ad-notice-text'); return [k.top >= x.bottom - 0.5, Math.abs(k.left - x.left) <= 1]; });
     const pruefe = async was => {
-      t.ist(`APD-149/S-67 ${was}: kein Text ragt über seine Zelle, seitlich rollen nur im schmalen Inhalt`, await vorschau(), [0, ansicht === 'iPad hoch'], 'R-6.3');
+      t.ist(`APD-149/S-67 ${was}: kein Text ragt über seine Kachel, nichts rollt seitlich`, await vorschau(), [0, false], 'R-6.3');
       t.ist(`APD-149/S-98 ${was}: Schaltfläche des Hinweises nur im schmalen Inhalt unter dem Text, bündig`, await hinweisUnter(), ansicht === 'iPad hoch' ? [true, true] : [false, false], 'R-6.6');
       await t.schritt(p, `APD-149/S-67 ${was}: Seitenleiste aus`, async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await ruhig(p); });
       t.ist(`APD-149/S-67 ${was} ohne Seitenleiste: passt in den Platz`, await vorschau(), [0, false], 'R-6.3');
       t.ist(`APD-149/S-98 ${was} ohne Seitenleiste: Schaltfläche des Hinweises neben dem Text`, await hinweisUnter(), [false, false], 'R-6.6');
       await t.schritt(p, `APD-149/S-67 ${was}: Seitenleiste ein`, async () => { await p.click('#bar [data-side-toggle]'); await p.waitForTimeout(500); await ruhig(p); });
-      t.ist(`APD-149/S-67 ${was}, Seitenleiste wieder da`, await vorschau(), [0, ansicht === 'iPad hoch'], 'R-6.3');
+      t.ist(`APD-149/S-67 ${was}, Seitenleiste wieder da`, await vorschau(), [0, false], 'R-6.3');
     };
     await t.schritt(p, 'APD-149/S-67 gesperrtes öffnen', async () => { await p.click(zeile('e')); await p.waitForTimeout(500); await ruhig(p); });
     t.ist('APD-149/S-67 gesperrt: ‚Entsperren‘ und x stehen im Hinweis', await p.evaluate(() => { const r = document.querySelector('#lockNotice .ad-notice-content').getBoundingClientRect();
@@ -407,7 +409,8 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
 // ---------- Drehen, wenn der Inhalt seine neue Breite erst nach resize bekommt (APD-149/S-79, seit 3.76.0, AppDesign 5.19.0, P-147/7, R-6.3, R-6.6, R-8.1) ----------
 // iPad vom Home-Bildschirm (1194 × 802, 834 × 1162): #app ist neben der Seitenleiste ein festes Element. Safari gibt festen Elementen ihre neue Höhe erst 4 ms nach
 // resize (RLB-130, gemessen); hier auch Lage und Breite (Annahme, am Gerät nicht gemessen). Rot gegen 5.18.0: im resize zählte die alte Breite, die Vorschau blieb
-// ohne 960 px, die Tage blieben hoch eine Tabelle und wurden zurück quer Kästen
+// ohne 960 px, die Tage blieben hoch eine Tabelle und wurden zurück quer Kästen. Seit 3.81.0 (RLB-141) wechselt der Aufbau nicht mehr: es bleiben Kacheln, oben
+// derselbe Tag, nur der Hinweis bricht um
 {
   const QUER = { width: 1194, height: 802 }, HOCH = { width: 834, height: 1162 };
   const p = await t.seite(b, 'iPad quer', { theme: 'light' });
@@ -429,23 +432,23 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
     await lade(p, TRIPS.map(x => x.id === 'a' ? { ...x, days: tage(2026, 8, 24, 30), end: iso(2026, 9, 22) } : x));
     for (const [id, was] of [['e', 'gesperrt'], ['a', 'Tage']]) {
       await t.schritt(p, `APD-149/S-79 ${was}: quer öffnen`, async () => { await p.click(zeile(id)); await p.waitForTimeout(500); await ruhig(p); });
-      // Kante wie in ablauf-drehen-luecke: unter der Kopfzeile bzw. dem haftenden Tabellenkopf (die Zelle haftet, nicht thead)
-      const oben = () => p.evaluate(() => { const k = document.querySelector('#bar').getBoundingClientRect().bottom, kante = x => { const th = x.closest('table')?.tHead?.querySelector('th'); return th && getComputedStyle(th).position === 'sticky' ? Math.max(k, th.getBoundingClientRect().bottom) : k; };
-        return [...document.querySelectorAll('#app [data-day]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > kante(x) + 2)?.dataset.day ?? null; });
-      if (id === 'a') { await p.evaluate(() => { const r = document.querySelector('#rolle'), e = r.querySelector('[data-day="2026-08-28"]'); r.scrollTop += e.getBoundingClientRect().top - e.closest('table').tHead.querySelector('th').getBoundingClientRect().bottom - 2; }); await p.waitForTimeout(300); }
+      // Kante: unter der Kopfzeile
+      const oben = () => p.evaluate(() => { const k = document.querySelector('#bar').getBoundingClientRect().bottom;
+        return [...document.querySelectorAll('#app [data-day]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > k + 2)?.dataset.day ?? null; });
+      if (id === 'a') { await p.evaluate(() => { const r = document.querySelector('#rolle'), e = r.querySelector('[data-day="2026-08-28"]'); r.scrollTop += e.getBoundingClientRect().top - document.querySelector('#bar').getBoundingClientRect().bottom - 2; }); await p.waitForTimeout(300); }
       const tag = await oben();
       for (const [g, lage, breitVorher, schmal] of [[HOCH, 'hoch', 827, true], [QUER, 'zurück quer', 467, false], [HOCH, 'wieder hoch', 827, true]]) {
         await t.schritt(p, `APD-149/S-79 ${was}: ${lage}`, () => dreheSpaet(g));
         t.ist(`APD-149/S-79 ${was} ${lage} Vorbereitung: im resize hat der Inhalt noch die alte Breite`, Math.abs(await p.evaluate(() => window.__spaet) - breitVorher) < 40, true, 'R-8.1');
-        if (id === 'e') t.ist(`APD-149/S-79 ${was} ${lage}: 960 px nur im schmalen Inhalt; ‚Entsperren‘ und x ${schmal ? 'unter' : 'neben'} dem Text`, await p.evaluate(() => {
+        if (id === 'e') t.ist(`APD-149/S-79 ${was} ${lage}: nichts rollt seitlich; ‚Entsperren‘ und x ${schmal ? 'unter' : 'neben'} dem Text`, await p.evaluate(() => {
           const u = document.querySelector('.ad-notice-text').getBoundingClientRect().bottom - 2;
-          return [!!document.querySelector('.lockpage.compact'), ...[...document.querySelectorAll('#lockNotice button')].map(k => k.getBoundingClientRect().top >= u)]; }), [schmal, schmal, schmal], 'R-6.3');
-        else t.ist(`APD-149/S-79 ${was} ${lage}: ${schmal ? 'Kästen' : 'Tabelle'}, oben derselbe Tag`, [await p.evaluate(() => !!document.querySelector('#app table.days:not(.static)')), await oben()], [!schmal, tag], 'R-6.6');
+          return [document.querySelector('#rolle').scrollWidth > document.querySelector('#rolle').clientWidth || !!document.querySelector('#app table'), ...[...document.querySelectorAll('#lockNotice button')].map(k => k.getBoundingClientRect().top >= u)]; }), [false, schmal, schmal], 'R-6.3');
+        else t.ist(`APD-149/S-79 ${was} ${lage}: Kacheln, oben derselbe Tag`, [await p.evaluate(() => !!document.querySelector('#app table')), await oben()], [false, tag], 'R-6.6');
       }
       if (id === 'a') await p.addStyleTag({ content: '* { overflow-anchor: none !important; }' });   // Chromium hielte die Stelle selbst, Safari hat keinen Scroll-Anker
       if (id === 'a') for (const [g, lage] of [[QUER, 'quer'], [HOCH, 'hoch'], [QUER, 'wieder quer']]) {   // APD-193/T-1
         await t.schritt(p, `APD-193/T-1 Breite kommt nach dem letzten Einstellen: ${lage}`, () => dreheSpaet(g, true));
-        t.ist(`APD-193/T-1 Breite kommt nach dem letzten Einstellen, ${lage}: ${g === HOCH ? 'Kästen' : 'Tabelle'}, oben derselbe Tag`, [await p.evaluate(() => !!document.querySelector('#app table.days:not(.static)')), await oben()], [g === QUER, tag], 'R-8.1');
+        t.ist(`APD-193/T-1 Breite kommt nach dem letzten Einstellen, ${lage}: Kacheln, oben derselbe Tag`, [await p.evaluate(() => !!document.querySelector('#app table')), await oben()], [false, tag], 'R-8.1');
       }
       await p.setViewportSize(QUER); await p.waitForTimeout(700); await ruhig(p);
     }
@@ -453,18 +456,18 @@ for (const ansicht of ['iPad hoch', 'iPad quer']) {
   await p.close();
 }
 
-// ---------- Zurückwischen vom linken Rand über der Vorschau (APD-155/T-1 bis APD-155/T-6, seit 3.75.0, AppDesign 5.18.0, R-7.5) ----------
-// Die Vorschau (.lockpage) rollt am iPhone seitlich: in den 24 px am linken Rand geht der Finger zurück bzw. holt am iPad die Seitenleiste, weiter innen rollt sie.
+// ---------- Zurückwischen vom linken Rand über seitlich rollendem Inhalt (APD-155/T-1 bis APD-155/T-6, seit 3.75.0, AppDesign 5.18.0, R-7.5) ----------
+// Seit 3.81.0 (RLB-141) rollt im Inhalt nur noch die Zeile Reisemittel seitlich (bis 3.80.0 die Vorschau, .lockpage) – sie beginnt an derselben Stelle: in den 24 px am linken Rand geht der Finger zurück bzw. holt am iPad die Seitenleiste, weiter innen rollt sie.
 // Die Karte beginnt bei 16 px – 12 px liegt noch auf der Seite daneben, 20 px schon auf ihr (dort rot gegen 3.74.0). Mit der Maus wie mit dem Finger in beiden
 // Browsern, in Chromium dazu mit echten Berührungen: nur dort rollt der Browser den Inhalt wirklich mit. Gegenprobe zuletzt:edge (Rand 100 px)
 for (const ansicht of ['iPhone hoch', 'iPad hoch', 'iPad quer']) {
   const p = await t.seite(b, ansicht, { theme: 'light' }), phone = ansicht.startsWith('iPhone');
   try {
-    await lade(p);
+    await lade(p, TRIPS.map(x => x.id === 'a' ? { ...x, transport: ['pkw', 'zug', 'rad', 'flug', 'leihwagen', 'schiff', 'bus', 'wohnmobil', 'fuss'], days: tage(2026, 8, 24, 14) } : x));
     await t.schritt(p, 'APD-155 Australien löschen und ansehen', async () => { await loeschenKontext(p, 'a'); await oeffneZl(p);
       if (phone) { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); } });
-    const y = await p.evaluate(() => { const r = document.querySelector('.lockpage').getBoundingClientRect(); return Math.round(Math.min(r.top + r.height / 2, innerHeight * 0.7)); });
-    const lage = () => p.evaluate(() => [AD.splitview.topColumn, AD.splitview.displayMode, Math.round(document.querySelector('.lockpage')?.scrollLeft ?? -1)]);
+    const y = await p.evaluate(() => { const r = document.querySelector('#reisemittel').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+    const lage = () => p.evaluate(() => [AD.splitview.topColumn, AD.splitview.displayMode, Math.round(document.querySelector('#reisemittel')?.scrollLeft ?? -1)]);
     // wege: Punkte [dx, dy] nach dem Aufsetzen bei x0, je in 12 kleinen Schritten
     const punkte = (x0, wege) => { const l = []; let [x, z] = [x0, y]; for (const [dx, dy] of wege) { for (let i = 1; i <= 12; i++) l.push([x + dx * i / 12, z + dy * i / 12]); x += dx; z += dy; } return l; };
     const maus = async (x0, ...wege) => { await mausWieFinger(p); await mausKlickSpaet(p); await p.mouse.move(x0, y); await p.mouse.down();
@@ -476,14 +479,14 @@ for (const ansicht of ['iPhone hoch', 'iPad hoch', 'iPad quer']) {
       await p.waitForTimeout(150); await touch('touchEnd', []); await cdp.detach(); await p.waitForTimeout(600); await ruhig(p); };
     const arten = t.browserName === 'chromium' ? [['Maus', maus], ['Berührung', finger]] : [['Maus', maus]];
     if (!phone) {
-      // am iPad passt die Vorschau in den Platz; breiter gemacht rollt sie auch dort
+      // am iPad passt die Zeile in den Platz; schmaler gemacht rollt sie auch dort
       for (const breit of [false, true]) for (const [art, zieh] of arten) {
-        const was = `APD-155/T-6 ${breit ? 'Vorschau rollt seitlich' : 'Vorschau passt'}, ${art}`;
+        const was = `APD-155/T-6 ${breit ? 'Zeile rollt seitlich' : 'Zeile passt'}, ${art}`;
         await t.schritt(p, `${was}: Seitenleiste aus`, async () => { await p.click('#sideHide'); await p.waitForTimeout(500); await ruhig(p); });
-        await p.evaluate(an => { document.querySelector('.lockpage .rt').style.minWidth = an ? '1600px' : ''; }, breit);
-        t.ist(`${was}: rollt seitlich`, await p.evaluate(() => { const l = document.querySelector('.lockpage'); return l.scrollWidth > l.clientWidth + 1; }), breit, 'R-7.5');
+        await p.evaluate(an => { document.querySelector('#reisemittel').style.width = an ? '400px' : ''; }, breit);
+        t.ist(`${was}: rollt seitlich`, await p.evaluate(() => { const l = document.querySelector('#reisemittel'); return l.scrollWidth > l.clientWidth + 1; }), breit, 'R-7.5');
         await zieh(20, [400, 0]);
-        t.ist(`${was}: vom Rand kommt die Seitenleiste herein, die Vorschau rollt nicht`, (await lage()).slice(1), ['twoBesideSecondary', 0], 'R-7.5');
+        t.ist(`${was}: vom Rand kommt die Seitenleiste herein, die Zeile rollt nicht`, (await lage()).slice(1), ['twoBesideSecondary', 0], 'R-7.5');
       }
     } else {
       const wieder = async () => { if ((await lage())[0] === 'primary') { await p.click(zeile('a')); await p.waitForTimeout(500); await ruhig(p); } };
@@ -493,15 +496,15 @@ for (const ansicht of ['iPhone hoch', 'iPad hoch', 'iPad quer']) {
           t.ist(`APD-155/T-1 ${art}: ab ${x0} px zurück zur Liste ‚Zuletzt gelöscht‘`, [(await lage())[0], (await kopf(p))[0]], ['primary', 'Zuletzt gelöscht'], 'R-7.5');
           await wieder();
         }
-        await p.evaluate(() => { document.querySelector('.lockpage').scrollLeft = 200; }); await p.waitForTimeout(150);
+        await p.evaluate(() => { document.querySelector('#reisemittel').scrollLeft = 200; }); await p.waitForTimeout(150);
         await zieh(20, [270, 0]);
-        t.ist(`APD-155/T-2 ${art}: Vorschau nach rechts gerollt, vom Rand trotzdem zurück`, (await lage())[0], 'primary', 'R-7.5');
+        t.ist(`APD-155/T-2 ${art}: Zeile nach rechts gerollt, vom Rand trotzdem zurück`, (await lage())[0], 'primary', 'R-7.5');
         await wieder();
-        await p.evaluate(() => { document.querySelector('.lockpage').scrollLeft = 200; }); await p.waitForTimeout(150);
+        await p.evaluate(() => { document.querySelector('#reisemittel').scrollLeft = 200; }); await p.waitForTimeout(150);
         await zieh(60, [270, 0]);
         const innen = await lage();
         t.ist(`APD-155/T-3 ${art}: ab 60 px kein Zurück`, innen[0], 'secondary', 'R-7.5');
-        if (art === 'Berührung') t.wahr(`APD-155/T-3 Berührung: ab 60 px rollt die Vorschau (200 → ${innen[2]} px)`, innen[2] >= 0 && innen[2] < 100, 'R-7.5');
+        if (art === 'Berührung') t.wahr(`APD-155/T-3 Berührung: ab 60 px rollt die Zeile (200 → ${innen[2]} px)`, innen[2] >= 0 && innen[2] < 100, 'R-7.5');
         await wieder();
         const oben = () => p.evaluate(() => Math.round(document.querySelector('#rolle').scrollTop)), vor = await oben();
         await zieh(20, [4, -160]);
@@ -509,7 +512,7 @@ for (const ansicht of ['iPhone hoch', 'iPad hoch', 'iPad quer']) {
         if (art === 'Berührung') t.wahr(`APD-155/T-4 Berührung: die Seite rollt (${vor} → ${await oben()} px)`, await oben() > vor + 40, 'R-7.5');
         await p.evaluate(() => { document.querySelector('#rolle').scrollTop = 0; }); await p.waitForTimeout(200);
         await wieder();
-        await p.evaluate(() => { document.querySelector('.lockpage').scrollLeft = 0; });
+        await p.evaluate(() => { document.querySelector('#reisemittel').scrollLeft = 0; });
         await zieh(20, [30, 0], [-26, 0]);
         t.ist(`APD-155/T-5 ${art}: 30 px und zurückgezogen – federt zurück, nichts verschoben`, [...await lage(), await p.evaluate(() => getComputedStyle(app).transform)], ['secondary', 'twoBesideSecondary', 0, 'none'], 'R-7.5');
         await wieder();

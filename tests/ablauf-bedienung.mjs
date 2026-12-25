@@ -4,10 +4,11 @@
 // Gegenprobe der Bedienungshilfen (node tests/alle.mjs --gegenprobe bedienung): je eingeschleustem Fehler wird genau seine Meldung rot.
 // Aufruf im Repo-Ordner: node tests/ablauf-bedienung.mjs
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkFokus, checkFokusZurueck, checkKontrast, checkRuhig, checkFieldErrors, ansage, sucheAuf } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-const t = pruefung('ablauf-bedienung', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+import { fingerTipp } from '../../AppDesign/fassung/5.26.0/tests/tippen.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { checkFokus, checkFokusZurueck, checkKontrast, checkRuhig, checkFieldErrors, ansage, sucheAuf } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
+const t = pruefung('ablauf-bedienung', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const days = {};
 for (let i = 0; i < 30; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 20 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok', place: i % 3 ? 'Hafen' : 'Sydney' }; }
 const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-09-22', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days },
@@ -57,7 +58,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
     // K9: Textfelder im Fenster nie mit Fokus-Rahmen (antippen)
     await settings(p)(); await warte(p, 300);
     errs(await checkFokus(p, { felder: ['#fTitle', '#fPeople'], tab: false, where: 'Fenster' }));
-    await G(p, 'Feld im Fenster angetippt', () => p.locator('#fPeople').tap());
+    await G(p, 'Feld im Fenster angetippt', () => fingerTipp(p, '#fPeople'));
     await p.evaluate(() => AD.dlg.close()); await warte(p);
     // V10: Fehlermeldung hörbar, Häkchen → Fokus aufs Feld
     errs(await checkFieldErrors(p, { open: settings(p), field: '#fTitle' }));
@@ -108,7 +109,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) {
       { name: 'F-2/F-10 ‚Neues Reiselogbuch‘ angetippt, x', auf: () => p.click('#newTrip'), zu: () => p.click('#dlgX'), knopf: '#newTrip', tastatur: false },
       { name: 'F-4 Mehr → Reiselogbuch einstellen, Esc', auf: settings(p), zu: esc, knopf: '#mainMore' },
       { name: 'F-5/F-11 Tag weiter unten, Esc', auf: async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), TAG); await warte(p, 200);
-        await p.locator(TAG + ' td').first().click(); }, zu: esc, knopf: TAG, rolle: '#rolle' },
+        await p.locator(TAG).click({ position: { x: 24, y: 16 } }); }, zu: esc, knopf: TAG, rolle: '#rolle' },
       { name: 'F-8 Meldung über eine Schaltfläche, App baut neu auf', auf: async () => { await p.focus('#mainMore'); await p.evaluate(() => { AD.presentation.present('alert', { title: 'Backup', message: 'Text' }); render(); }); }, zu: esc, knopf: '#mainMore' },
       { name: 'F-12 Fenster offen, drehen, dann schließen', auf: tasteAuf('#newTrip'), zu: async () => {
         await p.setViewportSize({ width: vp.height, height: vp.width }); await warte(p, 500); await esc(); }, knopf: '#newTrip' },

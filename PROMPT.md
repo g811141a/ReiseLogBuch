@@ -1,6 +1,6 @@
-# Reiselogbuch – Funktionsbeschreibung (Stand 24.12.2026, Version 3.77.0)
+# Reiselogbuch – Funktionsbeschreibung (Stand 24.12.2026, Version 3.83.0)
 
-Reiselogbuch 3.77.0 · AppDesign 5.20.0 (Designrichtlinie allgemein 5.20.0) · Designrichtlinie Reiselogbuch 3.77.0 · Zusammenarbeit allgemein 3.31.0
+Reiselogbuch 3.83.0 · AppDesign 5.26.0 (Designrichtlinie allgemein 5.26.0) · Designrichtlinie Reiselogbuch 3.83.0 · Zusammenarbeit allgemein 3.31.0
 
 Was das Reiselogbuch tut und wie es aussieht – **nur Reiselogbuch-Eigenes**. Es gelten die Designrichtlinie allgemein und ihr
 Regelkatalog (AppDesign, Abschnitt 17); sie werden hier nur genannt, nie wiederholt. Was das Reiselogbuch bewusst anders macht,
@@ -82,7 +82,7 @@ steht in `README - Designrichtlinie Reiselogbuch.md`; Einstieg für Claude: `CLA
     Tabellenreihenfolge ‚Spalte 🙂☹️😉 ‚Wie war was?‘‘, ‚Spalte 🚶🏽‍♂️km ‚Gegangene Kilometer‘‘, ‚Spalte 🍽️🍷☕️ ‚Essen
     und Trinken‘‘, ‚Spalte 😴💤 ‚Quartier‘‘, beim Anlegen alle außer ‚Gegangene Kilometer‘ eingeschaltet (bestehende Reiselogbücher: Wie
     war was? und Quartier ein, Essen wie bisher, Gegangene Kilometer aus); Hinweis ‚Ausgeblendete Spalten
-    fehlen in Tabelle, Tageserfassung und Ausgabe. Vorhandene Einträge bleiben erhalten.‘ Ausgeblendete Spalten fehlen auch in der
+    fehlen in den Tageskacheln, in der Tageserfassung und in der Ausgabe. Vorhandene Einträge bleiben erhalten.‘ Ausgeblendete Spalten fehlen auch in der
     Suche, die Schritte der Tageserfassung werden neu nummeriert. Quartier aus: ‚Quartierliste in der Ausgabe‘ ausgegraut, keine
     Quartierliste in App und Ausgabe, Statistik ohne Anzahl der Quartiere, Quartierkosten und Ø je Nacht; ohne Preisfeld. Gegangene
     Kilometer aus: ohne Schritt, Spalte und Statistikzeilen. Wie war was? aus: die Statistik zählt nur die Smileys des
@@ -99,14 +99,14 @@ steht in `README - Designrichtlinie Reiselogbuch.md`; Einstieg für Claude: `CLA
   ‚‚…‘ ohne Einträge endgültig löschen? …‘; Schaltflächen ‚Endgültig löschen‘ (rot) · ‚Abbrechen‘ (RLB-126).
 - **Zuletzt gelöscht (RLB-126, AD-Bean `recentlydeleted`, R-7.10):** letzte Kachel der Liste mit Papierkorb und Anzahl, nur wenn nicht leer; sie öffnet
   die Liste ‚Zuletzt gelöscht‘ (Kopf ‹, Anzahl, Hinweis ‚Gelöschte Reiselogbücher bleiben hier 30 Tage. Danach werden sie endgültig gelöscht.‘, zuletzt
-  gelöschte oben, je Kachel Zeitraum und ‚Gelöscht am … · noch N Tage‘). Antippen zeigt die Vorschau nur zum Lesen mit dem Hinweis ‚Dieses
+  gelöschte oben, je Kachel Zeitraum und ‚Gelöscht am … · noch N Tage‘). Antippen zeigt das Reiselogbuch wie ein aktives, nur zum Lesen, mit dem Hinweis ‚Dieses
   Reiselogbuch ist gelöscht. Gelöscht am … – wird in N Tagen endgültig gelöscht.‘ und ‚Wiederherstellen‘ (iPad: das zuletzt gelöschte gleich offen).
   Langes Drücken und Wischen: ‚Wiederherstellen‘ · ‚Endgültig löschen‘ (Kapseln ‚Wiederherstellen‘ · ‚Löschen‘). Nach 30 Kalendertagen endgültig
   gelöscht; Abgleich und Backup nehmen ‚Zuletzt gelöscht‘ mit Löschdatum mit.
 - **Reiselogbuch sperren (RLB-125):** Mehr-Menü bzw. Kontextmenü und Wischen ‚Reiselogbuch sperren‘ (`lock`) sperrt sofort, ‚Entsperren‘ (`lock-open`)
-  entsperrt sofort; beides zählt als Änderung. Gesperrt: auf der Kachel `lock` klein vor dem Titel; geöffnet statt der Tabelle bzw. der Kästen nur die
-  Vorschau als Seite (kein Fenster), oben ‚PDF‘ und Teilen (blau gefüllt), kein Mehr, darüber der Hinweis ‚Dieses Reiselogbuch ist gesperrt. Es lässt sich
-  lesen und ausgeben, aber nicht ändern oder löschen.‘ mit ‚Entsperren‘; sie bleibt nach jeder Ausgabe. Kontextmenü und Wischen zeigen gesperrt nur
+  entsperrt sofort; beides zählt als Änderung. Gesperrt: auf der Kachel `lock` klein vor dem Titel; geöffnet derselbe Inhalt wie im aktiven,
+  nur zum Lesen, oben Teilen mit demselben Menü (Vorschau, HTML, PDF), kein Mehr, darüber der Hinweis ‚Dieses Reiselogbuch ist gesperrt. Es lässt sich
+  lesen und ausgeben, aber nicht ändern oder löschen.‘ mit ‚Entsperren‘. Kontextmenü und Wischen zeigen gesperrt nur
   ‚Entsperren‘. Ein gesperrtes Reiselogbuch wird nicht gelöscht, auch nicht beim Abgleich (AppDesign 15.18 Fälle 21–23); ‚Ersetzen‘ nennt die gesperrten.
 
 ## 4. iPad: Seitenleiste und Hauptansicht
@@ -127,18 +127,21 @@ steht in `README - Designrichtlinie Reiselogbuch.md`; Einstieg für Claude: `CLA
     Dateiname: …‘.
   - ellipsis → Mehr-Menü: ‚Suchen‘ (Suchzeile, 6) · Strich · ‚Alle Tage‘ / ‚Nur erfasste Tage‘ (Filter, G-16) ·
     ‚Reiselogbuch einstellen‘ · ‚Reiselogbuch sperren‘ · ‚Reiselogbuch löschen‘ (rot, ohne Abfrage nach ‚Zuletzt gelöscht‘).
-- **Darunter** (ohne Überschrift – der Titel steht in der Kopfzeile): Reiseteilnehmer, Reisezeitraum, Reisemittel und die dezente
-  Fortschrittsanzeige ‚Tag 42 von 80 · 38 erfasst‘.
-- **Tagestabelle:** eine Zeile je Tag im Zeitraum (‚Mo, 24.08.‘): Tag · Verlauf · sichtbare konfigurierte Spalten; Tabellenkopf
-  haftet unter der Kopfzeile. Vergangene Tage ohne Eintrag tragen ‚fehlt‘ (Farbe `--warn`). **Startposition** (R-7.4, R-6.1): beim
+- **Ein Aufbau für alle Geräte und Formate (RLB-141):** Der Inhalt eines Reiselogbuchs sieht am iPad und iPhone, hoch und quer gleich aus, auch gesperrt und gelöscht (dort nur zum Lesen, ohne
+  gelbe Markierung, leeres Fazit und leere Gesamtausgaben als ‚–‘). Tabellen gibt es nur in der Ausgabe (10).
+- **Darunter** (ohne Überschrift – der Titel steht in der Kopfzeile): ‚Reiseteilnehmer:‘, ‚Reisezeitraum:‘, ‚Reisemittel:‘ – der Wert jeweils in der nächsten Zeile, die Reisemittel in einer Zeile, bei
+  Bedarf seitlich wischen (Verlauf und kleiner Pfeil am Rand, R-5.4) – und die dezente Fortschrittsanzeige ‚Tag 42 von 80 · 38 erfasst‘.
+- **Tage als Kacheln**, eine je Tag im Zeitraum: Kopf ‚Mo, 24.08.‘ mit ‚heute‘/‚fehlt‘ und Wetter rechts (leer: blasse Platzhalter); Felder ‚Verlauf‘ (als
+  Wort), dann die Spalten-Emojis 🙂☹️😉 · 🚶🏽‍♂️ km · 🍽️🍷☕️ · 😴💤 – nur sichtbare Spalten und nur mit Inhalt; Kasten mit Feldern
+  (R-6.1, R-6.5). Vergangene Tage ohne Eintrag tragen ‚fehlt‘ (Farbe `--warn`). **Startposition** (R-7.4, R-6.1): beim
   Öffnen steht der erste nicht erfasste Tag bis heute (die erste Lücke, auch wenn spätere Tage schon erfasst sind) gelb markiert
-  direkt unter dem Tabellenkopf; läuft die Reise und ist bis heute alles erfasst, steht der heutige Tag dort, ohne
-  Gelb; sonst (Reise in der Zukunft, vergangen und vollständig) beginnt die Tabelle ganz oben ohne Markierung. Ein Tag gilt als
+  direkt unter der Leiste; läuft die Reise und ist bis heute alles erfasst, steht der heutige Tag dort, ohne
+  Gelb; sonst (Reise in der Zukunft, vergangen und vollständig) beginnt es ganz oben ohne Markierung; gesperrt und gelöscht immer ganz oben. Ein Tag gilt als
   **erfasst**, wenn Wetter, Verlauf oder eine sichtbare Spalte außer Essen und Gegangene Kilometer (Wie war was?, Quartier) ausgefüllt
-  ist. Die Spalte ‚🚶🏽‍♂️km‘ zeigt nur die Zahl. Mehrere
+  ist. Das Feld ‚🚶🏽‍♂️km‘ zeigt nur die Zahl. Mehrere
   Verlauf-Zeilen bekommen ▫️ davor; führende Smileys stehen vorne, der Text rückt daneben ein (hängender Einzug, R-6.3).
-- Darunter Fazit (Kasten passt sich in der Breite dem Inhalt an), Gesamtausgaben, Quartierliste (immer, sofern die Spalte Quartier
-  sichtbar ist) und Statistik (9). Unten rechts ‚Nach oben / Ans Ende‘, bei langem Reiselogbuch der Schnellroll-Griff (R-3.2); seine
+- Darunter Fazit (volle Breite), Gesamtausgaben, Quartierliste (immer, sofern die Spalte Quartier sichtbar ist) als Liste (Quartier mit Maps-Link, darunter ‚24.08. - 25.08.2026 ·
+  1 Nacht · 120,00 €‘, der Preis nur, wenn eingetragen) und Statistik (9). Unten rechts ‚Nach oben / Ans Ende‘, bei langem Reiselogbuch der Schnellroll-Griff (R-3.2); seine
   Blase zeigt den Tag oben im Bild als ‚Tag 19 · Fr 20.03.‘ (Nummer im Reisezeitraum), danach ‚Fazit‘ (mit Gesamtausgaben),
   ‚Quartierliste‘, ‚Statistik‘ (`data-marke`).
 - **iPad hoch und quer:** die ausgeblendete Seitenleiste kommt auch durch Wischen nach rechts im Reiselogbuch (R-7.5); nach links
@@ -156,13 +159,9 @@ wie am iPad (R-1.1):
   ‚Reiselogbuch löschen‘; nach dem Löschen geht es zur Startliste. Wischen nach links: dieselben Aktionen als Kapseln ‚Einstellen‘ ·
   ‚Löschen‘ wie am iPad (4). Leertexte: 2.
 - **Reiselogbuch:** Kopf mit rundem `chevron-left` zur Startliste und Kapsel [share | ellipsis] mit denselben Menüs; der
-  Reisetitel steht in der Mitte der Leiste. Darunter ‚Reiseteilnehmer:‘, ‚Reisezeitraum:‘, ‚Reisemittel:‘ – der Wert jeweils in der
-  nächsten Zeile, die Reisemittel in einer Zeile, bei Bedarf seitlich wischen (Verlauf und kleiner Pfeil am Rand, R-5.4); dann die Fortschrittsanzeige.
-- **Tage als Kästen:** Kopf ‚Mo, 24.08.‘ mit ‚heute‘/‚fehlt‘ und Wetter rechts (leer: blasse Platzhalter); Felder ‚Verlauf‘ (als
-  Wort), dann die Spalten-Emojis 🙂☹️😉 · 🚶🏽‍♂️ km · 🍽️🍷☕️ · 😴💤 – nur sichtbare Spalten und nur mit Inhalt; Kasten mit Feldern
-  (R-6.1, R-6.5). Startposition wie am iPad (4), direkt unter der Leiste.
-- Darunter Fazit (volle Breite), Gesamtausgaben, Quartierliste als Liste (Quartier mit Maps-Link, darunter ‚24.08. - 25.08.2026 ·
-  1 Nacht · 120,00 €‘, der Preis nur, wenn eingetragen), Statistik. ‚Nach oben / Ans Ende‘ und Schnellroll-Griff wie am iPad (nicht in der Startliste).
+  Reisetitel steht in der Mitte der Leiste. Der Inhalt
+  ist derselbe wie am iPad (4).
+- ‚Nach oben / Ans Ende‘ und Schnellroll-Griff wie am iPad (nicht in der Startliste).
 - **Seitenwechsel:** ein Reiselogbuch schiebt sich über die Startliste; zurück mit `chevron-left` oder Wischen nach rechts von überall
   im Reiselogbuch (R-7.5) – die Zeile ‚Reisemittel‘ behält ihr seitliches Wischen.
 - **Fenster wie am iPad** (R-4.6): Tageserfassung, Reiselogbuch einstellen, Neues Reiselogbuch, Fazit und Vorschau stehen in der Mitte, so hoch wie ihr Inhalt.

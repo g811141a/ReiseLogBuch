@@ -1,17 +1,17 @@
 // Allgemeine Prüfung ‚Backup erstellen‘ und ‚Backup laden‘ (AppDesign/tests/backup.mjs, R-9.1, R-9.2) – iPad und iPhone, hell und dunkel.
 // Aufruf im Repo-Ordner: node tests/backup-regeln.mjs. Meldet Fehler mit Rückgabewert (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, checkSpeicherUnlesbar, backupLaden } from '../../AppDesign/fassung/5.20.0/tests/backup.mjs';
-import { checkHinweisBreite } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
+import { pruefung } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, checkSpeicherUnlesbar, checkZweiFenster, backupLaden } from '../../AppDesign/fassung/5.26.0/tests/backup.mjs';
+import { checkHinweisBreite } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
 const trips = [{ id: 'a', title: 'Australien', participants: 'Anna', start: '2026-08-24', end: '2026-09-05', transport: ['flug'], days: { '2026-08-24': { program: 'Sydney' } } }];
 const hig = createCheck();
 const t = pruefung('backup-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
 const b = await t.browser();
 // seit 3.55.0 (AppDesign APD-116, R-10.8: Dateiname im Fenster ‚Backup‘, checkDateiname in checkBackup) auch iPad hoch – vier Lagen
 // seit 3.57.7 (AppDesign APD-138): am iPad steht der Name in einer Zeile (D-1, D-2, D-7, D-8 in checkDateiname), dazu checkHinweisBreite (iPad quer hell)
-for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [393, 852, 'iPhone hoch'], [852, 393, 'iPhone quer']]) for (const cs of ['light', 'dark']) {
+for (const [w, h, dev] of [[1194, 802, 'iPad quer'], [834, 1162, 'iPad hoch'], [402, 812, 'iPhone hoch'], [874, 402, 'iPhone quer']]) for (const cs of ['light', 'dark']) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 700 || h < 500, colorScheme: cs, acceptDownloads: true });
   const p = await ctx.newPage(); t.ort = `${dev} ${cs === 'light' ? 'hell' : 'dunkel'}`;
   p.on('pageerror', e => t.fehler('', `Skriptfehler der Seite: ${e.message}`));
@@ -45,6 +45,8 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
     t.liste(await checkSpeicherVoll(p, { schluessel: 'reiselogbuch.v1', where: t.ort }));
     // seit 3.76.3 (0072): ein unlesbarer Speicher wird nie still überschrieben
     t.liste(await checkSpeicherUnlesbar(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
+    // seit 3.82.0 (AppDesign APD-196): zwei offene Fenster überschreiben sich nicht
+    t.liste(await checkZweiFenster(p, { list: 'trips', sub: 'days', schluessel: 'reiselogbuch.v1', where: t.ort }));
   }
   await t.schritt(p, 'nach Backup erstellen und laden', async () => {});   // Grundregeln im Endzustand
   await ctx.close();
@@ -55,7 +57,7 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
 {
   const lang = { id: 'l', title: 'Sommerreise', participants: 'Anna', start: '2026-07-01', end: '2026-08-30', transport: ['pkw'],
     days: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`2026-07-${String(i + 1).padStart(2, '0')}`, { program: `Tag ${i + 1}` }])) };
-  const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, colorScheme: 'light', acceptDownloads: true });
+  const ctx = await b.newContext({ viewport: { width: 1194, height: 802 }, hasTouch: true, colorScheme: 'light', acceptDownloads: true });
   const p = await ctx.newPage(); t.ort = 'iPad quer hell · APD-142/T-28';
   p.on('pageerror', e => t.fehler('', `Skriptfehler der Seite: ${e.message}`));
   await p.clock.setFixedTime(new Date('2026-08-27T14:32:00'));

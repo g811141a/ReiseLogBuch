@@ -16,10 +16,10 @@
 // Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
 // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
 import * as pw from 'playwright';
-import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck, checkGlas } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { langDruecken } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-import { presentationGegenprobe } from '../../AppDesign/fassung/5.20.0/tests/presentation.mjs';
+import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck, checkGlas } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { langDruecken, checkMenuPosition } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
+import { presentationGegenprobe } from '../../AppDesign/fassung/5.26.0/tests/presentation.mjs';
 import { readFileSync } from 'node:fs';
 const t = pruefung('ablauf-markierung-menues', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -32,7 +32,7 @@ const RUHIG = `!(${ANIMATION_ACTIVE})`;   // auch eine beendete Animation, deren
 const MENU_OPEN = `!!document.querySelector('.menu:not(.submenu) .mi') && !document.querySelector('.zu-geist') && ${RUHIG}`;
 const ALL_CLOSED = `!document.querySelector('.menu, .pop, .zu-geist, .layer') && ${RUHIG}`;
 const DIALOG_OPEN = `!!document.querySelector('dialog[open]') && ${RUHIG}`;
-const DIALOG_CLOSED = `!document.querySelector('dialog[open], .blatt-geist') && ${RUHIG}`;
+const DIALOG_CLOSED = `!document.querySelector('dialog[open], .sheet-ghost') && ${RUHIG}`;
 const APP_READY = `!!document.querySelector('#side .side-row') && ${RUHIG}`;
 const wait = async (p, condition, what) => { const m = await warteBis(p, condition, { was: what, max: 10000 }); if (m) throw new Error(m); };
 const rotate = async (p, size) => { const m = await rotateTo(p, size, { max: 10000 }); if (m) throw new Error(m); };
@@ -79,19 +79,31 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
     t.wahr(`APD-85/V-3 Gegenprobe: Schalter 26 px hoch – R-3.1 mit mind. 28${v3.length ? ` (${v3.join(' · ')})` : ''}`, v3.some(f => f.includes('fPriceOn') && f.includes('mind. 28')), 'R-3.1'); }
   await t.schritt(p, 'Fenster schließen', async () => { await p.click('#dlgX'); await wait(p, DIALOG_CLOSED, 'Fenster zu'); });
   t.ist('Kachel nach dem Schließen nicht mehr blau', await on(row('Toskana')), false, 'R-3.3');
-  await t.schritt(p, 'Australien öffnen', async () => { await row('Australien').click(); await wait(p, `!!document.querySelector('#app table.days tbody tr, #app .box.day') && ${RUHIG}`, 'Reiselogbuch offen'); });
-  await t.schritt(p, 'Tag öffnen', async () => { await p.locator('#app table.days tbody tr, #app .box.day').nth(2).click(); await wait(p, DIALOG_OPEN, 'Tag offen'); });
-  t.ist('gewählter Tag gelb markiert', await p.locator('#app table.days tbody tr.on, #app .box.day.on').evaluateAll(es => es.map(e => e.dataset.day)), ['2026-08-26'], 'R-3.3');
+  await t.schritt(p, 'Australien öffnen', async () => { await row('Australien').click(); await wait(p, `!!document.querySelector('#app .box.day') && ${RUHIG}`, 'Reiselogbuch offen'); });
+  await t.schritt(p, 'Tag öffnen', async () => { await p.locator('#app .box.day').nth(2).click(); await wait(p, DIALOG_OPEN, 'Tag offen'); });
+  t.ist('gewählter Tag gelb markiert', await p.locator('#app .box.day.on').evaluateAll(es => es.map(e => e.dataset.day)), ['2026-08-26'], 'R-3.3');
   await t.schritt(p, 'nächster Tag', async () => { const vor = await p.evaluate(() => document.querySelector('#dlg')?.innerText);
     await p.locator('dialog [data-nav="1"]').click(); await wait(p, `!!document.querySelector('dialog[open]') && document.querySelector('#dlg')?.innerText !== ${JSON.stringify(vor ?? '')} && ${RUHIG}`, 'nächster Tag offen'); });
-  t.ist('Markierung wandert mit', await p.locator('#app table.days tbody tr.on, #app .box.day.on').evaluateAll(es => es.map(e => e.dataset.day)), ['2026-08-27'], 'R-3.3');
-  await t.schritt(p, 'Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .blatt-geist')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
+  t.ist('Markierung wandert mit', await p.locator('#app .box.day.on').evaluateAll(es => es.map(e => e.dataset.day)), ['2026-08-27'], 'R-3.3');
+  await t.schritt(p, 'Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .sheet-ghost')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
     if (await p.locator('.pop').count()) { await p.locator('.pop button').first().click(); await wait(p, `!document.querySelector('.pop') && ${DIALOG_CLOSED}`, 'Sprechblase und Tag zu'); } });
-  t.ist('keine Markierung nach dem Schließen', await p.locator('#app table.days tbody tr.on, #app .box.day.on').count(), 0, 'R-3.3');
+  t.ist('keine Markierung nach dem Schließen', await p.locator('#app .box.day.on').count(), 0, 'R-3.3');
   await t.schritt(p, 'Fazit öffnen', async () => { await p.locator('#fazit').scrollIntoViewIfNeeded(); await p.click('#fazit'); await wait(p, DIALOG_OPEN, 'Fazit offen'); });
   t.ist('Fazit blau, solange offen', await on(p.locator('#fazit')), true, 'R-3.3');
   await t.schritt(p, 'Fazit schließen', async () => { await p.click('#dlgX'); await wait(p, DIALOG_CLOSED, 'Fazit zu'); });
   t.ist('Fazit danach nicht mehr blau', await on(p.locator('#fazit')), false, 'R-3.3');
+  await p.close();
+}
+// Seit 3.78.0 (AppDesign 5.21.0, APD-187/T-1, APD-187/T-2, APD-188/T-1): Lage der beiden Mehr-Menüs am iPad quer, getippt wie mit einem echten Finger. Sollwerte aus zwei
+// Bildschirmfotos des Nutzers (22.12.2026, Seite 1194 × 802): Kopfzeile endet bei 64,5 px, Kopf der Seitenleiste bei 75 px – weicht die Nachbildung ab, wird es rot
+{
+  const p = await t.seite(b, 'iPad quer', { theme: 'light' });
+  t.ort = `${t.ort} · Lage wie am Gerät`;
+  await p.goto(new URL('../index.html', import.meta.url).href);
+  await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), trips);
+  await p.reload(); await wait(p, `!!document.querySelector('#mainMore') && ${RUHIG}`, 'App aufgebaut (Reiselogbuch offen)'); await ruhe(p);
+  await t.schritt(p, 'APD-188/T-1 Mehr-Menü der Kopfzeile', async () => t.liste(await checkMenuPosition(p, { sel: '#mainMore', bar: '.ad-navigationbar', barEnd: 64.5, where: 'Kopfzeile' })));
+  await t.schritt(p, 'APD-188/T-1 Mehr-Menü der Seitenleiste', async () => t.liste(await checkMenuPosition(p, { sel: '#sideMore', bar: '.side-head', barEnd: 75, where: 'Seitenleiste' })));
   await p.close();
 }
 // APD-87/E-7 Drehen mit offenem Menü (iPad quer, ‚Bewegung reduzieren‘); APD-87/E-3, E-8 und APD-62/M-1, M-7 am iPhone und mit ‚Bewegung reduzieren‘
@@ -106,7 +118,7 @@ for (const ansicht of ['iPad quer', 'iPad hoch']) for (const theme of ['light', 
   // Fall aus AppDesign APD-94 (bis 3.42.1 lag hoch die Seitenleiste mit nicht gesperrter Abdunkelung darüber, R-1.4 nach jedem Schritt)
   const senkrecht = () => p.evaluate(() => { const c = [...document.querySelectorAll('#mainMore > svg circle')]; return c.length === 3 && new Set(c.map(k => k.getAttribute('cx'))).size === 1; });
   const waagrecht = () => p.evaluate(() => { const c = [...document.querySelectorAll('#mainMore > svg circle')]; return c.length === 3 && new Set(c.map(k => k.getAttribute('cy'))).size === 1; });
-  for (const [von, nach] of [[[820, 1180], [1180, 820]], [[1180, 820], [820, 1180]]]) {
+  for (const [von, nach] of [[[834, 1162], [1194, 802]], [[1194, 802], [834, 1162]]]) {
     const wie = von[0] < von[1] ? 'hoch → quer' : 'quer → hoch';
     await rotate(p, { width: von[0], height: von[1] });
     await t.schritt(p, `Mehr offen, dann drehen (${wie})`, async () => { await p.click('#mainMore'); await wait(p, MENU_OPEN, 'Mehr-Menü offen');
@@ -209,7 +221,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
 //   APD-149/T-9 (iPad quer) Mehr, Teilen-Menü, Mehr der Seitenleiste, Kontextmenü und Wischen (normal, gesperrt, ‚Zuletzt gelöscht‘): Einträge, Reihenfolge, Häkchen,
 //       Untertitel, graue Zeile, Rot zuletzt wie in 3.71.0 (die Bilder unten sind mit 3.71.0 aufgenommen); Mehr der Seitenleiste links bündig.
 //   APD-149/T-13 Smiley entfernen bzw. Smileys zurücksetzen: Sprechblase auf dem Stapel, Schaltfläche getönt, Ergebnis wie bisher.
-//   APD-149/T-14 PDF auf der gesperrten Seite und in der Vorschau: #pdfBtn bzw. #dlg [data-command="output.pdf"] getönt, bis die Meldung zu ist; die Quelle der Vorschau bleibt.
+//   APD-149/T-14 Teilen › PDF im gesperrten Reiselogbuch (seit 3.81.0 dasselbe Menü wie im aktiven, RLB-141) und PDF in der Vorschau: #shareBtn bzw. #dlg [data-command="output.pdf"] getönt, bis die Meldung zu ist; die Quelle der Vorschau bleibt.
 const T_TRIPS = [...trips, { id: 'd', title: 'Rom gesperrt', participants: 'G', start: '2025-04-01', end: '2025-04-05', transport: ['flug'], days: {}, locked: true }];
 const T_GELOESCHT = { id: 'z', title: 'Paris alt', participants: 'G', start: '2024-06-01', end: '2024-06-04', transport: ['zug'], days: {} };
 // Menübild: je Eintrag Häkchen (✓), rot (!), gedimmt (~), Icon (#Länge des Icons), Name, Untertitel [..]; Abstand —, Strich ―, graue Zeile „…“; Versionen neutral
@@ -259,7 +271,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
   const zuAustralien = async () => { if (!await p.locator('#mainMore').isVisible() && await p.locator('#side.page').isVisible()) {
     await p.locator('#side .side-row', { hasText: 'Australien' }).click(); await navFertig(p); await wait(p, `!!document.querySelector('#mainMore') && ${RUHIG}`, 'Reiselogbuch offen'); } };
   await zuAustralien();
-  const kl = () => p.evaluate(() => ({ share: !!document.querySelector('#shareBtn.on'), prv: !!document.querySelector('#dlg [data-command="output.share"].on'), pdf: !!document.querySelector('#pdfBtn.on'), prvPdf: !!document.querySelector('#dlg [data-command="output.pdf"].on'),
+  const kl = () => p.evaluate(() => ({ share: !!document.querySelector('#shareBtn.on'), prv: !!document.querySelector('#dlg [data-command="output.share"].on'), prvPdf: !!document.querySelector('#dlg [data-command="output.pdf"].on'),
     more: !!document.querySelector('#mainMore.on'), menu: !!document.querySelector('.menu:not(.zu-geist)'), msg: AD.msg.open, titel: AD.msg.open ? document.getElementById('msgTitel')?.textContent : '',
     dlg: AD.dlg.open, stack: AD.presentation.stack.map(h => h.kind).join(' › '), held: AD.sourcehighlight.heldItems.length, aufrufe: window.__shareAufrufe.slice() }));
   const ort = ansicht === 'iPad quer' ? '' : ` (${ansicht})`;
@@ -313,7 +325,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     s = await kl();
     t.wahr(`${where}: nach der Vorschau alles frei (${JSON.stringify(s)})`, !s.dlg && !s.share && !s.stack && !s.held, 'R-3.3');
     // APD-149/T-13 Smileys im Tag-Fenster: entfernen (lange drücken) und zurücksetzen (↺), je Abbrechen und Bestätigen
-    await t.schritt(p, 'APD-149/T-13 Tag öffnen', async () => { await p.locator('#app table.days tbody tr, #app .box.day').nth(2).click(); await wait(p, DIALOG_OPEN, 'Tag offen'); });
+    await t.schritt(p, 'APD-149/T-13 Tag öffnen', async () => { await p.locator('#app .box.day').nth(2).click(); await wait(p, DIALOG_OPEN, 'Tag offen'); });
     const smileys = () => p.evaluate(() => [...document.querySelectorAll('#moods [data-m]')].map(b => b.dataset.m));
     const pop = () => p.evaluate(() => ({ pop: document.querySelector('.pop p')?.textContent || '', stack: AD.presentation.stack.map(h => h.kind).join(' › '),
       on: [...document.querySelectorAll('#moods .on')].map(b => b.dataset.m || b.className).join() }));
@@ -334,7 +346,7 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     await t.schritt(p, 'APD-149/T-13 Zurücksetzen bestätigen', async () => { await p.click('.pop [data-i="0"]'); await wait(p, `!document.querySelector('.pop') && ${RUHIG}`, 'Sprechblase zu'); });
     q = await pop();
     t.wahr(`APD-149/T-13 nach dem Zurücksetzen: ${erster} wieder da, nichts getönt (${JSON.stringify(q)})`, (await smileys()).includes(erster) && !q.on && q.stack === 'sheet', 'R-3.3');
-    await t.schritt(p, 'APD-149/T-13 Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .blatt-geist')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
+    await t.schritt(p, 'APD-149/T-13 Tag schließen', async () => { await p.click('#dlgX'); await wait(p, `(!!document.querySelector('.pop') || !document.querySelector('dialog[open], .sheet-ghost')) && ${RUHIG}`, 'Tag zu oder Sprechblase offen');
       if (await p.locator('.pop').count()) { await p.locator('.pop button').first().click(); await wait(p, `!document.querySelector('.pop') && ${DIALOG_CLOSED}`, 'Sprechblase und Tag zu'); } });
     // APD-149/T-9 Menübilder wie in 3.71.0
     const bilder = {};
@@ -365,15 +377,15 @@ for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     if (process.env.T9_AUFNEHMEN) console.log('T9_BILDER ' + JSON.stringify(bilder));
     if (!T9_SOLL) t.fehler('R-4.1', 'APD-149/T-9 Menübilder aus 3.71.0 fehlen (T9_SOLL)');
     else for (const [name, soll] of Object.entries(T9_SOLL)) t.ist(`APD-149/T-9 ${name} wie in 3.71.0`, bilder[name], soll, 'R-4.1');
-    // APD-149/T-14 gesperrte Seite › PDF
+    // APD-149/T-14 gesperrt: Teilen › PDF
     await t.schritt(p, 'APD-149/T-14 gesperrtes Reiselogbuch öffnen', async () => { await p.evaluate(() => closeDeletedView()); await ruhe(p);
-      await p.locator('#side .side-row[data-id="d"]').click(); await navFertig(p); await wait(p, `!!document.querySelector('#pdfBtn') && ${RUHIG}`, 'gesperrte Seite offen'); });
-    await t.schritt(p, 'APD-149/T-14 PDF', async () => { await p.click('#pdfBtn'); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
+      await p.locator('#side .side-row[data-id="d"]').click(); await navFertig(p); await wait(p, `!!document.querySelector('#app #kostenText') && ${RUHIG}`, 'gesperrtes Reiselogbuch offen'); });
+    await t.schritt(p, 'APD-149/T-14 PDF', async () => { await p.click('#shareBtn'); await wait(p, MENU_OPEN, 'Menü offen'); await p.locator('.menu .mi', { hasText: 'PDF' }).first().click(); await wait(p, `AD.msg.open && ${RUHIG}`, 'Meldung offen'); });
     s = await kl();
-    t.wahr(`APD-149/T-14 gesperrte Seite › PDF: ‚PDF‘ getönt, Teilen nicht (${JSON.stringify(s)})`, s.msg && s.pdf && !s.share && s.stack === 'alert', 'R-3.3');
+    t.wahr(`APD-149/T-14 gesperrt, Teilen › PDF: Teilen getönt, Menü zu (${JSON.stringify(s)})`, s.msg && s.share && !s.menu && s.stack === 'alert', 'R-3.3');
     await t.schritt(p, 'APD-149/T-14 Meldung schließen', async () => { await p.click('#msg [data-x]'); await wait(p, `!AD.msg.open && ${RUHIG}`, 'Meldung zu'); });
     s = await kl();
-    t.wahr(`APD-149/T-14 danach frei (${JSON.stringify(s)})`, !s.msg && !s.pdf && !s.stack && !s.held, 'R-3.3');
+    t.wahr(`APD-149/T-14 danach frei (${JSON.stringify(s)})`, !s.msg && !s.share && !s.stack && !s.held, 'R-3.3');
   }
   await p.close();
 }

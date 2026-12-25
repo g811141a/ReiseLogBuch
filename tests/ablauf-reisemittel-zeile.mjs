@@ -7,10 +7,10 @@
 // bleiben Icon und Text jedes Reisemittels zusammen, die Zeile bricht nur nach dem Komma; ein zu langer Eintrag bricht im Text.
 // Aufruf im Repo-Ordner: node tests/ablauf-reisemittel-zeile.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkKapsel, checkIconText } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-const t = pruefung('ablauf-reisemittel-zeile', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { checkKapsel, checkIconText } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
+const t = pruefung('ablauf-reisemittel-zeile', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
 const days = {}; for (let i = 0; i < 6; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' };
 const ALLE = ['pkw', 'zug', 'rad', 'flug', 'leihwagen', 'schiff', 'bus', 'wohnmobil', 'fuss'];
@@ -76,9 +76,12 @@ for (const [ansicht, theme, ruhig, transport, soll, gross] of [
   ['iPhone hoch', 'light', true, ALLE, 'wischt'],               // W8 ‚Bewegung reduzieren‘
   ['iPhone quer', 'light', false, ALLE, 'egal'],                // W5 quer: wischt nur, wenn es nicht passt
   ['iPhone hoch', 'light', false, ['flug'], 'passt'],           // W5 ein Reisemittel passt
-  ['iPad quer', 'light', false, ALLE, 'passt'],                 // W9 iPad: umbrochen, nichts abgeschnitten
-  ['iPad hoch', 'dark', false, ALLE, 'passt'],
-  ['iPad quer', 'light', false, ALLE, 'passt', true]]) {         // U-2 große Schrift
+  // W9 iPad: seit 3.81.0 (RLB-141, ein Aufbau für alle Geräte) dieselbe Zeile wie am iPhone; quer wischt sie nur, wenn es nicht passt
+  ['iPad quer', 'light', false, ALLE, 'egal'],
+  ['iPad hoch', 'dark', false, ALLE, 'wischt'],
+  ['iPad quer', 'light', false, ['pkw', 'zug', 'flug'], 'passt'],
+  ['iPhone hoch', 'light', false, ALLE, 'passt', true],         // U-2 große Schrift: umbrochen, nichts abgeschnitten – seit 3.81.0 auch am iPhone geprüft
+  ['iPad quer', 'light', false, ALLE, 'passt', true]]) {
   const p = await t.seite(b, ansicht, { theme, ...(ruhig ? { reducedMotion: 'reduce' } : {}) });
   t.ort = `${t.ort}${ruhig ? ' Bewegung reduzieren' : ''}${gross ? ' · große Schrift' : ''} · ${transport.length} Reisemittel`;
   if (gross) await p.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.id = 'pruef-text'; s.textContent = 'html { font-size: 28px !important; }'; document.head.append(s); }));
@@ -93,13 +96,13 @@ for (const [ansicht, theme, ruhig, transport, soll, gross] of [
     t.wahr(`W9: in der Zeile ‚Reisemittel‘ ist Text abgeschnitten, ohne dass sie wischt`, !z.abgeschnitten, 'R-5.4');
     if (soll === 'passt') {
       t.wahr(`W5/W9: Zeile ‚Reisemittel‘ soll ganz passen, wischt aber (${z.max} px mehr)`, !z.wischt, 'R-5.4');
-      // APD-90 U-1, U-2, U-5: Icon und Text bleiben zusammen (iPad); U-6 nach dem Drehen; U-3 in der Ausgabe (Vorschau)
-      if (ansicht.startsWith('iPad')) {
+      // APD-90 U-1, U-2, U-5: Icon und Text bleiben zusammen (große Schrift: umbrochen); U-6 nach dem Drehen; U-3 in der Ausgabe (Vorschau)
+      if (ansicht.startsWith('iPad') || gross) {
         const dd = '#app .meta.trip dd[data-pruef]';
         await p.evaluate(() => [...document.querySelectorAll('#app .meta.trip dt')].find(d => d.textContent.startsWith('Reisemittel')).nextElementSibling.dataset.pruef = '');
-        t.liste(await checkIconText(p, { sel: dd, lang: !gross, where: 'Reisemittel' }));
+        t.liste(await checkIconText(p, { sel: dd, lang: gross, where: 'Reisemittel' }));
         if (!gross) {
-          const [w, h] = ansicht === 'iPad hoch' ? [1180, 820] : [820, 1180];
+          const [w, h] = ansicht === 'iPad hoch' ? [1194, 802] : [834, 1162];
           await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500);
           await p.evaluate(() => [...document.querySelectorAll('#app .meta.trip dt')].find(d => d.textContent.startsWith('Reisemittel')).nextElementSibling.dataset.pruef = '');
           t.liste(await checkIconText(p, { sel: dd, where: 'Reisemittel nach dem Drehen' }));
@@ -110,7 +113,7 @@ for (const [ansicht, theme, ruhig, transport, soll, gross] of [
       }
       return;
     }
-    if (soll === 'wischt' && !t.wahr('W1: Zeile ‚Reisemittel‘ mit allen Reisemitteln soll am iPhone hoch seitlich wischen', z.wischt, 'R-5.4')) return;
+    if (soll === 'wischt' && !t.wahr('W1: Zeile ‚Reisemittel‘ mit allen Reisemitteln soll seitlich wischen', z.wischt, 'R-5.4')) return;
     if (!z.wischt) return;
     t.wahr('W1: Zeile ‚Reisemittel‘ geht rechts weiter, aber ohne Verlauf am Rand (läuft hart ab)', z.mask, 'R-5.4');
     t.wahr('W2: Zeile ‚Reisemittel‘ geht rechts weiter, aber ohne kleinen Pfeil › am Rand', z.r, 'R-5.4');
@@ -122,7 +125,7 @@ for (const [ansicht, theme, ruhig, transport, soll, gross] of [
   await p.close();
 }
 for (const [ansicht, theme] of [['iPhone hoch', 'light'], ['iPhone quer', 'dark'], ['iPad quer', 'light'], ['iPad hoch', 'dark']]) await checkBus(b, ansicht, theme);
-// 0072 (Datensicherheit, seit 3.76.3): Reisemittel und Felder eines Tages aus einer neueren Version, die diese nicht kennt, bleiben beim Bearbeiten erhalten
+// 0072 (Datensicherheit, seit 3.81.0): Reisemittel und Felder eines Tages aus einer neueren Version, die diese nicht kennt, bleiben beim Bearbeiten erhalten
 // (3.76.2 löschte ‚Bus‘, wenn nur der Titel geändert wurde).
 async function checkUnbekannt(b, ansicht) {
   const p = await t.seite(b, ansicht, { theme: 'light' }); t.ort = `${ansicht} · unbekannte Felder`;

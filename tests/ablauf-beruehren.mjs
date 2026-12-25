@@ -2,7 +2,7 @@
 // arbeit/APD-105 Testfall-Liste.md B-1 bis B-8): beim Berühren wird eine Schaltfläche blass (35 %), eine Listen- oder Tabellenzeile grau –
 // Schaltflächen sofort, in Rollbereichen nach 80 ms; 20 px Wegziehen oder Rollen hebt es auf, ohne auszulösen; Loslassen blendet in
 // 0,15 s aus; gesperrte Schaltflächen zeigen nichts. Je Ansicht (iPad quer, iPhone hoch; hell und dunkel): Schaltfläche der Kopfzeile (Mehr),
-// Tageszeile der Tabelle bzw. Tageskasten (iPhone), Zeile der Seitenleiste (iPad), Kapsel ‚Wetter‘ im Fenster eines Tages, gesperrter
+// Tageskachel, Zeile der Seitenleiste (iPad), Kapsel ‚Wetter‘ im Fenster eines Tages, gesperrter
 // Schaltfläche ‚Voriger Treffer‘ (Suche ohne Text); Smiley-Leiste: hebt sich ab 0,15 s an, nach 0,6 s die Frage ‚Entfernen‘, Loslassen fügt nichts
 // ein, Wegziehen senkt es wieder (B-5, B-6, B-8); ‚Bewegung reduzieren‘: Anheben nur mit Schatten. Grundregeln nach jedem Schritt.
 // Gegenprobe: gegen 3.45.0 mit PRUEF_APP=../_alt.html rot (B-1, B-3, B-5).
@@ -22,10 +22,10 @@
 // prüft sie der Bean-Katalog von AppDesign (AD-Bean highlight, APD-135/T-2 bis APD-135/T-4) mit Gegenprobe (APD-135/T-23, APD-135/T-24).
 // Aufruf im Repo-Ordner: node tests/ablauf-beruehren.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkBeruehren, checkAnheben, wischKlick, langDruecken } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-const t = pruefung('ablauf-beruehren', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { checkBeruehren, checkAnheben, wischKlick, langDruecken } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
+const t = pruefung('ablauf-beruehren', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
 const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
 const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
 const days = {}; for (let i = 0; i < 20; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1} mit etwas mehr Text für eine lange Seite`, place: 'Hafen', ...(i === 1 ? { quarter: 'Hotel Bellevue' } : {}) };
@@ -53,7 +53,7 @@ for (const [ansicht, theme, ruhig] of [['iPad quer', 'light', false], ['iPad que
     // B-1 bis B-4: Schaltfläche der Kopfzeile sofort, Tageszeile im Rollbereich nach 80 ms, Rollen hebt auf
     // hell: abgedeckt durch Katalog highlight APD-135/T-2 (Schaltfläche) und APD-135/T-3 (Zeile im Rollbereich), Gegenprobe katalog:beruehren (APD-135/B-3.3, APD-135/T-23)
     if (dunkel) await t.schritt(p, 'Kopfzeile und Tage', async () => t.liste(await checkBeruehren(p, { knopf: '#mainMore',
-      zeile: phone ? '#pdays [data-day]:nth-child(2)' : '#app tbody tr[data-day]:nth-child(2)', rollen: '#app > .rolle', where: 'Kopfzeile und Tage' })));
+      zeile: '#pdays [data-day]:nth-child(2)', rollen: '#app > .rolle', where: 'Kopfzeile und Tage' })));
     // Seitenleiste (iPad quer): Zeile ‚Toskana‘ (die aktuelle bleibt blau)
     // hell: abgedeckt durch Katalog highlight APD-135/T-2 und APD-135/T-3, Gegenprobe katalog:beruehren (APD-135/B-3.3, APD-135/T-23)
     if (!phone && dunkel) await t.schritt(p, 'Seitenleiste', async () => t.liste(await checkBeruehren(p, { knopf: '#sideMore', zeile: '#side .side-row[data-id="b"]', where: 'Seitenleiste' })));

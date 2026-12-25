@@ -5,10 +5,10 @@
 // (M-1 bis M-19 wie ablauf-blatt).
 // Aufruf im Repo-Ordner: node tests/ablauf-fenster.mjs (Bildschirmfotos in tests/out/). Meldet Fehler (seit 3.12.0, pruefe.mjs).
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
-import { checkSheet, checkFieldVisible, checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.20.0/tests/ablauf.mjs';
-import { safariModell } from '../../AppDesign/fassung/5.20.0/tests/safari.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
+import { checkSheet, checkFieldVisible, checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.26.0/tests/ablauf.mjs';
+import { safariModell } from '../../AppDesign/fassung/5.26.0/tests/safari.mjs';
 const t = pruefung('ablauf-fenster', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
 const trips = [{ id: 'a', title: 'Australien', participants: 'G', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], days: {} },
   { id: 'b', title: 'Toskana', participants: 'G', start: '2027-05-03', end: '2027-05-17', transport: ['pkw'], days: {} }];
@@ -92,8 +92,11 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer']) {
 { const p = await t.seite(b, 'iPad quer', { theme: 'light' });
   await laden(p, 'light');
   // nach dem Laden: p.clock setzt beim Laden eigene Zeitgeber ein und überschriebe ein Init-Skript
-  await p.evaluate(() => { const ci = window.clearInterval; window.__geleert = []; window.clearInterval = id => { window.__geleert.push(id); return ci(id); }; });
-  const ruhig = () => p.waitForFunction(() => !document.querySelector('.blatt-geist, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
+  await p.evaluate(() => { const ci = window.clearInterval; window.__geleert = []; window.clearInterval = id => { window.__geleert.push(id); return ci(id); };
+    // seit 3.83.0 (AD-Bean autosave, APD-199): der Timer steht in der Bean – die Prüfung merkt sich jeden Timer mit 10 s (bis 3.82.0 las sie autosaveTimer der App)
+    const si = window.setInterval; window.__auto = []; window.setInterval = (fn, ms, ...a) => { const id = si(fn, ms, ...a); if (ms === 10000) window.__auto.push(id); return id; };
+    window.__laufend = () => window.__auto.filter(id => !window.__geleert.includes(id)); });
+  const ruhig = () => p.waitForFunction(() => !document.querySelector('.sheet-ghost, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
   const fenster = () => p.evaluate(() => ({ stack: AD.presentation.stack.map(h => h.kind).join(' › '), titel: document.querySelector('#dlg[open] .dlg-head h3')?.textContent || '',
     pop: document.querySelector('.pop p')?.textContent || '', knoepfe: [...document.querySelectorAll('.pop button')].map(x => x.textContent.trim()).join(' / ') }));
   const quelle = sel => p.evaluate(sel => { const e = document.querySelector(sel); return { da: !!e, on: !!e?.classList.contains('on'), fokus: !!e && document.activeElement === e,
@@ -121,17 +124,18 @@ for (const ansicht of ['iPhone hoch', 'iPhone quer']) {
   const tag = iso => p.evaluate(iso => db.trips[0].days[iso]?.program || '', iso);
   await t.schritt(p, 'APD-149/T-11 Tag öffnen und ändern', async () => { await p.click('#app [data-day="2026-08-26"]'); await p.waitForSelector('#dlg[open] #fProgram'); await ruhig();
     await p.fill('#fProgram', 'Programm 3 neu'); });
-  const alt = await p.evaluate(() => autosaveTimer);
+  const vorNav = await p.evaluate(() => window.__laufend()), alt = vorNav[0];
+  t.wahr(`APD-149/T-11 Tag offen: genau ein Autospeichern läuft (${vorNav.join(',')})`, vorNav.length === 1, 'R-4.6');
   let anim = null;
   await t.schritt(p, 'APD-149/T-11 Folgetag', async () => { await p.click('#dlg [data-nav="1"]');
-    anim = await p.evaluate(() => ({ geist: !!document.querySelector('.blatt-geist'), laeuft: AD.dlg.getAnimations().filter(a => a.playState === 'running').length, offen: AD.dlg.open }));
+    anim = await p.evaluate(() => ({ geist: !!document.querySelector('.sheet-ghost'), laeuft: AD.dlg.getAnimations().filter(a => a.playState === 'running').length, offen: AD.dlg.open }));
     await p.waitForTimeout(300); await ruhig(); });
   let f = await fenster();
-  const nach = await p.evaluate(() => ({ timer: autosaveTimer, geleert: window.__geleert.slice(), on: [...document.querySelectorAll('#app [data-day].on')].map(e => e.dataset.day).join() }));
+  const nach = await p.evaluate(() => ({ laufend: window.__laufend(), geleert: window.__geleert.slice(), on: [...document.querySelectorAll('#app [data-day].on')].map(e => e.dataset.day).join() }));
   t.wahr(`APD-149/T-11 Folgetag: kein Gleiten, kein Abbild (${JSON.stringify(anim)})`, anim.offen && !anim.geist && !anim.laeuft, 'R-4.6');
   t.wahr(`APD-149/T-11 Folgetag: ein Fenster, neuer Tag (${JSON.stringify(f)})`, f.stack === 'sheet' && /27\.08\.2026|27\. August/.test(f.titel), 'R-4.6');
   t.wahr(`APD-149/T-11 Folgetag: die Quelle wandert zur neuen Zeile (getönt ${nach.on})`, nach.on === '2026-08-27', 'R-3.3');
-  t.wahr(`APD-149/T-11 Folgetag: das Autospeichern des vorigen Tages endet (alt ${alt}, neu ${nach.timer}, beendet ${nach.geleert.join(',')})`, nach.geleert.includes(alt) && nach.timer !== alt, 'R-4.6');
+  t.wahr(`APD-149/T-11 Folgetag: das Autospeichern des vorigen Tages endet (alt ${alt}, neu ${nach.laufend.join(',')}, beendet ${nach.geleert.join(',')})`, nach.geleert.includes(alt) && nach.laufend.length === 1 && nach.laufend[0] !== alt, 'R-4.6');
   t.ist('APD-149/T-11 Folgetag: der vorige Tag ist gespeichert', await tag('2026-08-26'), 'Programm 3 neu', 'R-9.1');
   await t.schritt(p, 'APD-149/T-11 Vortag', async () => { await p.click('#dlg [data-nav="-1"]'); await p.waitForTimeout(300); await ruhig(); });
   f = await fenster();

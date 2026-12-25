@@ -30,9 +30,12 @@
 // seit 3.58.2 in bausteine-pruefseite der Teil ‚felder‘ (AppDesign APD-135/B-3.3 Schritt 2: ⓧ, Cursor am Ende, Feldfehler, Großschreibung, Leerzeichen,
 // Textfeld wächst mit, Eingabetaste an den Feldern der Vorlage); in der App fällt nichts weg (Nutzer 22.11.2026).
 // seit 3.64.0 in bausteine-pruefseite der Teil ‚suche‘ (AppDesign 5.6.0, APD-142/Q-9: die Suche der Vorlage mit der AD-Bean searchfield).
+// seit 3.81.0 ablauf-ein-aufbau (RLB-141): ein Aufbau für alle Geräte und Formate, auch gesperrt und gelöscht.
+// seit der Sitzung AppDesign 0069 ablauf-fehlersuche (Nachstellungen 0069/F-1 bis 0069/F-10), ablauf-gewuerfelt (gewürfelte Bedienung mit Datenvergleich nach jedem Schritt) und
+// ablauf-abgleich-gewuerfelt (gewürfelter Abgleich zweier Geräte).
 import * as pw from 'playwright';
-import { lauf } from '../../AppDesign/fassung/5.20.0/tests/lauf.mjs';
-const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-suche-menue', 'ablauf-preis-km', 'ablauf-liste-still', 'version-regeln', 'offline-regeln', 'start-regeln', 'abgleich-regeln', 'ablauf-fehlersuche', 'ablauf-abgleich-gewuerfelt', 'ablauf-suche-tabelle', 'ablauf-suche-woerter', 'ablauf-suche-iphone', 'tastatur',
+import { lauf } from '../../AppDesign/fassung/5.26.0/tests/lauf.mjs';
+const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-gewuerfelt', 'ablauf-fehlersuche', 'ablauf-abgleich-gewuerfelt', 'ablauf-suche-menue', 'ablauf-preis-km', 'ablauf-liste-still', 'version-regeln', 'offline-regeln', 'start-regeln', 'abgleich-regeln', 'ablauf-suche-tabelle', 'ablauf-suche-woerter', 'ablauf-suche-zahl', 'ablauf-gefuehrt', 'ablauf-ein-aufbau', 'ablauf-suche-iphone', 'tastatur',
   'ablauf-abgleich', 'ablauf-seitenleiste-kontextmenue', 'ablauf-seitenleiste-hoch', 'ablauf-einstellen', 'ablauf-leer', 'ablauf-drehen-iphone', 'ablauf-glas', 'ablauf-feld-rollen', 'ablauf-feld-cursor', 'ablauf-fremdtext', 'ablauf-drehen-luecke', 'ablauf-beruehren', 'ablauf-jahre', 'ablauf-abgleich-faelle', 'ablauf-gesamt',
   'verlauf-vorschlaege', 'ablauf-markierung-menues', 'backup-regeln', 'ablauf-abgleich-ui', 'regeln-ablauf', 'ablauf-texte-ablaeufe', 'ablauf-verwerfen-abgleich', 'link-name', 'kapsel-iphone', 'ablauf-feld-tastatur', 'ablauf-abspielen', 'ablauf-tastatur-still', 'ablauf-fenster-breite', 'ablauf-smiley-leiste', 'ablauf-kapsel-pfeile', 'ablauf-reisemittel-zeile', 'ablauf-backup-kachel', 'ablauf-bedienung', 'text-regeln', 'ablauf-bausteine', 'ablauf-sperre', 'ablauf-zuletzt-geloescht', 'ablauf-seitenleiste-drehen',
   // Seit 3.33.0 (AppDesign APD-43 P1): die Abläufe mit Bewegung zusätzlich mit ‚Kontrast erhöhen‘ und ‚Bewegung reduzieren‘ (Bewegungswächter)
@@ -42,7 +45,7 @@ const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-suche-menue', 'abl
   // Seit 3.56.0 (RLB-121/W-4, R-8.1): oeffnen-position zusätzlich mit Text 23 (XXXL) – am iPad hoch neben der Seitenleiste schaltet ts-um beim
   // Aus- und Einblenden um; im vollen Lauf von 3.56.0 sprang der oberste Tag (hig Text 23, allein 2 von 3 rot), oeffnen-position Text 23 zeigte es sicher
   // Seit 3.58.1 (Usertest P-120 nicht ok, Zusammenarbeit 0 Nr. 1): ablauf-p120 – die Abläufe des Nutzers zu P-120/F-1 bis F-4, je Teil eine Ansicht der Korrektur
-  // Seit 3.76.1: auch die Teile P-122 bis P-124 – sie fehlten in der Liste und liefen im vollen Lauf nie mit
+  // Seit 3.81.0: auch die Teile P-122 bis P-124 – sie fehlten in der Liste und liefen im vollen Lauf nie mit
   { name: 'ablauf-p120', teile: Object.fromEntries(['F-1', 'F-2', 'F-3', 'F-4', 'P-121/F-1', 'P-121/F-2', 'P-122/F-1', 'P-122/F-2', 'P-123/F-1', 'P-123/F-2', 'P-123/F-3', 'P-124/F-1', 'P-124/F-2'].map(n => [n, { PRUEF_TEIL: n }])) },
   { name: 'oeffnen-position', teile: { '': {}, 'Text 23': { PRUEF_TEXT: '23' } } },
   { name: 'ablauf-blatt', teile: { iPhone: { PRUEF_BLATT: 'iPhone' }, iPad: { PRUEF_BLATT: 'iPad' } } },
@@ -60,7 +63,8 @@ const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-suche-menue', 'abl
   // 5 Abläufe, die bis 3.57.6 eigene Prüfdateien hatten (ablauf-messung, -titel-blase, -titel-oben, -schicht-oben, -grossanzeige)
   // Seit 3.60.0 (AppDesign 5.0.0, APD-149): bean-katalog mit dem Teil ‚presentation‘ – die AD-Beans presentation und commands an ihrer Vorführung im Katalog
   // Seit 3.77.0 (AppDesign 5.20.0, APD-136 Paket 3): der Katalog nach Gerät geteilt – er lief mit allen Beans in die Zeitgrenze von 10:00
-  { name: 'bean-katalog', teile: { iPad: {}, iPhone: {}, presentation: {} } },
+  // Seit 3.81.0 (AppDesign 5.24.0, Sitzung 0070): Teile ‚tippen‘ – jede Stelle der AD-Beans mit dem Finger kurz, lang und ohne gemeldetes Loslassen, Eingabe und Leisten auch mit Text 28 (AX1) und 53 (AX5)
+  { name: 'bean-katalog', teile: { iPad: {}, iPhone: {}, presentation: {}, 'tippen iPad': {}, 'tippen iPhone': {}, 'tippen Text 28': { PRUEF_TEXT: '28' }, 'tippen Text 53': { PRUEF_TEXT: '53' } } },
   { name: 'bausteine-pruefseite', teile: { grossanzeige: {}, menue: {}, 'titel-oben': {}, fenster: {}, 'schicht-oben': {}, messung: {}, 'titel-blase': {}, sprechblase: {}, felder: {}, suche: {}, werte: {} } }];
 // Seit 3.35.0: Zeitgrenze je Test 600 s statt 300 – ablauf-blatt braucht allein schon 288 s (auch mit AppDesign 4.36.0 gemessen) und lief
 // unter Volllast in WebKit über die Grenze

@@ -3,10 +3,10 @@
 // Backup laden → Abgleichen, in beide Richtungen. Fälle 8, 9, 9a–9c der Tabelle (15.18).
 // Aufruf im Repo-Ordner: node tests/ablauf-abgleich-ui.mjs
 import * as pw from 'playwright';
-import { pruefung, navFertig } from '../../AppDesign/fassung/5.20.0/tests/pruefe.mjs';
-import { createCheck } from '../../AppDesign/fassung/5.20.0/tests/hig.mjs';
+import { pruefung, navFertig } from '../../AppDesign/fassung/5.26.0/tests/pruefe.mjs';
+import { createCheck } from '../../AppDesign/fassung/5.26.0/tests/hig.mjs';
 // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
-const t = pruefung('ablauf-abgleich-ui', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+const t = pruefung('ablauf-abgleich-ui', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
 const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
 import { readFileSync } from 'node:fs';
 const APP = new URL('../index.html', import.meta.url).href;
@@ -24,13 +24,13 @@ const load = async (p, content) => { if (p.viewportSize().width < 700 && !(await
   await ch.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(content) }); await p.waitForTimeout(300);
   await p.locator('.pop button', { hasText: 'Abgleichen' }).click(); await p.waitForTimeout(300); await p.click('#msg [data-x]').catch(() => {}); await p.waitForTimeout(200); };
 const day = async (p, iso, fn) => {
-  if (p.viewportSize().width < 700) { if (await p.locator('#side.page').count()) { await p.locator('#side .side-row').first().click(); await p.waitForTimeout(250); await navFertig(p); } await p.locator(`#pdays [data-day="${iso}"]`).click(); }
-  else await p.locator(`table.days tbody tr[data-day="${iso}"]`).click();
+  if (p.viewportSize().width < 700) { if (await p.locator('#side.page').count()) { await p.locator('#side .side-row').first().click(); await p.waitForTimeout(250); await navFertig(p); } }
+  await p.locator(`#pdays [data-day="${iso}"]`).click();   // seit 3.81.0 (RLB-141) auch am iPad Kacheln
   await p.waitForTimeout(300); await navFertig(p);   // seit 3.30.0: bis das Blatt auf dem iPhone ruht (R-4.6)
   await fn(); await p.click('#dlgOk'); await p.waitForTimeout(300); };
 const want = { 8: { iso: '2026-07-03', weather: '☀️', program: 'Golden Circle' }, 9: { iso: '2026-07-02', program: 'Vom iPhone' }, '9a': { iso: '2026-07-04', program: 'Neu iPhone' }, '9b': { iso: '2026-07-02', weather: '🌧', program: 'Alt' }, '9c': { iso: '2026-07-02', program: 'Spät iPad' } };
 for (const fall of [8, 9, '9a', '9b', '9c']) {
-  const ipad = await dev(1180, 820), iphone = await dev(393, 852);
+  const ipad = await dev(1194, 802), iphone = await dev(402, 812);
   await at(ipad, '09:00'); await ipad.goto(APP); await ipad.evaluate(t => { if (AD.dlg.open) AD.dlg.close(); db.trips = normalize({ trips: t }).trips; save(); showTrip('x'); }, base);
   const start = await backup(ipad);
   await at(iphone, '09:05'); await iphone.goto(APP); await iphone.evaluate(() => { if (AD.dlg.open) AD.dlg.close(); });
